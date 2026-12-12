@@ -1,6 +1,5 @@
-"""Nine prizes, one pixel per character. Their order follows CountAwards.
-The case and the close-up both use the same master. Only cleared stages
-count toward the medals. No extra bits are needed in a cartridge save.
+"""Two shelves of nine. Every case and its engraving use the same master.
+The first shelf follows lifetime clears, the second follows skill records.
 """
 
 from lettering import Canvas, Page, strip, twinkle
@@ -17,6 +16,15 @@ AWARDS = [
     ("LONG LIVE THE QUEEN", "SURVIVE ALL 9 WAVES", "COURT IS ADJOURNED.", "BRING ME A PILLOW.", 4),
     ("PUDDLE QUEEN", "CLEAR ALL 9 BOARDS", "TWENTY-SEVEN GATES.", "ONE WET PAW.", 6),
     ("GRAND CHAMPION", "CLEAR ALL 36 STAGES", "WHO GETS THE CROWN?", "JESSIE, OBVIOUSLY!", 1),
+    ("CHAIN OF COMMAND", "CLEAR ROOM WITH 5+ CHAIN", "FIVE IN A ROW.", "STILL ONE TREAT, CARL?", 5),
+    ("FLAWLESS COAT", "CLEAR ROOM WITH 3 HEARTS", "DO YOU KNOW WHAT", "THIS BRUSHING COST?", 4),
+    ("ONE AND DONE", "CLEAR ROOM IN ONE POUNCE", "ALL THAT SETUP.", "ONE LITTLE BOOP.", 1),
+    ("CROWD CONTROL", "WIN WAVE + 5 IN ONE BLAST", "I ASKED FOR A LITTLE", "PERSONAL SPACE.", 7),
+    ("VELVET ROPE", "CLEAR WAVE 3+ AT 4 HEARTS", "NOBODY TOUCHES", "THE TALENT.", 5),
+    ("BITE CLUB", "WIN WITH A MONGO BOSS BITE", "THE FIRST RULE IS", "DO NOT BITE THE CAT.", 4),
+    ("DRY CLEAN ONLY", "CLEAR BOARD WITH NO MISS", "THOSE WERE MY GOOD", "WALKING PAWS.", 6),
+    ("EXPRESS DELIVERY", "3 GATES, EACH UNDER 3 SEC", "I WAS TOLD THERE", "WOULD BE TUNA.", 1),
+    ("PERFECT BALANCE", "2 CENTERS IN ONE CROSSING", "MONGO, WRITE THAT DOWN.", "THAT WAS BALLET.", 6),
 ]
 
 WAND = """
@@ -145,6 +153,169 @@ DIADEM = """
 ...1111111111...
 ................
 """
+# Skill cases, in game order. Highlights follow the original upper-left light.
+LINKS = """
+..........3332..
+.........322222.
+........321..222
+.......321....21
+......321..2..21
+......21..332221
+......21.322221.
+....3332321.11..
+...3222321......
+..321.1211......
+.321..211.......
+.21...21........
+.21..221........
+.2222221........
+..12211.........
+................
+"""
+HEART = """
+................
+...333....332...
+..32223..32222..
+.33222233222221.
+.32332223222221.
+.32222222222211.
+.32222222222121.
+..322222222121..
+...3222222121...
+....32222121....
+.....322121.....
+......3221......
+.......21.......
+...2........2...
+..232......232..
+...2........2...
+"""
+PAW = """
+.....33..33.....
+....3322.3322...
+....3221.3221...
+.33.2221.2221...
+3322.11...11.33.
+3221........3322
+2221..3333..3221
+.11..322222.2221
+....33322221.11.
+...3332222221...
+..332222222221..
+..322222222221..
+..222222222221..
+..122211122211..
+...111...111....
+................
+"""
+NOVA = """
+.......3........
+.......3....2...
+..2...232..232..
+...2..232...2...
+....2323222.....
+....23212332....
+..22321112322...
+3333211311123333
+..2232111222....
+....2321232.....
+....22323222....
+...2..232...2...
+..2...232....2..
+.......3........
+.......2........
+................
+"""
+SHIELD = """
+.......33.......
+....33322332....
+.33322211222332.
+.32111111111221.
+.32122233222121.
+.32122233222121.
+.32123333332121.
+.32122233222121.
+.32122233222121.
+..321222222121..
+..322122221221..
+...3211111121...
+....32211221....
+.....132221.....
+.......21.......
+................
+"""
+FANG = """
+..33333333222...
+.3322222222221..
+.3211111111121..
+.333..33333321..
+..32..3333221...
+..21...332221...
+...1...33221..2.
+.......3221..232
+...2...3221...2.
+..232.3221......
+...2..321.......
+.....321....2...
+....321.........
+...321..........
+..11............
+................
+"""
+PARASOL = """
+.......3........
+.......2.....3..
+..3..333333..2..
+..2.332332231...
+...32233222221..
+..3222332222221.
+.32221332212221.
+.22221322212221.
+3322333333332232
+1..11..21..11..1
+.......21....3..
+..3....21....2..
+..2.3..21.......
+....3..21.......
+....32221.......
+.....111........
+"""
+WATCH = """
+......3333......
+......1221..32..
+..32...21..321..
+...2333333221...
+...3211111221...
+..321..3...221..
+..32...3....21..
+..32...3....21..
+..321..332..21..
+..32.....32.21..
+..321......221..
+...321....221...
+...2223222211...
+....11222211....
+......1111......
+................
+"""
+BULLSEYE = """
+......3333......
+....33222232....
+...3211111221...
+..321.3333.221..
+.321.322222.221.
+.32.32111121.21.
+321.21.33.21.221
+321.21333321.221
+321.21333221.221
+221.21.22.21.221
+.22.22111121.21.
+.221.222222.221.
+..221.2222.221..
+...2211111221...
+....12222221....
+......1111......
+"""
 LAUREL = """
 ...........3....
 ..........23....
@@ -191,7 +362,10 @@ def cast(c, atlas, x, y, first, side=2, zoom=1):
 
 
 def masters():
-    for i, stamp in enumerate((WAND, DOZER, MONGO, TRIO, GLASS, ROSETTE, DIADEM, SAIL, CUP)):
+    artwork = (WAND, DOZER, MONGO, TRIO, GLASS, ROSETTE, DIADEM, SAIL, CUP,
+               LINKS, HEART, PAW, NOVA, SHIELD, FANG, PARASOL, WATCH, BULLSEYE)
+    assert len(artwork) == len(AWARDS) == 18
+    for i, stamp in enumerate(artwork):
         c = Canvas(16, 16)
         c.stamp(1 if i == 8 else 0, 0, stamp)
         yield c
@@ -216,7 +390,7 @@ def gallery(base):
     frame(p)
     p.text(80, 4, "DONUT'S TROPHY ROOM", center=True)
     p.palette(0, 2, 20, 1, 2)
-    p.text(18, 16, "/9 EARNED")
+    p.text(18, 16, "/9 GOALS")
     p.text(97, 16, "/36 STAGES", narrow=True)
     # Two columns of carved stone flank three tiers of trophy stands.
     for flip, x in ((False, 0), (True, 152)):
@@ -236,14 +410,17 @@ def gallery(base):
     enlarged = bytearray()
     for i, c in enumerate(art):
         x = 24 + i % 3 * 48
-        y = 24 + i // 3 * 24
+        y = 24 + (i % 9) // 3 * 24
         p.palette(x // 8 - 2, y // 8, 6, 3, 3)
         big = Canvas(32, 32)
         for dy, row in enumerate(c.rows):
             for dx, val in enumerate(row):
-                p.point(x + dx, y + dy, val)
+                if i < 9:
+                    p.point(x + dx, y + dy, val)
                 big.bar(2 * dx, 2 * dy, 2, 2, val)
         enlarged.extend(big.patterns())
+        if i >= 9:
+            continue
         for flip, left in ((False, x - 16), (True, x + 16)):
             p.stamp(
                 left,
@@ -275,12 +452,22 @@ def gallery(base):
     p.bar(5, 129, 150, 1, 1)
     p.palette(0, 16, 20, 2, 1)
     p.stamp(6, 133, "...22... ...22... ...22... 22211222 22211222 ...22... ...22... ...22...")
-    p.text(18, 134, "MOVE", narrow=True)
-    p.button(59, 133, "A")
-    p.text(71, 134, "VIEW", narrow=True)
-    p.button(112, 133, "B")
-    p.text(124, 134, "BACK", narrow=True)
+    p.button(20, 133, "A")
+    p.text(31, 134, "VIEW", narrow=True)
+    p.button(56, 133, "START")
+    p.text(84, 134, "SKILLS", narrow=True)
+    p.button(123, 133, "B")
+    p.text(134, 134, "BACK", narrow=True)
     p.bake()
+    skills = Canvas(160, 144)
+    skills.text(18, 16, "/9 SKILLS")
+    skills.text(84, 134, "GOALS", narrow=True)
+    p.extras["SkillLabels"] = bytes(
+        p.unique(skills.tile(x, y)) for y, begin, end in ((2, 2, 9), (17, 10, 15))
+        for x in range(begin, end)
+    )
+    p.extras["SkillCases"] = bytes(p.unique(c.tile(x, y)) for c in art[9:]
+                                 for y in range(2) for x in range(2))
     p.ids[12][:] = bytes(range(20))
     p.ids[13][:] = bytes(range(20, 40))
     digits(p)
@@ -292,7 +479,6 @@ def gallery(base):
         states.extend(p.unique(label.tile(x, 0)) for x in range(10))
     p.extras["GalleryStates"] = bytes(states)
     p.extras["PrizeColorsById"] = bytes(a[4] for a in AWARDS)
-    p.extras["TrophyWords"] = b"".join(strip(a[0]) + strip(a[1], ink=2, top=1) for a in AWARDS)
     p.extras["BigPrizes"] = enlarged
     return p
 
@@ -366,6 +552,10 @@ def trophy_pages(base, atlas):
         ("171322", "783645", "cd7046", "ffe29a"),
     ]
     return gallery(palettes), inspection(palettes, atlas)
+
+
+def trophy_words():
+    return b"".join(strip(a[0]) + strip(a[1], ink=2, top=1) for a in AWARDS)
 
 
 def inscriptions():

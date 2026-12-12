@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from compile_art import CARD_PALETTES, encode_card, encode_tile, plate_footer, rgb
 from lettering import Canvas, Page, strip, width
 from routes import map_page
-from trophies import inscriptions, trophy_pages
+from trophies import inscriptions, trophy_pages, trophy_words
 
 BUILD = Path("build/arcade")
 TITLES = ("MAGIC MISSILE MAYHEM", "ROYAL COURT CHAOS", "PRINCESS PUDDLE JUMPER")
@@ -342,8 +342,6 @@ def compile_menu(editor):
             print("    db " + ",".join(map(str, strip(digit, 1, top=1))), file=f)
         for g in range(3):
             page = map_page(g, TITLES[g], UNITS[g], [CREAM, GOLD, MINT])
-            if g == 1:
-                page.extras["Inscriptions"] = inscriptions()
             emit(f, page, 28 + g)
         sheet = BUILD / "dungeon.png"
         subprocess.run([editor, "-b", "art/Dungeon-Tiles.aseprite", "--save-as", sheet], check=True)
@@ -351,6 +349,11 @@ def compile_menu(editor):
             shelf, prize = trophy_pages([CREAM, GOLD, MINT], src.convert("L"))
         emit(f, shelf, 31)
         emit(f, prize, 30)
+        # Separate banks keep both sheets at their original resolution.
+        for bank, label, data in ((13, "TrophyWords", trophy_words()), (14, "Inscriptions", inscriptions())):
+            print(f'SECTION "{label}", ROMX, BANK[{bank}]\n{label}:', file=f)
+            for i in range(0, len(data), 16):
+                print("    db " + ",".join(map(str, data[i:i+16])), file=f)
         (BUILD / "menu.inc").write_text(f.getvalue())
 
 

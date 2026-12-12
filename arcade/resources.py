@@ -73,8 +73,8 @@ def measure():
         banks[n] = dict(sections=areas[n], linked=used, free=PAGE-used)
     fixed = banks[0]["linked"]
     linked = sum(b["linked"] for b in banks.values())
-    owners = dict(menu=(0, 7, 28, 29, 30, 31), magic=(1, 4, *range(8, 12)),
-                  survival=(2, 5, *range(12, 16)), crossing=(3, 6, *range(16, 28)))
+    owners = dict(menu=(0, 7, 13, 14, 28, 29, 30, 31), magic=(1, 4, *range(8, 12)),
+                  survival=(2, 5, 12, 15), crossing=(3, 6, *range(16, 28)))
     modules = {}
     for name, numbers in owners.items():
         used = [n for n in numbers if n in banks and banks[n]["linked"]]

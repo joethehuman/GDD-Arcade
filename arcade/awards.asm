@@ -14,7 +14,40 @@ Awards:
     ldh [hFresh],a
 Shelf:
     OPEN_PAGE Gallery
-    ldh a,[sAwards]
+    ; Global IDs 0..17. sPage is the first ID on the current shelf.
+    xor a
+    ldh [sPage],a
+    ldh a,[sCursor]
+    cp 9
+    jp c,.progress
+    ld a,9
+    ldh [sPage],a
+    ld hl,SkillLabels
+    ld de,Plane+2*32+2
+    ld b,7
+    call CopyLine
+    ld de,Plane+17*32+10
+    ld b,5
+    call CopyLine
+    ld hl,SkillCases
+    FOR I,9
+        ld de,Plane+(3+(I/3)*3)*32+3+(I%3)*6
+        ld b,2
+        call CopyLine
+        ld de,Plane+(4+(I/3)*3)*32+3+(I%3)*6
+        ld b,2
+        call CopyLine
+    ENDR
+.progress:
+    ldh a,[sPage]
+    add LOW(sMedals)
+    ld l,a
+    ld h,$ff
+    xor a
+    REPT 9
+        add [hl]
+        inc l
+    ENDR
     add GalleryDigits
     ld [Plane+2*32+1],a
     ldh a,[sTotal]
@@ -31,18 +64,22 @@ Shelf:
     and $60
     jp nz,LeaveGallery
     ld a,b
-    and $90
+    bit 7,b
+    jr nz,.turn
+    bit 4,b
     jr nz,.view
     ld a,b
     and 15
     jr z,.wait
     ; Use screen coordinates. Wrap within a row or column.
+    ld hl,sPage
     ld c,0
     bit 2,b
     jr nz,.up
     bit 3,b
     jr nz,.down
     ldh a,[sCursor]
+    sub [hl]
 .column:
     cp 3
     jr c,.step
@@ -67,22 +104,35 @@ Shelf:
     jr .move
 .up:
     ldh a,[sCursor]
+    sub [hl]
     add 6
     jr .vertical
 .down:
     ldh a,[sCursor]
+    sub [hl]
     add 3
 .vertical:
     cp 9
     jr c,.move
     sub 9
 .move:
+    add [hl]
     ldh [sCursor],a
     call Click
     call ArrangeCases
     call WaitBlank
     call SyncShelf
     jp .wait
+.turn:
+    ldh a,[sCursor]
+    add 9
+    cp 18
+    jr c,.flip
+    sub 18
+.flip:
+    ldh [sCursor],a
+    call Click
+    jp Shelf
 .view:
     call ConfirmSound
     jp PrizeCard
@@ -135,8 +185,11 @@ ArrangeCases:
 .case:
     push hl
     ld c,3
+    ldh a,[sPage]
+    add d
+    ld e,a
     ldh a,[sCursor]
-    cp d
+    cp e
     jr nz,.frame
     ld c,1
 .frame:
@@ -150,7 +203,7 @@ ArrangeCases:
         inc h
 :
     ENDR
-    ld a,d
+    ld a,e
     add LOW(sMedals)
     ld l,a
     ld h,$ff
@@ -159,7 +212,6 @@ ArrangeCases:
     and a
     jr z,.dim
     push de
-    ld e,d
     ld d,0
     ld hl,PrizeColorsById
     add hl,de
@@ -219,7 +271,11 @@ AwardWords:
     call Strip
     ld de,Caption
     ld b,40
-    jp Blocks
+    call Blocks
+    ; Color IDs and the large carvings live with the cases.
+    ld a,BANK(GalleryColors)
+    ld [$2000],a
+    ret
 
 ; Only the lock label changes tile indices. Its attributes and the
 ; case highlights share one 13-row transfer, then 40 title/goal tiles.
@@ -331,14 +387,14 @@ PrizeCard:
     ldh a,[sCursor]
     jr z,.prev
     inc a
-    cp 9
+    cp 18
     jr c,.change
     xor a
     jr .change
 .prev:
     and a
     jr nz,.dec
-    ld a,9
+    ld a,18
 .dec:
     dec a
 .change:
@@ -360,12 +416,21 @@ ProgressText:
     ld e,a
     ld d,0
     ld hl,.targets
+    cp 9
+    jr c,.target
+    ld hl,SkillTargets-9
+.target:
     add hl,de
     ld a,[hl]
     ld de,Plane+12*32+14
     ld c,PrizeDigits
     call TileNumber
     ldh a,[sCursor]
+    cp 9
+    jr c,.progress
+    add LOW(sSkill)-9
+    jr .metric
+.progress:
     cp 3
     jr c,.group
     jr z,.triple
@@ -376,6 +441,7 @@ ProgressText:
     sub 5
 .group:
     add LOW(sScores)
+.metric:
     ld l,a
     ld h,$ff
     ld a,[hl]
