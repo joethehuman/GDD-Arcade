@@ -10,6 +10,8 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 
 GitHub **main** includes all 36 stages, the [launcher, illustrated maps, trophy room and automatic profile](arcade/Menu-review.md) and the new title portrait. The original session-only collection is tagged `v0.2-collection`. Check [Roadmap](docs/Roadmap.md) before editing.
 
+This checkout adds permanent [stage records and 18 trophies](arcade/Menu-review.md) for Batch 1. A replay can improve any cleared stage. A game total adds each stage's highest completed score once. [Older save import](arcade/Menu-review.md#older-cartridges) keeps the previous high separate.
+
 ## Build and verify
 
 Use RGBDS 1.0.4, Aseprite CLI and Python with Pillow 12.3+, NumPy and PyBoy 2.7. Set RGBDS to the bin directory with a trailing slash, ASEPRITE to the editor executable and PYTHON to the interpreter. On Joe's Mac the local review copy includes RGBDS under build/toolchain. Keep the tools outside build before running make clean.

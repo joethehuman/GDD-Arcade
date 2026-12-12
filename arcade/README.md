@@ -2,7 +2,7 @@
 
 [Player guide and automatic saves](Menu-review.md) · [Design decisions](Design.md) · [Art direction](Art%20direction.md) · [Editable artwork](Masters.md)
 
-GitHub main includes the illustrated launcher. A or Start advances from dedication to title, picker, map and game. Select returns from a game to the same picker row. Start pauses during play.
+GitHub main includes the illustrated launcher. A advances from dedication to title, picker, map and game. Start on a later wave opens its power setup. Select returns from a game to the same picker row. Start pauses during play.
 
 - [Magic Missile Mayhem](../magic/README.md) · [18 rooms](../magic/Rooms.md)
 - [Royal Court Chaos](../survival/README.md) · [9 waves](../survival/Waves.md)
@@ -23,9 +23,10 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 0 | Header, [boot and dispatcher](main.asm), input, [selector](menu.asm), [cold opening](opening.asm), copy and transfer helpers |
 | 7 | Dedication and title plates, tile lettering, palettes, badge animation and selector maps |
 | 1, 4, 8–11 | Magic home, common art and room-local maps, colors and patterns |
-| 2, 5, 12–15 | Survival home, actor sheet and wave assets |
+| 2, 5, 12, 15 | Survival home, actor sheet and wave assets |
 | 3, 6, 16–27 | Crossing home, common tiles and per-board data |
-| 28–31 | Illustrated maps, trophy room and engravings |
+| 13–14 | Trophy labels, progress text and inscriptions |
+| 28–31 | Illustrated maps and trophy room art |
 
 The ranges are planning boundaries. Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -33,9 +34,17 @@ The ranges are planning boundaries. Check the map for the banks that actually co
 
 ## Transition contract
 
-The dispatcher resets the stack, sound and display state before handing control to a game. Magic and Crossing run at normal speed. Survival uses double speed. The menu uses two pattern banks and two maps for page turns with the LCD active. Launch waits for neutral input. Select takes priority and is sampled during long transfers. The picker waits for release on return. Cold boot loads the automatic profile and shows the dedication. Direct builds skip the launcher.
+The dispatcher resets the stack, sound and display state before handing control to a game. Magic and Crossing run at normal speed. Survival uses double speed. The menu uses two pattern banks and two maps for page turns with the LCD active. Launch waits for neutral input. Select takes priority and is sampled during long transfers. The picker waits for release on return. Cold boot loads the automatic profile and shows the dedication. The dispatcher preserves its three WRAM bank 1 pages at `$d400–$d6ff` across game launches. Direct builds skip the launcher.
 
 Three little-endian packed decimal bytes store six digits in tens with an implied final zero. The maximum display is 9,999,990. See [the profile guide](Menu-review.md) for save boundaries. Never test against a player's save. Hardware writes, erases and save tests require Joe's authorization.
+
+The [profile](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. [Court](../survival/powers.asm) validates each saved combination against the stage budget. [Puddle](../crossing/play.asm) commits each distinct gate and retires the checkpoint on the third. The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
+
+### Score capacity
+
+Magic's [room bounds](../magic/Rooms.md) total 128,000. Puddle's [board bounds](../crossing/Boards.md) total 11,940. Two perfect gates fit in a single packed byte at 840 points.
+
+Court also fits the seven-place display. A deliberately loose ceiling allows one ordinary admission per timed tick (10,800), four initial attempts per wave, six extra dock calls and 38 boss reinforcements. A ten-tick ring can see at most 14 ordinary enemies, a boss, ten normal arrivals and two dock extras. Even paying every ordinary kill and crystal at double value plus the largest such chain bonus, then adding all boss and heart awards, gives 6,752,260. Actual runs score much less. XP starts at zero per wave.
 
 ## Timing and memory
 

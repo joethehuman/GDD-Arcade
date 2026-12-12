@@ -1,4 +1,4 @@
-# Dungeon Crossing
+# Princess Puddle Jumper
 
 Reach three gold arches on each of nine boards. Mongo marks each gate you've already rescued. The harder boards let you trade a slower, safer approach for a chance to step straight from one moving deck to another. There is no lethal time limit.
 
@@ -8,7 +8,8 @@ Reach three gold arches on each of nine boards. Mongo marks each gate you've alr
 | --- | --- |
 | Tap the D-pad | Hop one square. A second direction during the hop queues the next turn. |
 | Hold a direction | Repeat after 16 ticks, then every ten. Boarding a moving deck stops the repeat. Tap again to jump off. |
-| A | Retry a miss immediately, advance a result or replay the collection of nine boards. |
+| A | Retry a miss or advance after a clear. After board 9, return to the map. |
+| Results | B retries this board. Start returns to the map. |
 | Start | Pause or resume the current crossing. |
 | Select | Return to the collection menu. In the development ROM, reopen the first board. |
 
@@ -18,7 +19,7 @@ Let a running creature, machine or train clear the path, including its tail and 
 
 A new furthest row earns 10. A close takeoff through traffic or a centered landing on a ride can earn 20 extra. The gate pays 100 plus a time award that starts at 150. It drops by 10 every 60 active ticks after the first hop. Light all three gates on the board without missing for another 100.
 
-A miss costs the current climb's provisional points and the clean-board bonus. The other gates and confirmed score survive. Best updates on each rescue. A new round shifts the opening positions. Select preserves the best for this game. A reset or power cycle clears the session.
+A miss costs the current climb's provisional points and the clean-board bonus. The other gates and confirmed score survive. Each unfinished board has its own [automatic checkpoint](../arcade/Menu-review.md). Only the third distinct gate can improve a permanent board best. The standalone build updates a session best on each rescue and shifts the opening positions on the next run.
 
 See [Boards](Boards.md) for exact layouts, timing, scoring and routes. [Art](Art.md) lists the Aseprite sources. [Review](Review.md) covers native screenshots, tests, performance and outstanding questions. [Expansion](Expansion.md) records the earlier four-board checkpoint.
 
@@ -36,7 +37,7 @@ python crossing/sound_test.py
 python crossing/probe.py --matrix --sessions
 ```
 
-The first line builds `build/dungeon-crossing.gbc`, a direct-boot 512 KiB CGB MBC5 ROM, and matching RGBDS symbols and map. The collection links the same Crossing object with its own boot and menu. Keep the [shared bank and score contracts](../arcade/README.md). Run cross-game checks and the resource report at the integration revision with matching game and reporting code.
+The first line builds `build/dungeon-crossing.gbc`, a direct-boot 512 KiB CGB MBC5 ROM, and matching RGBDS symbols and map. The collection assembles the same sources with its own launcher, board records and checkpoint code. Keep the [shared bank and score contracts](../arcade/README.md). Run cross-game checks and the resource report at the integration revision with matching game and reporting code.
 
 - [playtest.py](playtest.py) reads lane state to plan legitimate moves, writes button durations to `build/crossing-clear.json`, events to `build/crossing-frames.json`, and images to `build/crossing-evidence/`. It replays those buttons after a cold boot. Pass `--rom path/to/copy.gbc` to check a matching review copy. Images from previous builds can remain in the same folder. Use the current frame manifest to select them.
 - [carry.py](carry.py) seeds two counters to test otherwise unreachable score limits. Leave this separate from play footage. [timing.py](timing.py) reads contact and lane data from the linked ROM. It writes the all-phase model to `build/crossing-timing.json`.

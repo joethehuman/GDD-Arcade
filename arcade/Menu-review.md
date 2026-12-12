@@ -1,39 +1,64 @@
-# The arcade menus
+# Playing Goddamnit Donut Arcade
 
-The collection on GitHub main builds one 512 KiB color cartridge. The three direct builds retain their own startup, controls, results and scoring.
+Jessie has one automatic profile. Every unlocked room, wave and board stays open. Beat a stage to unlock the next one. Return to any checked stop for a better score or a trophy.
 
-## Playing
-
-| Screen | How it works |
+| Screen | Controls and progress |
 | --- | --- |
-| Dedication and title | A or Start skips the dedication. The title waits for a fresh press. A or Start opens the game list. B opens Achievements. |
-| Choose a game | Move with the D-pad. Each row shows the next stage and a bar for completed stages. The highlighted game shows its best score once started. A or Start opens the map, Select opens Achievements and B returns to the title. |
-| Map | The map opens at the saved stage. Follow the winding route with the D-pad. The gold crown marks the selection, the diamond marks the next stage and mint checks show clears. A locked stop lights up briefly if you try to select it. |
-| Launch | A or Start plays, continues or replays as shown. Release the pad to launch. B or Select goes back. Select during confirmation cancels the launch. |
-| In a game | Select returns to the game list, including during pause and results. The same game stays highlighted. Release the buttons before choosing again. |
-| Donut's Trophy Room | Move between the nine cases with the D-pad. Press A or Start for the progress count or Donut's inscription. Left or Right browses the cards. B steps back. Select returns to the screen that opened the room. |
+| Dedication and title | A or Start skips the dedication. Release, then press A or Start at the title to choose a game. B opens the trophy room. |
+| Choose a game | Each row shows stages cleared, a progress bar and the sum of that game's stage bests. Move with the D-pad. A or Start opens the map, Select opens trophies and B returns to the title. |
+| Map | Follow the winding path with the D-pad. The crown starts on the next open stop, or the final stop once all are clear. Checks mark completed stages. The diamond marks the next one. Locked stops flash when approached. Highlight a check to see its best. |
+| Launch | A plays. Start opens powers on waves 2–9 and otherwise plays. Release to launch. B or Select returns to the picker. Select also cancels a held launch. |
+| Playing | Start pauses. Select returns to the same game in the picker. A retries a loss. A missed crossing keeps banked gates. |
+| Clear | Compare SCORE with BEST and the updated TOTAL. A advances or returns to the map after the last stage. B retries. Start goes to the map at this stage. A new record adds a short high note to the clear cue. |
+| Trophy room | Use the D-pad to select, Start to switch between Goals and Skills, A to open a case, and Left or Right to browse cards. B steps back. Select returns to the title or picker. A new trophy notice leads to the latest prize. |
 
-## One automatic profile
+## Scores and replays
 
-The map explains when progress saves and whether a power choice or a partially completed board is waiting. Clears show a save confirmation. A new trophy also appears beside Select when you return to the picker. Open the trophy room to jump to the most recent unlock. The notification is temporary. Earned trophies survive a restart.
+Only completed stage scores count. With 740 in Moon Court and 3,450 in room 2, Magic's total is 4,190. Improve Moon Court to 1,870 and the total becomes 5,320. A later 740, a tie or a loss leaves it at 5,320. A lower score can still earn a new trophy.
 
-- **Magic Missile Mayhem** keeps the score and run chain at room boundaries.
-- **Royal Court Chaos** keeps score, XP, chain record and powers at wave boundaries. A pending upgrade reopens before the next wave.
-- **Princess Puddle Jumper** keeps gates, points and misses when you bank a gate. An unfinished crossing resumes from the last banked gate.
-- **Practice** starts an earlier stage with a practice score. The arena uses a standard loadout based on the stage. Finish one stage or press Select to leave. Your checkpoint and best score stay intact. Finished games remain open for replays.
+- **Magic Missile Mayhem** starts every room at zero with three hearts. Keep the original rising chain, 500 for one pounce and 10 per second left. The record commits on a surviving clear before the celebration.
+- **Royal Court Chaos** starts each wave with four hearts. Score, XP, chain, Surge and cooldowns start fresh. Keep crystal, kill, blast, boss and heart rewards. Choose a rank after waves 1, 2, 4 and 6. A pending choice reopens on entry. On the map, A reuses the remembered setup. Start lets the D-pad cycle all legal combinations. A plays and remembers the set, B cancels. Each power caps at two. Waves 1–9 allow **0, 1, 2, 2, 3, 3, 4, 4, 4** ranks. Winning an earlier wave preserves later setups. Advancing directly carries the chosen powers forward.
+- **Princess Puddle Jumper** banks each distinct gate and its actual points. Each board can have its own unfinished attempt, including on replay. A miss discards only the climb and forfeits the clean bonus. Once a gate is banked, misses also persist. A lit gate cannot pay twice. The third gate replaces the checkpoint with a completed attempt in the same save. Only then can it change the board record.
 
-Checkpoints and Select preserve best scores. Active jumps, live encounters and unbanked points restart from the checkpoint. There is no erase option.
+## All 18 trophies
 
-## Source and cartridge
+Goals count unique stages. Skills can be earned on any attempt that meets the condition, including a replay. A locked case shows the best progress so far. Clearing all 36 still reveals Jessie's original message, independent of skill trophies.
 
-[Opening and picker](menu.py) export the existing Aseprite plates and four badge poses. [Lettering](lettering.py) packs the native two-bit artwork, [routes](routes.py) holds the illustrated maps and names, and [trophies](trophies.py) holds the nine pixel grids, goals and inscriptions. Edit the sources and rebuild to regenerate `build/arcade/menu.inc`.
+| Shelf | Trophy | Unlock |
+| --- | --- | --- |
+| Goals | Spellbound | Clear room 3. |
+| Goals | Dozer Dodger | Defeat the Murder Dozer in wave 3. |
+| Goals | Mongo Approves | Clear board 3. |
+| Goals | Triple Threat | Clear one stage in each game. |
+| Goals | Halfway to Royalty | Clear 18 different stages. |
+| Goals | Best in Show | Clear all 18 rooms. |
+| Goals | Long Live the Queen | Clear all nine waves. |
+| Goals | Puddle Queen | Clear all nine boards. |
+| Goals | Grand Champion | Clear all 36 stages. |
+| Magic | Chain of Command | Clear a room with a chain of at least five. |
+| Magic | Flawless Coat | Clear a room with all three hearts. |
+| Magic | One and Done | Clear a room with a single successful pounce. |
+| Court | Crowd Control | Win a wave after defeating at least five enemies with one blast. |
+| Court | Velvet Rope | Clear wave 3 or later with all four hearts. |
+| Court | Bite Club | Win a wave in which Mongo damages the boss. |
+| Puddle | Dry Clean Only | Rescue all three gates on a board without a miss. |
+| Puddle | Express Delivery | Rescue three different gates on one board, each before the third clock deduction. The clock starts on the first hop of each successful crossing and counts 180 active ticks. |
+| Puddle | Perfect Balance | Bank a gate after earning two or more CENTER bonuses on new rows during that crossing. |
 
-[Menu display](screen.asm) keeps the visible page intact while filling the other map and pattern bank. The switch and palette transfer happen together at VBlank. A normal return from a running game briefly uses the menu ground color. A cold game launch still blanks the LCD while the existing loader resets both banks. Bank 7 holds the opening and picker. Banks 28–31 hold the maps and awards.
+## One automatic save
 
-[Checkpoint storage](save.asm) is unchanged from `1e4888f`. The first 192 bytes of the 8 KiB MBC5 battery RAM contain two alternating 32-byte records per game. Each 16-byte payload includes a checkpoint number (0 empty, 255 finished), best score, game fields, phase and generation. A two-byte checksum and a commit marker written last protect the previous copy. [Award rules](pages.asm) derive the nine trophies from those clear counts. The notification and current selection use temporary RAM.
+[Save code](save.asm) keeps separate copies for each game inside one 8 KiB battery RAM bank. It reserves the original 192 bytes for import and leaves a 64-byte gap. The three 256-byte pages at `$a100–$a3ff` each contain two 128-byte slots. The rest of the bank, 7,168 bytes, remains free.
+
+Each slot holds an 80-byte payload, CRC-16/CCITT-FALSE and a final commit marker. The [layout](api.inc) includes a contiguous clear count, recomputed total, archived high, three skill records, per-stage bests, game-specific fields, format, game ID and wrapping generation. Court packs three ranks and a pending or chosen flag per wave. Puddle keeps the score, gate mask, miss count and number of fast gates per unfinished board. [Unlock rules](pages.asm) derive both shelves from these fields. Only the notification is temporary.
+
+The inactive copy is invalidated, written, read back and marked valid last. Only then is the other copy refreshed. An interrupted update leaves the prior or new complete record. Loading checks marker, format, game, bounds and CRC and chooses the newer valid generation. If a write cannot be verified the game warns **SAVE FAILED!**. The last verified save is still the safe point. Neither copy can protect against total loss of battery RAM.
+
+### Older cartridges
+
+The approved `90b5613` format stores cumulative highs. The loader imports unlocks, progression trophies, pending powers, gate masks and misses. **OLD** shows the old high on the highlighted picker row. No historical high is divided among stages or included in the new total. A completed stop without a known score says **NO SCORE YET** until cleared again.
+
+An unfinished first board has a known gate subtotal. On later old boards the prior boards' points cannot be separated, so only the remaining gates and any legitimate finish bonus count toward that first record. Replaying the board can replace it. The original bytes stay untouched. Import is per game and the new format is written only when progress changes.
 
 ## Verification
 
-Use the [build environment](../README.md#build-and-verify), then run `make arcade arcade-report` and `make check-menus`. The menu check uses a temporary cartridge and disposable saves. It covers both entrances to the trophy room, held buttons and launch cancellation, the three full routes, nine unlocks, displayed records, power cycles, a pending power, a saved gate, completed replays in each game and a torn write. Review the captured frames under `build/arcade/selector/`.
-
-The older `check-arcade` tools target the original collection at `v0.2-collection`. Verify battery-backed persistence separately on the intended hardware before release. Never use a player's save for tests.
+Use the [build instructions](../README.md#build-and-verify). `make check-menus` runs the integrated controller routes and [isolated recovery cases](check_profiles.py). To check a review copy after building, run `"$PYTHON" arcade/check_menus.py "path/to/copy.gbc"`. It checks byte identity before using the linked symbols. Captures go to `build/arcade/selector/`. Never supply a player's save. Emulator checks do not establish physical cartridge persistence.

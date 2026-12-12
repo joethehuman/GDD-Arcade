@@ -6,6 +6,10 @@ GitHub `main` already contains the [opening, illustrated maps, trophy room and a
 
 The three game guides describe the implemented rooms, waves and boards. Internal names `magic`, `survival` and `crossing` keep direct builds and their input recordings stable. No other project is needed. Use [the local build instructions](../README.md#build-and-verify) and disposable test saves. A brief blank during a cold game load and persistence on actual hardware still need handheld review.
 
+## Batch 1 review
+
+Continue scoring and replay work on `codex/arcade-stage-records` until Joe accepts it. [The player and save guide](../arcade/Menu-review.md) covers record totals, earned powers, board checkpoints, migration and all 18 trophies. Use `make check-menus` for the integrated rules. Standalone scores describe their own test recordings. Keep the later gameplay investigation and artwork pass separate.
+
 ## Checkpoints
 
 - `v0.1-prototypes` preserves the three-stage prototypes from f295db6.

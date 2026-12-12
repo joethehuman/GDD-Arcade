@@ -1,4 +1,4 @@
-# Arcade Survival
+# Royal Court Chaos
 
 Survive nine arenas. Auto-cast buys space, crystals build power and the three bosses reward a well-timed change of direction. Read the [wave specifications](Waves.md) for layouts and timings, and the [art inventory](Art.md) for editable masters, silhouettes and palette rules.
 
@@ -10,10 +10,13 @@ Survive nine arenas. Auto-cast buys space, crystals build power and the three bo
 | A | Dash up to 32 pixels through a crowd. A neutral tap uses the last heading. Recharge in 64 ticks. |
 | B | Nova bursts around Donut. Recharge in 240 ticks, shortened by 12 per crystal. |
 | Start | Pause for the current wave's tactical cue. A or Start resumes. |
-| Select | Return to the collection menu or the standalone opening with the session best intact. |
+| Select | Return to the same picker row. The standalone build returns to its own opening. |
 | After waves 1, 2, 4 and 6 | Choose a power with the D-pad and A. A second rank strengthens it. Capped powers are skipped. |
-| After a loss | A immediately retries with full hearts and the wave's entry score, XP, chain record and powers. B is ignored. |
-| After a win | A starts over with the session best intact. |
+| After a loss | A retries with full hearts and the same powers. B is ignored. Start opens the map. |
+| Wave clear | A advances or opens the map after wave 9. B retries. Start opens the map. |
+| Map, waves 2–9 | A plays with remembered powers or opens an earned choice. Start lets the D-pad cycle legal sets. A confirms and plays. B cancels. |
+
+The collection starts each wave with fresh score, XP and chain counters. [The profile](../arcade/Menu-review.md) keeps the best clear of each wave. The direct build restores the cumulative entry score, crystals, chain record and powers on retry. It keeps a session best and offers another run after the win.
 
 The cyan and violet buttons are outlined while charging and solid when ready. Six crystals start a 156-tick Surge, doubling ordinary kill and pickup points, accelerating casting and filling Nova immediately. Dash reaches more crystals. One blast that catches multiple enemies earns increasing bonuses. Every wave begins with four hearts and pays 100 for each one left at clear.
 
@@ -37,7 +40,7 @@ python survival/corner_check.py
 python survival/campaign_check.py --pressure
 ```
 
-The direct cartridge is `build/survival/arcade-survival.gbc`. The map and symbols are alongside it. `check.py --rom PATH` can verify a copied image. `make arcade` links the same gameplay object into the collection. The original adventure, default target and [credits](../CREDITS.md) remain intact.
+The direct cartridge is `build/survival/arcade-survival.gbc`. The map and symbols are alongside it. `check.py --rom PATH` can verify a copied image. `make arcade` assembles those gameplay sources with the collection profile and cards. The original adventure, default target and [credits](../CREDITS.md) remain intact.
 
 The two recordings store durations in frames paired with full held-button sets. Both replay from power-on with no RAM changes, scene jumps or loaded saves. [clear.json](clear.json) is a planned, hand-steered route built by playing short controller segments, trying alternate paths and replaying the successful line from scratch. It takes Mongo, Dash Blast, Fast Cast and the second Mongo. [fast-cast.json](fast-cast.json) uses a crystal-seeking controller to reach the last boss and fresh stepped inputs for the duel. It takes Fast Cast twice and Dash Blast twice. Label the latter as a mixed automated and stepped recording when comparing the builds.
 

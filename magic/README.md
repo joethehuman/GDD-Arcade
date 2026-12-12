@@ -1,4 +1,4 @@
-# Magic Platformer
+# Magic Missile Mayhem
 
 Trap a moving enemy with B, jump with A and land on top of the blue seal. A little star means the burst can jump to another seal. Take an easy pair now or try to connect a whole room before the first trap breaks.
 
@@ -10,13 +10,13 @@ Trap a moving enemy with B, jump with A and land on top of the blue seal. A litt
 | Down in the air | Fall faster. Donut still lands on the next shelf. |
 | Down on a shelf | A fresh press drops through that shelf. If you held Down on the way in, release it first. |
 | Start | Pause or resume during play. |
-| A after losing the last heart | Immediately retry this room at its entry score. Late B presses are harmless. |
-| A on the results card | Next room, or another run after Best in Show. |
+| A after losing the last heart | Retry this room at zero. Start returns to the map. Late B presses are harmless. |
+| Results | A advances or returns to the map after room 18. B retries. Start opens the map. |
 | Select | Return to the arcade selector. The direct development ROM reopens Moon Court after button release. |
 
 Take a moment to read each room. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. A horned ram plants its feet before charging. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.
 
-Clear all enemies to advance. Each room gives three hearts. A hit or an empty gold meter breaks the combo. The first pop pays 100, then 200, 400 and so on through 6,400 for the seventh. Separate quick landings can earn the same rising combo. Bursting the entire room in one pounce pays another 500. Each second left is worth 10. Play continues at zero. The best Magic score lasts for this powered session, including returns to the selector.
+Clear all enemies to advance. Each room gives three hearts. A hit or an empty gold meter breaks the combo. The first pop pays 100, then 200, 400 and so on through 6,400 for the seventh. Separate quick landings can earn the same rising combo. Bursting the entire room in one pounce pays another 500. Each second left is worth 10. Play continues at zero. Each room keeps its [best clear](../arcade/Menu-review.md). The game total adds those 18 records. The direct build keeps its cumulative session score, restores the entry score on retry and starts another run after the last card.
 
 ## Six sets of three
 
@@ -45,6 +45,6 @@ python magic/pressure.py
 python magic/score_bounds.py
 ```
 
-The direct and combined ROMs link the same game object. The direct ROM is `build/magic/Magic Platformer.gbc`. Use `python magic/check.py path/to/copy.gbc` to check an identical copy after building. The direct tests produce `clear.json`, `singles.json`, `checks.json` and native pictures under `build/magic/`. Each input pair gives a frame count and the complete held-button set. The separate arithmetic fixture seeds only the running score. Both full plays start at cold boot with controller inputs alone.
+Both builds assemble the same game sources with different score and results code. The direct ROM is `build/magic/Magic Platformer.gbc`. Use `python magic/check.py path/to/copy.gbc` to check an identical copy after building. The direct tests produce `clear.json`, `singles.json`, `checks.json` and native pictures under `build/magic/`. Each input pair gives a frame count and the complete held-button set. The separate arithmetic fixture seeds only the running score. Both full plays start at cold boot with controller inputs alone.
 
 [stages.py](stages.py) defines every contact plane and spawn. [art.py](art.py) compiles the Aseprite sources, small effect grids and shared type. [main.asm](main.asm) handles boot, transitions, attempts and scores. [donut.asm](donut.asm) handles movement, [foes.asm](foes.asm) actors and trapping, and [display.asm](display.asm) drawing. [audio.asm](audio.asm) carries the effects and fanfares. [Paws in Three](waltz.asm) provides the original wave-channel music. Preserve the [upstream credits](../CREDITS.md) and [license](../LICENSE).
