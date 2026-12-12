@@ -1,20 +1,22 @@
 ; All fields below are menu-only working memory. The dispatcher clears both
 ; work RAM windows before any banked game can use them.
 DEF Caption EQU $c500
-DEF MapCoords EQU $c820         ; plane offsets of the 18 possible stops
-DEF CrownIndex EQU $c844
-DEF CrownInk EQU $c845
-DEF FlashTimer EQU $c846
-DEF MapActions EQU $c850
-DEF MapInfo EQU $c852
-DEF MapLabels EQU $c854
-DEF MapNodes EQU $c856
-DEF MapLegend EQU $c858
+DEF MapCoords EQU $c920         ; plane offsets of the 18 possible stops
+DEF CrownIndex EQU $c944
+DEF CrownInk EQU $c945
+DEF FlashTimer EQU $c946
+DEF MapActions EQU $c950
+DEF MapInfo EQU $c952
+DEF MapLabels EQU $c954
+DEF MapNodes EQU $c956
+DEF MapLegend EQU $c958
+DEF ScoreBuffer EQU $c960
+ASSERT Caption+60*16 <= MapCoords
 ASSERT MotionSource == MapLegend+2
-DEF CompletedTile EQU 50
-DEF NextTile EQU 51
-DEF LockTile EQU 52
-DEF CrownTile EQU 53
+DEF CompletedTile EQU 60
+DEF NextTile EQU 61
+DEF LockTile EQU 62
+DEF CrownTile EQU 63
 
 SECTION "Map screen", ROM0
 Slot:
@@ -371,56 +373,113 @@ CaptionText:
     ld de,Caption
     ld b,20
     call Blocks
-    ldh a,[sCursor]
-    ld b,a
-    ldh a,[sChannel]
-    cp b
-    ld c,2
-    ld a,2
-    jr nc,.context
+    ; Status strip 0 = next, 1 = migrated without a record, 2 = best.
+    ; The court can have a pending pick. Each crossing owns its own mask.
+    ld bc,0
     call Slot
+    ldh a,[sCursor]
+    cp [hl]
+    jr c,.cleared
+    jr nz,.special
+.cleared:
+    inc b
+    call BestAddress
+    ld a,[hl+]
+    or [hl]
+    inc hl
+    or [hl]
+    jr z,.special
+    inc b
+    push bc
+    ld de,ScoreBuffer
+    ld bc,10
+    call ScoreDigits
+    pop bc
+.special:
+    ldh a,[hArcadeChoice]
+    cp 2
+    jr z,.powers
+    cp 3
+    jr nz,.context
+    ldh a,[sCursor]
+    dec a
+    add a
+    add a
+    add P_GATES+1
+    ld l,a
+    ld h,HIGH(sRiver)
     ld a,[hl]
-    ld c,0
     and a
+    jr z,.context
+    ; With one or two set bits, mask & (mask - 1) separates the counts.
+    dec a
+    and [hl]
+    ld a,3
+    jr z,.count
+    inc a
+.count:
+    inc c
+    bit 1,b
+    jr z,.partial
+    add 2
+.partial:
+    ld b,a
+    jr .context
+.powers:
+    ldh a,[sCursor]
+    dec a
     jr z,.context
     inc c
-    ldh a,[hArcadeChoice]
-    cp 3
-    jr z,.gates
-    cp 2
-    jr nz,.saved
-    ld a,[sArena+14]
-    cp 2 ; CHOOSE, before a pending arena upgrade
-    ld a,3
+    add P_POWERS
+    ld l,a
+    ld h,HIGH(sArena)
+    bit 6,[hl]
     jr z,.context
-.saved:
-    ld a,1
-    jr .context
-.gates:
-    ld a,[sRiver+8]
-    and a
-    jr z,.saved
-    add 2
+    ld b,3
 .context:
     push bc
-    push af
     ld hl,MapInfo
     call Indirect
-    pop af
+    ld a,b
+    ld bc,320
+    call Strip
+    ld de,Caption+320
+    ld b,20
+    call Blocks
+    pop bc
+    push bc
+    ld hl,MapActions
+    call Indirect
+    ld a,c
     ld bc,320
     call Strip
     ld b,20
     call Blocks
     pop bc
-    ld hl,MapActions
-    call Indirect
-    ld a,c
-    ld bc,160
-    call Strip
-    ld b,10
-    jp Blocks
+    ld a,b
+    cp 2
+    jr z,.best
+    cp 5
+    ret c
+.best:
+    ld hl,ScoreBuffer
+    ld de,Caption+320+12*16
+    ld c,7
+.digit:
+    ld a,[hl+]
+    push hl
+    push de
+    ld hl,MapDigits
+    call Index16
+    pop de
+    ld b,1
+    call Blocks
+    pop hl
+    dec c
+    jr nz,.digit
+    ret
 
-; 2 × 320 bytes of path and 800 bytes of lettering. Normal speed.
+; 2 × 320 bytes of path and 960 bytes of lettering. Normal speed.
 SyncPath:
     call MapAddress
     ld e,64
@@ -441,7 +500,7 @@ SyncInks:
 UploadCaption:
     ld hl,Caption
     ld de,$8000
-    ld b,49
+    ld b,59
     jp VideoCopy
 
 MapStart:

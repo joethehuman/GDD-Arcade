@@ -529,7 +529,7 @@ def captions(g, unit):
 
 
 def map_page(g, title, unit, base):
-    # IDs 0..49 are the two text lines and the A action. Moving the
+    # IDs 0..59 are the two text lines and the controls. Moving the
     # cursor transfers just those patterns and the map's ten central rows.
     name = ("Spires", "Court", "Regatta")[g]
     night = PALETTES[g][0][0]
@@ -543,8 +543,8 @@ def map_page(g, title, unit, base):
             *PALETTES[g],
         ],
     )
-    p.add(*(bytes(16) for _ in range(50)))
-    for expected, icon in enumerate((CHECK, DIAMOND, LOCK, CROWN), 50):
+    p.add(*(bytes(16) for _ in range(60)))
+    for expected, icon in enumerate((CHECK, DIAMOND, LOCK, CROWN), 60):
         cell = Canvas(8, 8)
         cell.stamp(0, 0, icon)
         index = p.unique(cell.patterns())
@@ -564,8 +564,6 @@ def map_page(g, title, unit, base):
     p.palette(0, 12, 8, 1, 2)
     p.palette(0, 13, 20, 1, 0)
     p.palette(0, 15, 20, 1, 1)
-    p.button(106, 120, "B")
-    p.text(119, 120, "BACK")
     p.bar(4, 131, 152, 1, 1)
     p.palette(0, 17, 20, 1, 0)
     p.palette(1, 17, 1, 1, 2)
@@ -575,24 +573,38 @@ def map_page(g, title, unit, base):
     ambient(p, g)
     p.ids[12][:] = bytes(range(20))
     p.ids[13][:] = bytes(range(20, 40))
-    p.ids[15][2:12] = bytes(range(40, 50))
+    p.ids[15][:] = bytes(range(40, 60))
     prompts = []
-    for action in ("PLAY", "CONTINUE", "REPLAY"):
-        row = Canvas(80, 8)
-        row.button(0, 0, "A")
-        row.text(13, 0, action)
+    for action in (("PLAY",) if g == 0 else ("PLAY", "POWERS" if g == 1 else "RESUME")):
+        row = Canvas(160, 8)
+        row.button(7, 0, "A")
+        row.text(18, 0, "RESUME" if action == "RESUME" else "PLAY")
+        if action == "POWERS":
+            row.button(49, 0, "START")
+            row.text(76, 0, "POWERS", narrow=True)
+        row.button(120, 0, "B")
+        row.text(131, 0, "BACK")
         prompts.append(row.patterns())
+
+    def record(gates=0):
+        row = Canvas(160, 8)
+        if gates:
+            row.text(3, 1, f"{gates}/3 SAVED", 2, narrow=True)
+        row.text(72, 1, "BEST", 2)
+        return row.patterns()
+
     notes = [
-        ("SAVES AFTER EACH ROOM", "SAVES AFTER EACH WAVE", "SAVES AT EACH GATE")[g],
-        "CHECKPOINT SAVED",
-        "PRACTICE - SAVE KEPT",
+        strip(("SAVES AFTER EACH ROOM", "SAVES AFTER EACH WAVE", "SAVES AT EACH GATE")[g], ink=2, top=1),
+        strip("NO SCORE YET", ink=2, top=1),
+        record(),
     ]
     if g == 1:
-        notes.append("PICK A POWER FIRST")
+        notes.append(strip("PICK A POWER FIRST", ink=2, top=1))
     if g == 2:
-        notes.extend(("1/3 GATES SAVED", "2/3 GATES SAVED"))
+        notes.extend(strip(f"{i}/3 GATES SAVED", ink=2, top=1) for i in (1, 2))
+        notes.extend(record(i) for i in (1, 2))
     p.extras[name + "Actions"] = b"".join(prompts)
-    p.extras[name + "Info"] = b"".join(strip(s, ink=2, top=1) for s in notes)
+    p.extras[name + "Info"] = b"".join(notes)
     p.extras[name + "Labels"] = b"".join(captions(g, unit))
     p.extras[name + "Nodes"] = nodes
     p.extras[name + "Legend"] = legend(p, g, False) + legend(p, g, True)

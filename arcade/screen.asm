@@ -200,7 +200,7 @@ PageKey:
 
 ; Four poses, four patterns each. Only tick on idle frames. Each page
 ; sets up its own pair of addresses in the menu scratch area.
-DEF MotionSource EQU $c85a
+DEF MotionSource EQU $c95a
 DEF MotionTarget EQU MotionSource+2
 MACRO MOTION
     ASSERT LOW(\1Motion) & $0f == 0

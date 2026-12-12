@@ -34,13 +34,22 @@ Picker:
         ld a,[sMagic+256*N]
         ld hl,Status{d:N}
         call Index16
-        ld de,Plane+(4+N*4)*32+4
+        ld de,Plane+(5+N*4)*32+4
         ld b,15
         call CopyLine
+        ld a,[sMagic+256*N]
+        ld c,MenuDigits
+        ld de,Plane+(4+N*4)*32+5
+        call TileNumber
+        ld hl,sMagic+256*N+P_TOTAL+2
+        ld de,Plane+(4+N*4)*32+12
+        ld bc,MenuDigits*256+MenuBlank
+        call ScoreDigits
     ENDR
     ldh a,[sAwards]
-    add MenuDigits
-    ld [Plane+16*32+16],a
+    ld c,MenuDigits
+    ld de,Plane+16*32+16
+    call TileNumber
     call Highlight
     ldh a,[hFresh]
     and a
@@ -163,39 +172,61 @@ Highlight:
             add hl,de
         ENDR
     ENDR
+    ; Keep the control hint, or show a migrated run high separately.
     call Slot
-    ld a,[hl]
-    and a
+    ld l,P_OLD
+    ld a,[hl+]
+    or [hl]
+    inc hl
+    or [hl]
     ld de,Plane+14*32+10
-    jr nz,.score
-    ld hl,NewLabel
+    jr nz,.old
+    ldh a,[hArcadeChoice]
+    dec a
+    ld hl,Hints
+    ld bc,10
+    call Strip
     ld b,10
     jp CopyLine
-.score:
+.old:
     push hl
-    ld hl,BestLabel
+    ld hl,OldLabel
     ld b,3
     call CopyLine
     pop hl
-    inc l
-    inc l
-    inc l
+    ld bc,MenuDigits*256+MenuBlank
+    jp ScoreDigits
+
+; HL at the high BCD pair, DE destination, B zero tile, C blank tile.
+; Keep one visible zero but leave the rest of a short score uncluttered.
+ScoreDigits:
+    push de
     REPT 3
         ld a,[hl-]
-        ld b,a
+        push af
         swap a
         and 15
-        add MenuDigits
+        add b
         ld [de],a
-        inc e
-        ld a,b
+        inc de
+        pop af
         and 15
-        add MenuDigits
+        add b
         ld [de],a
-        inc e
+        inc de
     ENDR
-    ld a,MenuDigits
+    ld a,b
     ld [de],a
+    pop hl
+    ld d,6
+.trim:
+    ld a,[hl]
+    cp b
+    ret nz
+    ld [hl],c
+    inc hl
+    dec d
+    jr nz,.trim
     ret
 
 ; The four original Channel-Badges poses occupy one dedicated tile quartet

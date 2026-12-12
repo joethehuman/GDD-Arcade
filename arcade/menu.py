@@ -258,6 +258,8 @@ def picker(badges):
         p.stamp(153, y + 24, ".....1. .....1. .....1. .....1. ....11. ...21.. .211...")
         p.bar(158, y + 8, 1, 16, 1)
         p.text(36, y + 8, title, 3, narrow=True)
+        p.text(49, y + 17, f"/{LENGTHS[i]:02}")
+        p.text(76, y + 18, "BEST", 2, small=True)
         p.palette(4, y // 8 + 2, 15, 1, 2)
     p.palette(0, 14, 20, 4, 1)
     p.button(5, 113, "A")
@@ -265,9 +267,9 @@ def picker(badges):
     p.button(39, 113, "B")
     p.text(50, 113, "TITLE", narrow=True)
     p.button(5, 129, "SELECT")
-    p.palette(16, 16, 4, 1, 2)
-    p.text(138, 129, "/9")
-    p.stamp(114, 129, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
+    p.palette(15, 16, 5, 1, 2)
+    p.text(137, 129, "/18")
+    p.stamp(112, 129, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
     p.bake()
     # Keep the count and SELECT key in place for a new trophy notification.
     p.text(40, 129, "ACHIEVEMENTS")
@@ -293,35 +295,28 @@ def picker(badges):
     def ids(c):
         return bytes(p.unique(c.tile(x, 0)) for x in range(c.w // 8))
 
-    best = Canvas(80, 8)
-    best.text(3, 2, "BEST", 2, small=True)
-    fresh = Canvas(80, 8)
-    fresh.text(25, 1, "NEW GAME")
-    p.extras["BestLabel"] = ids(best)[:3]
-    p.extras["NewLabel"] = ids(fresh)
-    for g, (unit, n, hint) in enumerate(zip(UNITS, LENGTHS, ("TRAP & POP", "DASH & CAST", "HOP & RIDE"))):
+    p.constants["MenuBlank"] = p.unique(bytes(16))
+    hints = []
+    for hint in ("TRAP & POP", "DASH & CAST", "HOP & RIDE"):
+        c = Canvas(80, 8)
+        c.text(76 - width(hint), 1, hint)
+        hints.extend(ids(c))
+    p.extras["Hints"] = bytes(hints)
+    old = Canvas(24, 8)
+    old.text(2, 2, "OLD", small=True)
+    p.extras["OldLabel"] = ids(old)
+
+    # Put one readable total on every row. Each segment below it is one
+    # clear. Reuse the existing frame's thin gold lower rim.
+    for g, n in enumerate(LENGTHS):
         data = bytearray()
-        for v in range(n + 2):
+        for cleared in range(n + 1):
             c = Canvas(120, 8)
-            if not v:
-                c.text(4, 1, hint, 2, narrow=True)
-                total = f"{n} {unit}S"
-                c.text(116 - width(total, narrow=True), 1, total, 2, narrow=True)
-            else:
-                if v > n:
-                    c.text(4, 1, "CLEARED")
-                else:
-                    c.text(2 if g == 2 else 4, 1, unit, narrow=True)
-                    c.text(48, 1, f"/{n:02}")
-                for pos in range(n):
-                    group, slot = divmod(pos, 3)
-                    x = 72 + (8 * group + (0, 3, 5)[slot] if n == 18 else 16 * group + 5 * slot)
-                    w = (2, 1, 2)[slot] if n == 18 else 4
-                    c.bar(x, 3, w, 4, 3 if pos + 1 < v else 1)
-            line = bytearray(ids(c))
-            if 0 < v <= n:
-                line[4:6] = bytes(p.constants["MenuDigits"] + int(d) for d in f"{v:02}")
-            data.extend(line)
+            c.bar(0, 5, 120, 1, 1)
+            step = 108 // n
+            for i in range(n):
+                c.bar(4 + i * step, 1, step - 1, 2, 2 if i < cleared else 1)
+            data.extend(ids(c))
             data.append(0)
         p.extras[f"Status{g}"] = data
     return p
@@ -342,6 +337,9 @@ def compile_menu(editor):
         for name in ("Dedication", "Title"):
             emit(f, opening(editor, name), 7)
         emit(f, picker(badge_sheet(editor)), 7)
+        print('SECTION "Map numerals", ROM0\nMapDigits:', file=f)
+        for digit in "0123456789 ":
+            print("    db " + ",".join(map(str, strip(digit, 1, top=1))), file=f)
         for g in range(3):
             page = map_page(g, TITLES[g], UNITS[g], [CREAM, GOLD, MINT])
             if g == 1:
