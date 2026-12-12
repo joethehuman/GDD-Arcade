@@ -1,0 +1,469 @@
+PlayFrame:
+    ld a, [input_pressed]
+    bit 7, a
+    jr z, .go
+    ld a, PAUSE
+    ld [wMode], a
+    xor a
+    ld [wQueue], a
+    ld [wHold], a
+    ret
+.go:
+    ld hl, wFlash
+    ld a, [hl]
+    and a
+    jr z, .read
+    dec [hl]
+.read:
+    call ReadHop
+    ld a, [wHop]
+    and a
+    call z, TryHop
+    ; Departure uses the position just shown. A successful vertical hop
+    ; leaves that track immediately, even on its last safe pixel.
+    call MoveLanes
+    ld a, [wStarted]
+    and a
+    jr z, .move
+    ld hl, wClock
+    dec [hl]
+    jr nz, .move
+    ld [hl], 60
+    ld hl, wBonus
+    ld a, [hl]
+    and a
+    jr z, .move
+    dec [hl]
+.move:
+    ld a, [wHop]
+    and a
+    jp nz, Hop
+    call Drift
+    jp c, OverEdge
+    call Contact
+    bit 7, a
+    jp nz, Miss
+    ret
+
+; A fresh direction wins over repeats. Retain just one requested turn so a
+; thumb roll cannot build an unseen sequence. Tap and hold have distinct delays.
+ReadHop:
+    ld a, [input_pressed]
+    and 15
+    jr z, .held
+    bit 2, a
+    jr nz, .up
+    bit 3, a
+    jr nz, .down
+    bit 0, a
+    jr nz, .right
+    ld a, LEFT
+    jr .new
+.up:
+    ld a, UP
+    jr .new
+.down:
+    ld a, DOWN
+    jr .new
+.right:
+    ld a, RIGHT
+.new:
+    ld [wQueue], a
+    ld [wHold], a
+    ld a, 16
+    ld [wRepeat], a
+    ret
+.held:
+    ld a, [wHold]
+    and a
+    ret z
+    ld b, a
+    ld a, [input_held]
+    and b
+    jr nz, .wait
+    ld [wHold], a
+    ret
+.wait:
+    ld hl, wRepeat
+    dec [hl]
+    ret nz
+    ld [hl], 10
+    ld a, b
+    ld [wQueue], a
+    ret
+
+TryHop:
+    ld a, [wQueue]
+    and a
+    ret z
+    ld [wDir], a
+    xor a
+    ld [wQueue], a
+    ld [wClose], a
+    ld a, [wRow]
+    ld [wTarget], a
+    ld a, [wDir]
+    cp UP
+    jr z, .up
+    cp DOWN
+    jr z, .down
+    cp LEFT
+    ld a, [wX]
+    jr z, .left
+    cp 141
+    ret nc
+    jr .launch
+.left:
+    cp 20
+    ret c
+    jr .launch
+.down:
+    ld a, [wRow]
+    cp 7
+    ret z
+    inc a
+    jr .vertical
+.up:
+    call Contact
+    bit 0, a
+    jr z, .safe
+    ld a, b
+    cp TRACK
+    jr nz, .safe
+    ld a, 1
+    ld [wClose], a
+.safe:
+    ld a, [wRow]
+    dec a
+    jr z, .gate
+.vertical:
+    ld [wTarget], a
+    call Lane
+    ld a, [hl]
+    and a
+    ld a, [wX]
+    jr nz, .aim
+    ; Step off the boat onto the nearest fixed bank cell.
+    and $f0
+    add 8
+.aim:
+    ld [wAim], a
+.launch:
+    ld a, 8
+    ld [wHop], a
+    ld a, 1
+    ld [wStarted], a
+    jp HopSound
+.gate:
+    ld hl, wGates
+    ld b, 1
+    ld c, 3
+.search:
+    ld a, [wX]
+    sub [hl]
+    add 8
+    cp 17
+    jr c, .inside
+    inc hl
+    sla b
+    dec c
+    jr nz, .search
+    ld a, EVT_AIM
+    jr .blocked
+.inside:
+    ld a, [wBits]
+    and b
+    jr nz, .used
+    ld a, b
+    ld [wGate], a
+    xor a
+    ld [wTarget], a
+    ld a, [hl]
+    jr .aim
+.used:
+    ld a, EVT_TAKEN
+.blocked:
+    ld [wFeedback], a
+    xor a
+    ld [wHold], a
+    ld a, 32
+    ld [wFlash], a
+    jp BumpSound
+
+; A = logical row, returns its WRAM record in HL.
+Lane:
+    add a
+    add a
+    add a
+    ld l, a
+    ld h, HIGH(wLanes)
+    ret
+
+; Integrate sixteenths. Display phase is the source pixel at screen X=0,
+; so it moves against the traffic. Riders take the signed integer displacement.
+MoveLanes:
+    ld hl, wLanes + LANE_SIZE
+    ld c, 6
+.next:
+    ld a, [hl]
+    and a
+    jr z, .skip
+    inc l
+    inc l
+    ld a, [hl+]
+    add [hl]
+    ld b, a
+    dec l
+    and 15
+    ld [hl-], a
+    ld a, b
+    REPT 4
+        sra a
+    ENDR
+    ld b, a
+    ld a, [hl]
+    sub b
+    inc l
+    inc l
+    inc l
+    bit 7, a
+    jr z, .positive
+    add [hl]
+    jr .store
+.positive:
+    cp [hl]
+    jr c, .store
+    sub [hl]
+.store:
+    dec l
+    dec l
+    dec l
+    ld [hl], a
+    ld a, l
+    add CARRY_X - PHASE
+    ld l, a
+    ld [hl], b
+    inc l
+    inc l
+    jr .count
+.skip:
+    ld a, l
+    add LANE_SIZE
+    ld l, a
+.count:
+    dec c
+    jr nz, .next
+    ret
+
+; B = type. Bit 7 hits the cart/water, bit 0 marks the scoring band.
+; X + phase never needs a modulo: the table is expanded to a full page.
+Contact:
+    ld a, [wRow]
+    call Lane
+    ld a, [hl+]
+    ld b, a
+    and a
+    ret z
+    ld a, [wX]
+    add [hl]
+    ld c, a
+    REPT PICTURE - PHASE
+        inc l
+    ENDR
+    ld h, [hl]
+    inc h
+    inc h
+    ld l, c
+    ld a, [hl]
+    ret
+
+; Carry set if the paws leave the frame. Lateral hops inherit the boat’s
+; momentum. A vertical departure keeps the X chosen when the button was read.
+Drift:
+    ld a, [wRow]
+    call Lane
+    ld a, [hl]
+    cp BOAT
+    jr z, .riding
+    and a
+    ret
+.riding:
+    ld a, l
+    add CARRY_X
+    ld l, a
+    ld a, [wX]
+    add [hl]
+    ld [wX], a
+    cp 4
+    ret c
+    cp 157
+    ccf
+    ret
+
+Hop:
+    call HopPitch
+    ld a, [wDir]
+    cp UP
+    jr z, .up
+    cp DOWN
+    jr z, .down
+    cp RIGHT
+    ld a, [wX]
+    jr z, .right
+    sub 2
+    jr .side
+.right:
+    add 2
+.side:
+    ld [wX], a
+    call Drift
+    jp c, OverEdge
+    call Contact
+    ld c, a
+    ld a, b
+    cp TRACK
+    jr nz, .time
+    bit 7, c
+    jp nz, Miss
+    jr .time
+.up:
+    ld a, [wY]
+    sub 2
+    jr .vertical
+.down:
+    ld a, [wY]
+    add 2
+.vertical:
+    ld [wY], a
+    ld hl, wX
+    ld a, [wAim]
+    cp [hl]
+    jr z, .time
+    jr c, .minus
+    inc [hl]
+    jr .time
+.minus:
+    dec [hl]
+.time:
+    ld hl, wHop
+    dec [hl]
+    ret nz
+    ld a, [wTarget]
+    ld [wRow], a
+    call Contact
+    bit 7, a
+    jp nz, Miss
+    ld c, a
+    call LandSound
+    ; Let a held run board a raft without automatically jumping off.
+    ; Preserve any deliberate second tap buffered during the hop.
+    ld a, b
+    cp BOAT
+    jr nz, .credit
+    xor a
+    ld [wHold], a
+.credit:
+    ld a, [wFarthest]
+    ld hl, wRow
+    cp [hl]
+    ret c
+    ret z
+    ld a, [hl]
+    ld [wFarthest], a
+    ld hl, wPending
+    inc [hl]
+    ; Progress and precision both require a new furthest row. Retreating
+    ; onto a safe island then repeating a near miss never earns points twice.
+    ld a, [wClose]
+    and a
+    jr nz, .near
+    ld a, b
+    cp BOAT
+    jr nz, .done
+    bit 0, c
+    jr z, .done
+    ld a, EVT_CENTER
+    jr .skill
+.near:
+    ld a, EVT_NEAR
+.skill:
+    inc [hl]
+    inc [hl]
+    ld [wFeedback], a
+    ld a, 30
+    ld [wFlash], a
+    call BonusSound
+.done:
+    ld a, [wRow]
+    and a
+    ret nz
+
+Claim:
+    ld hl, wBits
+    ld a, [wGate]
+    or [hl]
+    ld [hl], a
+    ld hl, wCount
+    inc [hl]
+    ld a, [wBonus]
+    ld b, a
+    ; One clean-boarding bonus per stage. A miss does not erase the
+    ; destinations already lit, but it matters to the score chase.
+    ld a, [wCount]
+    cp 3
+    jr nz, .ordinary
+    ld a, [wFalls]
+    and a
+    jr nz, .ordinary
+    ld a, b
+    add 10
+    ld b, a
+.ordinary:
+    ld hl, wPending
+    ld a, b
+    add [hl]
+    add 10
+    ld [wLast], a
+    ld [hl], 0
+    ld hl, wScore
+    add [hl]
+    ld [hl+], a
+    ld e, a
+    ld a, [hl]
+    adc 0
+    ld [hl], a
+    ld d, a
+    ld hl, wBest
+    ld a, [hl+]
+    sub e
+    ld a, [hl]
+    sbc d
+    jr nc, .keep
+    ld [hl], d
+    dec hl
+    ld [hl], e
+.keep:
+    ld a, BANKED
+    ld [wMode], a
+    ld a, 32
+    ld [wBankTime], a
+    call LightGate
+    jp Chime
+
+OverEdge:
+    ld b, MISS_EDGE
+Miss:
+    ld a, b
+    ld [wMiss], a
+    ld a, DEAD
+    ld [wMode], a
+    xor a
+    ld [wHop], a
+    ld [wPending], a
+    ld hl, wFalls
+    ld a, [hl]
+    cp 99
+    jr nc, .sound
+    inc [hl]
+.sound:
+    jp MissSound

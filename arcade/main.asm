@@ -1,0 +1,255 @@
+; Cartridge boot, bank changes and stage-independent session state.
+; Games never call across banks except through ROM0. All interrupts stay off.
+DEF rP1 EQU $ff00
+DEF rLCDC EQU $ff40
+DEF rLY EQU $ff44
+DEF rVBK EQU $ff4f
+
+SECTION "CGB header", ROM0[$0100]
+    nop
+    jp ArcadeBoot
+    ds $0150 - @,0
+
+; Each game brings its own DMA stub at $ff80. Leave this session block
+; intact during game switches. Only the reset entry clears the records.
+SECTION "Arcade state", HRAM[$fff0]
+hArcadeGame:   ds 1 ; 0 menu, 1 Magic, 2 Survival, 3 Crossing
+hArcadeChoice: ds 1
+hArcadeBest:   ds 6 ; A/B packed BCD tens, C binary tens
+input_held:    ds 1
+input_pressed: ds 1
+hArcadeReady:  ds 1 ; input accepted by the menu
+hArcadeEnd:
+
+; Keep both stacks out of linked work areas. A and C, like the menu, start
+; at $d000. B sets its own SP to $dfff with SVBK 1 before any calls.
+SECTION "Menu, Magic and Crossing stack", WRAM0[$cf00]
+    ds 256
+SECTION "Survival stack", WRAMX[$df00], BANK[1]
+    ds 256
+
+SECTION "Arcade dispatcher", ROM0[$0150]
+ArcadeBoot:
+    di
+    ld sp,$d000
+    ld hl,hArcadeGame
+    ld b,hArcadeEnd-hArcadeGame
+    xor a
+.init:
+    ld [hl+],a
+    dec b
+    jr nz,.init
+    inc a
+    ldh [hArcadeChoice],a
+    jr ArcadeReset
+
+; HL is the active game's local best. DE selects the corresponding session
+; slot. Each module is responsible for deciding when a score is bankable.
+BestSlot:
+    ldh a,[hArcadeGame]
+    dec a
+    add a
+    add LOW(hArcadeBest)
+    ld e,a
+    ld d,$ff
+    ret
+
+ArcadeRestore::
+    call BestSlot
+    ld a,[de]
+    ld [hl+],a
+    inc de
+    ld a,[de]
+    ld [hl],a
+    ret
+
+ArcadeExit::
+    di
+    ld sp,$d000
+    call BestSlot
+    ld a,[hl+]
+    ld [de],a
+    inc de
+    ld a,[hl]
+    ld [de],a
+    xor a
+    ldh [hArcadeGame],a
+    jr ArcadeReset
+
+Launch:
+    ldh a,[hArcadeChoice]
+    ldh [hArcadeGame],a
+
+; Nothing returns through this path. Zero both active WRAM windows with an
+; empty stack. All three games leave SVBK at 1. No other page is used.
+ArcadeReset:
+    di
+    ld sp,$d000
+    xor a
+    ld [$ffff],a
+    ldh [$ff07],a
+    ldh [$ff26],a
+    ldh [hArcadeReady],a
+    ldh [input_held],a
+    ldh [input_pressed],a
+    ld a,$30
+    ldh [rP1],a
+    ldh a,[rLCDC]
+    bit 7,a
+    call nz,WaitBlank
+    xor a
+    ldh [rLCDC],a
+    ldh [$ff41],a
+    ldh [$ff42],a
+    ldh [$ff43],a
+    ldh [$ff45],a
+    ldh [$ff4a],a
+    ldh [$ff4b],a
+    ldh [$ff6c],a
+    ld [$0000],a ; disable external RAM
+    ld [$3000],a ; banks 0..255 span this cartridge's 4 MiB limit
+    ld [$4000],a
+    inc a
+    ldh [$ff70],a
+    ; B uses double speed. Restore the menu's normal speed on every exit.
+    ldh a,[$ff4d]
+    bit 7,a
+    jr z,.normal
+    set 0,a  ; preserve the current speed bit while arming the change
+    ldh [$ff4d],a
+    stop
+.normal:
+    xor a
+    ldh [$ff0f],a
+    ld hl,$c000
+    ld b,0
+.work:
+    REPT 32
+        ld [hl+],a
+    ENDR
+    dec b
+    jr nz,.work
+    ld hl,$fe00
+    ld b,160
+.oam:
+    ld [hl+],a
+    dec b
+    jr nz,.oam
+    ld hl,$ff80
+    ld b,hArcadeGame-$ff80
+.fast:
+    ld [hl+],a
+    dec b
+    jr nz,.fast
+    ld hl,$ff30
+    ld b,16
+.wave:
+    ld [hl+],a
+    dec b
+    jr nz,.wave
+    ld a,$80
+    ldh [$ff68],a
+    ldh [$ff6a],a
+    xor a
+    ld b,64
+.colors:
+    ldh [$ff69],a
+    ldh [$ff6b],a
+    dec b
+    jr nz,.colors
+    ; Four 2048-byte synchronous transfers per VRAM bank. HL points at
+    ; empty WRAM. LCD stays disabled until the destination is fully drawn.
+    ld c,1
+.video:
+    ld a,c
+    ldh [rVBK],a
+    FOR DEST,0,32,8
+        ld hl,$c000
+        ld de,$8000+DEST*256
+        ld b,127
+        call VideoCopy
+    ENDR
+    dec c
+    jr z,.video
+    ldh a,[hArcadeGame]
+    and a
+    jp z,Menu
+    ld [$2000],a
+    cp MAGIC_BANK
+    jp z,MagicBoot
+    cp SURVIVAL_BANK
+    jp z,SurvivalBoot
+    jp CrossingBoot
+
+; Z if Select is held, preserving BC/DE/HL and each game's pad history.
+ArcadeSelect::
+    ld a,$10
+    ldh [rP1],a
+    REPT 4
+        ldh a,[rP1]
+    ENDR
+    bit 2,a
+    ld a,$30
+    ldh [rP1],a
+    ret
+
+; Caller lives in its home bank. BANK_COPY emits the block and tail counts.
+; On return HL and DE point immediately beyond the copied bytes. This also
+; supports a Crossing stage split across two disjoint WRAM destinations.
+ArcadeCopy::
+    ld [$2000],a
+    ld a,b
+    and a
+    jr z,.tail
+.blocks:
+    REPT 32
+        ld a,[hl+]
+        ld [de],a
+        inc de
+    ENDR
+    dec b
+    jr nz,.blocks
+.tail:
+    ld a,c
+    and a
+    jr z,.done
+.bytes:
+    ld a,[hl+]
+    ld [de],a
+    inc de
+    dec c
+    jr nz,.bytes
+.done:
+    ldh a,[hArcadeGame]
+    ld [$2000],a
+    ret
+
+; Aligned source HL, destination DE. B holds the 16-byte block count minus
+; one. Use only with LCD off or within the VBlank budget.
+VideoCopy:
+    ld a,h
+    ldh [$ff51],a
+    ld a,l
+    ldh [$ff52],a
+    ld a,d
+    ldh [$ff53],a
+    ld a,e
+    ldh [$ff54],a
+    ld a,b
+    ldh [$ff55],a
+    ret
+
+WaitBlank:
+    ldh a,[rLY]
+    cp 144
+    jr nc,WaitBlank
+.enter:
+    ldh a,[rLY]
+    cp 144
+    jr c,.enter
+    ret
+
+DirVec:
+    db 0,-1, 0,1, -1,0, 1,0, -1,-1, 1,-1, -1,1, 1,1
+INCLUDE "src/input.asm"
+INCLUDE "arcade/menu.asm"

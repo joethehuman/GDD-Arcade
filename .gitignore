@@ -1,0 +1,11 @@
+/build/
+/art/*.aseprite~
+__pycache__/
+.DS_Store
+/save-states/
+
+/ROMs/
+/Review/
+*.sav
+*.ram
+*.aseprite~
