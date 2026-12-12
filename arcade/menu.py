@@ -26,6 +26,13 @@ NIGHT = "171322"
 GOLD = (NIGHT, "884358", "ffbb54", "ffefbc")
 MINT = (NIGHT, "4c416c", "a9a1ce", "86f9db")
 CREAM = (NIGHT, "453960", "b6afd7", "fff4db")
+# Reserve the frame, lettering, coat and crown. The encoder finds the
+# remaining ramps in the ornaments, arch, peach highlights and amber eyes.
+TIARA = ("#171322", "#bc7836", "#f8d048", "#ffefbc")
+TITLE_PALETTES = CARD_PALETTES[:2] + [
+    ("#171322", "#4c3440", "#b56c49", "#ffe4ae"),
+    TIARA,
+]
 BADGES = (
     ("1c1738", "493677", "907df6", "99fbff"),
     ("28132d", "752245", "e75176", "ffd39a"),
@@ -33,13 +40,24 @@ BADGES = (
 )
 
 
-def opening(editor, name):
-    out = BUILD / f"{name}.png"
-    subprocess.run([editor, "-b", f"art/{name}.aseprite", "--save-as", out], check=True)
+def opening_art(editor, source, *options):
+    out = BUILD / Path(source).with_suffix(".png").name
+    subprocess.run([editor, "-b", *options, source, "--save-as", out], check=True)
     with Image.open(out) as src:
-        art = plate_footer(src.convert("RGB"), name)
+        return src.convert("RGBA")
+
+
+def opening(editor, name):
+    # Keep the old portrait in the original master. Only the arcade title
+    # substitutes the layered 48×56 portrait, aligned to the tile grid.
+    layers = ("--ignore-layer", "Princess Donut", "--ignore-layer", "Gold tiara") if name == "Title" else ()
+    plate = opening_art(editor, f"art/{name}.aseprite", *layers)
+    art = plate_footer(plate.convert("RGB"), name)
     if name == "Title":
-        # Lift the full logotype four pixels. Preserve Donut and her setting.
+        portrait = opening_art(editor, "arcade/Princess-Donut.aseprite")
+        assert portrait.size == (48, 56)
+        art.paste(portrait, (56, 64), portrait)
+        # Lift the full logotype four pixels.
         art.paste(art.crop((20, 4, 140, 56)), (20, 0))
         art.paste(rgb(CARD_PALETTES[0][0]), (20, 52, 140, 63))
         art.paste(rgb(CARD_PALETTES[0][0]), (0, 128, 160, 144))
@@ -62,7 +80,7 @@ def opening(editor, name):
             for x, n in enumerate(row):
                 if n:
                     art.putpixel((x, y), rgb(CARD_PALETTES[1][n]))
-    data = encode_card(art, name)
+    data = encode_card(art, name, TITLE_PALETTES if name == "Title" else CARD_PALETTES)
     p = Page(name, [GOLD] * 8)
     p.colors = data[:64]
     for dest, start in ((p.ids, 64), (p.attrs, 424)):
@@ -71,28 +89,22 @@ def opening(editor, name):
     for i in range(786, len(data), 16):
         p.add(data[i : i + 16])
     if name == "Title":
-        # A tiny sweep of light across the two tiles of the original tiara.
+        # A tiny sweep of light across the two tiles of the tiara.
         p.constants["Tiara"] = len(p.slots)
         for x in (9, 10):
             old = p.ids[8][x]
             p.ids[8][x] = p.add(p.slots[old])
         poses = bytearray()
+        gold, light = rgb(TIARA[2]), rgb(TIARA[3])
         for x in (-1, 2, 5, 8, 11, 14):
             pose = art.copy()
             if x >= 0:
                 for j in range(64, 72):
                     for i in range(72, 88):
-                        if 0 <= (i - 72) + (j - 67) // 2 - x <= 1 and art.getpixel((i, j)) == (248, 208, 72):
-                            pose.putpixel((i, j), rgb("#ffefbc"))
+                        if 0 <= (i - 72) + (j - 67) // 2 - x <= 1 and art.getpixel((i, j)) == gold:
+                            pose.putpixel((i, j), light)
             for i in (9, 10):
-                # The Aseprite tiara uses the master palette in the same
-                # (dark first, then lexical) order as encode_card.
-                source = sorted(
-                    set(art.crop((8 * i, 64, 8 * i + 8, 72)).get_flattened_data()),
-                    key=lambda v: (v != rgb("#171322"), v),
-                )
-                palette = ["#" + bytes(v).hex() for v in source]
-                poses.extend(encode_tile(pose, 8 * i, 64, palette))
+                poses.extend(encode_tile(pose, 8 * i, 64, TIARA))
         assert poses[:32] == b"".join(p.slots[-2:])
         p.extras["CrownLight"] = poses
     return p

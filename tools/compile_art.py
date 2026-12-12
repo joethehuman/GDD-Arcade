@@ -44,10 +44,10 @@ def encode_tile(image, x, y, palette):
     return bytes(encoded)
 
 
-def encode_card(image, name):
+def encode_card(image, name, presets=CARD_PALETTES):
     if image.size != (160, 144):
         raise ValueError(f"{name} must be 160×144")
-    palettes = CARD_PALETTES[:]
+    palettes = list(presets)
     tile_map, attributes = bytearray(), bytearray()
     tile_ids = {}
     for y in range(0, 144, 8):

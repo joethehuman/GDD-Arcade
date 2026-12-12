@@ -1,6 +1,6 @@
 # Arcade artwork · editable masters
 
-60 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
+61 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
 
 The [shared atlas](../art/Dungeon-Tiles.aseprite) supplies the approved player art and lettering. Small effect grids and HUD marks are also editable in [the menu](menu.py), [caption font](../art/interface.py), [Magic](../magic/art.py), [Survival](../survival/assets.py) and [Crossing](../crossing/tiles.py).
 
@@ -8,7 +8,7 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 
 ## Cartridge and shared cast
 
-[Art notes and sprite usage](Art%20direction.md) · 4 masters
+[Art notes and sprite usage](Art%20direction.md) · 5 masters
 
 | Source | Pixels | Frames | Layers, back to front |
 | --- | ---: | ---: | --- |
@@ -16,6 +16,7 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 | [Title](../art/Title.aseprite) | 160×144 | 1 | Title and frame / Princess Donut / Gold tiara / Violet ornaments |
 | [Dungeon-Tiles](../art/Dungeon-Tiles.aseprite) | 128×96 | 1 | Background |
 | [Channel-Badges](../arcade/Channel-Badges.aseprite) | 48×16 | 4 | Night / Spell - glass / Spell - glints / Surge - cut crystal / Surge - burst / Passage - masonry / Passage - arrow |
+| [Princess-Donut](../arcade/Princess-Donut.aseprite) | 48×56 | 1 | Persian coat / Tiara / Amber eyes / Muzzle / Whiskers |
 
 ## Magic Platformer
 

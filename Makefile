@@ -63,7 +63,8 @@ build/arcade:
 	mkdir -p $@
 
 MENU_ART := arcade/menu.py arcade/lettering.py arcade/routes.py arcade/trophies.py \
-            arcade/Channel-Badges.aseprite art/Dungeon-Tiles.aseprite art/Title.aseprite \
+            arcade/Channel-Badges.aseprite arcade/Princess-Donut.aseprite \
+            art/Dungeon-Tiles.aseprite art/Title.aseprite \
             art/Dedication.aseprite art/interface.py tools/compile_art.py
 build/arcade/menu.inc: $(MENU_ART) | build/arcade
 	"$(PYTHON)" arcade/menu.py "$(ASEPRITE)"

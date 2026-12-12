@@ -19,7 +19,8 @@ INDEX = ROOT / "arcade/Masters.md"
 
 def sources():
     shared = [Path(f"art/{stem}.aseprite") for stem in ("Dedication", "Title", "Dungeon-Tiles")]
-    yield "Cartridge and shared cast", "Art%20direction.md", shared + [Path("arcade/Channel-Badges.aseprite")]
+    shared.extend([Path("arcade/Channel-Badges.aseprite"), Path("arcade/Princess-Donut.aseprite")])
+    yield "Cartridge and shared cast", "Art%20direction.md", shared
     for name, folder in (("Magic Platformer", "magic"), ("Arcade Survival", "survival"),
                          ("Dungeon Crossing", "crossing")):
         masters = (ROOT / folder / "art").glob("*.aseprite")

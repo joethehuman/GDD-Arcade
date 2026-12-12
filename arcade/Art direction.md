@@ -21,6 +21,8 @@ These editable masters are in [art](../art). Review the [cast comparison](../art
 
 ## Paint and movement
 
+The [arcade title portrait](Princess-Donut.aseprite) is a 48×56 overlay at (56, 64). The original [title plate](../art/Title.aseprite) supplies the lettering, arch and ornaments. Its older portrait and crown layers stay in the source and are hidden during export. Edit the coat, tiara, eyes, muzzle and whiskers separately. Keep the tiara within the top two center tiles so the light can sweep across the gold without touching the ears.
+
 [The selector badges](Channel-Badges.aseprite) use a 48×16 source at native size. Left to right, a captive with a glint, cut crystal in a burst and a lit arch with an up arrow. Each has two transparent layers above an opaque black backing. Edit with four gray levels, 0, 85, 170, 255. The selector assigns violet and mint, berry, or warm gold at runtime. The small verb and record legends use the adventure’s narrow face. The gold pointer spans two cells so it lines up with each badge.
 
 The outer frame uses near-black aubergine, cream type and gold feedback. A single strong light falls from the upper left. Paint a dark lower edge, connected mid-tone masses and a short highlight. Use asymmetry in a cheek, a tool, a gait or a folded wing to show direction. Do not add light flecks just to fill a tile. A character needs a designed key pose and planted foot, wing or leading edge through contact. Animate the silhouette before the face. Use Aseprite layers or individually authored pixel grids with named poses. Programmatic shifting, mirroring and 2bpp packing may place art, never substitute a primitive for a creature.
