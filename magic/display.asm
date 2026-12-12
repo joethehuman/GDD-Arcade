@@ -130,13 +130,38 @@ Present:
     ROW $9c00+12*32+11,SCORE_WIDTH
     ROW $9c00+16*32,20
     ASSERT wRoomName == wActionText + 20
+IF DEF(COLLECTION)
+    ROW $9c00+6*32,20
+    ld hl,wHUD
+    ROW $9c00+14*32+2,16
+ELSE
     ROW $9c00+14*32,20
+ENDC
     ld a,$9b
     ldh [rLCDC],a
     ret
 
 FormatCard:
+IF DEF(COLLECTION)
+    ; The live HUD is idle on the result map. Reuse it for one status row.
+    ld a,[wStage]
+    inc a
+    call StageNotice
+    swap a
+    ld e,a
+    ld d,0
+    ld hl,ClearNotices
+    add hl,de
+    ld de,wHUD
+    ld b,16
+    call Copy
+ENDC
     ld hl,Header
+IF DEF(COLLECTION)
+    ld a,[sPractice]
+    and a
+    jr nz,.header
+ENDC
     ld a,[wStage]
     cp ROOM_COUNT-1
     jr nz,.header
@@ -146,9 +171,18 @@ FormatCard:
     ld b,20
     call Copy
     ld hl,Advance
+IF DEF(COLLECTION)
+    ld a,[sPractice]
+    and a
+    jr nz,.number
+ENDC
     ld a,[wStage]
     cp ROOM_COUNT-1
     jr z,.again
+IF DEF(COLLECTION)
+.number:
+    ld a,[wStage]
+ENDC
     inc a
     call Decimal
     ld de,wHeader+8
@@ -411,6 +445,11 @@ ENDM
     PROMPT FinalHeader, " *   ALL CLEAR!   * "
     PROMPT Advance,     "    a NEXT ROOM     "
 IF DEF(COLLECTION)
+ClearNotices:
+    db " PROGRESS SAVED "
+    db "SAVED + TROPHY! "
+    db "REPLAY COMPLETE "
+    ASSERT @ - ClearNotices == 3*16
     PROMPT Replay,      "    a GAME MENU     "
 ELSE
     PROMPT Replay,      "    a PLAY AGAIN    "

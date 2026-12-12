@@ -1,84 +1,69 @@
-; Idle counter for the highlighted seal, Surge crystal or gate. Reset
-; with the rest of the overlay. No gameplay RAM or sprite slots used.
-SECTION "Badge clock", HRAM[$ffef]
-hBadgeClock: ds 1
+; Only the combined build links these pages. Every direct build retains
+; its own cold entry, UI, control polling and score bookkeeping.
+INCLUDE "build/arcade/menu.inc"
+INCLUDE "arcade/screen.asm"
+INCLUDE "arcade/opening.asm"
 
 SECTION "Arcade menu", ROM0
 Menu:
-    ld a,MENU_ART
-    ld [$2000],a
-    ldh a,[hArcadeChoice]
-    and a
-    jr nz,.load
-    call Opening
-    jr .load
-.title:
-    call WaitBlank
-    xor a
-    ldh [rLCDC],a
-    call ShowTitle
-.load:
     call LoadSaves
-    xor a
-    ldh [$ff26],a
-    ld a,$80
-    ldh [$ff26],a
-    ld a,$66
-    ldh [$ff24],a
-    ld a,$ff
-    ldh [$ff25],a
-    ld a,$80
-    ldh [$ff68],a
-    ld hl,MenuColors
-    ld b,64
-.pal:
-    ld a,[hl+]
-    ldh [$ff69],a
-    dec b
-    jr nz,.pal
-    ld hl,MenuTiles
-    ld de,$8000
-    ld b,127
-    call VideoCopy
-    ld hl,MenuTiles+2048
-    ld de,$8800
-    ld b,(MenuMap-MenuTiles)/16-129
-    call VideoCopy
-    ld hl,MenuMap
-    ld de,$9800
-    ld b,35
-    call VideoCopy
-    call Highlight
-    ld a,48
-    ldh [hBadgeClock],a
+    call CountAwards
     FOR N, 3
         ld hl,sMagic+16*N+1
         ld de,hArcadeBest+3*N
-        REPT 3
-            ld a,[hl+]
-            ld [de],a
-            inc e
-        ENDR
-        ld hl,sMagic+16*N
-        ld a,[hl]
-        ld de,$9800+(5+N*3)*32+3
-        ld c,112+3*N
-        call Progress
-        ld hl,hArcadeBest + (N + 1) * ARCADE_SCORE_BYTES - 1
-        ld de,$9800 + (5 + N * 3) * 32 + 12
-        call Packed
+        ld b,3
+        call CopyLine
     ENDR
-    call CountAwards
-    ldh a,[sAwards]
-    add '0'
-    ld [$9800+16*32+15],a
-    ldh a,[sTarget]
+    call MenuSound
+    ldh a,[hArcadeChoice]
     and a
-    jp nz,Awards
-    ld a,$91
-    ldh [rLCDC],a
-    ; Select may still be held after leaving a game. Discard every held
-    ; direction and action until the whole pad is up, including cold boot.
+    jr nz,Picker
+    ; Existing progress is welcome, but it isn't a new unlock.
+    ldh [hFresh],a
+    ldh [hChime],a
+    jp Opening
+
+PickerBack:
+    call BackSound
+Picker:
+    xor a
+    ldh [sTarget],a
+    OPEN_PAGE Menu
+    FOR N, 3
+        ld a,[sMagic+16*N]
+        cp $ff
+        jr nz,.slot{d:N}
+        ld a,10
+        IF N == 0
+            ld a,19
+        ENDC
+.slot{d:N}:
+        ld hl,Status{d:N}
+        call Index16
+        ld de,Plane+(4+N*4)*32+4
+        ld b,15
+        call CopyLine
+    ENDR
+    ldh a,[sAwards]
+    add MenuDigits
+    ld [Plane+16*32+16],a
+    call Highlight
+    ldh a,[hFresh]
+    and a
+    jr z,.show
+    ld hl,Ink+16*32+5
+    ld b,9
+    ld c,2
+    call Paint
+    call DisplayBlank
+    ASSERT LOW(Notice) & $0f == 0
+    ld hl,Notice
+    ld de,$8000+NoticeStart*16
+    ld b,8
+    call VideoCopy
+.show:
+    call ShowPage
+    ; Returning from a game must consume the whole held chord.
 .enter:
     call WaitBlank
     call input_update
@@ -87,23 +72,38 @@ Menu:
     inc a
     ldh [hArcadeReady],a
 .loop:
-    call WaitBlank
-    call input_update
-    ldh a,[input_pressed]
+    call PageKey
+    and a
+    jr z,.animate
+    ld hl,hChime
+    ld [hl],0
     bit 6,a
-    jp nz,Awards
+    jr nz,.gallery
     bit 5,a
-    jp nz,.title
-    and %10010000
-    jp nz,MapScreen
-    ldh a,[input_pressed]
-    and %00001001
+    jr nz,.title
+    ld b,a
+    and $90
+    jr nz,.map
+    ld a,b
+    and 9
     jr nz,.down
-    ldh a,[input_pressed]
-    and %00000110
+    ld a,b
+    and 6
     jr nz,.up
+.animate:
+    call ChimeTick
     call Shine
     jr .loop
+.gallery:
+    call ConfirmSound
+    jp Awards
+.title:
+    xor a
+    ldh [hArcadeReady],a
+    jp MenuTitle
+.map:
+    call ConfirmSound
+    jp MapScreen
 .up:
     ldh a,[hArcadeChoice]
     dec a
@@ -117,153 +117,209 @@ Menu:
     jr nz,.update
     ld a,1
 .update:
+    push af
+    xor a
+    call BadgePose
+    pop af
     ldh [hArcadeChoice],a
-    call Highlight
-    xor a
-    ldh [hBadgeClock],a
-    call Rest
     call Click
-    jp .loop
-; The names stay in place. Only the two text colors and the cursor change.
+    call Highlight
+    call WaitBlank
+    call UploadMap
+    call PatternBank
+    jr .loop
+
 Highlight:
-    ldh a,[hArcadeChoice]
-    ld hl,MenuAttributes
-    ld de,576
-    dec a
-    jr z,.set
-    add hl,de
-    dec a
-    jr z,.set
-    add hl,de
-.set:
-    ld a,1
-    ldh [rVBK],a
-    ld de,$9800
-    ld b,35
-    call VideoCopy
     xor a
-    ldh [rVBK],a
-    ret
-
-Progress:
+    ldh [hPageClock],a
+    FOR N,3
+        ld a,EdgeTile
+        ld [Plane+(N*4+3)*32+19],a
+        ld [Plane+(N*4+4)*32+19],a
+        ld hl,Ink+(N*4+2)*32+4
+        ldh a,[hArcadeChoice]
+        cp N+1
+        ld c,0
+        jr nz,.paint{d:N}
+        ld a,CursorTop
+        ld [Plane+(N*4+3)*32+19],a
+        inc a
+        ld [Plane+(N*4+4)*32+19],a
+        ld c,3
+.paint{d:N}:
+        FOR I,4
+            ld b,16
+            IF I == 2
+                push bc
+                ld a,c
+                and a
+                ld c,2
+                jr z,.detail{d:N}
+                ld c,4
+.detail{d:N}:
+                ld b,15
+                call Paint
+                pop bc
+                ld b,1
+                call Paint
+            ELSE
+                call Paint
+            ENDC
+            ld de,16
+            add hl,de
+        ENDR
+    ENDR
+    call Slot
+    ld a,[hl]
     and a
-    ret z
-    cp $ff
-    jr z,.won
-    ld b,a
-    ld a,c
+    ld de,Plane+14*32+10
+    jr nz,.score
+    ld hl,NewLabel
+    ld b,10
+    jp CopyLine
+.score:
+    push hl
+    ld hl,BestLabel
+    ld b,3
+    call CopyLine
+    pop hl
+    inc l
+    inc l
+    inc l
     REPT 3
+        ld a,[hl-]
+        ld b,a
+        swap a
+        and 15
+        add MenuDigits
         ld [de],a
-        inc de
-        inc a
-    ENDR
-    ld a,b
-    cp 10
-    jr c,.one
-    add 6
-.one:
-    jp Pair
-.won:
-    ld a,176
-    REPT 4
+        inc e
+        ld a,b
+        and 15
+        add MenuDigits
         ld [de],a
-        inc de
-        inc a
+        inc e
     ENDR
+    ld a,MenuDigits
+    ld [de],a
     ret
 
-; The badge has a 104-frame rest pose and three moving poses of eight
-; frames each. On a new selection, settle the old badge immediately.
+; The four original Channel-Badges poses occupy one dedicated tile quartet
+; per game. On selection, settle the last icon before moving the highlight.
 Shine:
-    ld hl,hBadgeClock
+    ld hl,hPageClock
     inc [hl]
     ld a,[hl]
     and 127
-    ret z
-    cp 32
-    jr z,Rest
+    cp 33
     ret nc
-    ld b,a
     and 7
     ret nz
-    ld hl,BadgeMotion
-    ld de,3*64
+    ld a,[hl]
+    rrca
+    rrca
+    rrca
+    and 3
+BadgePose:
+    ld b,a
     ldh a,[hArcadeChoice]
     dec a
-    jr z,.pose
-    add hl,de
-    dec a
-    jr z,.pose
-    add hl,de
-.pose:
+    ld h,a
+    add a
+    add a
+    add BadgeStart
+    swap a
+    ld e,a
+    and 15
+    add $80
+    ld d,a
+    ld a,e
+    and $f0
+    ld e,a
     ld a,b
-    sub 8
-    add a
-    add a
-    add a
-    ld e,a
-    add hl,de
-    ldh a,[hArcadeChoice]
-    dec a
     rrca
     rrca
-    ld e,a
-    ld d,$86
+    ld l,a
+    ld bc,BadgeMotion
+    add hl,bc
     ld b,3
     jp VideoCopy
 
-Rest:
-    ld hl,MenuTiles+96*16
-    ld de,$8600
-    ld b,11
-    jp VideoCopy
+; A * 16 + HL. Rows are deliberately aligned to avoid long scans.
+Index16:
+    swap a
+    ld e,a
+    and 15
+    ld d,a
+    ld a,e
+    and $f0
+    ld e,a
+    add hl,de
+    ret
+
+; Answer the title melody on the first visit after an unlock. A keypress
+; takes priority at every step, including a quick jump into the gallery.
+ChimeTick:
+    ldh a,[hChime]
+    and a
+    ret z
+    ld hl,hChime
+    inc [hl]
+    dec a
+    cp 24
+    jr nc,.done
+    ld b,a
+    and 7
+    ret nz
+    ld a,b
+    rrca
+    rrca
+    ld e,a
+    ld d,0
+    ld hl,.notes
+    add hl,de
+    ld a,$62
+    jr MenuNote
+.done:
+    xor a
+    ldh [hChime],a
+    ret
+.notes:
+    dw $c000+1899,$c000+1930,$c000+1949 ; A5 C#6 E6
 
 Click:
     ldh a,[hArcadeChoice]
+    dec a
+    ld hl,MenuNotes
     add a
     ld e,a
     ld d,0
-    ld hl,.notes-2
     add hl,de
-    ; End pulse 2 after one eighth second even if the player leaves
-    ; the selector idle. The envelope reaches zero just before it stops.
+    ld a,$61
+    jr MenuNote
+ConfirmSound:
+    ld hl,MenuNotes+6
+    ld a,$72
+    jr MenuNote
+BackSound:
+    ld hl,MenuNotes+8
+    ld a,$41
+    jr MenuNote
+LockedSound:
+    ld hl,MenuNotes+10
+    ld a,$31
+MenuNote:
+    ldh [$ff17],a
     ld a,$a0
     ldh [$ff16],a
-    ld a,$71
-    ldh [$ff17],a
     ld a,[hl+]
     ldh [$ff18],a
     ld a,[hl]
     ldh [$ff19],a
     ret
-.notes:
+MenuNotes:
     dw $c000+1798,$c000+1858,$c000+1881
+    dw $c000+1930,$c000+1650,$c000+1253
 
-Packed:
-    REPT ARCADE_SCORE_BYTES
-        ld a,[hl-]
-        call Pair
-    ENDR
-    ld a,'0'
-    ld [de],a
-    ret
-Pair:
-    ld b,a
-    swap a
-    and 15
-    add '0'
-    ld [de],a
-    inc de
-    ld a,b
-    and 15
-    add '0'
-    ld [de],a
-    inc de
-    ret
-
-INCLUDE "arcade/opening.asm"
 INCLUDE "arcade/pages.asm"
-SECTION "Menu art", ROMX, BANK[MENU_ART], ALIGN[4]
-INCLUDE "build/arcade/menu.inc"
-ASSERT MenuMap - MenuTiles <= 4096 && LOW(MenuMap) % 16 == 0
-ASSERT LOW(BadgeMotion) % 16 == 0 && DedicationColors-BadgeMotion == 9*64
+INCLUDE "arcade/awards.asm"

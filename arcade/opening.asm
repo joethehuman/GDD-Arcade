@@ -1,93 +1,87 @@
-; The two full-screen masters are shown exactly once, on power-up.
-; Enter in ROM0, LCD off, bank 7 mapped. Leave with the display off.
-; Either plate can be skipped. The selector requires a fresh neutral pad.
-MACRO SHOW_CARD
-    xor a
-    ldh [rVBK],a
-    ld a,$80
-    ldh [$ff68],a
-    ld hl,\1Colors
-    ld b,64
-.colors\@:
-    ld a,[hl+]
-    ldh [$ff69],a
-    dec b
-    jr nz,.colors\@
-    ld hl,\1Tiles
-    ld de,$8000
-    ld b,(\1End-\1Tiles) / 16 - 1
-    ; At most 128 blocks per general-purpose video DMA.
-    ld a,b
-    bit 7,a
-    jr z,.last\@
-    ld b,127
-    call VideoCopy
-    ld hl,\1Tiles+2048
-    ld de,$8800
-    ld a,(\1End-\1Tiles) / 16 - 1
-    and 127
-.last\@:
-    ld b,a
-    call VideoCopy
-    ld hl,\1Map
-    ld de,$9800
-    ld b,35
-    call VideoCopy
-    ld a,1
-    ldh [rVBK],a
-    ld hl,\1Attrs
-    ld de,$9800
-    ld b,35
-    call VideoCopy
-    xor a
-    ldh [rVBK],a
-    ld a,$91
-    ldh [rLCDC],a
-ENDM
-
+; The dedication still runs only once per cold boot.
+SECTION "Opening", ROM0
 Opening:
     ld a,1
     ldh [hArcadeChoice],a
     call input_update
-    SHOW_CARD Dedication
+    OPEN_PAGE Dedication
+    call ShowPage
     ld c,138
 .gift:
-    call WaitBlank
-    call input_update
-    ld a,[input_pressed]
-    and %10010000
-    jr nz,.skip
+    call PageKey
+    and $90
+    jr nz,.show
     dec c
     jr nz,.gift
-.skip:
+.show:
+    OPEN_PAGE Title
+    call ShowPage
+    ld c,156
+    jr TitleLoop
+
+; Returning to the title keeps the music sting special to cold boot.
+MenuTitle:
+    call BackSound
+    OPEN_PAGE Title
+    call ShowPage
+    ld c,0
+TitleLoop:
     xor a
-    ldh [rLCDC],a
-ShowTitle:
-    SHOW_CARD Title
+    ldh [hPageClock],a
+.loop:
+    call PageKey
+    and $b0
+    jr nz,.choose
+    ld a,c
+    and a
+    jr z,.shine
+    call StationID
+    dec c
+.shine:
+    ld hl,hPageClock
+    inc [hl]
+    ld a,[hl]
+    and 127
+    cp 25
+    jr nc,.loop
+    and 3
+    jr nz,.loop
+    ld a,[hl]
+    and 28
+    cp 24
+    jr nz,.pose
+    xor a
+.pose:
+    add a
+    add a
+    add a
+    ld e,a
+    ld d,0
+    ld hl,CrownLight
+    add hl,de
+    ld de,$8000+Tiara*16
+    ld b,1
+    call VideoCopy
+    jr .loop
+.choose:
+    and $20
+    ldh [sTarget],a
+    call MenuSound
+    call ConfirmSound
+    ldh a,[sTarget]
+    and a
+    jp nz,Awards
+    jp Picker
+
+MenuSound:
+    xor a
+    ldh [$ff26],a
     ld a,$80
     ldh [$ff26],a
     ld a,$66
     ldh [$ff24],a
-    ld a,$33
+    ld a,$ff
     ldh [$ff25],a
-    ld c,156
-.title:
-    call WaitBlank
-    call input_update
-    ld a,[input_pressed]
-    and %10110000
-    jr nz,.done
-    ld a,c
-    and a
-    jr z,.title
-    call StationID
-    dec c
-    jr .title
-.done:
-    and $20
-    ldh [sTarget],a
-    xor a
-    ldh [rLCDC],a
     ret
 
 ; Three notes, then the quieter answering chime. Pulse 1 has the bell

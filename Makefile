@@ -10,11 +10,11 @@ clean:
 # Direct-boot development ROMs share the very same banked game objects as
 # the collection. Only the ROM0 shell differs. Each link includes one game.
 ARCADE_FLAGS := -Wall -Werror -P arcade/api.inc
-SOLO_DEPS := arcade/api.inc arcade/main.asm src/input.asm
+BOOT_DEPS := arcade/api.inc arcade/main.asm src/input.asm
 build/arcade/boot-magic.o: SOLO=1
 build/arcade/boot-survival.o: SOLO=2
 build/arcade/boot-crossing.o: SOLO=3
-build/arcade/boot-%.o: $(SOLO_DEPS) | build/arcade
+build/arcade/boot-%.o: $(BOOT_DEPS) | build/arcade
 	"$(RGBDS)rgbasm" $(ARCADE_FLAGS) -D SOLO=$(SOLO) -o "$@" arcade/main.asm
 
 .PHONY: magic check-magic
@@ -62,10 +62,14 @@ ARCADE_OBJS := $(addprefix build/arcade/,main.o menu-magic.o menu-survival.o men
 build/arcade:
 	mkdir -p $@
 
-build/arcade/menu.inc: arcade/menu.py arcade/Channel-Badges.aseprite art/Dungeon-Tiles.aseprite art/Title.aseprite art/Dedication.aseprite art/interface.py tools/compile_art.py | build/arcade
+MENU_ART := arcade/menu.py arcade/lettering.py arcade/routes.py arcade/trophies.py \
+            arcade/Channel-Badges.aseprite art/Dungeon-Tiles.aseprite art/Title.aseprite \
+            art/Dedication.aseprite art/interface.py tools/compile_art.py
+build/arcade/menu.inc: $(MENU_ART) | build/arcade
 	"$(PYTHON)" arcade/menu.py "$(ASEPRITE)"
 
-build/arcade/main.o: arcade/main.asm arcade/menu.asm arcade/save.asm arcade/pages.asm arcade/opening.asm arcade/api.inc src/input.asm build/arcade/menu.inc
+build/arcade/main.o: $(BOOT_DEPS) arcade/menu.asm arcade/screen.asm arcade/awards.asm \
+                     arcade/save.asm arcade/pages.asm arcade/opening.asm build/arcade/menu.inc
 	"$(RGBDS)rgbasm" $(ARCADE_FLAGS) -D COLLECTION -o "$@" arcade/main.asm
 
 build/arcade/menu-%.o: build/arcade/%.o

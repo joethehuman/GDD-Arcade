@@ -1,234 +1,347 @@
-"""Pack the project's Aseprite type and character art for the arcade menu."""
-from pathlib import Path
+"""Compile the arcade's two-bit pages and the approved Aseprite sources.
+
+Titles, badges and variable fields stay editable. All frame and label packing
+is done ahead of time, including checking the one-bank-per-page tile limit.
+"""
+
 import subprocess
 import sys
+from io import StringIO
+from pathlib import Path
 
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from compile_art import encode_card, plate_footer
-from interface import FONT, key, lettering
+from compile_art import CARD_PALETTES, encode_card, encode_tile, plate_footer, rgb
+from lettering import Canvas, Page, strip, width
+from routes import map_page
+from trophies import inscriptions, trophy_pages
 
 BUILD = Path("build/arcade")
-COLORS = [
-    ("131126", "131126", "494368", "fff5e0"),  # rest
-    ("131126", "ffcf68", "e29255", "ffdb73"),  # title, arrow and keys
-    ("131126", "131126", "81769e", "b4add1"),  # rest detail
-    ("493078", "ffdb73", "ac79e3", "fff4bd"),  # selection
-    ("493078", "ffdb73", "ac79e3", "94ffde"),  # selection detail
-    ("131126", "503030", "b86838", "ffe0a0"),  # Donut
-    ("131126", "582050", "c85088", "ffa8c8"),  # Mongo
-    ("131126", "403465", "7a65b2", "82f4da"),  # live accent
-]
+TITLES = ("MAGIC MISSILE MAYHEM", "ROYAL COURT CHAOS", "PRINCESS PUDDLE JUMPER")
+UNITS = ("ROOM", "WAVE", "BOARD")
+LENGTHS = (18, 9, 9)
+
+NIGHT = "171322"
+GOLD = (NIGHT, "884358", "ffbb54", "ffefbc")
+MINT = (NIGHT, "4c416c", "a9a1ce", "86f9db")
+CREAM = (NIGHT, "453960", "b6afd7", "fff4db")
+BADGES = (
+    ("1c1738", "493677", "907df6", "99fbff"),
+    ("28132d", "752245", "e75176", "ffd39a"),
+    ("102536", "17516c", "41cecc", "fff59e"),
+)
 
 
-# While A or Start is held, both selected lines turn gold. Their text and
-# cursor use dark ink. Releasing the pad launches the selected game.
-PRESSED = [
-    ("ffdb73", "783153", "a85065", "201530"),
-    ("ffdb73", "783153", "a85065", "50324e"),
-]
+def opening(editor, name):
+    out = BUILD / f"{name}.png"
+    subprocess.run([editor, "-b", f"art/{name}.aseprite", "--save-as", out], check=True)
+    with Image.open(out) as src:
+        art = plate_footer(src.convert("RGB"), name)
+    if name == "Title":
+        # Lift the full logotype four pixels. Preserve Donut and her setting.
+        art.paste(art.crop((20, 4, 140, 56)), (20, 0))
+        art.paste(rgb(CARD_PALETTES[0][0]), (20, 52, 140, 63))
+        art.paste(rgb(CARD_PALETTES[0][0]), (0, 128, 160, 144))
+        c = Canvas()
+        c.text(80, 54, "ARCADE", 2, center=True, gap=3)
+        for flip in [False, True]:
+            c.stamp(
+                103 if flip else 27,
+                55,
+                ".........................2.... .........................32... "
+                "...1111122222222222222222332.. .........................32... "
+                ".........................2....",
+                mirror=flip,
+            )
+        c.button(12, 131, "A")
+        c.text(24, 131, "PLAY")
+        c.button(64, 131, "B")
+        c.text(76, 131, "ACHIEVEMENTS")
+        for y, row in enumerate(c.rows):
+            for x, n in enumerate(row):
+                if n:
+                    art.putpixel((x, y), rgb(CARD_PALETTES[1][n]))
+    data = encode_card(art, name)
+    p = Page(name, [GOLD] * 8)
+    p.colors = data[:64]
+    for dest, start in ((p.ids, 64), (p.attrs, 424)):
+        for y in range(18):
+            dest[y][:] = data[start + 20 * y : start + 20 * y + 20]
+    for i in range(786, len(data), 16):
+        p.add(data[i : i + 16])
+    if name == "Title":
+        # A tiny sweep of light across the two tiles of the original tiara.
+        p.constants["Tiara"] = len(p.slots)
+        for x in (9, 10):
+            old = p.ids[8][x]
+            p.ids[8][x] = p.add(p.slots[old])
+        poses = bytearray()
+        for x in (-1, 2, 5, 8, 11, 14):
+            pose = art.copy()
+            if x >= 0:
+                for j in range(64, 72):
+                    for i in range(72, 88):
+                        if 0 <= (i - 72) + (j - 67) // 2 - x <= 1 and art.getpixel((i, j)) == (248, 208, 72):
+                            pose.putpixel((i, j), rgb("#ffefbc"))
+            for i in (9, 10):
+                # The Aseprite tiara uses the master palette in the same
+                # (dark first, then lexical) order as encode_card.
+                source = sorted(
+                    set(art.crop((8 * i, 64, 8 * i + 8, 72)).get_flattened_data()),
+                    key=lambda v: (v != rgb("#171322"), v),
+                )
+                palette = ["#" + bytes(v).hex() for v in source]
+                poses.extend(encode_tile(pose, 8 * i, 64, palette))
+        assert poses[:32] == b"".join(p.slots[-2:])
+        p.extras["CrownLight"] = poses
+    return p
 
 
-def rgb555(code):
-    r, g, b = (v >> 3 for v in bytes.fromhex(code))
-    return (r + (g << 5) + (b << 10)).to_bytes(2, "little")
+def badge_sheet(editor):
+    sheet = BUILD / "badges.png"
+    subprocess.run(
+        [
+            editor,
+            "-b",
+            "arcade/Channel-Badges.aseprite",
+            "--sheet-type",
+            "vertical",
+            "--sheet",
+            sheet,
+            "--data",
+            BUILD / "badges.json",
+        ],
+        check=True,
+    )
+    with Image.open(sheet) as im:
+        levels = im.convert("L")
+    assert levels.size == (48, 64) and set(levels.get_flattened_data()) == {0, 85, 170, 255}
+    return [[badge_pose(levels, i, t) for t in range(4)] for i in range(3)]
 
 
-def plates(editor):
-    """Use the adventure's approved CGB art and exact shared footer pixels.
+def badge_pose(levels, game, pose):
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            c.point(x, y, levels.getpixel((game * 16 + x, pose * 16 + y)) // 85)
+    return c.patterns()
 
-    Pad each map row for direct VRAM DMA. Each whole block is 16-byte aligned.
-    """
-    for name in ("Dedication", "Title"):
-        out = BUILD / f"{name}.png"
-        subprocess.run([editor, "-b", f"art/{name}.aseprite", "--save-as", out], check=True)
-        with Image.open(out) as source:
-            art = plate_footer(source.convert("RGB"), name)
-            if name == "Title":
-                ground = art.getpixel((0,0))
-                art.paste(ground, (0,128,160,144))
-                for x,icon,word in ((16,"A","PLAY"),(64,"B","ACHIEVEMENTS")):
-                    for glyph,offset in ((key(icon,True),0),(lettering(word),12)):
-                        for yy in range(8):
-                            for xx in range(glyph.width):
-                                v = glyph.getpixel((xx,yy))
-                                if offset and v or not offset and v == 0:
-                                    art.putpixel((x+offset+xx,132+yy),(255,239,188) if offset else (215,149,88))
-            plate = encode_card(art, name)
-        yield name+"Colors", plate[:64]
-        for start, part in ((64, "Map"), (424, "Attrs")):
-            yield name+part, b"".join(plate[i:i+20] + bytes(12)
-                                       for i in range(start, start + 360, 20))
-        size = int.from_bytes(plate[784:786], "little")
-        assert size == len(plate[786:]) <= 4096 and not size % 16
-        yield name+"Tiles", plate[786:]
-        yield name+"End", b""
+
+def crest(c, y, game):
+    """The animated 16px masters sit in three different 32px settings."""
+    c.palette(0, y // 8, 4, 4, 5 + game)
+    if game == 0:
+        # Moonlit turrets, low bands of mist.
+        c.stamp(
+            0,
+            y + 6,
+            """
+        .....2.. .....3.. ....121. ....121. ...11211 ..112221
+        ....211. ....131. .1..111. .2..121. 121.111. 2221111.
+        1111211. 12211111 12111111 11112111 11111111
+        """,
+        )
+        c.stamp(
+            24,
+            y + 4,
+            """
+        ..2..... ..3..... .121.... .121.... 11211... 122211..
+        .211.... .131..2. .111.121 .111.121 .1111222 .121.211
+        .111.231 .111.211 .121.211 .1111211 11111111 11111111
+        """,
+        )
+        c.stamp(5, y + 24, "..1111.......111...... .1222111....122211...1 1111111111122111111111")
+        c.stamp(7, y + 4, ".2. 232 .2.")
+        c.point(17, y + 5, 2)
+    elif game == 1:
+        # Heavy velvet folds and a braided hem.
+        for x, mirror in [(0, False), (24, True)]:
+            c.stamp(
+                x,
+                y + 3,
+                """
+            22121211 21121211 2112121. 2112111. 212111.. 212111..
+            21211... 2211.... 2211.... 211..... 21...... 31......
+            22...... 11...... 121..... 1211.... 1211.... 12121...
+            12121... 121211.. 121121.. 1211211. 2111111. 21111111
+            """,
+                mirror=mirror,
+            )
+        c.stamp(8, y + 3, "111..........111 .111........111. ..1211....1121.. ....12222221....")
+        c.stamp(10, y + 25, ".11..22..11. ..12233221..")
+    else:
+        # Rippling canal and two masonry posts.
+        c.stamp(
+            0,
+            y + 12,
+            """
+        ....3... ...232.. ..11111. ..22222. ...121.. ...121.. ...121..
+        ..11211. ..12221. .1111111 22211112 11111221
+        """,
+        )
+        c.stamp(
+            24,
+            y + 9,
+            """
+        ...3.... ..232... .11111.. .22222.. ..121... ..121... ..121...
+        ..121... ..121... .11211.. .12221.. 11111111 21121111 22111122 11112211
+        """,
+        )
+        c.stamp(
+            1,
+            y + 24,
+            "11111...1111111111111111...111 ..2211111..222111113211..12111 .....122......111221...11.....",
+        )
+        c.stamp(8, y + 5, ".1. 131 .1.")
+        c.point(19, y + 4, 2)
+
+
+def masthead(c, label):
+    c.palette(0, 0, 20, 2, 1)
+    c.text(80, 5, label, 3, center=True, gap=2)
+    for flip in (False, True):
+        x = 129 if flip else 4
+        c.stamp(
+            x,
+            5,
+            """
+        ...........1...............
+        ..........12...............
+        .....122222221.....1.......
+        .1222333333332222223222221.
+        .....122222221.....1.......
+        ..........12...............
+        ...........1...............
+        """,
+            mirror=flip,
+        )
+
+
+def picker(badges):
+    p = Page(
+        "Menu",
+        [
+            CREAM,
+            GOLD,
+            MINT,
+            ("433065", "e7a450", "ffbd5c", "fff6cb"),
+            ("433065", "665289", "ded1f9", "8affdf"),
+            *BADGES,
+        ],
+    )
+    masthead(p, "CHOOSE A GAME")
+    for i, title in enumerate(TITLES):
+        y = 16 + 32 * i
+        crest(p, y, i)
+        # A rim and an inset bar in the active row. The title lettering,
+        # rather than the entire screen, changes emphasis on selection.
+        for yy in [y + 1, y + 29]:
+            p.bar(5, yy, 149, 1, 1)
+            p.bar(8, yy, 16, 1, 2)
+            p.bar(7, yy + 1, 19, 1, 1)
+        p.stamp(0, y + 1, "...121.. ..12.... .11..... .1......")
+        p.stamp(0, y + 26, ".1...... .11..... ..12.... ...121..")
+        p.stamp(153, y + 1, ".211... ...21.. ....11. .....1. .....1. .....1. .....1.")
+        p.stamp(153, y + 24, ".....1. .....1. .....1. .....1. ....11. ...21.. .211...")
+        p.bar(158, y + 8, 1, 16, 1)
+        p.text(36, y + 8, title, 3, narrow=True)
+        p.palette(4, y // 8 + 2, 15, 1, 2)
+    p.palette(0, 14, 20, 4, 1)
+    p.button(5, 113, "A")
+    p.text(16, 113, "MAP")
+    p.button(39, 113, "B")
+    p.text(50, 113, "TITLE", narrow=True)
+    p.button(5, 129, "SELECT")
+    p.palette(16, 16, 4, 1, 2)
+    p.text(138, 129, "/9")
+    p.stamp(114, 129, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
+    p.bake()
+    # Keep the count and SELECT key in place for a new trophy notification.
+    p.text(40, 129, "ACHIEVEMENTS")
+    p.reserve("NoticeStart", 5, 16, 9)
+    p.constants["MenuDigits"] = len(p.slots)
+    for d in range(10):
+        cell = Canvas(8, 8)
+        cell.text(1, 1, str(d))
+        p.add(cell.patterns())
+    p.constants["BadgeStart"] = len(p.slots)
+    for i in range(3):
+        p.reserve(f"Badge{i}", 1, 3 + 4 * i, 2, 2)
+        for j in range(4):
+            p.slots[-4 + j] = badges[i][0][16 * j : 16 * j + 16]
+    cursor = Canvas(8, 16)
+    cursor.bar(6, 0, 1, 16, 1)
+    cursor.stamp(0, 3, "....3 ...33 ..332 .3322 33222 .3322 ..332 ...32 ....2")
+    p.constants["EdgeTile"] = p.ids[3][19]
+    p.constants["CursorTop"] = p.add(cursor.tile(0, 0), cursor.tile(0, 1))
+    p.extras["BadgeMotion"] = b"".join(pose for game in badges for pose in game)
+    p.extras["Notice"] = strip("NEW TROPHY!", 9, top=1, center=False)
+
+    def ids(c):
+        return bytes(p.unique(c.tile(x, 0)) for x in range(c.w // 8))
+
+    best = Canvas(80, 8)
+    best.text(3, 2, "BEST", 2, small=True)
+    fresh = Canvas(80, 8)
+    fresh.text(25, 1, "NEW GAME")
+    p.extras["BestLabel"] = ids(best)[:3]
+    p.extras["NewLabel"] = ids(fresh)
+    for g, (unit, n, hint) in enumerate(zip(UNITS, LENGTHS, ("TRAP & POP", "DASH & CAST", "HOP & RIDE"))):
+        data = bytearray()
+        for v in range(n + 2):
+            c = Canvas(120, 8)
+            if not v:
+                c.text(4, 1, hint, 2, narrow=True)
+                total = f"{n} {unit}S"
+                c.text(116 - width(total, narrow=True), 1, total, 2, narrow=True)
+            else:
+                if v > n:
+                    c.text(4, 1, "CLEARED")
+                else:
+                    c.text(2 if g == 2 else 4, 1, unit, narrow=True)
+                    c.text(48, 1, f"/{n:02}")
+                for pos in range(n):
+                    group, slot = divmod(pos, 3)
+                    x = 72 + (8 * group + (0, 3, 5)[slot] if n == 18 else 16 * group + 5 * slot)
+                    w = (2, 1, 2)[slot] if n == 18 else 4
+                    c.bar(x, 3, w, 4, 3 if pos + 1 < v else 1)
+            line = bytearray(ids(c))
+            if 0 < v <= n:
+                line[4:6] = bytes(p.constants["MenuDigits"] + int(d) for d in f"{v:02}")
+            data.extend(line)
+            data.append(0)
+        p.extras[f"Status{g}"] = data
+    return p
+
+
+def emit(stream, page, bank):
+    print(f'SECTION "{page.name} art", ROMX, BANK[{bank}], ALIGN[4]', file=stream)
+    for key, n in page.constants.items():
+        print(f"DEF {key} EQU {n}", file=stream)
+    for label, data in page.blocks():
+        print(label + ":", file=stream)
+        for i in range(0, len(data), 16):
+            print("    db " + ",".join(f"${v:02x}" for v in data[i : i + 16]), file=stream)
 
 
 def compile_menu(editor):
-    sheet = BUILD / "dungeon.png"
-    subprocess.run([editor, "-b", "art/Dungeon-Tiles.aseprite", "--save-as", sheet], check=True)
-    with Image.open(sheet) as image:
-        atlas = image.convert("L")
-
-    def original(tile):
-        x, y = (tile % 16) * 8, (tile // 16) * 8
-        return tuple(tuple(atlas.getpixel((x + c, y + r)) // 85 for c in range(8))
-                     for r in range(8))
-
-    def custom(rows):
-        pixels = tuple(tuple(map(int, row)) for row in rows.split())
-        assert len(pixels) == 8 and all(len(r) == 8 and max(r) < 4 for r in pixels)
-        return pixels
-
-    def pack(grid):
-        return bytes(sum(((v >> plane) & 1) << (7 - x) for x, v in enumerate(row))
-                     for row in grid for plane in (0, 1))
-
-    # Character codes double as tile indices. All menu art is background.
-    tiles = [original(13)] * 224
-    for n, ch in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"):
-        tiles[ord(ch)] = original(31 + n)
-    tiles[1:5] = [original(n) for n in range(96, 100)]
-    tiles[5] = original(142)
-    tiles[39] = custom("00033000 00033000 00330000 00000000 00000000 00000000 00000000 00000000")
-    tiles[7] = custom("00000000 00000000 00000000 11111111 00000000 00000000 00000000 00000000")
-    tiles[8] = custom("00000000 00000000 00000000 11122332 00000000 00000000 00000000 00000000")
-    tiles[9] = custom("00000000 00000000 00000000 00010000 00011000 00011100 00011110 00011111")
-    tiles[12] = custom("00011111 00011110 00011100 00011000 00010000 00000000 00000000 00000000")
-    tiles[10] = custom("00030000 00333000 03333300 33333330 00333000 00333000 00333000 00000000")
-    tiles[11] = custom("03333330 33300333 33033033 33033033 33000033 33033033 33033033 03333330")
-
-    badges = BUILD / "badges.png"
-    subprocess.run([editor, "-b", "arcade/Channel-Badges.aseprite", "--sheet-type", "vertical",
-                    "--sheet", badges, "--data", BUILD / "badges.json"], check=True)
-    motion = bytearray()
-    with Image.open(badges) as image:
-        assert image.size == (48, 64)
-        cells = image.convert("L")
-        assert set(cells.get_flattened_data()) == {0, 85, 170, 255}
-        for n in range(3):
-            for frame in range(4):
-                for part in range(4):
-                    x, y = n * 16 + part % 2 * 8, frame * 16 + part // 2 * 8
-                    cell = tuple(tuple(cells.getpixel((x+i, y+j)) // 85
-                                       for i in range(8)) for j in range(8))
-                    if frame:
-                        motion.extend(pack(cell))
-                    else:
-                        tiles[96 + 4*n + part] = cell
-
-    # Use the adventure's 3 x 5 lettering for static verbs. Keep scores
-    # and the names of the three games at the large, full tile size.
-    def small(start, phrase):
-        phrase = phrase.ljust(len(phrase) + len(phrase) % 2)
-        labels = []
-        for offset in range(0, len(phrase), 2):
-            a, b = (FONT[ch].split("/") for ch in phrase[offset:offset+2])
-            lines = ["00000000"] * 2 + [x+"0"+y+"0" for x, y in zip(a, b)] + ["00000000"]
-            labels.append(start + offset//2)
-            tiles[labels[-1]] = custom(" ".join(lines).replace("1", "3"))
-        return labels
-
-    grid = bytearray(32 * 18)
-    attrs = bytearray(32 * 18)
-
-    def put(x, y, text, ink):
-        data = text.encode("ascii") if isinstance(text, str) else bytes(text)
-        assert x >= 0 and x + len(data) <= 20
-        start = 32 * y + x
-        grid[start:start+len(data)] = data
-        attrs[start:start+len(data)] = bytes([ink]) * len(data)
-
-    put(0, 1, [1, 2], 5)
-    put(0, 2, [3, 4], 5)
-    put(3, 1, "GODDAMNIT DONUT", 1)
-    put(18, 2, [5], 6)
-    put(7, 2, "ARCADE", 7)
-    put(2, 2, [7, 7, 7, 7, 8], 7)
-    put(13, 2, [8, 7, 7, 7, 7], 7 | 32)
-
-    # Five by seven display capitals, packed into 16 tiles per title.
-    alphabet = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (
-        "0e11111f111111","1e11111e11111e","0f10101010100f","1e11111111111e",
-        "1f10101e10101f","1f10101e101010","0f10101711110f","1111111f111111",
-        "0e04040404040e","0702020212120c","11121418141211","1010101010101f",
-        "111b1515111111","11191513111111","0e11111111110e","1e11111e101010",
-        "0e11111115120d","1e11111e141211","0f10100e01011e","1f040404040404",
-        "1111111111110e","11111111110a04","1111111515150a","11110a040a1111",
-        "11110a04040404","1f01020408101f")))
-    def label(start, text):
-        rows = [""] * 8
-        for ch in text:
-            for y in range(7):
-                glyph = bytes.fromhex(alphabet[ch])[y] if ch != " " else 0
-                rows[y] += ("000" if ch == " " else f"{glyph:05b}"+"0")
-        assert len(rows[0]) <= 128
-        for i in range(16):
-            tiles[start+i] = custom(" ".join(r.ljust(128,"0")[i*8:i*8+8].replace("1","3") for r in rows))
-        return range(start, start+16)
-
-    for n,(title,ink) in enumerate(zip(("MAGIC MISSILE MAYHEM", "ROYAL COURT CHAOS",
-                                          "PRINCESS PUDDLE JUMPER"), (7,6,5))):
-        y,icon = 4+n*3,96+4*n
-        put(0,y,[9],0)
-        put(0,y+1,[12],0)
-        put(1,y,[icon,icon+1],ink)
-        put(1,y+1,[icon+2,icon+3],ink)
-        put(3,y,label(128+16*n,title),0)
-        put(3,y+1,small(108,"NEW GAME"),2)
-        put(9,y+1,small(123,"BEST"),2)
-        put(12,y+1,"0000000",2)
-    small(112,"ROOM  ")
-    small(115,"WAVE  ")
-    small(118,"BOARD ")
-    small(176,"CLEARED ")
-    tiles[13] = custom("03333330 33000333 33033033 33000333 33033033 33000333 33333333 03333330")
-    tiles[14] = custom("00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000")
-    put(1,13,[7]*8+[8],7)
-    put(10,13,[8]+[7]*8,7|32)
-    put(1,14,[11],1)
-    put(3,14,"MAP",0)
-    put(11,14,[13],1)
-    put(13,14,"TITLE",0)
-    put(2,16,small(180,"SELECT  ACHIEVEMENTS"),2)
-    put(13,16,[195],1)
-    put(15,16,[48,198,57],7)
-    small(202,"DONE")
-    small(204,"NEXT")
-    small(206,"LOCKED")
-    tiles[201] = custom("00000000 00000000 00020000 00232000 00020000 00000000 00000000 00000000")
-    for i,pattern in enumerate((
-        "00000000 00000000 00000000 00220220 00000000 00000000 00000000 00000000",
-        "00000000 00000003 00000033 30000330 33003300 03333000 00330000 00000000",
-        "00000000 00222000 02000200 02222200 02202200 02222200 00000000 00000000",
-        "00030000 30030030 33030330 33333330 03333300 00000000 03333300 00000000",
-        "00000000 00030000 00333000 03333300 00333000 00030000 00000000 00000000",
-        "00000000 00333000 03000300 00003000 00030000 00000000 00030000 00000000",
-        "00000000 00000300 00003000 00030000 00300000 03000000 00000000 00000000",
-        "00020000 00000000 00020000 00000000 00020000 00000000 00020000 00000000")):
-        tiles[192+i] = custom(pattern)
-
-    variants = bytearray()
-    for n in range(3):
-        attribute = attrs.copy()
-        start = (4 + 3 * n) * 32
-        attribute[start] = attribute[start+32] = 1
-        attribute[start+3:start+19] = bytes([3]) * 16
-        attribute[start+35:start+51] = bytes([4]) * 16
-        variants.extend(attribute)
-    with (BUILD / "menu.inc").open("w") as f:
-        for label, data in (
-                ("MenuTiles", b"".join(map(pack, tiles))),
-                ("MenuMap", grid), ("MenuAttributes", variants),
-                ("MenuColors", b"".join(rgb555(code) for colors in COLORS for code in colors)),
-                ("PressedColors", b"".join(rgb555(code) for colors in PRESSED for code in colors)),
-                ("BadgeMotion", motion),
-                *plates(editor)):
-            print(label + ":", file=f)
-            for i in range(0, len(data), 16):
-                print("    db " + ",".join(f"${v:02x}" for v in data[i:i+16]), file=f)
+    with StringIO() as f:
+        for name in ("Dedication", "Title"):
+            emit(f, opening(editor, name), 7)
+        emit(f, picker(badge_sheet(editor)), 7)
+        for g in range(3):
+            page = map_page(g, TITLES[g], UNITS[g], [CREAM, GOLD, MINT])
+            if g == 1:
+                page.extras["Inscriptions"] = inscriptions()
+            emit(f, page, 28 + g)
+        sheet = BUILD / "dungeon.png"
+        subprocess.run([editor, "-b", "art/Dungeon-Tiles.aseprite", "--save-as", sheet], check=True)
+        with Image.open(sheet) as src:
+            shelf, prize = trophy_pages([CREAM, GOLD, MINT], src.convert("L"))
+        emit(f, shelf, 31)
+        emit(f, prize, 30)
+        (BUILD / "menu.inc").write_text(f.getvalue())
 
 
 if __name__ == "__main__":

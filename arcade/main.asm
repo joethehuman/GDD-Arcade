@@ -101,6 +101,9 @@ IF DEF(SOLO)
 ELSE
     xor a
     ldh [hArcadeGame],a
+    ldh a,[rLCDC]
+    bit 7,a
+    jp nz,ReturnToPicker
 ENDC
     jr ArcadeReset
 
@@ -128,6 +131,7 @@ ArcadeReset:
     call CancelLaunch
     xor a
     ldh [rLCDC],a
+.registers:
     ldh [$ff41],a
     ldh [$ff42],a
     ldh [$ff43],a
@@ -167,6 +171,12 @@ ArcadeReset:
         jr nz,.work{d:PAGE}
     ENDR
     call CancelLaunch
+IF DEF(COLLECTION)
+    ; A live LCD means ReturnToPicker cleared OAM during VBlank.
+    ldh a,[rLCDC]
+    bit 7,a
+    jr nz,.clean
+ENDC
     xor a
     ld hl,$fe00
     ld b,160
@@ -174,6 +184,10 @@ ArcadeReset:
     ld [hl+],a
     dec b
     jr nz,.oam
+IF DEF(COLLECTION)
+.clean:
+    xor a
+ENDC
     ld hl,$ff80
 IF DEF(COLLECTION)
     ld b,sMagic-$ff80
@@ -190,6 +204,13 @@ ENDC
     ld [hl+],a
     dec b
     jr nz,.wave
+IF DEF(COLLECTION)
+    ; The menu replaces its full map, patterns and palette offscreen.
+    ; The next game still receives the ordinary full two-bank reset.
+    ldh a,[rLCDC]
+    bit 7,a
+    jp nz,Menu
+ENDC
     ld a,$80
     ldh [$ff68],a
     ldh [$ff6a],a

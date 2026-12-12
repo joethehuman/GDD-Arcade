@@ -591,9 +591,42 @@ ENDC
 .compose:
     call writeCard
 .finish:
+IF DEF(COLLECTION)
+    call .status
+ENDC
     ld a,1
     ld [swapScene],a
     ret
+IF DEF(COLLECTION)
+.status:
+    ld a,[sPractice]
+    and a
+    ret nz ; the replay card already has its own headline
+    ld a,[mode]
+    cp CHOOSE
+    jr z,.notice
+    cp NEXT
+    jr z,.notice
+    cp WON
+    ret nz
+.notice:
+    ld a,[wave]
+    inc a
+    call StageNotice
+    ; Row 12 belongs to the last wave's star tip. Keep the save and
+    ; action in the same two rows on all three types of clear card.
+    ld hl,.saved
+    and a
+    jp z,writeCard
+    ld hl,.trophy
+    jp writeCard
+.saved:
+    ROW 3,14,MINT,"PROGRESS SAVED"
+    dw 0
+.trophy:
+    ROW 2,14,MINT,"SAVED + TROPHY!"
+    dw 0
+ENDC
 .choose:
     ld hl,.choices
     call writeCard
@@ -693,7 +726,11 @@ ENDC
     GLYPH 18,17,GOLD,42
     dw 0
 .help:
+IF DEF(COLLECTION)
+    ROW 1,2,GOLD,"ROYAL COURT CHAOS"
+ELSE
     ROW 2,2,GOLD,"ARCADE SURVIVAL"
+ENDC
     ROW 2,4,SPLIT,"SURVIVE 9 WAVES"
     GLYPH 1,6,MINT,22
     ROW 3,6,MINT,"MOVE"
@@ -712,6 +749,9 @@ ENDC
     dw 0
 .choices:
     ROW 3,1,GOLD,"WAVE 1 CLEAR!"
+IF DEF(COLLECTION)
+    GLYPH 1,4,LILAC,22
+ENDC
     ROW 3,4,SPLIT,"PICK A POWER"
     GLYPH 3,5,LILAC,105
     ROW 5,5,MINT,"FAST CAST"
@@ -722,7 +762,9 @@ ENDC
     GLYPH 3,11,GOLD,106
     ROW 5,11,MINT,"DASH BLAST"
     ROW 4,12,SPLIT,"BLAST ON STOP"
+IF !DEF(COLLECTION)
     ROW 2,14,LILAC,"UP DOWN TO PICK"
+ENDC
     dw 0
 .maxFast:
     ROW 15,5,LILAC,"MAX"
@@ -772,10 +814,11 @@ ENDC
 .win:
     ROW 3,2,GOLD,"ARENA CHAMPION!"
     ROW 1,4,MINT,"ALL WAVES CLEARED"
-    GLYPH 5,14,GOLD,96
 IF DEF(COLLECTION)
-    ROW 7,14,GOLD,"GAME MENU"
+    GLYPH 4,16,GOLD,96
+    ROW 6,16,GOLD,"GAME MENU"
 ELSE
+    GLYPH 5,14,GOLD,96
     ROW 7,14,GOLD,"NEW RUN"
 ENDC
     dw 0
@@ -800,8 +843,13 @@ ENDC
 .upNext:
     ROW 3,2,GOLD,"WAVE 1 CLEAR!"
     ROW 5,6,LILAC,"NEXT WAVE 1"
+IF DEF(COLLECTION)
+    GLYPH 5,16,GOLD,96
+    ROW 7,16,GOLD,"CONTINUE"
+ELSE
     GLYPH 5,14,GOLD,96
     ROW 7,14,GOLD,"CONTINUE"
+ENDC
     dw 0
 .pauseTitle:
     ROW 7,2,GOLD,"PAUSE"

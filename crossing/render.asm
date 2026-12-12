@@ -223,6 +223,13 @@ HUD:
     jp Text
 .bank:
     ld hl, MsgGate
+IF DEF(COLLECTION)
+    ld a, [sPractice]
+    and a
+    jr nz, .points
+    ld hl, MsgBanked
+.points:
+ENDC
     call Text
     ld a, [wLast]
     jp Three
@@ -369,6 +376,9 @@ MsgDive:   db "SUNK! @ RETRY", $ff
 MsgEdge:   db "SWEPT! @ RETRY", $ff
 MsgPause:  db "PAUSED  START", $ff
 MsgGate:   db "GATE   +", $ff
+IF DEF(COLLECTION)
+MsgBanked: db "SAVED  +", $ff
+ENDC
 MsgNear:   db "SO CLOSE! +20", $ff
 MsgCenter: db "CENTER! +20", $ff
 MsgAim:    db "AIM FOR GOLD", $ff
@@ -412,7 +422,11 @@ Results:
         inc de
     ENDR
     ld hl, wAttrs + 6 * 32
+IF DEF(COLLECTION)
+    ld de, wAttrs + 14 * 32
+ELSE
     ld de, wAttrs + 13 * 32
+ENDC
     REPT 20
         ld a, 1
         ld [hl+], a
@@ -420,9 +434,16 @@ Results:
         ld [de], a
         inc de
     ENDR
+IF DEF(COLLECTION)
+    ; Clearing board nine in practice is still just one board.
+    ld a, [sPractice]
+    and a
+    jr nz, .boardName
+ENDC
     ld a, [wStage]
     cp BOARD_COUNT
     ld hl, LabelLights
+.boardName:
     call nz, StageTitle
     ld de, wMap + 6 * 32 + 2
     call Text
@@ -438,7 +459,11 @@ Results:
     ld hl, wBest
     xor a
     call Seven
+IF DEF(COLLECTION)
+    ld de, wMap + 10 * 32 + 4
+ELSE
     ld de, wMap + 11 * 32 + 4
+ENDC
     ld a, [wFalls]
     and a
     jr nz, .retries
@@ -451,12 +476,26 @@ Results:
     ld a, [wFalls]
     call Two
 .next:
-    ld de, wMap + 13 * 32 + 4
 IF DEF(COLLECTION)
+    ld a, [wStage]
+    call StageNotice
+    ld hl, LabelSaved
+    and a
+    jr z, .status
+    ld hl, LabelTrophy
+    dec a
+    jr z, .status
+    ld hl, LabelReplay
+.status:
+    ld de, wMap + 12 * 32 + 2
+    call Text
+    ld de, wMap + 14 * 32 + 4
     ld a,[sPractice]
     and a
     ld hl,LabelAgain
     jp nz,Text
+ELSE
+    ld de, wMap + 13 * 32 + 4
 ENDC
     ld a, [wStage]
     ld hl, LabelNext
@@ -483,6 +522,9 @@ LabelFalls: db "RETRIES   ", $ff
 LabelNext:  db "@ NEXT STAGE", $ff
 IF DEF(COLLECTION)
 LabelAgain: db "@ GAME MENU", $ff
+LabelSaved: db " PROGRESS SAVED", $ff
+LabelTrophy: db "SAVED + TROPHY!", $ff
+LabelReplay: db "REPLAY COMPLETE", $ff
 ELSE
 LabelAgain: db "@ PLAY AGAIN", $ff
 ENDC

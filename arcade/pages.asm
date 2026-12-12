@@ -1,76 +1,22 @@
-; Menu-only shadow of the two BG planes. ArcadeReset clears it before launch.
-DEF Plane EQU $c000
-DEF Ink EQU $c300
-MACRO LINE
-    ld hl,Plane+32*(\1)+(\2)
-    ld de,.str\@
-    ld b,.end\@-.str\@
-    ld c,\3
-    call Put
-    jr .after\@
-.str\@: SHIFT 3
-    db \#
-.end\@:
-.after\@:
-ENDM
+; All fields below are menu-only working memory. The dispatcher clears both
+; work RAM windows before any banked game can use them.
+DEF Caption EQU $c500
+DEF MapCoords EQU $c820         ; plane offsets of the 18 possible stops
+DEF CrownIndex EQU $c844
+DEF CrownInk EQU $c845
+DEF FlashTimer EQU $c846
+DEF MapActions EQU $c850
+DEF MapInfo EQU $c852
+DEF MapLabels EQU $c854
+DEF MapNodes EQU $c856
+DEF MapLegend EQU $c858
+ASSERT MotionSource == MapLegend+2
+DEF CompletedTile EQU 50
+DEF NextTile EQU 51
+DEF LockTile EQU 52
+DEF CrownTile EQU 53
 
-Put:
-    ld a,[de]
-    inc de
-    call Cell
-    dec b
-    jr nz,Put
-    ret
-Cell:
-    ld [hl],a
-    REPT 3
-        inc h
-    ENDR
-    ld [hl],c
-    REPT 3
-        dec h
-    ENDR
-    inc hl
-    ret
-ClearPage:
-    ld hl,Plane
-    ld bc,6*256
-.clear:
-    xor a
-    ld [hl+],a
-    dec bc
-    ld a,b
-    or c
-    jr nz,.clear
-    ret
-ShowPage:
-    ldh a,[rLCDC]
-    bit 7,a
-    call nz,WaitBlank
-    ld hl,Plane
-    ld de,$9800
-    ld b,35
-    call VideoCopy
-    ld a,1
-    ldh [rVBK],a
-    ld hl,Ink
-    ld de,$9800
-    ld b,35
-    call VideoCopy
-    xor a
-    ldh [rVBK],a
-    ld a,$91
-    ldh [rLCDC],a
-    ret
-PageKey:
-    call WaitBlank
-    call input_update
-    ldh a,[input_pressed]
-    and a
-    jr z,PageKey
-    ret
-
-; Count only fully cleared levels. The current checkpoint is one-based.
+SECTION "Map screen", ROM0
 CountClears:
     ld a,[hl]
     and a
@@ -108,234 +54,57 @@ MapScreen:
 .full:
     ldh [sLimit],a
     ldh [sCursor],a
-.draw:
-    call ClearPage
+    xor a
+    ldh [hArcadeReady],a
+    ldh [hPageClock],a
+    ld [FlashTimer],a
     ldh a,[hArcadeChoice]
     cp 2
     jr z,.arena
     cp 3
     jr z,.river
-    LINE 1,1,7,96,97
-    LINE 2,1,7,98,99
-    LINE 2,3,2,"ROOM"
-    ld a,128
-    jr .name
+    OPEN_PAGE Spires
+    ld hl,.spiresData
+    jr .paint
 .arena:
-    LINE 1,1,6,100,101
-    LINE 2,1,6,102,103
-    LINE 2,3,2,"WAVE"
-    ld a,144
-    jr .name
+    OPEN_PAGE Court
+    ld hl,.courtData
+    jr .paint
 .river:
-    LINE 1,1,5,104,105
-    LINE 2,1,5,106,107
-    LINE 2,3,2,"BOARD"
-    ld a,160
-.name:
-    ld hl,Plane+35
-    ld b,16
-    ld c,1
-.title:
-    push af
-    call Cell
-    pop af
-    inc a
-    dec b
-    jr nz,.title
-    ld hl,Plane+73
-    ldh a,[sCursor]
-    ld c,7
-    call Number
-    ld a,198
-    call Cell
-    ldh a,[sLength]
-    call Number
-    call Rule
-    LINE 4,1,2,201
-    LINE 4,15,7,201
-    LINE 6,5,2,201
-    LINE 8,13,2,201
-    LINE 10,18,1,201
-    LINE 10,2,7,201
-    ldh a,[sLength]
-    cp 18
-    jp nz,.nine
-    ld hl,Plane+162
-    ld a,1
-    call Node
-    LINE 5,3,2,192,192
-    ld hl,Plane+165
-    ld a,2
-    call Node
-    LINE 5,6,2,192,192
-    ld hl,Plane+168
-    ld a,3
-    call Node
-    LINE 5,9,2,192,192
-    ld hl,Plane+171
-    ld a,4
-    call Node
-    LINE 5,12,2,192,192
-    ld hl,Plane+174
-    ld a,5
-    call Node
-    LINE 5,15,2,192,192
-    ld hl,Plane+177
-    ld a,6
-    call Node
-    LINE 6,17,2,199
-    ld hl,Plane+241
-    ld a,7
-    call Node
-    LINE 7,15,2,192,192
-    ld hl,Plane+238
-    ld a,8
-    call Node
-    LINE 7,12,2,192,192
-    ld hl,Plane+235
-    ld a,9
-    call Node
-    LINE 7,9,2,192,192
-    ld hl,Plane+232
-    ld a,10
-    call Node
-    LINE 7,6,2,192,192
-    ld hl,Plane+229
-    ld a,11
-    call Node
-    LINE 7,3,2,192,192
-    ld hl,Plane+226
-    ld a,12
-    call Node
-    LINE 8,2,2,199
-    ld hl,Plane+290
-    ld a,13
-    call Node
-    LINE 9,3,2,192,192
-    ld hl,Plane+293
-    ld a,14
-    call Node
-    LINE 9,6,2,192,192
-    ld hl,Plane+296
-    ld a,15
-    call Node
-    LINE 9,9,2,192,192
-    ld hl,Plane+299
-    ld a,16
-    call Node
-    LINE 9,12,2,192,192
-    ld hl,Plane+302
-    ld a,17
-    call Node
-    LINE 9,15,2,192,192
-    ld hl,Plane+305
-    ld a,18
-    call Node
-    jp .legend
-.nine:
-    ld hl,Plane+164
-    ld a,1
-    call Node
-    LINE 5,5,2,192,192,192,192
-    ld hl,Plane+169
-    ld a,2
-    call Node
-    LINE 5,10,2,192,192,192,192
-    ld hl,Plane+174
-    ld a,3
-    call Node
-    LINE 6,14,2,199
-    ld hl,Plane+238
-    ld a,4
-    call Node
-    LINE 7,10,2,192,192,192,192
-    ld hl,Plane+233
-    ld a,5
-    call Node
-    LINE 7,5,2,192,192,192,192
-    ld hl,Plane+228
-    ld a,6
-    call Node
-    LINE 8,4,2,199
-    ld hl,Plane+292
-    ld a,7
-    call Node
-    LINE 9,5,2,192,192,192,192
-    ld hl,Plane+297
-    ld a,8
-    call Node
-    LINE 9,10,2,192,192,192,192
-    ld hl,Plane+302
-    ld a,9
-    call Node
-.legend:
-    ldh a,[hArcadeChoice]
-    dec a
-    jr z,.pick
-    cp 1
-    ld a,18
-    jr z,.pick
-    ld a,27
-.pick:
-    ld b,a
-    ldh a,[sCursor]
-    dec a
-    add b
-    ld hl,LevelNames
-    call TextRow
-    ld hl,Plane+11*32
-    ld b,20
-    ld c,0
-    call Put
-    ldh a,[sCursor]
-    ld b,a
-    ldh a,[sChannel]
-    cp b
-    jp nc,.practice
-    call Slot
-    ld a,[hl]
-    and a
-    jr z,.play
-    LINE 14,2,1,11
-    LINE 14,4,7,"CONTINUE"
-    ldh a,[hArcadeChoice]
-    cp 3
-    jr nz,.done
-    LINE 12,5,2,"GATES"
-    ld a,[sRiver+8]
-    add '0'
-    ld [Plane+12*32+11],a
-    LINE 12,12,2,198,"3"
-    jr .done
-.play:
-    LINE 14,2,1,11
-    LINE 14,4,7,"PLAY"
-    jr .done
-.practice:
-    LINE 14,2,1,11
-    LINE 14,4,7,"REPLAY"
-.done:
-    LINE 14,13,1,13
-    LINE 14,15,0,"BACK"
-    LINE 16,1,7,193
-    LINE 16,3,2,202,203
-    LINE 16,7,1,196
-    LINE 16,9,2,204,205
-    LINE 16,13,2,194
-    LINE 16,15,2,206,207,208
+    OPEN_PAGE Regatta
+    ld hl,.regattaData
+.paint:
+    ld de,MapActions
+    ld b,MotionTarget+2-MapActions
+    call CopyLine
+    call DrawPath
+    call MarkStage
+    call CaptionText
+    call DisplayBlank
+    call UploadCaption
     call ShowPage
 .wait:
     call PageKey
     bit 5,a
-    jp nz,ArcadeReset
+    jp nz,PickerBack
     bit 6,a
-    jp nz,ArcadeReset
+    jp nz,PickerBack
     ld b,a
     and $90
     jp nz,PlayLevel
     ld a,b
     and 15
+    jr nz,.move
+    call SceneTick
+    ld hl,FlashTimer
+    ld a,[hl]
+    and a
     jr z,.wait
+    dec [hl]
+    jr nz,.wait
+    call SyncInks
+    jr .wait
+.move:
     ld e,3
     ldh a,[sLength]
     cp 9
@@ -399,73 +168,298 @@ MapScreen:
     ld b,a
     ldh a,[sLimit]
     cp b
-    jp c,.wait
+    jr c,.blocked
+    push bc
+    call ClearMark
+    pop bc
     ld a,b
     ldh [sCursor],a
     call Click
-    jp .draw
-Node:
-    ld b,a
-    ldh a,[sCursor]
+    call MarkStage
+    call CaptionText
+    call WaitBlank
+    call SyncPath
+    call UploadCaption
+    jp .wait
+.blocked:
+    ldh a,[sLength]
     cp b
-    ld c,3
-    jr nz,.status
-    ld a,195
-    jp Cell
-.status:
+    jp c,.wait
+    ; Light the actual lock for twelve frames. Do not move, stall the
+    ; selector or change the saved route. The next tap still wins.
+    ld a,b
+    call StagePosition
+    ld hl,Ink
+    add hl,de
+    ld a,[hl]
+    push af
+    push hl
+    ldh a,[hPage]
+    inc a
+    ld [hl],a
+    call LockedSound
+    call SyncInks
+    pop hl
+    pop af
+    ld [hl],a
+    ld a,12
+    ld [FlashTimer],a
+    jp .wait
+.spiresData:
+    dw SpiresActions,SpiresInfo,SpiresLabels,SpiresNodes,SpiresLegend
+    MOTION Spires
+.courtData:
+    dw CourtActions,CourtInfo,CourtLabels,CourtNodes,CourtLegend
+    MOTION Court
+.regattaData:
+    dw RegattaActions,RegattaInfo,RegattaLabels,RegattaNodes,RegattaLegend
+    MOTION Regatta
+
+; The three pages use identical pattern IDs for dynamic text and nodes.
+; Walk the one-based path once. Cache node addresses for navigation.
+DrawPath:
+    ld hl,MapNodes
+    call Indirect
+    ld b,1
+.stage:
+    ld e,[hl]
+    inc hl
+    ld d,[hl]
+    inc hl
+    push hl
+    ld a,b
+    dec a
+    add a
+    add LOW(MapCoords)
+    ld l,a
+    ld h,HIGH(MapCoords)
+    ld [hl],e
+    inc l
+    ld [hl],d
     ldh a,[sChannel]
     cp b
-    ld c,7
-    ld a,193
-    jp nc,Cell
+    ld a,CompletedTile
+    ld c,2
+    jr nc,.node
     ldh a,[sLimit]
     cp b
+    jr nz,.locked
+    ld a,NextTile
     ld c,1
-    ld a,196
-    jp z,Cell
-    ld c,2
-    ld a,194
-    jp Cell
-
-TextRow:
-    ld de,20
-.loop:
-    and a
-    jr z,.done
+.node:
+    ld hl,Plane
     add hl,de
-    dec a
-    jr .loop
-.done:
-    ld d,h
-    ld e,l
-    ret
-Number:
-    ld b,'0'
-.tens:
-    cp 10
-    jr c,.digits
-    sub 10
+    ld [hl],a
+    call TintMapCell
+.locked:
+    pop hl
+.path:
+    ld e,[hl]
+    inc hl
+    ld d,[hl]
+    inc hl
+    ld a,d
+    cp $ff
+    jr z,.turn
+    ldh a,[sChannel]
+    cp b
+    jr c,.path
+    push hl
+    ld c,2
+    call TintMapCell
+    pop hl
+    jr .path
+.turn:
     inc b
-    jr .tens
-.digits:
-    push af
-    ld a,b
-    call Cell
-    pop af
-    add '0'
-    jp Cell
+    ldh a,[sLength]
+    cp b
+    jr nc,.stage
+    ld hl,MapLegend
+    call Indirect
+    ldh a,[sLength]
+    ld b,a
+    ldh a,[sChannel]
+    cp b
+    jr nz,.key
+    ld de,20
+    add hl,de
+    push hl
+    ld hl,Ink+17*32
+    ld c,2
+    ld b,20
+    call Paint
+    pop hl
+.key:
+    ld de,Plane+17*32
+    ld b,20
+    jp CopyLine
 
-Rule:
-    LINE 3,1,7,7,7,7,7,7,7,7,7,8,8,7,7,7,7,7,7,7,7
+TintMapCell:
+    ld hl,Ink
+    add hl,de
+    ldh a,[hPage]
+    or c
+    ld [hl],a
     ret
+
+StagePosition:
+    dec a
+    add a
+    add LOW(MapCoords)
+    ld l,a
+    ld h,HIGH(MapCoords)
+    ld e,[hl]
+    inc l
+    ld d,[hl]
+    ret
+
+; The crown floats one tile above its stop. Keep the exact background
+; (including a lit vertical connector) so leaving it restores both planes.
+CrownPosition:
+    ldh a,[sCursor]
+    call StagePosition
+    ld hl,Plane-32
+    add hl,de
+    ret
+MarkStage:
+    call CrownPosition
+    ld a,[hl]
+    ld [CrownIndex],a
+    ld [hl],CrownTile
+    ld hl,Ink-32
+    add hl,de
+    ld a,[hl]
+    ld [CrownInk],a
+    ldh a,[hPage]
+    inc a
+    ld [hl],a
+    ret
+ClearMark:
+    call CrownPosition
+    ld a,[CrownIndex]
+    ld [hl],a
+    ld hl,Ink-32
+    add hl,de
+    ld a,[CrownInk]
+    ld [hl],a
+    ret
+
+Indirect:
+    ld a,[hl+]
+    ld h,[hl]
+    ld l,a
+    ret
+; Select a fixed-size text strip by index A, times BC bytes.
+Strip:
+    and a
+    ret z
+.next:
+    add hl,bc
+    dec a
+    jr nz,.next
+    ret
+CaptionText:
+    ld hl,MapLabels
+    call Indirect
+    ld bc,320
+    ldh a,[sCursor]
+    dec a
+    call Strip
+    ld de,Caption
+    ld b,20
+    call Blocks
+    ldh a,[sCursor]
+    ld b,a
+    ldh a,[sChannel]
+    cp b
+    ld c,2
+    ld a,2
+    jr nc,.context
+    call Slot
+    ld a,[hl]
+    ld c,0
+    and a
+    jr z,.context
+    inc c
+    ldh a,[hArcadeChoice]
+    cp 3
+    jr z,.gates
+    cp 2
+    jr nz,.saved
+    ld a,[sArena+14]
+    cp 2 ; CHOOSE, before a pending arena upgrade
+    ld a,3
+    jr z,.context
+.saved:
+    ld a,1
+    jr .context
+.gates:
+    ld a,[sRiver+8]
+    and a
+    jr z,.saved
+    add 2
+.context:
+    push bc
+    push af
+    ld hl,MapInfo
+    call Indirect
+    pop af
+    ld bc,320
+    call Strip
+    ld b,20
+    call Blocks
+    pop bc
+    ld hl,MapActions
+    call Indirect
+    ld a,c
+    ld bc,160
+    call Strip
+    ld b,10
+    jp Blocks
+
+; 2 × 320 bytes of path and 800 bytes of lettering. Normal speed.
+SyncPath:
+    call MapAddress
+    ld e,64
+    xor a
+    ldh [rVBK],a
+    ld hl,Plane+64
+    ld b,19
+    call VideoCopy
+SyncInks:
+    call MapAddress
+    ld e,64
+    ld a,1
+    ldh [rVBK],a
+    ld hl,Ink+64
+    ld b,19
+    call VideoCopy
+    jp PatternBank
+UploadCaption:
+    ld hl,Caption
+    ld de,$8000
+    ld b,49
+    jp VideoCopy
 
 PlayLevel:
-    call Click
+    call ConfirmSound
+    xor a
+    ldh [hResult],a
+    ld hl,Ink+15*32+2
+    ld c,2
+    ld b,10
+    call Paint
+    call MapAddress
+    ld a,1
+    ldh [rVBK],a
+    ld hl,Ink
+    ld b,35
+    call VideoCopy
 .release:
     call WaitBlank
     call input_update
     bit 6,a
-    jp nz,ArcadeReset
+    jp nz,PickerBack
     and a
     jr nz,.release
     ldh a,[sCursor]
@@ -509,6 +503,31 @@ PlayLevel:
     ld hl,sArena+11
     inc [hl]
     jp Launch
+
+; A = stage just cleared, one-based. Update the presentation counters only.
+; A restored upgrade has already been counted. Replays cannot earn trophies.
+; Return 0 for saved, 1 for a new award, 2 for a replay.
+StageNotice::
+    ld b,a
+    ldh a,[sPractice]
+    and a
+    ld a,2
+    ret nz
+    ldh a,[hArcadeGame]
+    add LOW(sScores)-1
+    ld l,a
+    ld h,$ff
+    ld a,b
+    cp [hl]
+    jr z,.same
+    ld [hl],a
+    xor a
+    ldh [hResult],a
+    call Recount
+.same:
+    ldh a,[hResult]
+    ret
+
 CountAwards:
     ld hl,sMagic
     ld b,18
@@ -522,6 +541,8 @@ CountAwards:
     ld b,9
     call CountClears
     ldh [sScores+2],a
+Recount:
+    ldh a,[sScores+2]
     ld hl,sScores
     add [hl]
     inc hl
@@ -530,7 +551,6 @@ CountAwards:
     ld hl,sMedals
     xor a
     ldh [sAwards],a
-    ldh [sCursor],a
     ldh a,[sScores]
     cp 3
     call Medal
@@ -570,173 +590,23 @@ CountAwards:
     ldh a,[sTotal]
     cp 36
     jp Medal
-Awards:
-    call CountAwards
-.draw:
-    call ClearPage
-    LINE 1,1,1,"ACHIEVEMENTS"
-    ld a,7
-    ld [Ink+47],a
-    ldh a,[sAwards]
-    add '0'
-    ld [Plane+47],a
-    LINE 1,16,7,198,"9"
-    LINE 2,1,2,"STAGES CLEARED"
-    ld hl,Plane+80
-    ldh a,[sTotal]
-    ld c,7
-    call Number
-    call Rule
-    ld de,AwardNames
-    ld hl,Plane+129
-    ld b,0
-.row:
-    push bc
-    push hl
-    push de
-    ld a,LOW(sMedals)
-    add b
-    ld l,a
-    ld h,$ff
-    ld d,[hl]
-    ldh a,[sCursor]
-    cp b
-    ld a,d
-    pop de
-    pop hl
-    push hl
-    ld c,3
-    jr z,.rowInk
-    ld c,2
-    and a
-    jr z,.rowInk
-    ld c,7
-.rowInk:
-    and a
-    ld a,194
-    jr z,.icon
-    ld a,195
-.icon:
-    call Cell
-    ld b,17
-    call Put
-    pop hl
-    ld bc,32
-    add hl,bc
-    pop bc
-    inc b
-    ld a,b
-    cp 9
-    jr nz,.row
-    ldh a,[sCursor]
-    ld hl,AwardHints
-    call TextRow
-    ld hl,Plane+448
-    ld b,20
-    ld c,1
-    call Put
-    LINE 16,2,1,10,10
-    ld a,65
-    ld [Ink+515],a
-    LINE 16,5,2,"VIEW"
-    LINE 16,12,1,13
-    LINE 16,14,0,"BACK"
-    call ShowPage
-.wait:
-    call PageKey
-    ld b,a
-    and $60
-    jr nz,.back
-    ld a,b
-    and 15
-    jr z,.wait
-    and 9
-    ldh a,[sCursor]
-    jr z,.prev
-    inc a
-    cp 9
-    jr c,.change
-    xor a
-    jr .change
-.prev:
-    and a
-    jr nz,.dec
-    ld a,9
-.dec:
-    dec a
-.change:
-    ldh [sCursor],a
-    call Click
-    jp .draw
-.back:
-    ldh a,[sTarget]
-    and a
-    jp z,ArcadeReset
-    jp Menu.title
 Medal:
     ld a,0
     jr c,.store
     ldh a,[sAwards]
     inc a
     ldh [sAwards],a
+    ld a,[hl]
+    and a
+    jr nz,.earned
+    ld a,l
+    sub LOW(sMedals)-1
+    ldh [hFresh],a
+    ld a,1
+    ldh [hChime],a
+    ldh [hResult],a
+.earned:
     ld a,1
 .store:
     ld [hl+],a
     ret
-LevelNames:
-    db "     MOON COURT     "
-    db "      FURNACE       "
-    db "     HIGH KEEP      "
-    db "      FEED RUN      "
-    db "     OPEN CAGES     "
-    db "      HATCHERY      "
-    db "     BELL TOWER     "
-    db "     SKY MARKET     "
-    db "      ROOFTOPS      "
-    db "    PLATFORM 83     "
-    db "      TRANSFER      "
-    db "    IRON TANGLE     "
-    db "    SAND CASTLE     "
-    db "     WATCHTOWER     "
-    db "     HUMP TOWN      "
-    db "    TROPHY HALL     "
-    db "     BACKSTAGE      "
-    db "    BEST IN SHOW    "
-    db "     GREEN ROOM     "
-    db "    FEEDING TIME    "
-    db "    MURDER DOZER    "
-    db "    LOADING DOCK    "
-    db "    NIGHT SHIFT     "
-    db "     THE KEEPER     "
-    db "     PEN BREAK      "
-    db "     LAST CALL      "
-    db "    CHAMPIONSHIP    "
-    db "  MONGO'S HATCHERY  "
-    db "  FREIGHT LANDING   "
-    db "    FLOODED PENS    "
-    db "     OVER CITY      "
-    db "    PLATFORM 83     "
-    db "    IRON TANGLE     "
-    db "   GNOME FORTRESS   "
-    db "     THE AKULA      "
-    db "   ROYAL REGATTA    "
-AwardNames:
-    db " SPELLBOUND      "
-    db " DOZER DODGER    "
-    db " ALL ABOARD      "
-    db " TRIPLE THREAT   "
-    db " HALFWAY THERE   "
-    db " BEST IN SHOW    "
-    db " ROYAL GUARD     "
-    db " PUDDLE QUEEN    "
-    db " GRAND CHAMPION  "
-AwardHints:
-    db "   CLEAR ROOM 03    "
-    db "   BEAT THE DOZER   "
-    db "   CLEAR BOARD 03   "
-    db "CLEAR 1 IN EACH GAME"
-    db "  CLEAR 18 STAGES   "
-    db " CLEAR ALL 18 ROOMS "
-    db "SURVIVE ALL 9 WAVES "
-    db " CLEAR ALL 9 BOARDS "
-    db "CLEAR ALL 36 STAGES "

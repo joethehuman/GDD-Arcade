@@ -73,7 +73,7 @@ def measure():
         banks[n] = dict(sections=areas[n], linked=used, free=PAGE-used)
     fixed = banks[0]["linked"]
     linked = sum(b["linked"] for b in banks.values())
-    owners = dict(menu=(0, 7), magic=(1, 4, *range(8, 12)),
+    owners = dict(menu=(0, 7, 28, 29, 30, 31), magic=(1, 4, *range(8, 12)),
                   survival=(2, 5, *range(12, 16)), crossing=(3, 6, *range(16, 28)))
     modules = {}
     for name, numbers in owners.items():
@@ -95,13 +95,13 @@ def measure():
         ("wAttrs", 576), ("wContacts", "wContactsEnd")]))
     modules["survival"]["wramx1_data"] = areas["WRAMX"]["Card colors"] + areas["WRAMX"]["Runtime"]
     assert max(m.get("wram0_span", 0) for m in modules.values()) == areas["WRAM0"]["Game work"]
-    map_bytes = addr["MenuAttributes"] - addr["MenuMap"]
+    map_bytes = addr["MenuAttrs"] - addr["MenuMap"]
     assert map_bytes == 18 * 32
     # Tile patterns are overwritten as scenes change. Report peak live slots,
     # not a sum over mutually exclusive scenes. Count the full transferred map
     # rows, including the horizontal padding outside the visible 20 columns.
-    openings = {key: (addr[key+"End"]-addr[key+"Tiles"])//16 for key in ("Dedication", "Title")}
-    openings["Menu"] = (addr["MenuMap"]-addr["MenuTiles"])//16
+    pages = ("Dedication", "Title", "Menu", "Spires", "Court", "Regatta", "Gallery", "Prize")
+    openings = {key: (addr[key+"End"]-addr[key+"Tiles"])//16 for key in pages}
     modules["menu"]["scene_tiles"] = openings
     # Each Magic room packs two map planes, background colors and local
     # patterns. The transfer buffer is reused for the latter in 1 KiB pieces.
@@ -142,7 +142,7 @@ def measure():
         # The dock updates the door patterns in place starting at $8800.
         assert survival_bg >= 2048 + 10*16
     for name, patterns, maps in (
-        ("menu", (max(openings.values())*16, 0), 1),
+        ("menu", (max(openings.values())*16,)*2, 2),
         ("magic", (max(rooms.values())*16, addr["Objects.end"]-addr["Objects"]), 2),
         ("survival", (survival_bg, addr["actorsEnd"]-addr["actors"]), 2),
         ("crossing", crossing, 1),
