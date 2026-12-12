@@ -28,6 +28,7 @@ DEF WON = 4
 DEF PAUSED = 5
 DEF NEXT = 6
 DEF VICTORY = 7
+DEF POWERS = 8
 DEF DOZER = 2
 DEF DOCK = 3
 DEF NIGHT = 4
@@ -213,8 +214,9 @@ ASSERT HIGH(cueMap) == HIGH(storedCues+3*4)
 ASSERT LOW(storedCues) > 0
 ASSERT LOW(storedCues + 3*4) > LOW(storedCues)
 
+bossBite: ds 1
 endVars:
-ASSERT endVars < $d500
+ASSERT endVars <= $d400 ; collection profiles start here
 
 SECTION UNION "DMA code", HRAM[$ff80]
 transfer: ds 16

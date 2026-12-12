@@ -11,7 +11,7 @@ hPage: ds 1              ; 0 = $9800 / bank 0, 8 = $9c00 / bank 1
 hPageClock: ds 1
 hFresh: ds 1             ; one-based trophy for the next visit to the shelf
 hChime: ds 1             ; nonblocking picker melody
-hResult: ds 1            ; retain the notice while redrawing a power choice
+hResult:: ds 1            ; retain the notice while redrawing a power choice
 
 SECTION "Menu video", ROM0
 ; An active game can hand back the LCD at VBlank. Mask both banks of

@@ -36,6 +36,7 @@ ArcadeBoot:
 IF DEF(COLLECTION)
     xor a
     ldh [sTarget],a
+    ldh [sMapReturn],a
 ENDC
     ld hl,hArcadeGame
     ld b,hArcadeEnd-hArcadeGame
@@ -53,6 +54,7 @@ ENDC
     ; has shown the dedication and stored the initial selection.
     jp ArcadeReset
 
+IF DEF(SOLO)
 ; HL is the active game's local best. DE selects the corresponding session
 ; slot. Each module is responsible for deciding when a score is bankable.
 BestSlot:
@@ -78,18 +80,12 @@ ArcadeRestore::
 ArcadeExit::
     di
     ld sp,$d000
-IF DEF(COLLECTION)
-    push hl
-    call CommitRun
-    pop hl
-ENDC
     call BestSlot
     REPT ARCADE_SCORE_BYTES
         ld a,[hl+]
         ld [de],a
         inc de
     ENDR
-IF DEF(SOLO)
     ; No selector in a direct-boot ROM. Select returns to its opening.
     ; Do not feed a held reset button into the new run.
     xor a
@@ -99,6 +95,14 @@ IF DEF(SOLO)
     and a
     jr nz,.release
 ELSE
+; A game can return directly to its own map after a clear. Select always
+; takes the picker path. Neither exit ever writes provisional points.
+ArcadeMap::
+    ldh a,[sCursor]
+    ldh [sMapReturn],a
+ArcadeExit::
+    di
+    ld sp,$d000
     xor a
     ldh [hArcadeGame],a
     ldh a,[rLCDC]
@@ -159,10 +163,24 @@ ArcadeReset:
     ; Sample Select between pages and during the blank video transfer.
     ; A cancellation keeps all three session records intact, even when
     ; the destination hasn't restored its copy yet.
-    FOR PAGE, 0, 2
+    IF DEF(COLLECTION)
+        ; Preserve the three 256-byte profile pages in bank 1. All game
+        ; state is below $d400 and both stacks lie outside the mirrors.
+        DEF CLEAR_BLOCKS EQU 3
+    ELSE
+        DEF CLEAR_BLOCKS EQU 2
+    ENDC
+    FOR PAGE, 0, CLEAR_BLOCKS
         call CancelLaunch
         xor a
-        ld b,128
+        IF DEF(COLLECTION) && PAGE == 1
+            ld b,$400/32
+        ELIF PAGE == 2
+            ld hl,$d700
+            ld b,$900/32
+        ELSE
+            ld b,128
+        ENDC
 .work{d:PAGE}:
         REPT 32
             ld [hl+],a
@@ -190,7 +208,7 @@ IF DEF(COLLECTION)
 ENDC
     ld hl,$ff80
 IF DEF(COLLECTION)
-    ld b,sMagic-$ff80
+    ld b,sCursor-$ff80
 ELSE
     ld b,hArcadeGame-$ff80
 ENDC

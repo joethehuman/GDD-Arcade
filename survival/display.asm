@@ -501,12 +501,25 @@ makeCard:
     ld a,[mode]
     cp READY
     jp z,.ready
+IF DEF(COLLECTION)
+    cp POWERS
+    jp z,buildCard
+    cp WON
+    jp z,waveCard
+    cp CHOOSE
+    jp z,waveCard
+    cp NEXT
+    jp z,waveCard
+ELSE
     cp CHOOSE
     jp z,.choose
+ENDC
     cp PAUSED
     jp z,.pause
+IF !DEF(COLLECTION)
     cp NEXT
     jr z,.between
+ENDC
     cp DEAD
     jr nz,.finishRun
     ld hl,.lose
@@ -520,14 +533,6 @@ makeCard:
     ld hl,.kept
     jr .stats
 .finishRun:
-IF DEF(COLLECTION)
-    ld a,[sPractice]
-    and a
-    jr z,.fullRun
-    ld hl,.practice
-    jr .stats
-.fullRun:
-ENDC
     ld hl,.win
 .stats:
     call writeCard
@@ -555,6 +560,7 @@ ENDC
     ld a,[stars]
     call printPair
     jr .finish
+IF !DEF(COLLECTION)
 .between:
     ld hl,.upNext
     call writeCard
@@ -569,6 +575,7 @@ ENDC
     ld a,[wave]
     inc a
     jr .lesson
+ENDC
 .pause:
     ld hl,.pauseTitle
     call writeCard
@@ -591,42 +598,10 @@ ENDC
 .compose:
     call writeCard
 .finish:
-IF DEF(COLLECTION)
-    call .status
-ENDC
     ld a,1
     ld [swapScene],a
     ret
-IF DEF(COLLECTION)
-.status:
-    ld a,[sPractice]
-    and a
-    ret nz ; the replay card already has its own headline
-    ld a,[mode]
-    cp CHOOSE
-    jr z,.notice
-    cp NEXT
-    jr z,.notice
-    cp WON
-    ret nz
-.notice:
-    ld a,[wave]
-    inc a
-    call StageNotice
-    ; Row 12 belongs to the last wave's star tip. Keep the save and
-    ; action in the same two rows on all three types of clear card.
-    ld hl,.saved
-    and a
-    jp z,writeCard
-    ld hl,.trophy
-    jp writeCard
-.saved:
-    ROW 3,14,MINT,"PROGRESS SAVED"
-    dw 0
-.trophy:
-    ROW 2,14,MINT,"SAVED + TROPHY!"
-    dw 0
-ENDC
+IF !DEF(COLLECTION)
 .choose:
     ld hl,.choices
     call writeCard
@@ -717,6 +692,7 @@ ENDC
     add '1'
     ld [cardMap+11*32+17],a
     jp .finish
+ENDC
 .trim:
     ROW 0,0,LILAC,"____________________"
     ROW 0,17,LILAC,"____________________"
@@ -747,11 +723,9 @@ ENDC
     GLYPH 4,15,GOLD,96
     ROW 6,15,GOLD,"GREEN ROOM"
     dw 0
+IF !DEF(COLLECTION)
 .choices:
     ROW 3,1,GOLD,"WAVE 1 CLEAR!"
-IF DEF(COLLECTION)
-    GLYPH 1,4,LILAC,22
-ENDC
     ROW 3,4,SPLIT,"PICK A POWER"
     GLYPH 3,5,LILAC,105
     ROW 5,5,MINT,"FAST CAST"
@@ -762,9 +736,7 @@ ENDC
     GLYPH 3,11,GOLD,106
     ROW 5,11,MINT,"DASH BLAST"
     ROW 4,12,SPLIT,"BLAST ON STOP"
-IF !DEF(COLLECTION)
     ROW 2,14,LILAC,"UP DOWN TO PICK"
-ENDC
     dw 0
 .maxFast:
     ROW 15,5,LILAC,"MAX"
@@ -803,24 +775,12 @@ ENDC
     GLYPH 4,16,GOLD,96
     ROW 6,16,GOLD,"PEN BREAK"
     dw 0
-IF DEF(COLLECTION)
-.practice:
-    ROW 4,2,GOLD,"WAVE CLEARED"
-    ROW 3,4,MINT,"REPLAY COMPLETE"
-    GLYPH 4,14,GOLD,96
-    ROW 6,14,GOLD,"GAME MENU"
-    dw 0
 ENDC
 .win:
     ROW 3,2,GOLD,"ARENA CHAMPION!"
     ROW 1,4,MINT,"ALL WAVES CLEARED"
-IF DEF(COLLECTION)
-    GLYPH 4,16,GOLD,96
-    ROW 6,16,GOLD,"GAME MENU"
-ELSE
     GLYPH 5,14,GOLD,96
     ROW 7,14,GOLD,"NEW RUN"
-ENDC
     dw 0
 .lose:
     ROW 4,2,ROSE,"WAVE 1 LOST"
@@ -840,17 +800,14 @@ ENDC
     ROW 3,10,MINT,"XP TAKEN"
     ROW 3,12,LILAC,"BEST CHAIN"
     dw 0
+IF !DEF(COLLECTION)
 .upNext:
     ROW 3,2,GOLD,"WAVE 1 CLEAR!"
     ROW 5,6,LILAC,"NEXT WAVE 1"
-IF DEF(COLLECTION)
-    GLYPH 5,16,GOLD,96
-    ROW 7,16,GOLD,"CONTINUE"
-ELSE
     GLYPH 5,14,GOLD,96
     ROW 7,14,GOLD,"CONTINUE"
-ENDC
     dw 0
+ENDC
 .pauseTitle:
     ROW 7,2,GOLD,"PAUSE"
     ROW 7,4,LILAC,"WAVE 1"

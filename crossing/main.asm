@@ -101,7 +101,9 @@ wFeedback:  ds 1
 wFlash:     ds 1
 wMiss:      ds 1
 wEdge:      ds 1
+wCenters:   ds 1 ; centered landings on new rows of this crossing
 wAliveEnd:
+wQuick:     ds 1 ; gates under three seconds on this board
 
     ds $c0fd - @
 wGates:     ds 3
@@ -170,15 +172,13 @@ Boot:
     ld a, $ff
     ldh [$ff25], a
 IF DEF(COLLECTION)
-    ld a,[sRiver]
+    ld a,[sCursor]
+    ld [wStage],a
     dec a
-    cp BOARD_COUNT
-    jr nc,.first
     add FIRST_BOARD
-    jr .board
-.first:
-ENDC
+ELSE
     ld a, FIRST_BOARD
+ENDC
 .board:
     ld [wNextBank], a
     ld a, 1
@@ -193,37 +193,10 @@ ENDC
     xor a
     ld [wTransfer], a
 IF DEF(COLLECTION)
-    ld a,[sRiver]
-    dec a
-    cp BOARD_COUNT
-    jr nc,.fresh
-    inc a
-    ld [wStage],a
-    ld a,[sRiver+10]
-    ld [wRun],a
     call NewStage
-    ld hl,sRiver+4
-    ld de,wScore
-    ld b,6
-.restore:
-    ld a,[hl+]
-    ld [de],a
-    inc de
-    dec b
-    jr nz,.restore
-    FOR gate,3
-        ld a,[wBits]
-        bit gate,a
-        jr z,.off{d:gate}
-        ld a,[wGates+gate]
-        ld [wAim],a
-        call LightGate
-.off{d:gate}:
-    ENDR
-    jr .ready
-.fresh:
-ENDC
+ELSE
     call NewRun
+ENDC
 .ready:
     call Render
     call Upload
@@ -413,8 +386,12 @@ NextCard:
     ld [wLoad], a
     xor a
     ld [wAdvance], a
+IF DEF(COLLECTION)
+    call RecordAccent
+ENDC
     jp Results
 
+IF !DEF(COLLECTION)
 NewRun:
     xor a
     ld [wScore], a
@@ -422,12 +399,6 @@ NewRun:
     ld [wScore + 2], a
     inc a
     ld [wStage], a
-IF DEF(COLLECTION)
-    xor a
-    ld [wBits],a
-    ld [wCount],a
-    ld [wFalls],a
-    call SaveBoard
 ENDC
 NewStage:
     ld a, [wStage]
@@ -481,6 +452,35 @@ NewStage:
     jr nz, .align
     call InitDive
     call TuneStage
+IF DEF(COLLECTION)
+    ld a,[wStage]
+    ld hl,wBest
+    call GetStageBest
+    call BoardSlot
+    xor a
+    ld [wScore+1],a
+    ld [wScore+2],a
+    ld a,[hl+]
+    ld [wScore],a
+    ld a,[hl+]
+    ld [wBits],a
+    ld a,[hl+]
+    ld [wFalls],a
+    ld a,[hl]
+    ld [wQuick],a
+    ; The mask is authoritative. Never store a second, divergent count.
+    FOR gate,3
+        ld a,[wBits]
+        bit gate,a
+        jr z,.off{d:gate}
+        ld hl,wCount
+        inc [hl]
+        ld a,[wGates+gate]
+        ld [wAim],a
+        call LightGate
+.off{d:gate}:
+    ENDR
+ENDC
 
 Spawn:
     xor a
@@ -508,9 +508,9 @@ Update:
     and a
     jp z, PlayFrame
     cp BANKED
-    jr z, .bank
+    jp z, .bank
     cp PAUSE
-    jr z, .pause
+    jp z, .pause
     cp DEAD
     jr nz, .card
     ld a, [input_pressed]
@@ -518,6 +518,45 @@ Update:
     ret z
     jp Spawn
 .card:
+IF DEF(COLLECTION)
+    ld a,[input_pressed]
+    bit 7,a
+    jp nz,ArcadeMap
+    bit 5,a
+    jr z,.advance
+    ; A replay needs the current board's patterns, which the prefetch
+    ; may already have replaced. Queue exactly one reload under the card.
+    ld a,[wStageBank]
+    ld [wNextBank],a
+    ld a,1
+    ld [wLoad],a
+    ld a,$20
+    ld [wAdvance],a
+    jr .load
+.advance:
+    bit 4,a
+    jr z,.load
+    ld a,[wStage]
+    cp BOARD_COUNT
+    jp z,ArcadeMap
+    ld a,[wAdvance]
+    and a
+    jr nz,.load
+    ld a,$10
+    ld [wAdvance],a
+.load:
+    ld a,[wLoad]
+    and a
+    jp nz,Preload
+    ld a,[wAdvance]
+    and a
+    ret z
+    bit 5,a
+    jp nz,NewStage
+    ld hl,wStage
+    inc [hl]
+    jp NewStage
+ELSE
     ld a, [input_pressed]
     and $10
     ld hl, wAdvance
@@ -529,18 +568,6 @@ Update:
     ld a, [wAdvance]
     and a
     ret z
-IF DEF(COLLECTION)
-    ld a,[sPractice]
-    and a
-    jr nz,.return
-    ld a,[sRiver]
-    cp $ff
-    jr nz,.go
-.return:
-    ld hl,wBest
-    jp ArcadeExit
-.go:
-ENDC
     ld hl, wStage
     inc [hl]
     ld a, [hl]
@@ -551,6 +578,7 @@ ENDC
     and 31
     ld [wRun], a
     jp NewRun
+ENDC
 .pause:
     ld a, [input_pressed]
     bit 7, a

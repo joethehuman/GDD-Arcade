@@ -1,198 +1,617 @@
-; Each channel has two 32-byte copies in bank 0. Commit marker is last.
-; Mirror: level (0 empty, ff finished), best BCD, 10 bytes of game state,
-; transition flag, generation. Only checkpoint data, never live pointers.
+; One profile, three independently recoverable channels. Only collection
+; builds include this file. Never touch the v1 $a000..$a0bf region.
+SECTION "Player records", WRAMX[$d400], BANK[1]
+sMagic:: ds 256
+sArena:: ds 256
+sRiver:: ds 256
+ASSERT @ == $d700
+
 SECTION "Run mirrors", HRAM[$ff90]
-sMagic:: ds 16
-sArena:: ds 16
-sRiver:: ds 16
-sPractice:: ds 1
-sCursor: ds 1
+sCursor:: ds 1             ; one-based stage, also shared by the map
 sLimit: ds 1
 sLength: ds 1
 sChannel: ds 1
 sTotal: ds 1
 sTarget: ds 1
-sMedals: ds 9
+sMapReturn: ds 1
+sEdit:: ds 1
+sMedals: ds 18
 sAwards: ds 1
 sScores: ds 3
+sSkill: ds 9
+sRecord:: ds 1
+sPage: ds 1
+
+DEF FORMAT EQU $d2
+DEF MARK EQU $a5
+DEF MIRROR EQU $80
+DEF SRAM_PAGE EQU $a1
+ASSERT P_SIZE + 3 <= MIRROR
+
+; CRC-16/CCITT-FALSE. Two aligned tables keep gate commits bounded.
+SECTION "Save CRC", ROM0, ALIGN[8]
+CrcTable:
+    FOR SHIFT_BITS, 0, 16, 8
+        FOR I, 256
+            DEF REMAINDER = I << 8
+            REPT 8
+                IF REMAINDER & $8000
+                    REDEF REMAINDER = ((REMAINDER << 1) ^ $1021) & $ffff
+                ELSE
+                    REDEF REMAINDER = (REMAINDER << 1) & $ffff
+                ENDC
+            ENDR
+            db LOW(REMAINDER >> SHIFT_BITS)
+            PURGE REMAINDER
+        ENDR
+    ENDR
 
 SECTION "Checkpoints", ROM0
+; DE -> payload. Return BC = CRC, DE at the checksum field.
+ProfileCrc:
+    ld bc,$ffff
+    ld h,HIGH(CrcTable)
+    REPT P_SIZE
+        ld a,[de]
+        inc e
+        xor b
+        ld l,a
+        ld a,[hl]
+        inc h
+        ld b,[hl]
+        dec h
+        ld l,a
+        ld a,c
+        xor b
+        ld b,a
+        ld c,l
+    ENDR
+    ret
+
 LoadSaves:
     xor a
     ld [$4000],a
-    ldh [sPractice],a
+    ld hl,sMedals
+    ld b,18
+.clear:
+    ld [hl+],a
+    dec b
+    jr nz,.clear
     ld a,10
     ld [$0000],a
-    ld hl,sMagic
-    ld de,$a000
-    ld c,3
-.row:
+    FOR I,3
+        ld hl,sMagic+256*I
+        ld de,(SRAM_PAGE+I)*256
+        ld c,I+1
+        call LoadChannel
+    ENDR
+    xor a
+    ld [$0000],a
+    ret
+
+; H is the WRAM page. D is the SRAM page. C is the game ID.
+LoadChannel:
     push bc
+    push de
     push hl
-    ld b,16
+    ld b,P_SLOT+1
     xor a
 .clear:
     ld [hl+],a
     dec b
     jr nz,.clear
     pop hl
-    call .read
-    jr c,.second
-    ld a,e
-    add 32
-    ld e,a
-    call .read
-    jr .next
-.second:
-    ld a,e
-    add 32
-    ld e,a
-    push hl
-    ld a,l
-    add 15
-    ld l,a
+    call ReadCopy
+    pop de
+    pop bc
+    ld e,MIRROR
+    call ReadCopy
+    ld l,P_VERSION
     ld a,[hl]
-    pop hl
-    inc a
-    ld b,a
+    cp FORMAT
+    jr z,.valid
+    ; Convert only into WRAM. The first actual save writes the new format.
+    ld a,FORMAT
+    ld [hl+],a
+    ld a,c
+    ld [hl],a
+    call ImportOld
+.valid:
+    jp TotalBests
+
+; Check marker, format, channel and bounds before using any byte as an
+; index. Reject a torn or corrupt copy without changing the chosen mirror.
+ReadCopy:
+    push hl
+    push de
+    push bc
     ld a,e
-    add 15
+    add P_SIZE+2
     ld e,a
     ld a,[de]
-    ld c,a
-    ld a,e
-    sub 15
-    ld e,a
-    ld a,c
-    cp b
-    call z,.read
-.next:
-    ld a,e
-    add 32
-    ld e,a
-    ld a,l
-    add 16
-    ld l,a
-    pop bc
-    dec c
-    jr nz,.row
-    xor a
-    ld [$0000],a
-    ret
-.read:
-    push de
-    push hl
-    ld h,d
-    ld l,e
-    call Sum16
-    ld a,[hl+]
-    cp b
+    cp MARK
     jr nz,.bad
-    ld a,[hl+]
+    ld a,e
+    sub P_SIZE+2-P_VERSION
+    ld e,a
+    ld a,[de]
+    cp FORMAT
+    jr nz,.bad
+    inc e
+    ld a,[de]
     cp c
     jr nz,.bad
-    ld a,[hl]
-    cp $d1
+    ld a,e
+    sub P_GAME
+    ld e,a
+    ld a,[de]
+    cp 10
+    jr c,.crc
+    cp 19
+    jr nc,.bad
+    dec c
     jr nz,.bad
-    pop hl
+.crc:
+    call ProfileCrc
+    ld a,[de]
+    cp b
+    jr nz,.bad
+    inc e
+    ld a,[de]
+    cp c
+    jr nz,.bad
+    pop bc
     pop de
-    push hl
-    push de
-    ld b,16
+    pop hl
+    ld l,P_VERSION
+    ld a,[hl]
+    and a
+    jr z,.use
+    ; Both valid. Generations advance modulo 256, including 255 -> 0.
+    ld l,P_SERIAL
+    ld a,e
+    add P_SERIAL
+    ld e,a
+    ld a,[de]
+    sub [hl]
+    ret z
+    bit 7,a
+    ret nz
+    ld e,MIRROR
+.use:
+    ld l,P_SLOT
+    ld [hl],e
+    ld l,0
+    ld b,P_SIZE
 .copy:
     ld a,[de]
     inc e
     ld [hl+],a
     dec b
     jr nz,.copy
-    pop de
-    pop hl
-    scf
     ret
 .bad:
-    pop hl
+    pop bc
     pop de
-    and a
+    pop hl
     ret
 
-Sum16:
+; Original menu records have 16 bytes, two running sums and marker $d1.
+; Read both before choosing. Never divide a historical high across stages.
+ImportOld:
+    ld a,c
+    dec a
+    rrca
+    rrca
+    ld e,a
+    ld d,$a0
+    push de
+    call OldValid
+    pop de
+    jr c,.first
+    set 5,e
+    push de
+    call OldValid
+    pop de
+    ret nc
+    jr .convert
+.first:
+    set 5,e
+    push de
+    call OldValid
+    pop de
+    jr nc,.older
+    ld a,e
+    add 15
+    ld e,a
+    ld a,[de]
+    ld b,a
+    res 5,e
+    ld a,[de]
+    inc a
+    cp b
+    ld a,e
+    and $c0
+    ld e,a
+    jr nz,.convert
+    set 5,e
+    jr .convert
+.older:
+    res 5,e
+.convert:
+    ld a,[de]
+    and a
+    ret z
+    ld b,9
+    ld a,c
+    cp 1
+    jr nz,.short
+    ld b,18
+.short:
+    ld a,[de]
+    cp $ff
+    jr z,.complete
+    dec a
+    cp b
+    ret nc
+    ld b,a
+.complete:
+    ld l,P_CLEARS
+    ld [hl],b
+    ld l,P_OLD
+    REPT 3
+        inc e
+        ld a,[de]
+        ld [hl+],a
+    ENDR
+    ld a,c
+    cp 1
+    ret z
+    ld a,b
+    cp 9
+    ret nc
+    ld a,c
+    cp 2
+    jr z,.arena
+    ; A partial first board has an unambiguous score. Later v1 scores
+    ; include all prior boards. Keep the actual gates and miss count only.
+    ld a,b
+    add a
+    add a
+    add P_GATES
+    ld l,a
+    inc e
+    ld a,b
+    and a
+    jr nz,.mask
+    ld a,[de]
+    ld [hl],a
+.mask:
+    inc l
+    inc e
+    inc e
+    inc e
+    ld a,[de]
+    and 7
+    cp 7
+    ret z
+    ld [hl+],a
+    inc e
+    inc e
+    ld a,[de]
+    ld [hl],a
+    ret
+.arena:
+    ld a,b
+    add P_POWERS
+    ld l,a
+    ld a,e
+    add 8
+    ld e,a
+    ld a,[de] ; Fast Cast, Mongo, Dash Blast
+    ld b,a
+    inc e
+    ld a,[de]
+    add a
+    add a
+    or b
+    ld b,a
+    inc e
+    ld a,[de]
+    swap a
+    or b
+    and $3f
+    ld b,a
+    inc e
+    ld a,[de]
+    cp 2
+    ld a,POWER_SET
+    jr nz,.pack
+    ld a,POWER_DUE
+.pack:
+    or b
+    ld [hl],a
+    ret
+
+OldValid:
+    push bc
     ld b,19
     ld c,73
     REPT 16
-        ld a,[hl+]
+        ld a,[de]
+        inc e
         add b
         ld b,a
         add c
         ld c,a
     ENDR
+    ld a,[de]
+    cp b
+    jr nz,.bad
+    inc e
+    ld a,[de]
+    cp c
+    jr nz,.bad
+    inc e
+    ld a,[de]
+    cp $d1
+    jr nz,.bad
+    scf
+    pop bc
+    ret
+.bad:
+    and a
+    pop bc
     ret
 
-; HL = game's live record. Called only on transitions and Select.
-CommitRun::
-    ldh a,[sPractice]
-    and a
-    ret nz
-    push hl
-    ldh a,[hArcadeGame]
-    dec a
-    swap a
-    add LOW(sMagic)
-    ld l,a
-    ld h,$ff
-    inc l
-    ld d,h
-    ld e,l
-    pop hl
-    REPT 3
-        ld a,[hl+]
-        ld [de],a
-        inc e
-    ENDR
-    ld a,e
-    add 11
-    ld l,a
-    ld h,d
+; Write the inactive half first. Compare all payload bytes and the CRC
+; before committing. Refresh the other copy only after that marker sticks.
+CommitProfile::
+    call ActiveProfile
+    ld l,P_SERIAL
     inc [hl]
-    ld a,[hl]
-    and 1
-    swap a
-    add a
-    ld c,a
-    ld a,l
-    and $f0
-    ld l,a
-    sub LOW(sMagic)
-    add a
-    add a
-    add c
-    ld e,a
-    ld d,$a0
+    ld d,h
+    ld e,0
+    call ProfileCrc
+    ld h,d
+    ld a,d
+    sub HIGH(sMagic)-SRAM_PAGE
+    ld d,a
     ld a,10
     ld [$0000],a
-    ld a,e
-    add 18
+    ld l,P_SLOT
+    ld a,[hl]
+    xor MIRROR
+    call .write
+    jr nz,.close
+    ld l,P_SLOT
+    ld a,[hl]
+    xor MIRROR
+    ld [hl],a
+    xor MIRROR
+    call .write
+.close:
+    xor a
+    ld [$0000],a
+    ret
+.write:
+    ld e,a
+    add P_SIZE+2
     ld e,a
     xor a
     ld [de],a
     ld a,e
-    sub 18
+    and MIRROR
     ld e,a
-    push hl
-    call Sum16
-    pop hl
-    REPT 16
-        ld a,[hl+]
-        ld [de],a
-        inc e
-    ENDR
+    ld l,0
+    push bc
+    ld b,P_SIZE
+.loop:
+    ld a,[hl+]
+    ld [de],a
+    inc e
+    dec b
+    jr nz,.loop
+    pop bc
     ld a,b
     ld [de],a
     inc e
     ld a,c
     ld [de],a
+    ld a,e
+    and MIRROR
+    ld e,a
+    ld l,0
+    push bc
+    ld b,P_SIZE
+.verify:
+    ld a,[de]
+    cp [hl]
+    jr nz,.failed
     inc e
-    ld a,$d1
+    inc l
+    dec b
+    jr nz,.verify
+    pop bc
+    ld a,[de]
+    cp b
+    ret nz
+    inc e
+    ld a,[de]
+    cp c
+    ret nz
+    inc e
+    ld a,MARK
     ld [de],a
+    ld a,[de]
+    cp MARK
+    ret
+.failed:
+    pop bc
+    ret
+
+ActiveProfile:
+    ldh a,[hArcadeGame]
+    add HIGH(sMagic)-1
+    ld h,a
+    ld l,0
+    ret
+
+; A one-based stage, H profile page. HL addresses the low BCD pair.
+BestAddress:
+    dec a
+    ld l,a
+    add a
+    add l
+    add P_BESTS
+    ld l,a
+    ret
+
+; Called on every stage entry including retry, before awarding any points.
+; A = stage, HL = game's read-only best for the HUD or the loss card.
+GetStageBest::
+    ldh [sCursor],a
+    ld d,h
+    ld e,l
     xor a
-    ld [$0000],a
+    ldh [sRecord],a
+    ldh [hResult],a
+    call ActiveProfile
+    ldh a,[sCursor]
+    call BestAddress
+    ld b,3
+    jp CopyLine
+
+; Update an achievement metric only from a legitimate clear or gate.
+ImproveSkill::
+    cp [hl]
+    ret c
+    ld [hl],a
+    ret
+
+; Only a successful clear may enter here. HL = this attempt, DE = HUD best.
+; A tie keeps the old record. Unlock only the next contiguous stage.
+CompleteStage::
+    push de
+    push hl
+    call ActiveProfile
+    ldh a,[sCursor]
+    ld b,a
+    ld a,[hl]
+    inc a
+    cp b
+    jr nz,.compare
+    ld [hl],a
+.compare:
+    ld a,b
+    call BestAddress
+    inc l
+    inc l
+    pop de
+    inc de
+    inc de
+    ld b,3
+.pair:
+    ld a,[de]
+    cp [hl]
+    jr c,.keep
+    jr nz,.new
+    dec de
+    dec hl
+    dec b
+    jr nz,.pair
+.keep:
+    pop de
+    jr .save
+.new:
+    ld a,1
+    ldh [sRecord],a
+    ; Rewind both pointers to the low pair and copy all three bytes.
+    ld a,b
+    dec a
+    ld c,a
+    ld a,e
+    sub c
+    ld e,a
+    jr nc,.page
+    dec d
+.page:
+    ld a,l
+    sub c
+    ld l,a
+    REPT 3
+        ld a,[de]
+        ld [hl+],a
+        inc de
+    ENDR
+    pop de
+    ld a,l
+    sub 3
+    ld l,a
+    ld b,3
+    call CopyLine
+    call TotalBests
+.save:
+    call CountAwards
+    jp CommitProfile
+
+; Recompute from scratch on load and on improvement. Old highs, failed
+; attempts, unbanked points and completed runs are never addends.
+TotalBests:
+    ld l,P_CLEARS
+    ld b,[hl]
+    ld l,P_TOTAL
+    xor a
+    ld [hl+],a
+    ld [hl+],a
+    ld [hl],a
+    ld a,b
+    and a
+    ret z
+    ld d,h
+    ld e,P_BESTS
+.stage:
+    ld l,P_TOTAL
+    ld a,[de]
+    add [hl]
+    daa
+    ld [hl+],a
+    inc e
+    ld a,[de]
+    adc [hl]
+    daa
+    ld [hl+],a
+    inc e
+    ld a,[de]
+    adc [hl]
+    daa
+    ld [hl],a
+    jr c,.cap
+    inc e
+    dec b
+    jr nz,.stage
+    ret
+.cap:
+    ld a,$99
+    ld [hl-],a
+    ld [hl-],a
+    ld [hl],a
+    ret
+
+; All three games already have a clear flourish. On a new best, add a
+; brief, quiet high harmony on the free square channel.
+RecordAccent::
+    ld a,[sRecord]
+    and a
+    ret z
+    xor a
+    ldh [$ff10],a
+    ld a,$80
+    ldh [$ff11],a
+    ld a,$62
+    ldh [$ff12],a
+    ld a,LOW(1965)
+    ldh [$ff13],a
+    ld a,$87
+    ldh [$ff14],a
     ret

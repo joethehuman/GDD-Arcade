@@ -409,6 +409,12 @@ Hop:
     jr nz, .done
     bit 0, c
     jr z, .done
+IF DEF(COLLECTION)
+    push hl
+    ld hl,wCenters
+    inc [hl]
+    pop hl
+ENDC
     ld a, EVT_CENTER
     jr .skill
 .near:
@@ -426,6 +432,18 @@ Hop:
     ret nz
 
 Claim:
+IF DEF(COLLECTION)
+    ; This is reached once per unique gate (TryHop rejects a lit gate).
+    ld a,[wBonus]
+    cp 13 ; at least +130, before the third one-second deduction
+    jr c,.precision
+    ld hl,wQuick
+    inc [hl]
+.precision:
+    ld a,[wCenters]
+    ld hl,sRiver+P_SKILL+2
+    call ImproveSkill
+ENDC
     ld hl, wBits
     ld a, [wGate]
     or [hl]
@@ -459,6 +477,7 @@ Claim:
     ld a, b
     ld [hl-], a
     ld [hl], c
+IF !DEF(COLLECTION)
     ld hl, wBest
     ld a, [hl+]
     sub c
@@ -473,48 +492,62 @@ Claim:
     ld [hl-], a
     ld [hl], c
 .keep:
+ENDC
     ld a, BANKED
     ld [wMode], a
     ld a, 32
     ld [wBankTime], a
 IF DEF(COLLECTION)
+    ld hl,sRiver+P_SKILL
+    ld a,[wFalls]
+    and a
+    jr nz,.fast
+    ld a,[wCount]
+    call ImproveSkill
+.fast:
+    inc l
+    ld a,[wQuick]
+    call ImproveSkill
     call SaveBoard
 ENDC
     call LightGate
     jp Chime
 
 IF DEF(COLLECTION)
-SaveBoard:
-    ld hl,wScore
-    ld de,sRiver+4
-    ld b,6
-.loop:
-    ld a,[hl+]
-    ld [de],a
-    inc de
-    dec b
-    jr nz,.loop
-    ld a,[wRun]
-    ld [sRiver+10],a
+BoardSlot:
     ld a,[wStage]
-    ld b,a
+    dec a
+    add a
+    add a
+    add P_GATES
+    ld l,a
+    ld h,HIGH(sRiver)
+    ret
+SaveBoard:
+    call BoardSlot
     ld a,[wCount]
     cp 3
-    ld a,b
-    jr nz,.bank
+    jr z,.done
+    ; Even two perfect gates fit in one BCD pair (2 * 420).
+    ld a,[wScore]
+    ld [hl+],a
+    ld a,[wBits]
+    ld [hl+],a
+    ld a,[wFalls]
+    ld [hl+],a
+    ld a,[wQuick]
+    ld [hl],a
+    call CountAwards
+    jp CommitProfile
+.done:
+    ; Retire this checkpoint in the very same write as the board record.
     xor a
-    ld [sRiver+7],a
-    ld [sRiver+8],a
-    ld [sRiver+9],a
-    ld a,b
-    inc a
-    cp BOARD_COUNT+1
-    jr c,.bank
-    ld a,$ff
-.bank:
-    ld [sRiver],a
-    ld hl,wBest
-    jp CommitRun
+    REPT 4
+        ld [hl+],a
+    ENDR
+    ld hl,wScore
+    ld de,wBest
+    jp CompleteStage
 ENDC
 OverEdge:
     ld b, MISS_EDGE
@@ -532,7 +565,11 @@ Miss:
     jr nc, .sound
     inc [hl]
 IF DEF(COLLECTION)
-    call SaveBoard
+    ; Nothing to resume until the first gate. After that, a power cycle
+    ; must never buy back the clean-board bonus.
+    ld a,[wBits]
+    and a
+    call nz,SaveBoard
 ENDC
 .sound:
     jp MissSound

@@ -122,6 +122,11 @@ LightGate:
     ret
 
 HUD:
+IF DEF(COLLECTION)
+    ld a,[wMode]
+    cp CLEAR
+    ret z
+ENDC
     ld hl, wScore
     ld de, wMap + 4
     ld a, [wPending]
@@ -224,11 +229,7 @@ HUD:
 .bank:
     ld hl, MsgGate
 IF DEF(COLLECTION)
-    ld a, [sPractice]
-    and a
-    jr nz, .points
     ld hl, MsgBanked
-.points:
 ENDC
     call Text
     ld a, [wLast]
@@ -435,10 +436,16 @@ ENDC
         inc de
     ENDR
 IF DEF(COLLECTION)
-    ; Clearing board nine in practice is still just one board.
-    ld a, [sPractice]
-    and a
-    jr nz, .boardName
+    ld hl,wMap
+    ld b,2
+    call .erase
+    ld de,wMap+3
+    ld hl,LabelBoard
+    call Text
+    ld a,[wStage]
+    call Two
+    ld hl,LabelClear
+    call Text
 ENDC
     ld a, [wStage]
     cp BOARD_COUNT
@@ -460,7 +467,13 @@ ENDC
     xor a
     call Seven
 IF DEF(COLLECTION)
-    ld de, wMap + 10 * 32 + 4
+    ld de,wMap+10*32+3
+    ld hl,LabelTotal
+    call Text
+    ld hl,sRiver+P_TOTAL
+    xor a
+    call Seven
+    ld de,wMap+12*32+4
 ELSE
     ld de, wMap + 11 * 32 + 4
 ENDC
@@ -477,32 +490,39 @@ ENDC
     call Two
 .next:
 IF DEF(COLLECTION)
-    ld a, [wStage]
-    call StageNotice
-    ld hl, LabelSaved
-    and a
-    jr z, .status
-    ld hl, LabelTrophy
-    dec a
-    jr z, .status
-    ld hl, LabelReplay
-.status:
-    ld de, wMap + 12 * 32 + 2
-    call Text
-    ld de, wMap + 14 * 32 + 4
-    ld a,[sPractice]
-    and a
+    ld a,[sRecord]
+    add a
+    ld b,a
+    ld a,[hResult]
+    or b
+    swap a
+    ld e,a
+    ld d,0
+    ld hl,LabelNotice
+    add hl,de
+    ld de,wMap+14*32+2
+    ld bc,16
+    call Copy
+    ld de,wMap+16*32+2
+    ld a,[wStage]
+    cp BOARD_COUNT
+    ld hl,LabelNext
+    jr nz,.buttons
     ld hl,LabelAgain
-    jp nz,Text
+.buttons:
+    call Text
+    ld de,wMap+17*32+5
+    ld hl,LabelMap
+    jp Text
 ELSE
     ld de, wMap + 13 * 32 + 4
-ENDC
     ld a, [wStage]
     ld hl, LabelNext
     cp BOARD_COUNT
     jp nz, Text
     ld hl, LabelAgain
     jp Text
+ENDC
 
 .erase:
     xor a
@@ -519,13 +539,21 @@ LabelScore: db "SCORE   ", $ff
 LabelBest:  db "BEST    ", $ff
 LabelClean: db "NO MISS +100", $ff
 LabelFalls: db "RETRIES   ", $ff
-LabelNext:  db "@ NEXT STAGE", $ff
 IF DEF(COLLECTION)
-LabelAgain: db "@ GAME MENU", $ff
-LabelSaved: db " PROGRESS SAVED", $ff
-LabelTrophy: db "SAVED + TROPHY!", $ff
-LabelReplay: db "REPLAY COMPLETE", $ff
+LabelBoard: db "BOARD ",$ff
+LabelClear: db " CLEAR!",$ff
+LabelTotal: db "TOTAL   ",$ff
+LabelNext:  db "A NEXT   B RETRY",$ff
+LabelAgain: db "A MAP    B RETRY",$ff
+LabelMap:   db "START MAP",$ff
+LabelNotice:
+    db "   BEST KEPT    "
+    db "   NEW TROPHY!  "
+    db "  * NEW BEST *  "
+    db "NEW BEST+TROPHY!"
+    ASSERT @ - LabelNotice == 4*16
 ELSE
+LabelNext:  db "@ NEXT STAGE", $ff
 LabelAgain: db "@ PLAY AGAIN", $ff
 ENDC
 

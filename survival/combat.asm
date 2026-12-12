@@ -169,6 +169,14 @@ bites:
     ld a,l
     sub 6
     ld l,a
+IF DEF(COLLECTION)
+    ld a,l
+    cp BOSS_SLOT
+    jr nz,.ordinary
+    ld a,1
+    ld [bossBite],a
+.ordinary:
+ENDC
     ld a,2
     call damage
     jr .skip

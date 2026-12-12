@@ -126,14 +126,20 @@ Present:
     ROW $9c00+7*32+15,3
     ROW $9c00+8*32+2,16
     ROW $9c00+9*32+17,1
+IF DEF(COLLECTION)
+    ROW $9c00+10*32+11,SCORE_WIDTH
+    ROW $9c00+11*32+11,SCORE_WIDTH
+ELSE
     ROW $9c00+11*32+11,SCORE_WIDTH
     ROW $9c00+12*32+11,SCORE_WIDTH
+ENDC
     ROW $9c00+16*32,20
     ASSERT wRoomName == wActionText + 20
 IF DEF(COLLECTION)
     ROW $9c00+6*32,20
     ld hl,wHUD
     ROW $9c00+14*32+2,16
+    ROW $9c00+12*32+11,SCORE_WIDTH
 ELSE
     ROW $9c00+14*32,20
 ENDC
@@ -143,10 +149,12 @@ ENDC
 
 FormatCard:
 IF DEF(COLLECTION)
-    ; The live HUD is idle on the result map. Reuse it for one status row.
-    ld a,[wStage]
-    inc a
-    call StageNotice
+    ; The HUD is idle on the results map.
+    ld a,[sRecord]
+    add a
+    ld b,a
+    ld a,[hResult]
+    or b
     swap a
     ld e,a
     ld d,0
@@ -155,13 +163,10 @@ IF DEF(COLLECTION)
     ld de,wHUD
     ld b,16
     call Copy
+    ld hl,sMagic+P_TOTAL+2
+    call Number
 ENDC
     ld hl,Header
-IF DEF(COLLECTION)
-    ld a,[sPractice]
-    and a
-    jr nz,.header
-ENDC
     ld a,[wStage]
     cp ROOM_COUNT-1
     jr nz,.header
@@ -171,18 +176,9 @@ ENDC
     ld b,20
     call Copy
     ld hl,Advance
-IF DEF(COLLECTION)
-    ld a,[sPractice]
-    and a
-    jr nz,.number
-ENDC
     ld a,[wStage]
     cp ROOM_COUNT-1
     jr z,.again
-IF DEF(COLLECTION)
-.number:
-    ld a,[wStage]
-ENDC
     inc a
     call Decimal
     ld de,wHeader+8
@@ -191,13 +187,6 @@ ENDC
 .again:
     ld hl,Replay
 .message:
-IF DEF(COLLECTION)
-    ld a,[sPractice]
-    and a
-    jr z,.normalAction
-    ld hl,Replay
-.normalAction:
-ENDC
     ld de,wActionText
     ld b,20
     call Copy
@@ -233,6 +222,9 @@ ENDC
     ld de,wSweepText
     ld b,16
     call Copy
+IF DEF(COLLECTION)
+    ld a,[wLongest]
+ELSE
     ; Room cards describe this clear. ALL CLEAR celebrates the best
     ; chain of the whole run, even after a cautious finish or a retry.
     ld a,[wLongest]
@@ -247,6 +239,7 @@ ENDC
     jr z,.show
     ld a,[wLongest]
 .show:
+ENDC
     add '0'
     ld [wTopText],a
     ld de,wScoreText
@@ -443,15 +436,17 @@ MACRO PROMPT
 ENDM
     PROMPT Header,      "*  ROOM 01 CLEAR  * "
     PROMPT FinalHeader, " *   ALL CLEAR!   * "
-    PROMPT Advance,     "    a NEXT ROOM     "
 IF DEF(COLLECTION)
 ClearNotices:
-    db " PROGRESS SAVED "
-    db "SAVED + TROPHY! "
-    db "REPLAY COMPLETE "
-    ASSERT @ - ClearNotices == 3*16
-    PROMPT Replay,      "    a GAME MENU     "
+    db "   BEST KEPT    "
+    db "   NEW TROPHY!  "
+    db "  * NEW BEST *  "
+    db "NEW BEST+TROPHY!"
+    ASSERT @ - ClearNotices == 4*16
+    PROMPT Advance,     "  a NEXT   b RETRY  "
+    PROMPT Replay,      "  a MAP    b RETRY  "
 ELSE
+    PROMPT Advance,     "    a NEXT ROOM     "
     PROMPT Replay,      "    a PLAY AGAIN    "
 ENDC
     PROMPT HopTip,      "  TAP a TO HOP LOW  "

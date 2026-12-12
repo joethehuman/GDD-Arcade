@@ -6,18 +6,19 @@ INCLUDE "arcade/opening.asm"
 
 SECTION "Arcade menu", ROM0
 Menu:
-    call LoadSaves
-    call CountAwards
-    FOR N, 3
-        ld hl,sMagic+16*N+1
-        ld de,hArcadeBest+3*N
-        ld b,3
-        call CopyLine
-    ENDR
-    call MenuSound
     ldh a,[hArcadeChoice]
     and a
-    jr nz,Picker
+    jr z,.cold
+    call MenuSound
+    ldh a,[sMapReturn]
+    and a
+    jp nz,MapScreen
+    jp Picker
+.cold:
+    call LoadSaves
+    call CountAwards
+    call MenuSound
+    xor a
     ; Existing progress is welcome, but it isn't a new unlock.
     ldh [hFresh],a
     ldh [hChime],a
@@ -30,14 +31,7 @@ Picker:
     ldh [sTarget],a
     OPEN_PAGE Menu
     FOR N, 3
-        ld a,[sMagic+16*N]
-        cp $ff
-        jr nz,.slot{d:N}
-        ld a,10
-        IF N == 0
-            ld a,19
-        ENDC
-.slot{d:N}:
+        ld a,[sMagic+256*N]
         ld hl,Status{d:N}
         call Index16
         ld de,Plane+(4+N*4)*32+4

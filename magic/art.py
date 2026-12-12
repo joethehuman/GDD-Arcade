@@ -319,6 +319,14 @@ def results():
         for x in range(2, 18):
             page.put(x, y, rule, 3)
     page.write("results")
+    page.line(6, " ", 0)
+    page.line(10, "SCORE    0000000", 0)
+    page.line(11, "BEST     0000000", 1)
+    page.line(12, "TOTAL    0000000", 3)
+    page.line(14, " ", 1)
+    page.line(16, " ", 3)
+    page.line(17, "START MAP", 0)
+    page.write("records")
 
 
 def compile_all():

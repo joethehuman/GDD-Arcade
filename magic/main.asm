@@ -19,7 +19,12 @@ Map{d:I}: INCBIN "build/magic/stage{d:I}.map"
 ENDR
 SECTION "Magic data", ROMX, BANK[MAGIC_BANK], ALIGN[4]
 ObjColors: INCBIN "build/magic/objects.pal"
-ResultMap: INCBIN "build/magic/results.map"
+ResultMap:
+IF DEF(COLLECTION)
+    INCBIN "build/magic/records.map"
+ELSE
+    INCBIN "build/magic/results.map"
+ENDC
 FOR I, ROOM_COUNT
 Actors{d:I}: INCBIN "build/magic/stage{d:I}.dat"
 ENDR
@@ -52,23 +57,11 @@ Boot:
     call InitGraphics
     call InitSound
 IF DEF(COLLECTION)
-    ld a,[sMagic]
+    ld a,[sCursor]
     dec a
-    cp ROOM_COUNT
-    jr nc,.fresh
     ld [wStage],a
-    ld hl,sMagic+4
-    ld de,wCheckpoint
-    ld b,3
-    call Copy
-    ld a,[sMagic+7]
-    ld [wRunChain],a
-.fresh:
 ENDC
     call LoadStage
-IF DEF(COLLECTION)
-    call SaveRoom
-ENDC
     call Draw
     CHECK_EXIT wBest
     call Present
@@ -158,10 +151,17 @@ ResetStage:
     ld hl,wAttempt
     ld b,wAttemptEnd-wAttempt
     call Clear
+IF DEF(COLLECTION)
+    ld a,[wStage]
+    inc a
+    ld hl,wBest
+    call GetStageBest
+ELSE
     ld hl,wCheckpoint
     ld de,wScore
     ld b,SCORE_BYTES
     call Copy
+ENDC
     call StageEntry
     ld de,4
     add hl,de
@@ -338,39 +338,43 @@ Celebrate:
     call Award
     ld a,RESULTS
     ld [wMode],a
-    call FormatCard
 IF DEF(COLLECTION)
-    ld a,[wStage]
-    inc a
-    cp ROOM_COUNT
-    jr nz,.more
-    ld a,$ff
-    jr .bank
-.more:
-    inc a
-.bank:
-    ld [sMagic],a
+    ld hl,sMagic+P_SKILL
+    ld a,[wLongest]
+    call ImproveSkill
+    inc l
+    ld a,[wHp]
+    call ImproveSkill
+    inc l
+    ld a,[wPounces]
+    cp 1
+    call z,ImproveSkill
     ld hl,wScore
-    call SaveRoomScore
+    ld de,wBest
+    call CompleteStage
+    call RecordAccent
 ENDC
+    call FormatCard
     jp Fanfare
 
 NextStage:
     ld a,[input_pressed]
+IF DEF(COLLECTION)
+    bit PAD_START,a
+    jp nz,ArcadeMap
+    bit PAD_B,a
+    jp nz,ResetStage
     bit PAD_A,a
     ret z
-IF DEF(COLLECTION)
-    ld a,[sPractice]
-    and a
-    jr nz,.return
-    ld a,[sMagic]
-    cp $ff
-    jr nz,.go
-.return:
-    ld hl,wBest
-    jp ArcadeExit
-.go:
-ENDC
+    ld a,[wStage]
+    cp ROOM_COUNT-1
+    jp z,ArcadeMap
+    inc a
+    ld [wStage],a
+    jp LoadStage
+ELSE
+    bit PAD_A,a
+    ret z
     ld a,[wStage]
     inc a
     cp ROOM_COUNT
@@ -388,26 +392,9 @@ ENDC
     ld hl,wCheckpoint
     ld b,SCORE_BYTES
     call Clear
-IF DEF(COLLECTION)
-    call SaveRoom
-ENDC
     jp LoadStage
-
-IF DEF(COLLECTION)
-SaveRoom:
-    ld a,[wStage]
-    inc a
-    ld [sMagic],a
-    ld hl,wCheckpoint
-SaveRoomScore:
-    ld de,sMagic+4
-    ld b,3
-    call Copy
-    ld a,[wRunChain]
-    ld [sMagic+7],a
-    ld hl,wBest
-    jp CommitRun
 ENDC
+
 Clock:
     ld hl,wTicks
     inc [hl]
@@ -457,6 +444,9 @@ Award:
     ld [hl+],a
     inc hl
 .compare:
+IF DEF(COLLECTION)
+    ret
+ELSE
     ld de,wBest+SCORE_BYTES-1
     ld b,SCORE_BYTES
 .digit:
@@ -474,6 +464,7 @@ Award:
     ld de,wBest
     ld b,SCORE_BYTES
     jp Copy
+ENDC
 
 ; A = 0..99 => packed BCD.
 Decimal:

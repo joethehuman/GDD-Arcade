@@ -14,8 +14,10 @@ DEF MENU_ART        EQU 7
 ; All games keep three contiguous bytes and add a zero on display.
 DEF ARCADE_SCORE_BYTES EQU 3
 MACRO RESTORE_BEST
+IF !DEF(COLLECTION)
     ld hl,\1
     call ArcadeRestore
+ENDC
 ENDM
 
 ; input_update returns all held buttons in A. No return through game code.
@@ -46,3 +48,24 @@ MACRO BANK_COPY
     ld a,BANK(\1)
     call ArcadeCopy
 ENDM
+
+IF DEF(COLLECTION)
+; The three profile pages share a prefix. Scores are packed BCD in tens.
+DEF P_CLEARS  EQU 0
+DEF P_TOTAL   EQU 1
+DEF P_OLD     EQU 4
+DEF P_SKILL   EQU 7       ; three personal high-water marks, one per challenge
+DEF P_BESTS   EQU 10
+DEF P_EXTRA   EQU P_BESTS + 9 * ARCADE_SCORE_BYTES
+DEF P_VERSION EQU 77
+DEF P_GAME    EQU 78
+DEF P_SERIAL  EQU 79
+DEF P_SIZE    EQU 80
+DEF P_SLOT    EQU P_SIZE  ; active copy offset in WRAM only
+DEF P_POWERS  EQU P_EXTRA ; one byte per wave, two bits per rank
+DEF P_GATES   EQU P_EXTRA ; four bytes per board (score, mask, misses, quick gates)
+DEF POWER_DUE EQU $40
+DEF POWER_SET EQU $80
+ASSERT P_BESTS + 18 * ARCADE_SCORE_BYTES <= P_VERSION
+ASSERT P_GATES + 9 * 4 <= P_VERSION
+ENDC

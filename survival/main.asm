@@ -54,31 +54,10 @@ boot:
     call initAudio
     call setRamps
 IF DEF(COLLECTION)
-    ld a,[sArena]
-    dec a
-    cp 9
-    jr nc,.title
-    ld hl,sArena+4
-    ld de,runVars
-    ld bc,waveVars-runVars
-    call copy
-    ld a,[sArena+14]
-    cp CHOOSE
-    jr z,.choice
-    call startWave
-    jr .ready
-.choice:
-    ld [mode],a
-    ld hl,banked
-    ld de,score
-    ld bc,SCORE_SNAPSHOT
-    call copy
-    ld a,2
-    ld [cursor],a
-    call nextPower
-.title:
-ENDC
+    call enterCourt
+ELSE
     call makeCard
+ENDC
 .ready:
     CHECK_EXIT best
     call present
@@ -152,6 +131,35 @@ advance:
     jp z,tick
     cp VICTORY
     jp z,bossFinish
+IF DEF(COLLECTION)
+    cp POWERS
+    jp z,editPowers
+    cp CHOOSE
+    jr z,.result
+    cp WON
+    jr z,.result
+    cp NEXT
+    jr nz,.ordinary
+.result:
+    ld a,[input_pressed]
+    bit 7,a
+    jp nz,ArcadeMap
+    bit 5,a
+    jr z,.action
+    ld a,[sEdit]
+    and a
+    jp nz,ArcadeMap
+    jp startWave
+.action:
+    ld a,[mode]
+    cp WON
+    jr nz,.ordinary
+    ld a,[input_pressed]
+    and A_PRESS
+    jp nz,ArcadeMap
+    ret
+.ordinary:
+ENDC
     cp CHOOSE
     jr z,.upgrade
     cp PAUSED
@@ -168,25 +176,11 @@ advance:
     ld a,[input_pressed]
     and CONFIRM
     ret z
-IF DEF(COLLECTION)
-    ld a,[mode]
-    cp WON
-    jr nz,.begin
-.exit:
-    ld hl,best
-    jp ArcadeExit
-.begin:
-ENDC
     jp newRun
 .continue:
     ld a,[input_pressed]
     and CONFIRM
     ret z
-IF DEF(COLLECTION)
-    ld a,[sPractice]
-    and a
-    jp nz,.exit
-ENDC
     jr .advance
 .resume:
     ld a,[input_pressed]
@@ -230,11 +224,6 @@ ENDC
     call click
     jp makeCard
 .accept:
-IF DEF(COLLECTION)
-    ld a,[sPractice]
-    and a
-    jp nz,.exit
-ENDC
     call upgradeSlot
     ld a,[hl]
     cp 2
@@ -290,10 +279,19 @@ startWave:
     ld hl,drops
     ld bc,DROPS*4
     call clear
+IF DEF(COLLECTION)
+    ; waveVars was cleared, including score, stars, chain, Surge and XP.
+    ld [sEdit],a
+    ld a,[wave]
+    inc a
+    ld hl,best
+    call GetStageBest
+ELSE
     ld hl,banked
     ld de,score
     ld bc,SCORE_SNAPSHOT
     call copy
+ENDC
     ld a,PLAY
     ld [mode],a
     ld a,80
@@ -333,44 +331,12 @@ startWave:
     call friendPos
     call draw
 IF DEF(COLLECTION)
-    call SaveWave
+    call rememberPowers
 ENDC
     ld a,2
     ld [swapScene],a
     ret
 
-IF DEF(COLLECTION)
-SaveWave:
-    ld hl,runVars
-    ld de,sArena+4
-    ld bc,waveVars-runVars
-    call copy
-    ld a,[mode]
-    ld [sArena+14],a
-    cp WON
-    jr z,.won
-    cp NEXT
-    jr nz,.check
-    ld hl,sArena+4
-    inc [hl]
-.check:
-    ld a,[sArena+4]
-    inc a
-    ld hl,sArena+14
-    ld b,a
-    ld a,[hl]
-    cp CHOOSE
-    ld a,b
-    jr nz,.store
-    inc a
-    jr .store
-.won:
-    ld a,$ff
-.store:
-    ld [sArena],a
-    ld hl,best
-    jp CommitRun
-ENDC
 durations: db 20,24,12,22,24,12,26,28,12
 ASSERT @ - durations == LAST_WAVE+1
 afterWave: db CHOOSE,CHOOSE,NEXT,CHOOSE,NEXT,CHOOSE,NEXT,NEXT,WON
@@ -408,7 +374,9 @@ tick:
     call missiles
     call collect
     call contact
+IF !DEF(COLLECTION)
     call record
+ENDC
     ld a,[heart]
     and a
     jp z,loss
@@ -437,11 +405,13 @@ waveClear:
     call points
     dec b
     jr nz,.bonus
+IF !DEF(COLLECTION)
     call record
     ld hl,score
     ld de,banked
     ld bc,SCORE_SNAPSHOT
     call copy
+ENDC
     ld a,[wave]
     ld e,a
     ld d,0
@@ -455,21 +425,13 @@ waveClear:
     call nextPower
     ld a,CHOOSE
 .done:
-IF DEF(COLLECTION)
-    ld b,a
-    ld a,[sPractice]
-    and a
-    ld a,b
-    jr z,.normal
-    ld a,WON
-.normal:
-ENDC
     ld [mode],a
     ld a,16
     ld [confirmGuard],a
     call silence
 IF DEF(COLLECTION)
-    call SaveWave
+    call finishWave
+    call RecordAccent
 ENDC
     call victorySound
     jp makeCard
@@ -541,6 +503,7 @@ points:
 .ok:
     pop hl
     ret
+IF !DEF(COLLECTION)
 record:
     ld a,[best+2]
     ld b,a
@@ -569,6 +532,7 @@ record:
     ld [best+2],a
     ret
 
+ENDC
 DirVec:
     db 0,-1, 0,1, -1,0, 1,0, -1,-1, 1,-1, -1,1, 1,1
 INCLUDE "src/input.asm"
@@ -577,6 +541,9 @@ INCLUDE "survival/player.asm"
 INCLUDE "survival/crowd.asm"
 INCLUDE "survival/combat.asm"
 INCLUDE "survival/display.asm"
+IF DEF(COLLECTION)
+INCLUDE "survival/powers.asm"
+ENDC
 INCLUDE "survival/signals.asm"
 INCLUDE "survival/sprites.asm"
 INCLUDE "survival/audio.asm"

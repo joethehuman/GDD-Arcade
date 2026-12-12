@@ -17,24 +17,11 @@ DEF LockTile EQU 52
 DEF CrownTile EQU 53
 
 SECTION "Map screen", ROM0
-CountClears:
-    ld a,[hl]
-    and a
-    ret z
-    cp $ff
-    jr z,.all
-    dec a
-    ret
-.all:
-    ld a,b
-    ret
 Slot:
     ldh a,[hArcadeChoice]
-    dec a
-    swap a
-    add LOW(sMagic)
-    ld l,a
-    ld h,$ff
+    add HIGH(sMagic)-1
+    ld h,a
+    ld l,0
     ret
 MapScreen:
     call Slot
@@ -46,13 +33,19 @@ MapScreen:
 .short:
     ld a,b
     ldh [sLength],a
-    call CountClears
+    ld a,[hl]
     ldh [sChannel],a
     cp b
     jr z,.full
     inc a
 .full:
     ldh [sLimit],a
+    ld b,a
+    ldh a,[sMapReturn]
+    and a
+    jr nz,.focus
+    ld a,b
+.focus:
     ldh [sCursor],a
     xor a
     ldh [hArcadeReady],a
@@ -83,6 +76,14 @@ MapScreen:
     call DisplayBlank
     call UploadCaption
     call ShowPage
+    ; A result or power card may return with Start or B still held.
+    xor a
+    ldh [sMapReturn],a
+.release:
+    call WaitBlank
+    call input_update
+    and a
+    jr nz,.release
 .wait:
     call PageKey
     bit 5,a
@@ -90,8 +91,10 @@ MapScreen:
     bit 6,a
     jp nz,PickerBack
     ld b,a
-    and $90
+    bit 4,b
     jp nz,PlayLevel
+    bit 7,b
+    jp nz,MapStart
     ld a,b
     and 15
     jr nz,.move
@@ -441,14 +444,25 @@ UploadCaption:
     ld b,49
     jp VideoCopy
 
+MapStart:
+    ldh a,[hArcadeChoice]
+    cp SURVIVAL_BANK
+    jr nz,PlayLevel
+    ldh a,[sCursor]
+    cp 2
+    jr c,PlayLevel
+    ld a,1
+    jr BeginLaunch
 PlayLevel:
-    call ConfirmSound
     xor a
-    ldh [hResult],a
+BeginLaunch:
+    ldh [sEdit],a
+    call ConfirmSound
     ld hl,Ink+15*32+2
     ld c,2
     ld b,10
     call Paint
+    call WaitBlank
     call MapAddress
     ld a,1
     ldh [rVBK],a
@@ -462,85 +476,17 @@ PlayLevel:
     jp nz,PickerBack
     and a
     jr nz,.release
-    ldh a,[sCursor]
-    ld b,a
-    ldh a,[sChannel]
-    cp b
-    jp c,Launch
-    ; Practice is volatile. A menu return always reloads the original slots.
-    ld a,1
-    ldh [sPractice],a
-    call Slot
-    ld [hl],b
-    ld a,l
-    add 4
-    ld l,a
-    xor a
-    REPT 11
-        ld [hl+],a
-    ENDR
-    ldh a,[hArcadeChoice]
-    cp 2
-    jp nz,Launch
-    ld a,b
-    dec a
-    ldh [sArena+4],a
-    ; Standard practice loadout, one rank at each earned upgrade.
-    cp 1
-    jp c,Launch
-    ld hl,sArena+11
-    inc [hl]
-    cp 2
-    jp c,Launch
-    inc l
-    inc [hl]
-    cp 4
-    jp c,Launch
-    inc l
-    inc [hl]
-    cp 6
-    jp c,Launch
-    ld hl,sArena+11
-    inc [hl]
     jp Launch
 
-; A = stage just cleared, one-based. Update the presentation counters only.
-; A restored upgrade has already been counted. Replays cannot earn trophies.
-; Return 0 for saved, 1 for a new award, 2 for a replay.
-StageNotice::
-    ld b,a
-    ldh a,[sPractice]
-    and a
-    ld a,2
-    ret nz
-    ldh a,[hArcadeGame]
-    add LOW(sScores)-1
-    ld l,a
-    ld h,$ff
-    ld a,b
-    cp [hl]
-    jr z,.same
-    ld [hl],a
-    xor a
-    ldh [hResult],a
-    call Recount
-.same:
-    ldh a,[hResult]
-    ret
-
-CountAwards:
-    ld hl,sMagic
-    ld b,18
-    call CountClears
-    ldh [sScores],a
-    ld hl,sArena
-    ld b,9
-    call CountClears
-    ldh [sScores+1],a
-    ld hl,sRiver
-    ld b,9
-    call CountClears
-    ldh [sScores+2],a
+CountAwards::
+    FOR I,3
+        ld a,[sMagic+I*256]
+        ldh [sScores+I],a
+        ld hl,sMagic+I*256+P_SKILL
+        ld de,sSkill+I*3
+        ld b,3
+        call CopyLine
+    ENDR
 Recount:
     ldh a,[sScores+2]
     ld hl,sScores
@@ -548,9 +494,20 @@ Recount:
     inc hl
     add [hl]
     ldh [sTotal],a
-    ld hl,sMedals
     xor a
     ldh [sAwards],a
+    ; Process skills first so Grand Champion always has the last word.
+    ld hl,sMedals+9
+    ld de,sSkill
+    FOR GOAL, 0,9
+        ld a,[SkillTargets+GOAL]
+        ld b,a
+        ld a,[de]
+        inc e
+        cp b
+        call Medal
+    ENDR
+    ld hl,sMedals
     ldh a,[sScores]
     cp 3
     call Medal
@@ -610,3 +567,6 @@ Medal:
 .store:
     ld [hl+],a
     ret
+
+SkillTargets:
+    db 5,3,1, 5,4,1, 3,3,2
