@@ -51,7 +51,8 @@ SECTION "Checkpoints", ROM0
 ProfileCrc:
     ld bc,$ffff
     ld h,HIGH(CrcTable)
-    REPT P_SIZE
+.chunk:
+    REPT 8
         ld a,[de]
         inc e
         xor b
@@ -66,7 +67,12 @@ ProfileCrc:
         ld b,a
         ld c,l
     ENDR
+    ld a,e
+    and $7f
+    cp P_SIZE
+    jr nz,.chunk
     ret
+ASSERT P_SIZE % 8 == 0
 
 LoadSaves:
     xor a
@@ -94,7 +100,7 @@ LoadChannel:
     push bc
     push de
     push hl
-    ld b,P_SLOT+1
+    ld b,P_ERROR+1
     xor a
 .clear:
     ld [hl+],a
@@ -230,11 +236,12 @@ ImportOld:
     ld a,[de]
     inc a
     cp b
-    ld a,e
-    and $c0
-    ld e,a
-    jr nz,.convert
+    jr nz,.base
     set 5,e
+.base:
+    ld a,e
+    sub 15
+    ld e,a
     jr .convert
 .older:
     res 5,e
@@ -368,22 +375,45 @@ OldValid:
 ; before committing. Refresh the other copy only after that marker sticks.
 CommitProfile::
     call ActiveProfile
+    ld a,10
+    ld [$0000],a
+    ld a,h
+    sub HIGH(sMagic)-SRAM_PAGE
+    ld d,a
+    ; Repeating a lower or equal score with no new skills needs no write.
+    ld l,P_SLOT
+    ld e,[hl]
+    ld l,0
+    ld b,P_SIZE
+.same:
+    ld a,[de]
+    cp [hl]
+    jr nz,.changed
+    inc e
+    inc l
+    dec b
+    jr nz,.same
+    ld l,P_ERROR
+    ld a,[hl]
+    and a
+    jr z,.close
+.changed:
     ld l,P_SERIAL
     inc [hl]
+    push de
     ld d,h
     ld e,0
     call ProfileCrc
     ld h,d
-    ld a,d
-    sub HIGH(sMagic)-SRAM_PAGE
-    ld d,a
-    ld a,10
-    ld [$0000],a
+    pop de
     ld l,P_SLOT
     ld a,[hl]
     xor MIRROR
     call .write
+    ld l,P_ERROR
+    ld [hl],1
     jr nz,.close
+    ld [hl],0
     ld l,P_SLOT
     ld a,[hl]
     xor MIRROR
@@ -400,6 +430,9 @@ CommitProfile::
     ld e,a
     xor a
     ld [de],a
+    ld a,[de]
+    and a
+    ret nz
     ld a,e
     and MIRROR
     ld e,a
@@ -596,6 +629,22 @@ TotalBests:
     ld [hl-],a
     ld [hl-],a
     ld [hl],a
+    ret
+
+; Four ordinary messages indexed by the record and trophy flags.
+; A failed readback takes priority over all positive save feedback.
+ResultNotice::
+    call ActiveProfile
+    ld l,P_ERROR
+    ld a,[hl]
+    and a
+    ld a,4
+    ret nz
+    ldh a,[sRecord]
+    add a
+    ld b,a
+    ldh a,[hResult]
+    or b
     ret
 
 ; All three games already have a clear flourish. On a new best, add a

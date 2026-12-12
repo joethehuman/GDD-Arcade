@@ -174,6 +174,15 @@ Highlight:
     ENDR
     ; Keep the control hint, or show a migrated run high separately.
     call Slot
+    ld l,P_ERROR
+    ld a,[hl]
+    and a
+    jr z,.normal
+    ld de,Plane+14*32+10
+    ld hl,SaveFailedLabel
+    ld b,10
+    jp CopyLine
+.normal:
     ld l,P_OLD
     ld a,[hl+]
     or [hl]
@@ -199,7 +208,7 @@ Highlight:
 
 ; HL at the high BCD pair, DE destination, B zero tile, C blank tile.
 ; Keep one visible zero but leave the rest of a short score uncluttered.
-ScoreDigits:
+ScoreDigits::
     push de
     REPT 3
         ld a,[hl-]

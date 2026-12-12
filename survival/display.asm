@@ -538,12 +538,17 @@ ENDC
     call writeCard
     ld hl,.results
     call writeCard
+IF DEF(COLLECTION)
+    CARD_SCORE score,cardMap+6*32+11,'0',' '
+    CARD_SCORE best,cardMap+8*32+11,'0',' '
+ELSE
     ld hl,cardMap+6*32+11
     ld de,score
     call printScore
     ld hl,cardMap+8*32+11
     ld de,best
     call printScore
+ENDC
     ld hl,cardMap+12*32+16
     ld a,[bestChain]
     ld e,a
@@ -786,7 +791,11 @@ ENDC
     ROW 4,2,ROSE,"WAVE 1 LOST"
     GLYPH 3,14,GOLD,96
     ROW 5,14,GOLD,"RETRY WAVE"
+IF DEF(COLLECTION)
+    ROW 5,16,SPLIT,"START MAP"
+ELSE
     ROW 3,16,SPLIT,"SELECT TO EXIT"
+ENDC
     dw 0
 .try:
     ROW 3,4,MINT,"RUN FOR THE XP"

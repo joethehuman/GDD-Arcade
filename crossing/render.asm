@@ -229,6 +229,10 @@ ENDC
 .bank:
     ld hl, MsgGate
 IF DEF(COLLECTION)
+    ld a, [sRiver+P_ERROR]
+    and a
+    ld hl, MsgFailed
+    jp nz, Text
     ld hl, MsgBanked
 ENDC
     call Text
@@ -379,6 +383,7 @@ MsgPause:  db "PAUSED  START", $ff
 MsgGate:   db "GATE   +", $ff
 IF DEF(COLLECTION)
 MsgBanked: db "SAVED  +", $ff
+MsgFailed: db "SAVE FAILED!", $ff
 ENDC
 MsgNear:   db "SO CLOSE! +20", $ff
 MsgCenter: db "CENTER! +20", $ff
@@ -457,22 +462,34 @@ ENDC
     ld de, wMap + 8 * 32 + 3
     ld hl, LabelScore
     call Text
+IF DEF(COLLECTION)
+    ld hl,wScore+2
+    ld bc,TDigit*256
+    call ScoreDigits
+ELSE
     ld hl, wScore
     xor a
     call Seven
+ENDC
     ld de, wMap + 9 * 32 + 3
     ld hl, LabelBest
     call Text
+IF DEF(COLLECTION)
+    ld hl,wBest+2
+    ld bc,TDigit*256
+    call ScoreDigits
+ELSE
     ld hl, wBest
     xor a
     call Seven
+ENDC
 IF DEF(COLLECTION)
     ld de,wMap+10*32+3
     ld hl,LabelTotal
     call Text
-    ld hl,sRiver+P_TOTAL
-    xor a
-    call Seven
+    ld hl,sRiver+P_TOTAL+2
+    ld bc,TDigit*256
+    call ScoreDigits
     ld de,wMap+12*32+4
 ELSE
     ld de, wMap + 11 * 32 + 4
@@ -490,11 +507,7 @@ ENDC
     call Two
 .next:
 IF DEF(COLLECTION)
-    ld a,[sRecord]
-    add a
-    ld b,a
-    ld a,[hResult]
-    or b
+    call ResultNotice
     swap a
     ld e,a
     ld d,0
@@ -509,6 +522,7 @@ IF DEF(COLLECTION)
     ld hl,LabelNext
     jr nz,.buttons
     ld hl,LabelAgain
+    jp Text
 .buttons:
     call Text
     ld de,wMap+17*32+5
@@ -550,8 +564,9 @@ LabelNotice:
     db "   BEST KEPT    "
     db "   NEW TROPHY!  "
     db "  * NEW BEST *  "
-    db "NEW BEST+TROPHY!"
-    ASSERT @ - LabelNotice == 4*16
+    db "NEW BEST +TROPHY"
+    db "  SAVE FAILED!  "
+    ASSERT @ - LabelNotice == 5*16
 ELSE
 LabelNext:  db "@ NEXT STAGE", $ff
 LabelAgain: db "@ PLAY AGAIN", $ff

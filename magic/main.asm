@@ -248,6 +248,10 @@ Update:
     ret
 .retry:
     ld a,[input_pressed]
+IF DEF(COLLECTION)
+    bit PAD_START,a
+    jp nz,ArcadeMap
+ENDC
     bit PAD_A,a
     jp nz,ResetStage
     ret
@@ -300,6 +304,10 @@ Update:
     ld a,[wLeft]
     and a
     ret nz
+IF DEF(COLLECTION)
+    ; Bank before the victory animation can be interrupted by Select.
+    call RoomPayout
+ENDC
     ld a,CELEBRATE
     ld [wMode],a
     ld a,37
@@ -322,6 +330,15 @@ Celebrate:
     call MoveFoes
     jp Fall
 .bonus:
+IF DEF(COLLECTION)
+    call RecordAccent
+    ld a,RESULTS
+    ld [wMode],a
+    call FormatCard
+    jp Fanfare
+
+RoomPayout:
+ENDC
     ; A room-wide detonation from a single landing beats splitting an
     ; equally quick combo. Every room uses this rule, with no quota.
     ld a,[wPounces]
@@ -336,8 +353,6 @@ Celebrate:
     ld c,a
     ld b,0
     call Award
-    ld a,RESULTS
-    ld [wMode],a
 IF DEF(COLLECTION)
     ld hl,sMagic+P_SKILL
     ld a,[wLongest]
@@ -351,11 +366,13 @@ IF DEF(COLLECTION)
     call z,ImproveSkill
     ld hl,wScore
     ld de,wBest
-    call CompleteStage
-    call RecordAccent
-ENDC
+    jp CompleteStage
+ELSE
+    ld a,RESULTS
+    ld [wMode],a
     call FormatCard
     jp Fanfare
+ENDC
 
 NextStage:
     ld a,[input_pressed]

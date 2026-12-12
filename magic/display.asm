@@ -1,4 +1,4 @@
-; First map = arena and live HUD. Second = results, including session best.
+; First map = arena and live HUD. Second = results, including the stage best.
 WaitBlank:
 .leave:
     ldh a,[rLY]
@@ -140,6 +140,7 @@ IF DEF(COLLECTION)
     ld hl,wHUD
     ROW $9c00+14*32+2,16
     ROW $9c00+12*32+11,SCORE_WIDTH
+    ROW $9c00+17*32+5,9
 ELSE
     ROW $9c00+14*32,20
 ENDC
@@ -150,11 +151,7 @@ ENDC
 FormatCard:
 IF DEF(COLLECTION)
     ; The HUD is idle on the results map.
-    ld a,[sRecord]
-    add a
-    ld b,a
-    ld a,[hResult]
-    or b
+    call ResultNotice
     swap a
     ld e,a
     ld d,0
@@ -163,8 +160,20 @@ IF DEF(COLLECTION)
     ld de,wHUD
     ld b,16
     call Copy
-    ld hl,sMagic+P_TOTAL+2
-    call Number
+    CARD_SCORE sMagic+P_TOTAL,wHUD+16,'0',' '
+    ld a,[wStage]
+    cp ROOM_COUNT-1
+    ld hl,.map
+    jr nz,.controls
+    ld hl,EmptyRow
+.controls:
+    ld de,wHUD+23
+    ld b,9
+    call Copy
+    jr .headerText
+.map:
+    db "START MAP"
+.headerText:
 ENDC
     ld hl,Header
     ld a,[wStage]
@@ -242,11 +251,17 @@ ELSE
 ENDC
     add '0'
     ld [wTopText],a
+IF DEF(COLLECTION)
+    CARD_SCORE wScore,wScoreText,'0',' '
+    CARD_SCORE wBest,wBestText,'0',' '
+    ret
+ELSE
     ld de,wScoreText
     ld hl,wScore+SCORE_BYTES-1
     call Number
     ld de,wBestText
     ld hl,wBest+SCORE_BYTES-1
+ENDC
 Number:
     REPT SCORE_BYTES
         ld a,[hld]
@@ -441,8 +456,9 @@ ClearNotices:
     db "   BEST KEPT    "
     db "   NEW TROPHY!  "
     db "  * NEW BEST *  "
-    db "NEW BEST+TROPHY!"
-    ASSERT @ - ClearNotices == 4*16
+    db "NEW BEST +TROPHY"
+    db "  SAVE FAILED!  "
+    ASSERT @ - ClearNotices == 5*16
     PROMPT Advance,     "  a NEXT   b RETRY  "
     PROMPT Replay,      "  a MAP    b RETRY  "
 ELSE
@@ -470,7 +486,11 @@ ENDM
     HINT LandOn,      " LAND ON BLUE ORBS! ", 9,0, 10,3
     HINT DropOn,      " TAP DOWN TO DROP!  ", 5,0, 4,1
     HINT Chain,       " HOLD b TO LINK MORE", 6,0, 1,1
+IF DEF(COLLECTION)
+    HINT Retry,       " a RETRY  START MAP ", 1,0, 1,1, 8,0, 5,1
+ELSE
     HINT Retry,       "    a RETRY NOW     ", 4,0, 1,1, 10,2
+ENDC
     HINT Pause,       "   START RESUMES    ", 3,0, 5,1
     HINT Cleared,     "   * ALL CLEAR *    ", 20,1
     HINT Sweep,       "  ONE POUNCE  +500  ", 20,1

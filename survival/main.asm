@@ -169,6 +169,10 @@ ENDC
     cp DEAD
     jr nz,.other
     ld a,[input_pressed]
+IF DEF(COLLECTION)
+    bit 7,a
+    jp nz,ArcadeMap
+ENDC
     and A_PRESS
     ret z
     jp startWave
@@ -412,6 +416,13 @@ IF !DEF(COLLECTION)
     ld bc,SCORE_SNAPSHOT
     call copy
 ENDC
+IF DEF(COLLECTION)
+    call finishWave
+    ld a,[bossDown]
+    and a
+    jp nz,bossCelebration
+showWaveCard:
+ENDC
     ld a,[wave]
     ld e,a
     ld d,0
@@ -430,7 +441,6 @@ ENDC
     ld [confirmGuard],a
     call silence
 IF DEF(COLLECTION)
-    call finishWave
     call RecordAccent
 ENDC
     call victorySound
@@ -445,6 +455,10 @@ loss:
 ; Freeze the ordinary threats for a short final hit. The damaged pose
 ; breaks into a lavender ring at the exact center where the boss fell.
 knockout:
+IF DEF(COLLECTION)
+    jp waveClear
+bossCelebration:
+ENDC
     ld a,VICTORY
     ld [mode],a
     xor a
@@ -466,7 +480,11 @@ knockout:
 bossFinish:
     ld hl,curtain
     dec [hl]
+IF DEF(COLLECTION)
+    jp z,showWaveCard
+ELSE
     jp z,waveClear
+ENDC
     ld hl,time
     inc [hl]
     ld a,[curtain]

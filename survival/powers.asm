@@ -86,6 +86,15 @@ enterCourt:
     jr nz,.full
     bit 6,[hl]
     jr z,.full
+    ld a,[wave]
+    dec a
+    ld e,a
+    ld d,0
+    ld hl,afterWave
+    add hl,de
+    ld a,[hl]
+    cp CHOOSE
+    jr nz,.full
     ; A power was earned but not yet chosen. Recreate the original
     ; three-way choice, without replaying the wave or awarding any XP.
     ld a,[wave]
@@ -176,7 +185,14 @@ finishWave:
     inc hl
     call packRanks
     ld b,a
-    ld a,[mode]
+    ld a,[wave]
+    ld e,a
+    ld d,0
+    push hl
+    ld hl,afterWave
+    add hl,de
+    ld a,[hl]
+    pop hl
     cp CHOOSE
     ld a,POWER_SET
     jr nz,.commit
@@ -209,7 +225,7 @@ buildCard:
     call writeCard
     ld a,[wave]
     add '1'
-    ld [cardMap+2*32+6],a
+    ld [cardMap+2*32+8],a
     FOR I,3
         ld a,[upgrades+I]
         add '0'
@@ -217,7 +233,7 @@ buildCard:
     ENDR
     jp makeCard.finish
 .body:
-    ROW 1,2,GOLD,"WAVE 1 POWERS"
+    ROW 3,2,GOLD,"WAVE 1 POWERS"
     GLYPH 2,5,LILAC,105
     ROW 4,5,MINT,"FAST CAST"
     ROW 4,6,SPLIT,"FIRE FASTER"
@@ -227,8 +243,8 @@ buildCard:
     GLYPH 2,11,GOLD,106
     ROW 4,11,MINT,"DASH BLAST"
     ROW 4,12,SPLIT,"BLAST ON STOP"
-    GLYPH 4,14,LILAC,22
-    ROW 6,14,LILAC,"CHANGE"
+    GLYPH 6,14,LILAC,22
+    ROW 8,14,LILAC,"CHANGE"
     GLYPH 2,16,GOLD,96
     ROW 4,16,GOLD,"PLAY"
     GLYPH 12,16,GOLD,97
@@ -251,20 +267,10 @@ waveCard:
     ld a,[wave]
     add '1'
     ld [cardMap+1*32+8],a
-    ld hl,cardMap+4*32+11
-    ld de,score
-    call printScore
-    ld hl,cardMap+5*32+11
-    ld de,best
-    call printScore
-    ld hl,cardMap+6*32+11
-    ld de,sArena+P_TOTAL
-    call printScore
-    ld a,[sRecord]
-    add a
-    ld b,a
-    ld a,[hResult]
-    or b
+    CARD_SCORE score,cardMap+4*32+11,'0',' '
+    CARD_SCORE best,cardMap+5*32+11,'0',' '
+    CARD_SCORE sArena+P_TOTAL,cardMap+6*32+11,'0',' '
+    call ResultNotice
     add a
     ld e,a
     ld d,0
@@ -337,7 +343,10 @@ waveCard:
     ld l,a
     jp makeCard.compose
 .notice:
-    dw .kept,.prize,.record,.both
+    dw .kept,.prize,.record,.both,.failed
+.failed:
+    ROW 4,2,ROSE,"SAVE FAILED!"
+    dw 0
 .kept:
     ROW 5,2,MINT,"BEST KEPT"
     dw 0
@@ -348,7 +357,7 @@ waveCard:
     ROW 4,2,MINT,"* NEW BEST *"
     dw 0
 .both:
-    ROW 2,2,MINT,"NEW BEST+TROPHY!"
+    ROW 2,2,MINT,"NEW BEST +TROPHY"
     dw 0
 .scores:
     ROW 3,1,GOLD,"WAVE 1 CLEAR!"

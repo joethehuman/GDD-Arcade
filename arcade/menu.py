@@ -305,6 +305,9 @@ def picker(badges):
     old = Canvas(24, 8)
     old.text(2, 2, "OLD", small=True)
     p.extras["OldLabel"] = ids(old)
+    error = Canvas(80, 8)
+    error.text(4, 1, "SAVE FAILED!")
+    p.extras["SaveFailedLabel"] = ids(error)
 
     # Put one readable total on every row. Each segment below it is one
     # clear. Reuse the existing frame's thin gold lower rim.

@@ -62,10 +62,20 @@ DEF P_GAME    EQU 78
 DEF P_SERIAL  EQU 79
 DEF P_SIZE    EQU 80
 DEF P_SLOT    EQU P_SIZE  ; active copy offset in WRAM only
+DEF P_ERROR   EQU P_SIZE+1 ; failed the last readback, never serialized
 DEF P_POWERS  EQU P_EXTRA ; one byte per wave, two bits per rank
 DEF P_GATES   EQU P_EXTRA ; four bytes per board (score, mask, misses, quick gates)
 DEF POWER_DUE EQU $40
 DEF POWER_SET EQU $80
 ASSERT P_BESTS + 18 * ARCADE_SCORE_BYTES <= P_VERSION
 ASSERT P_GATES + 9 * 4 <= P_VERSION
+
+; Result cards share the picker's right-aligned, unpadded seven places.
+; Low score address, tile destination, digit zero, space.
+MACRO CARD_SCORE
+    ld hl,(\1)+2
+    ld de,\2
+    ld bc,(\3)*256+(\4)
+    call ScoreDigits
+ENDM
 ENDC
