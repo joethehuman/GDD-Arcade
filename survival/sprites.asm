@@ -13,7 +13,11 @@ draw:
     call drawHerd
     call showAim
     call showPals
+    ld a,[bossDown]
+    and a
+    jr nz,.victory
     call showMissiles
+.victory:
     call showBlast
     call showSparks
     call showInlay
@@ -186,13 +190,82 @@ donut:
 drawBoss:
     ld a,[boss]
     and a
-    ret z
+    jr nz,.visible
+    ld a,[curtain]
+    cp 15
+    ret c
+.visible:
     ld a,[bx]
     ld b,a
     ld a,[by]
     ld c,a
-    ld d,21
+    ld d,28
     ld e,12
+    ld a,[wave]
+    cp KEEPER
+    jr nz,.track
+    ld a,[guardFace]
+    cp 2
+    ld d,104
+    jr z,.pose
+    ld d,120
+    jr nc,.pose
+    ld d,60
+    and a
+    jr z,.pose
+    jr .left
+.track:
+    cp FINAL
+    jr nz,.direction
+    ld d,44
+.direction:
+    ld a,[bossState]
+    and a
+    jr nz,.locked
+    ld a,[bossDown]
+    and a
+    jr z,.chase
+.locked:
+    ld a,[rushX]
+    bit 7,a
+    jr z,.pose
+    jr .left
+.chase:
+    ld a,[px]
+    cp b
+    jr nc,.pose
+.left:
+    set 5,e
+.pose:
+    ld a,[bossDown]
+    and a
+    jr z,.live
+    ld a,[curtain]
+    and 4
+    jr z,.broken
+    ld a,e
+    or 2
+    ld e,a
+.broken:
+    ld a,12
+    add d
+    ld d,a
+    jr .draw
+.live:
+    ld a,[bossState]
+    cp 3
+    ld a,12
+    jr nc,.apply
+    ld a,[bossState]
+    cp 1
+    ld a,8
+    jr z,.apply
+    ld a,[time]
+    rrca
+    and 4
+.apply:
+    add d
+    ld d,a
     ld a,[boss+5]
     and a
     jr nz,.flash
@@ -204,7 +277,7 @@ drawBoss:
     cp 5
     jr nc,.draw
 .flash:
-    ld e,13
+    inc e
 .draw:
     ld a,e
     jp large
@@ -215,44 +288,69 @@ showAim:
     jr z,.stunned
     cp 1
     ret nz
+    ; First reserve a tell outside both bodies, including a point-blank
+    ; lock. The exact target is an OBJ and three guide ticks are BG marks.
+    call .above
+    ld d,16
+    ld a,[wave]
+    cp FINAL
+    jr nz,.alarm
+    inc d
+.alarm:
+    ld e,12
+    call optional
     ld hl,marks
     ld d,8
     ld e,12
-    call .pip
-    ld a,[time]
-    and 4
-    ld d,9
-    jr z,.mid
-    inc d
-.mid:
-    call .pip
-    call .pip
-.pip:
     ld b,[hl]
     inc hl
     ld c,[hl]
-    inc hl
-    push hl
-    call optional
-    pop hl
-    ret
-.stunned:
+    jp optional
+.above:
+    ld a,[bx]
+    ld b,a
     ld a,[by]
-    cp 24
+    cp 26
     jr c,.below
-    sub 11
+    sub 14
     jr .center
 .below:
-    add 11
+    add 14
 .center:
     ld c,a
-    ld a,[time]
-    and 7
-    sub 4
+    ret
+.stunned:
+    call .above
+    ld a,[wave]
+    cp KEEPER
+    jr nz,.star
+    ld a,[guardFace]
+    cp 2
+    jr z,.top
+    jr nc,.bottom
+    ld a,[by]
+    ld c,a
+    ld a,[guardFace]
+    and a
+    ld a,b
+    jr nz,.right
+    sub 11
+    jr .x
+.right:
+    add 11
+.x:
     ld b,a
-    ld a,[bx]
-    add b
-    ld b,a
+    jr .star
+.top:
+    ld a,[by]
+    sub 11
+    jr .y
+.bottom:
+    ld a,[by]
+    add 11
+.y:
+    ld c,a
+.star:
     ld d,0
     ld e,9
     jp optional
@@ -274,11 +372,41 @@ drawHerd:
     ld e,10
     ld d,18
     and a
-    jr z,.anim
+    jr nz,.bat
+    ld a,[px]
+    cp b
+    jr nc,.anim
+    set 5,e
+    jr .anim
+.bat:
     ld d,19
     ld e,15
     cp 1
     jr z,.anim
+    cp RUNNER
+    jr nz,.armor
+    ld e,14
+    ld a,[runnerDir]
+    bit 7,a
+    jr z,.running
+    set 5,e
+.running:
+    ld a,[runnerWind]
+    and a
+    ld d,26
+    jr z,.stride
+    ld d,20
+    cp 10
+    jr nc,.pose
+    ld d,25
+    jr .pose
+.stride:
+    ld a,[time]
+    and 4
+    jr z,.pose
+    inc d
+    jr .pose
+.armor:
     ld d,14
     ld e,12
 .anim:
@@ -299,7 +427,10 @@ drawHerd:
     ld a,[hl]
     and a
     jr z,.draw
-    ld e,13
+    ld a,e
+    and 32
+    or 13
+    ld e,a
 .draw:
     call put
 .next:
@@ -308,7 +439,7 @@ drawHerd:
     ld l,a
     ld h,HIGH(enemies)
     cp BOSS_SLOT
-    jr c,.loop
+    jp c,.loop
     ret
 
 showPals:

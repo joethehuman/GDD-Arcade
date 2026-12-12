@@ -13,18 +13,27 @@ DATA = ROM.read_bytes()
 
 
 def sections():
-    match = re.compile(r'SECTION: \$[\da-f]+-\$[\da-f]+ \(\$([\da-f]+) bytes\) \["(.+)"\]')
+    match = re.compile(r'SECTION: \$([\da-f]+)(?:-\$[\da-f]+)? \(\$([\da-f]+) bytes?\) \["(.+)"\]')
     by_region = defaultdict(dict)
+    unlinked = bytearray(DATA)
     for line in ROM.with_suffix(".map").read_text().splitlines():
         heading = re.match(r'^(ROM0|ROMX|WRAM0|WRAMX|HRAM) bank #(\d+):', line)
         if heading:
             area, bank = heading.groups()
+            if area == "WRAMX":
+                assert int(bank) == 1, "add ownership and clearing for extra working banks"
             region = int(bank) if area.startswith("ROM") else area
         entry = match.search(line)
         if entry:
-            size, name = entry.groups()
+            address, size, name = entry.groups()
             assert name not in by_region[region]
-            by_region[region][name] = int(size, 16)
+            size = int(size, 16)
+            by_region[region][name] = size
+            if isinstance(region, int):
+                start = region * PAGE + int(address, 16) % PAGE
+                assert start + size <= (region + 1) * PAGE <= len(DATA)
+                unlinked[start:start+size] = b"\xff" * size
+    assert unlinked.count(255) == len(DATA), "unexpected data outside linker sections"
     return by_region
 
 
@@ -64,35 +73,91 @@ def measure():
         banks[n] = dict(sections=areas[n], linked=used, free=PAGE-used)
     fixed = banks[0]["linked"]
     linked = sum(b["linked"] for b in banks.values())
-    owners = dict(menu=(0, 7), magic=(1, 4), survival=(2, 5), crossing=(3, 6))
-    assert set(banks) == {n for pair in owners.values() for n in pair}, "assign new banks to owners"
-    modules = {name: dict(rom=sum(banks[n]["linked"] for n in numbers)) for name, numbers in owners.items()}
+    owners = dict(menu=(0, 7), magic=(1, 4, *range(8, 12)),
+                  survival=(2, 5, *range(12, 16)), crossing=(3, 6, *range(16, 28)))
+    modules = {}
+    for name, numbers in owners.items():
+        used = [n for n in numbers if n in banks and banks[n]["linked"]]
+        modules[name] = dict(rom=sum(banks[n]["linked"] for n in used), banks=used)
+        for n in used:
+            assert "owner" not in banks[n]
+            banks[n]["owner"] = name
+    assert all("owner" in b or not b["linked"] for b in banks.values()), "assign new banks to owners"
     assert sum(item["rom"] for item in modules.values()) == linked
     # Magic and Crossing both have a private wOAM at the base of WRAM0.
-    modules["magic"].update(ram(addr, [(0xc000, 160), ("wActors", "wAttemptEnd")]))
+    modules["magic"].update(ram(addr, [(0xc000, 160), ("wActors", "wAttemptEnd"),
+                                       ("wRows", "wRowsEnd"), ("wRoomBuffer", "wRoomBufferEnd")]))
     modules["survival"].update(ram(addr, [
         ("shadow", 160), ("enemies", "boss"), ("boss", 8), ("traffic", 160), ("lines", 160),
         ("drops", 128), ("edits", 192), ("floorMap", 576), ("floorColors", 576), ("cardMap", 576)]))
     modules["crossing"].update(ram(addr, [
-        (0xc000, "wAliveEnd"), ("wGates", "wLanes"), ("wLanes", 64), ("wMap", "wAttrs"), ("wAttrs", 576)]))
+        (0xc000, "wAliveEnd"), ("wGates", "wLanes"), ("wLanes", 64), ("wMap", "wAttrs"),
+        ("wAttrs", 576), ("wContacts", "wContactsEnd")]))
     modules["survival"]["wramx1_data"] = areas["WRAMX"]["Card colors"] + areas["WRAMX"]["Runtime"]
     assert max(m.get("wram0_span", 0) for m in modules.values()) == areas["WRAM0"]["Game work"]
     map_bytes = addr["MenuAttributes"] - addr["MenuMap"]
     assert map_bytes == 18 * 32
+    # Tile patterns are overwritten as scenes change. Report peak live slots,
+    # not a sum over mutually exclusive scenes. Count the full transferred map
+    # rows, including the horizontal padding outside the visible 20 columns.
+    openings = {key: (addr[key+"End"]-addr[key+"Tiles"])//16 for key in ("Dedication", "Title")}
+    openings["Menu"] = (addr["MenuMap"]-addr["MenuTiles"])//16
+    modules["menu"]["scene_tiles"] = openings
+    # Each Magic room packs two map planes, background colors and local
+    # patterns. The transfer buffer is reused for the latter in 1 KiB pieces.
+    common_magic = addr["Background.end"] - addr["Background"]
+    prefix_bytes = addr["wRoomBufferEnd"] - addr["wRoomBuffer"]
+    assert prefix_bytes == 2 * map_bytes + 64 and common_magic == 2048
+    rooms = {}
+    for n in range(20):
+        key = f"Map{n}"
+        if key not in addr:
+            break
+        length = addr[key+".end"] - addr[key] - prefix_bytes
+        assert length % 16 == 0 and 0 < length <= 2048
+        assert length == Path(f"build/magic/stage{n}.2bpp").stat().st_size
+        rooms[n+1] = (common_magic + length) // 16
+    assert rooms
+    modules["magic"]["room_bg_slots"] = rooms
+    boards = {}
+    common = (addr["CoversEnd"] - addr["Covers"]) // 16
+    # Crossing keeps IDs 0..95 for common tiles and streams the board
+    # into 96..255. Exclude the unused common gap from free local slots.
+    base = 96
+    for n in range(1, 13):
+        prefix = f"Board{n}"
+        if prefix+"Patterns" not in addr:
+            break
+        cells = [(addr[prefix+s+"End"] - addr[prefix+s])//16 for s in ("Patterns", "Scenery")]
+        assert 0 <= cells[0] <= 256 - base and 0 <= cells[1] <= 256
+        boards[n] = dict(common=common, extra=cells[0], scenery=cells[1],
+                         live_slots=[common+cells[0], cells[1]],
+                         tile_span=[base+cells[0], cells[1]])
+    assert boards and common <= base
+    modules["crossing"]["boards"] = boards
+    modules["crossing"]["transfer_capacity"] = [256-base, 256]
+    crossing = tuple(max(b["tile_span"][i] for b in boards.values())*16 for i in (0, 1))
+    survival_bg = addr["tilesEnd"]-addr["tiles"]
+    if "DockFrames" in addr:
+        # The dock updates the door patterns in place starting at $8800.
+        assert survival_bg >= 2048 + 10*16
     for name, patterns, maps in (
-        ("menu", (addr["MenuMap"]-addr["MenuTiles"], 0), 1),
-        ("magic", (addr["Background.end"]-addr["Background"], addr["Objects.end"]-addr["Objects"]), 2),
-        ("survival", (addr["tilesEnd"]-addr["tiles"], addr["actorsEnd"]-addr["actors"]), 2),
-        ("crossing", (addr["CoversEnd"]-addr["Covers"], addr["SceneryEnd"]-addr["Scenery"]), 1),
+        ("menu", (max(openings.values())*16, 0), 1),
+        ("magic", (max(rooms.values())*16, addr["Objects.end"]-addr["Objects"]), 2),
+        ("survival", (survival_bg, addr["actorsEnd"]-addr["actors"]), 2),
+        ("crossing", crossing, 1),
     ):
         assert all(n % 16 == 0 and n <= 4096 for n in patterns)
-        modules[name].update(tiles=[n//16 for n in patterns], vram=[n+maps*map_bytes for n in patterns])
+        modules[name].update(tiles=[n//16 for n in patterns], vram=[n+maps*map_bytes for n in patterns],
+                             remaining_slots=[(4096-n)//16 for n in patterns])
     memory = {}
     for group, cap in (("WRAM0", 4096), ("WRAMX", 4096), ("HRAM", 127)):
         used = sum(areas[group].values())
         memory[group] = dict(sections=areas[group], linked=used, free=cap-used)
     memory["other_wram_banks"] = 6 * 4096
     return dict(sha256=sha256(DATA).hexdigest(), rom_size=len(DATA), linked=linked, fixed=fixed,
+                fixed_free_after_vector_reserve=PAGE-fixed-256,
+                free_on_4MiB=CAP-linked, unlinked_bytes_verified_ff=True,
                 switchable=linked-fixed, padding=len(DATA)-linked, cartridge_reserve=CAP-len(DATA),
                 modules=modules, banks=banks, memory=memory)
 

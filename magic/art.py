@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 from PIL import Image
-from stages import STAGES, compile_stage
+from stages import HOP, JIKININKI, STAGES, compile_stage
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "magic"
@@ -27,7 +27,7 @@ OBJ = [
     ("000000", "582050", "c85088", "ffa8c8"),
     ("000000", "4b203e", "f76751", "ffdb85"),
     ("000000", "3a8bbd", "56e8f3", "ebffff"),
-    ("000000", "9242ce", "d490ff", "fffff8"),
+    ("000000", "653288", "c47def", "ffefff"),
     ("000000", "a4514a", "ffb73e", "fff9b6"),
 ]
 
@@ -79,6 +79,43 @@ def define(name, *frames):
         OBJECTS.extend(metatile(frame) if len(frame) == 16 else [frame])
 
 
+def poses(name, width, ramps, counts):
+    """Every 16×16 slot is an explicitly drawn pose, right-facing at rest."""
+    output = BUILD / (name + ".png")
+    with Image.open(output) as exported:
+        assert exported.size == (16*max(counts), 16*len(counts))
+        sheet = exported.convert("RGBA")
+    for row, (ramp, w, count) in enumerate(zip(ramps, width, counts, strict=True)):
+        frames = []
+        colors = {(0, 0, 0, 0): "0"} | {
+            (*bytes.fromhex(c), 255): str(i) for i, c in enumerate(OBJ[ramp]) if i}
+        margin = (16-w)//2
+        for n in range(count):
+            pose = tuple("".join(colors[sheet.getpixel((16*n+x, 16*row+y))]
+                                  for x in range(16)) for y in range(16))
+            # The 8-pixel bodies leave the side columns free to save OAM.
+            if margin:
+                assert all(set(r[:margin]+r[-margin:]) == {"0"} for r in pose)
+                pose = tuple(r[margin:16-margin] for r in pose)
+                frames.extend((pose[:8], pose[8:]))
+            else:
+                frames.append(pose)
+        yield frames
+
+
+def actors():
+    live = poses("Cast", [8, 8, 16, 8], [2, 4, 6, 0], [4, 7, 7, 6])
+    for name, frames in zip(("Goblin", "Ram", "Bat", "Ghoul"), live, strict=True):
+        if name == "Bat":
+            define("BatFold", *(tuple(r[4:12] for r in frame[8:]) for frame in frames[:2]))
+            tuck = tuple(row[4:12] for row in frames.pop())
+            define("BatTuck", tuck[:8], tuck[8:])
+            frames = frames[2:]
+        define(name, *frames)
+    define("Seal", *(pose for actor in poses("Seals", [16]*4, [5]*4, [4]*4)
+                      for pose in actor))
+
+
 def sprites():
     # Reuse the approved two-frame profile at its exact 16 × 16 scale.
     side = [source_tile(i) for i in range(80, 88)]
@@ -109,45 +146,7 @@ def sprites():
         "0001110000011100"))
     define("CatFront", *(source_tile(i) for i in range(96, 100)))
     define("Mongo", source_tile(142), source_tile(143))
-    define("Wisp", source_tile(18),
-           "00111100 01233210 12333321 12313121 12333321 12232221 01212121 00101010")
-    define("Ram",
-           "03000030 02311320 12322321 12222221 13133131 12233221 01222210 03200230",
-           "00000000 03000030 02311320 12322321 13222231 12133121 01222210 02300320")
-    define("RamWarn", "03000000 02300300 12322230 12222223 12132230 12222300 01222100 03202300")
-    define("RamRush", "00000000 00030000 00023030 32222223 01213231 32222210 00122100 00200300")
-    define("Bat",
-           "21000012 23100132 12211221 12322321 01233210 00122100 00011000 00000000",
-           "00000000 00100100 01211210 12322321 12233221 21122112 10011001 00000000")
-    # Two glints travel around the ice. The sealed wisp is intentionally
-    # still and has a different silhouette to the active enemies.
-    seal = grid("""
-        0000012222100000
-        0001222332221000
-        0023321111122200
-        0133210000011210
-        0231100110011120
-        1210112222110021
-        2210123333210022
-        2211231313211022
-        2211233333211022
-        2210122322210122
-        1211012121101121
-        0211101010111120
-        0121111111112210
-        0022211111222200
-        0001222222221000
-        0000012222100000""")
-    shifted = list(seal)
-    shifted[2:5] = ["0022221111122200", "0122210000011210", "0221100110011120"]
-    shifted[10:14] = ["1211012121101321", "0211101010113330", "0121111111113310", "0022211111223200"]
-    linked = list(seal)
-    linked[0:5] = ["0000012222100300", "0001222332220300", "0023321111233333",
-                   "0133210000011310", "0231100110011320"]
-    twinkle = list(shifted)
-    twinkle[10:15] = ["1231012121101321", "0231101010113330", "3333311111113310",
-                      "0032211111223200", "0031222222221000"]
-    define("Seal", seal, shifted, linked, twinkle)
+    actors()
     define("Bolt",
            "00030000 00131000 01232100 23333332 01232100 00131000 00030000 00000000",
            "00000000 03000300 01232100 00333000 01232100 03000300 00000000 00000000")
@@ -214,9 +213,14 @@ def interface():
 
 def tile(rows):
     rows = grid(rows)
-    if rows not in BG:
-        BG.append(rows)
-    return BG.index(rows)
+    xflip = tuple(r[::-1] for r in rows)
+    for flip, key in ((0, rows), (0x20, xflip), (0x40, rows[::-1]), (0x60, xflip[::-1])):
+        if key in BG:
+            return BG.index(key), flip
+    if len(BG) >= 256:
+        raise ValueError("a room can add up to 128 patterns beyond the shared type")
+    BG.append(rows)
+    return len(BG)-1, 0
 
 
 class Page:
@@ -227,8 +231,8 @@ class Page:
     def put(self, x, y, art, pal, flip=False):
         assert 0 <= x < 20 and 0 <= y < 18
         i = x + y*32
-        self.cells[i] = art if isinstance(art, int) else tile(art)
-        self.attrs[i] = pal | (0x20 if flip else 0)
+        self.cells[i], mirrored = (art, 0) if isinstance(art, int) else tile(art)
+        self.attrs[i] = pal | (mirrored ^ (0x20 if flip else 0))
 
     def line(self, y, text, pal=0):
         assert len(text) <= 20
@@ -239,110 +243,60 @@ class Page:
         (BUILD / (name + ".map")).write_bytes(self.cells + self.attrs)
 
 
-# Distant structures stay below the value of the lightest ledge edge.
-BRICK = "11111110 11111110 11111110 00000000 11101111 11101111 11101111 00000000"
-BLOCK = "00000000 00000000 00000000 00000000 00000000 00000000 00000000 11110000"
-PILLAR = "12322100 12322100 12322100 12322100 12322100 12322100 12322100 12322100"
-CAPITAL = "33333330 22222220 12322100 01211000 12332100 12222100 12322100 12322100"
-STAR = "00000000 00000000 00010000 00131000 00010000 00000000 00000000 00000000"
-MOON = """
-    0000013333100000
-    0001333333332000
-    0023333333333200
-    0133333333333310
-    0233333332333330
-    1333333322233331
-    3333333332333332
-    3332333333333333
-    3322233333333333
-    3332333333333322
-    2333333332233321
-    0233333322223220
-    0123333332232210
-    0022233333332200
-    0001222332221000
-    0000012222100000"""
-CHAIN = "00022000 00233200 00200200 00200200 00233200 00022000 00022000 00022000"
-ROOF = "00010000 00010000 00111000 00111000 01111100 01111110 11111110 01222100"
-TOWER = "01121100 01212100 01313100 01212100 01111100 01222100 01121100 01121100"
-WALL = "01000100 11101110 11111111 12111121 12111121 11111111 11111111 11111111"
-PIPE = "00121000 00121000 00121000 00121000 00121000 01222100 00121000 00121000"
-VENT = "00000000 12222210 12323210 12323210 12323210 12222210 01111100 00000000"
-GIRDER = "22100000 12210000 01221000 00122100 00012210 00001221 00000122 00000012"
-EDGE = "03333333 32222222 22221111 12211111 01211111 00111111 00001100 00000000"
-SHELF = "33333333 22222222 11111211 11111111 11111111 11111111 01101100 00000000"
-RIVET = "33333333 22222222 11111111 11122111 11132111 11111111 00111100 00000000"
-BASE = "33333333 22222222 11111111 12221111 11111111 11111111 11101111 00000000"
-TRUSS = "23333333 22222222 21111111 12211121 11221121 11122221 11112211 00000000"
-VINE = "00001100 00011000 00110000 01111000 01100000 00100000 00000000 00000000"
+def painted(screen, stage):
+    """Read the layered side-view master, rejecting out-of-ramp tile edits."""
+    path = ROOT / "magic" / "art" / (stage["set"] + ".aseprite")
+    output = BUILD / (stage["set"] + ".png")
+    with Image.open(output) as exported:
+        assert exported.size == (160, 128), path
+        sheet = exported.convert("RGB")
+    for y in range(16):
+        for x in range(20):
+            pixels = [bytes(sheet.getpixel((8*x+i%8, 8*y+i//8))).hex() for i in range(64)]
+            inks = set(pixels)
+            for p, ramp in enumerate(stage["colors"], 4):
+                if inks.issubset(ramp):
+                    rows = tuple("".join(str(ramp.index(c)) for c in pixels[j:j+8])
+                                 for j in range(0, 64, 8))
+                    screen.put(x, y+1, rows, p)
+                    break
+            else:
+                raise ValueError(f"{path} tile {(x, y)} has no matching palette for {inks}")
 
 
-def stage_art(i, stage):
+def surfaces():
+    """Six sets of edge, span, rivet, two ground tiles and dropper clue."""
+    output = BUILD / "Surfaces.png"
+    with Image.open(output) as exported:
+        assert exported.size == (48, 48)
+        sheet = exported.convert("L")
+    assert set(sheet.tobytes()) == {0, 85, 170, 255}
+    def square(x, y):
+        return tuple("".join(str(sheet.getpixel((8*x+i, 8*y+j)) // 85)
+                             for i in range(8)) for j in range(8))
+    return tuple(tuple(square(x, y) for x in range(6)) for y in range(6))
+
+
+def stage_art(i, stage, trims):
     screen = Page()
     put = screen.put
-    for y in range(1, 16):
-        for x in range(20):
-            if i == 0:
-                put(x, y, BRICK if x in (0, 19) or y > 12 else BLOCK, 4)
-            elif i == 1:
-                put(x, y, BRICK if y > 10 or x in (0, 1, 18, 19) else BLOCK, 4)
-            else:
-                put(x, y, BLANK, 4)
-    if i in (0, 2):
-        for x, y in ((3, 2), (16, 3), (5, 6), (14, 2), (7, 4), (17, 7),
-                     (2, 6), (6, 10), (10, 9), (15, 11), (1, 9), (13, 6)):
-            put(x, y, STAR, 7)
-        for n, t in enumerate(metatile(grid(MOON))):
-            put((9 if i == 0 else 7) + n%2, 3 + n//2, t, 7)
-        for x in range(20):
-            y = (11, 13, 12, 14)[x%4] if i == 0 else (8, 10, 9, 11)[x%4]
-            if x in (3, 8, 14, 17):
-                put(x, y - 1, ROOF, 7)
-                for r in range(y, 15):
-                    put(x, r, TOWER, 7)
-            else:
-                put(x, y, WALL, 4)
-                for r in range(y+1, 15):
-                    put(x, r, BRICK, 4)
-    if i == 0:
-        for x in (1, 5, 14, 18):
-            for r in range(2, 16):
-                put(x, r, CAPITAL if r == 2 else PILLAR, 4, x > 9)
-        for x in range(20):
-            put(x, 1, BRICK, 4)
-        for x in (2, 17):
-            for r in range(2, 6):
-                put(x, r, CHAIN, 4)
-            put(x, 6, VENT, 7)
-    if i == 1:
-        for x in (1, 4, 8, 11, 15, 18):
-            for r in range(1, 16):
-                put(x, r, PIPE, 4)
-        for r in range(1, 8):
-            for x in (r+2, 17-r):
-                put(x, r, GIRDER, 4, x > 9)
-        for x in (2, 6, 9, 10, 13, 17):
-            for r in (7, 12, 13):
-                put(x, r, VENT, 7)
-            put(x, 15, VENT, 4)
-    if i == 2:
-        for x in (1, 5, 13, 18):
-            for y in range(1, (5, 8)[x in (5, 13)]):
-                put(x, y, CHAIN, 7)
+    painted(screen, stage)
+    edge, span, rivet, base, next_base, mark = trims[3 if i == 1 else i//3]
+    clues = {(x//8, y//8) for x, y, _lo, _hi, _dir, kind, *_ in stage["foes"]
+             if kind == JIKININKI}
     for y, lo, hi in stage["ledges"]:
         l, r = lo//8, hi//8
         for x in range(l, r):
             if y == 128:
-                put(x, 16, BASE, 6, x % 2)
+                put(x, 16, next_base if x % 2 else base, 6)
+            elif (x, y//8) in clues:
+                put(x, y//8, mark, 1)
             elif x == l or x == r-1:
-                put(x, y//8, TRUSS if i == 1 else EDGE, 5, x == r-1)
+                put(x, y//8, edge, 5, x == r-1)
             else:
-                put(x, y//8, RIVET if (x-l)%4 == 2 else SHELF, 5)
-        if i == 2 and y < 128:
-            put(l+1, y//8+1, VINE, 4)
-            put(r-2, y//8+1, VINE, 4, True)
+                put(x, y//8, rivet if (x-l)%4 == 2 else span, 5)
     for x in range(20):
-        pal = 1 if x <= 1 or 13 <= x <= 15 else 2 if 3 <= x <= 5 else 3 if x >= 16 else 0
+        pal = 1 if x <= 2 or 14 <= x <= 16 else 2 if 3 <= x <= 5 else 3 if x >= 17 else 0
         put(x, 0, 32, pal)
         put(x, 17, 32, 0)
     screen.write(f"stage{i}")
@@ -352,12 +306,14 @@ def stage_art(i, stage):
 
 def results():
     page = Page()
-    page.line(4, "*  STAGE 1 CLEAR  *", 1)
+    page.line(4, "*  ROOM 01 CLEAR  *", 1)
     page.line(7, "TIME BONUS  +000", 3)
+    page.line(8, " ", 1)
     page.line(9, "TOP CHAIN     X0", 0)
-    page.line(11, "SCORE      00000", 1)
-    page.line(12, "BEST       00000", 0)
-    page.line(15, "a NEXT STAGE", 3)
+    page.line(11, "SCORE    0000000", 1)
+    page.line(12, "BEST     0000000", 0)
+    page.line(14, " ", 0)
+    page.line(16, "a NEXT ROOM", 3)
     rule = "00000000 00000000 00000000 11111111 00000000 00000000 00000000 00000000"
     for y in (5, 13):
         for x in range(2, 18):
@@ -366,26 +322,54 @@ def results():
 
 
 def compile_all():
+    INC.append(f"DEF ROOM_COUNT EQU {len(STAGES)}")
     interface()
     sprites()
-    for i, stage in enumerate(STAGES):
-        stage_art(i, stage)
     results()
-    assert max(len(BG), len(OBJECTS)) <= 256
+    # The hidden arena can change while the card is on screen. Keep
+    # all card and HUD patterns in the lower half of background VRAM.
+    assert len(BG) <= 128
+    BG.extend([BLANK] * (128 - len(BG)))
+    trims = surfaces()
+    counts = []
+    for i, stage in enumerate(STAGES):
+        stage_art(i, stage, trims)
+        if len(BG) % 2:
+            BG.append(BLANK)
+        assert 128 < len(BG) <= 256, stage["name"]
+        counts.append(len(BG) - 128)
+        (BUILD / f"stage{i}.2bpp").write_bytes(b"".join(map(pack_tile, BG[128:])))
+        del BG[128:]
+    assert len(OBJECTS) <= 256
     for name, tiles in (("bg", BG), ("objects", OBJECTS)):
         (BUILD / f"{name}.2bpp").write_bytes(b"".join(map(pack_tile, tiles)))
     (BUILD / "objects.pal").write_bytes(pack_palettes(OBJ))
+    titles = [f'* {stage["name"].upper()} *' for stage in STAGES]
+    assert all(len(t) <= 20 for t in titles)
     (BUILD / "stages.inc").write_text("".join(
-        f'    dw Map{i}, Colors{i}, Actors{i}\n    db {stage["start"]}, {len(stage["foes"])}\n'
-        for i, stage in enumerate(STAGES)))
+        f'    dw Map{i}\n    db BANK(Map{i}), {counts[i]//2}\n'
+        f'    dw Actors{i}\n    db {stage["start"]}, {len(stage["foes"])}\n'
+        for i, stage in enumerate(STAGES)) + "RoomNames:\n" +
+        "".join(f'    db "{t.center(20)}"\n' for t in titles) +
+        "Hop: db " + ", ".join(map(str, HOP)) + "\n")
     (BUILD / "art.inc").write_text("\n".join(INC) + "\n")
-    print(f"Magic Platformer: {len(BG)} BG, {len(OBJECTS)} OBJ tiles")
+    print(f"Magic Platformer: {len(BG)} common + {counts} room BG, {len(OBJECTS)} OBJ tiles")
+
+
+def export_all(atlas):
+    """Run one headless Aseprite pass for the atlas and each single-frame master."""
+    command = [sys.argv[1], "-b", str(ROOT / "art" / "Dungeon-Tiles.aseprite"),
+               "--save-as", str(atlas)]
+    names = ["Cast", "Seals", "Surfaces", *(s["set"] for s in STAGES)]
+    for name in names:
+        source = ROOT / "magic" / "art" / (name + ".aseprite")
+        command.extend((str(source), "--save-as", str(BUILD / (name + ".png"))))
+    subprocess.run(command, check=True)
 
 
 if __name__ == "__main__":
     atlas = BUILD / "dungeon.png"
-    subprocess.run([sys.argv[1], "-b", str(ROOT / "art" / "Dungeon-Tiles.aseprite"),
-                    "--save-as", str(atlas)], check=True)
+    export_all(atlas)
     with Image.open(atlas) as image:
         SHEET = image.convert("L")
     compile_all()

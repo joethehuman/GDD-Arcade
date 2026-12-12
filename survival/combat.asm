@@ -71,6 +71,8 @@ burst:
     ld a,[entity]
     ld l,a
     ld a,[blastPower]
+    call damageFactor
+    ld a,b
     cp [hl]
     call nc,chain
     ld a,[blastPower]
@@ -316,6 +318,12 @@ missiles:
     cp BOSS_SLOT
     jr nz,.move
 .hit:
+    ld a,l
+    cp BOSS_SLOT
+    jr nz,.pierce
+    call boltGuard
+    jr nz,.retire
+.pierce:
     ld a,1
     call damage
     jr .retire
@@ -390,15 +398,7 @@ missiles:
 ; HL points to a living target. Damage, release its occupied scanlines and
 ; place the star at the cell where the enemy actually fell.
 damage:
-    ld b,a
-    ld a,l
-    cp BOSS_SLOT
-    jr nz,.apply
-    ld a,[bossState]
-    cp 3
-    jr nz,.apply
-    sla b                    ; A wall impact leaves the Dozer vulnerable.
-.apply:
+    call damageFactor
     ld a,[hl]
     sub b
     jr z,.gone
@@ -420,6 +420,82 @@ damage:
     call points
     jp sfx_orb
 .small:
+    jr rewardFoe
+
+; The Championship visor closes from first lock through second impact.
+; Only automatic bolts deflect. Mongo, a Dash Blast or Nova can still hit.
+; Return NZ while closed. Use the same test for the armor icon.
+boltGuard:
+    ld a,[wave]
+    cp FINAL
+    jr nz,.open
+    ld a,[bossState]
+    and a
+    ret z
+    cp 3
+    ret
+.open:
+    xor a
+    ret
+
+; Read Donut's position at impact for the Keeper's rear bonus. All hits
+; during the Champion's shorter opportunity earn the triple multiplier.
+damageFactor:
+    ld b,a
+    ld a,l
+    cp BOSS_SLOT
+    ret nz
+    ld a,[bossState]
+    cp 3
+    ret nz
+    call vulnerable
+    ret z
+    ld a,[wave]
+    cp FINAL
+    jr nz,.double
+    ld a,b
+    add a
+    add b
+    ld b,a
+    ret
+.double:
+    sla b
+    ret
+vulnerable:
+    ld a,[wave]
+    cp KEEPER
+    ret nz
+    ld a,[guardFace]
+    ld d,a
+    bit 1,d
+    jr nz,.vertical
+    ld a,[bx]
+    ld c,a
+    ld a,[px]
+    jr .test
+.vertical:
+    ld a,[by]
+    ld c,a
+    ld a,[py]
+.test:
+    sub c
+    ret z
+    ld a,0
+    adc 0
+    xor d
+    and 1
+    ret
+rewardFoe:
+    ld a,l
+    and a
+    jr nz,.reward
+    ld a,[runnerWind]
+    and a
+    jr z,.reward
+    xor a
+    ld [runnerWind],a
+    ld [cueCount],a
+.reward:
     inc l
     ld b,[hl]
     inc l
@@ -617,6 +693,11 @@ pickup:
     adc 0
     daa
     ld [hl],a
+    jr nc,.xpCounted
+    ld a,$99
+    ld [hl-],a
+    ld [hl],a
+.xpCounted:
     ld a,[surge]
     and a
     ld a,$02

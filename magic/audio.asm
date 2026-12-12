@@ -9,6 +9,14 @@ InitSound:
     ldh [rNR50],a
     ld a,$ff
     ldh [rNR51],a
+    ; Channel 3's DAC is off during the entire wave RAM upload.
+    xor a
+    ldh [rNR30],a
+    ld hl,Pluck
+    FOR OFFSET, 16
+        ld a,[hli]
+        ldh [$ff30 + OFFSET],a
+    ENDR
     ret
 
 JumpSound:
@@ -94,8 +102,16 @@ Music:
     ret z
     dec [hl]
     ret nz
+    ld a,[wStage]
+    cp ROOM_COUNT-1
+    ld de,ClearNotes
+    ld b,7
+    jr nz,.play
+    ld de,FinalNotes
+    ld b,13
+.play:
     ld a,[wNote]
-    cp 7
+    cp b
     ret z
     ld [hl],7
     ld hl,wNote
@@ -104,11 +120,14 @@ Music:
     add a
     ld c,a
     ld b,0
-    ld hl,ClearNotes
+    ld h,d
+    ld l,e
     add hl,bc
-    ld b,$a2
+    ld b,$92
     jr Chime
 
 IceNote: dw 1923
 Chord: dw 1547, 1650, 1714, 1767, 1798, 1849, 1881
 ClearNotes: dw 1714, 1798, 1849, 1881, 1849, 1923
+FinalNotes: dw 1714, 1798, 1849, 1881, 1849, 1923
+            dw 1899, 1860, 1825, 1881, 1915, 1923

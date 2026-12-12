@@ -1,0 +1,79 @@
+# Survival · Art direction and sprite inventory
+
+## Reading the playfield
+
+The decision is always in front of Donut or behind the pack. Keep both visible. Use dark, quiet floor planes and an intentional rim. No interior illustration should look like a barrier. The key light comes from the upper left. Two or three connected pixels carry a light plane. Dark recesses describe an edge or a joint. Reserve cyan for XP, pink for Mongo, warm yellow for Surge and gold-on-dark for a confirmed choice. Cues change shape, timing or posture so they survive grayscale and play without sound.
+
+Every frame uses 8 × 8 objects in VRAM bank 1. A small actor fits a single object. A larger silhouette costs four. The top and bottom eight pixels are background HUD cells. Keep Donut’s center fixed through gait changes. Check the first and last pose together as well as the frame before a collision. An 8 × 8 pose has three visible colors with transparent index 0. Read opaque background ink 3 as XP on all floor ramps. Flats use ink 0, low-contrast floor cuts 1, rim detail or active door light 2. Animate a broad opening or a narrowing slit to mark an entrance. No unmarked contact or flash-only telegraph.
+
+## Source audit
+
+Reviewed the project [art bible](../art/Game%20Art%20Bible.md), [interface](../art/UI-catalog.md) and [room catalogs](../art/Room-catalog.md), exported the following editable masters through Aseprite CLI, and compared them with the three baseline emulator frames.
+
+| Master in [art](../art) | Native extent | Decision |
+| --- | --- | --- |
+| Dungeon-Tiles | 128 × 96 | Retain the reviewed Donut at tiles 80–103, Mongo at 142–143, hearts at 26–27, alphabet at 31–56 and numbers at 57–66. Replace the round green ghost with a goblin silhouette. |
+| Broadcast-Mongo | 30 × 22 | Pointed bill, swept crest and angular tail distinguish the orbiting companion. Keep pink exclusive to the companion during play. |
+| Menagerie-Pests | 32 × 8 | Tiny pincer legs, raised tips and a two-pixel light plane are readable at one object. Use a short stride and long ear on the goblin. |
+| Hatchery-Fittings, Menagerie-Feed-Room | 56 × 8, 48 × 48 | Reuse the idea of mounted fittings and a flared trough lip along feeding rails. Keep the middle dark. |
+| Keepers-Freight-Landing | 80 × 40 | Ribbed shutters, diagonal paint and brass rail are the visual basis for the Loading Dock. Draw two wall apertures instead of a physical fence. |
+| Keepers-Guard-Post, Keepers-Pet-Pens | 48 × 56, 48 × 32 | Translate the helmet, shield brace, cage bars and broken gate into guard and pen cues. |
+| Murder-Dozer | 32 × 16 | Broad wheels and striped front. The prototype's top-down object comes from Dungeon-Tiles 21–24. Use both as reference for a turning tread and reinforced rematch. |
+| Jikininki | 16 × 16 | Preserve the luminous mask and rounded shoulders. Redraw at 8 × 8 with low hands and a visible crouch before a sprint. |
+| Rail-Fittings, Station-83-Map, Over-City-Sling | 88 × 16, 144 × 40, 16 × 8 | Compare the two-state signal and the drawn/released arc for timing legibility. Keep literal trains and sling props out of this arena. |
+
+## Runtime inventory and budget
+
+| Asset | Footprint / active hardware objects | Motion or state | Gameplay priority |
+| --- | --- | --- | --- |
+| Princess Donut | 16 × 16 / 4 | Three two-frame directions, reflected profile. Ramp changes for dash, hit, grace and Surge. Preserve baseline pixels. | First |
+| Goblin | 8 × 8 / 1 | Low green cap, forward face, sack high on back. Alternating planted foot. | Threat |
+| Bat | 8 × 8 / 1 | Swept wingtips up and down. Cool periwinkle, separated from cyan diamonds by both hue and outline. | Threat |
+| Plated guard | 8 × 8 / 1 | Red-orange broad helmet and horizontal visor, braced stride. | Threat |
+| Jikininki | 8 × 8 / 1 | A broad pale mask and two low hands separate it from a bat. Both knuckles touch down before the two-stride sprint. | Threat |
+| Murder Dozer, rematch | 16 × 16 / 4 shared | Tread motion, braced signal, crash star. Extra roof iron identifies the rematch. | Boss |
+| Keeper | 16 × 16 / 4 shared | Wide shield and its exposed rear panel. Locked lunge pose gives way to the vulnerable recovery. | Boss |
+| Aim | 8 × 8 / 2 | Exclamation at the boss and reticle at the target. Three pulsing background marks on the same vector. One star during recovery. | Immediately after threats |
+| Mongo | 8 × 8 / 1 per rank | Two opposite orbit positions, beak facing travel. | Companion |
+| Bolts | 8 × 8 / 1 per bolt, max 3 | Compact violet pair of poses, gold on Surge. | Friendly |
+| Nova / Dash Blast | 8 × 8 / 8 plus optional inlay | Eight advancing sparks with a secondary half-step. | Friendly |
+| Impact / dash streak | 8 × 8 / up to 4 | Short expanding or fading pair. | Optional |
+| XP | One background tile / 0 | Hollow cyan diamond, fuller on stacking. Preserve the prior surface when picked up. | Reward |
+| Doors and warnings | Background / 0 | Paired rim apertures or floor marks before the rush. | Timing |
+| Buttons, hearts, scores and gauges | Background / 0 | Solid A and B for ready, outlines for recharge. Seven score digits, six fixed crystal slots, nonblinking HP. Full-size project type on cards. | Read at a glance |
+
+There are 40 objects total and ten per scanline. Keep floor actors at five per scanline so Donut, the boss and a target marker fit on the same row. Optional spark suppression is preferable to losing a projectile. Clock and collision checks take priority over ornamental animation. Check the peak with two ranks of Mongo, Nova and a dash. Recheck warning shapes on the actual 160 × 144 image and at 4× with nearest-neighbor inspection.
+
+## Editable sheets and packing
+
+These layered masters use a single cel for comparison across poses. World animation selects individual squares at runtime. Edit the native sheet, preserve the ink values and rebuild with the Aseprite CLI. [assets.py](assets.py) checks extents, converts four ink values to 2bpp and verifies that Donut and Mongo remain byte-identical to the approved master.
+
+| Master | Layers | Layout in reading order |
+| --- | --- | --- |
+| [Arena-Cast](art/Arena-Cast.aseprite) · 32 × 24 | Night, Sack and contour, Face and cloth, Catchlights | Four 8-pixel cells across. Two goblin strides, wings up/down, two heavy strides, Jikininki crouch, lift and two sprint poses. Two spare cells. |
+| [Pit-Champions](art/Pit-Champions.aseprite) · 64 × 80 | Silhouette, Iron and seams, Copper and enamel, Upper light | Five rows of four 16-pixel poses. Dozer, reinforced Dozer, Keeper profile, shield facing down and back facing up. Two approach cels, locked stance and damaged pose. Mirror profiles in hardware. |
+| [Venue-Fixtures](art/Venue-Fixtures.aseprite) · 96 × 64 | Ground, Dark planes, Upper edge | Six 16-pixel cells across. Each venue below gets three adjacent cells. |
+| [Loading-Dock](art/Loading-Dock.aseprite) · 48 × 32 | Cast iron and beam, Shutter teeth, Caution lights, Cargo vents | Closed, warning and open door poses above the fixed deck fittings, vent pair and vent warning. Reflect into the opposite wall. |
+
+| Fixture IDs | Venue | Distinguishing features |
+| --- | --- | --- |
+| 0–2 | Green Room | Tied curtain, pendant light, lower cord |
+| 3–5 | Feeding Time | Corner brace, food trough, hanging hook |
+| 6–8 | Murder Dozer | Idler hub, striped plate, cut tread marks |
+| 9–11 | Night Shift | Service lamp, grate, crescent bay |
+| 12–14 | The Keeper | Crenel, split shield, fluted pillar |
+| 15–17 | Pen Break | Broken bars, bent latch, claw marks |
+| 18–20 | Last Call | Lamps, star marquee, speaker |
+| 21–23 | Championship | Cup, checked pennant, laurel |
+
+BG cells 128–137 change together on the Dock. Changing the six shutters and two vents costs one 160-byte transfer. Cells 138–143 hold fixed deck art. Cells 144–239 hold the 24 fixtures. 240–245 alternate lit and dim crosses or arrows. 246 is the 2× marker and 247 gives 3× for the Championship star. The red skull at 37 gives way to a shield at 34 exactly while automatic bolts deflect. The original font, scores, pickup, control icons, bars and card symbols fit below 128. The floor silhouettes have low contrast and no collision.
+
+The bottom row uses five mint cells for A, five lilac cells for B, two cream cells for a chain and two gold cells for the multiplier. The six cyan crystals always occupy columns 14–19, counting from zero. Empty sockets use the dim outline at 102. A collected crystal uses the bright floor pickup at 21. A linked pair at 38 marks a chain count for 36 ticks. Double-digit chains use the first gold cell for their last digit and the compact 2× at 246 while Surge is active. This row uses the existing 20-cell transfer.
+
+The actor sheet uses OBJ cells 18/11, 19/12, 14/15 and 20/25/26/27 for G, B, H and J. Boss rows begin at 28, 44, 60, 104 and 120. The approved Donut occupies 80–103 and Mongo 142–143. Effects, controls and signal glyphs are editable eight-row pixel patterns in [assets.py](assets.py). Geometry describes projectile paths and orbit positions. All character poses come from the editable pixel masters.
+
+## Composite review
+
+Inspect at native size and enlarged with nearest-neighbor scaling. Distinct eyes, body mass and gait matter where a silhouette meets a crystal. Injuries use a brief warm flash so a struck enemy never flashes pickup cyan. The Jikininki crouch changes shape before the sprint. The shield retains its facing through the whole recovery. When two bodies meet during a lock, a warning sits above or below the overlap. OBJ 16 shows an exclamation, and OBJ 17 encloses it in a pointed shield on the last boss. Three floor marks lead to the frozen reticle.
+
+The final route's frames 4,000, 4,900, 5,965, 8,119, 9,458, 11,532 and 13,109 show those cues or their interaction with moving characters. [corner_check.py](corner_check.py) also captures the beginning, middle and last frame of a second lock near each wall. The reserve for future art is eight directly addressed BG patterns and 112 OBJ patterns in the current layout. Future venue variants can stream the active fixture trio during a card. The smallest foes still read first by silhouette and color. A later character pass should test the goblin's sack and the heavy's helmet on the handheld.

@@ -26,6 +26,17 @@ DEF CHOOSE = 2
 DEF DEAD = 3
 DEF WON = 4
 DEF PAUSED = 5
+DEF NEXT = 6
+DEF VICTORY = 7
+DEF DOZER = 2
+DEF DOCK = 3
+DEF NIGHT = 4
+DEF KEEPER = 5
+DEF PEN = 6
+DEF LAST_CALL = 7
+DEF FINAL = 8
+DEF LAST_WAVE = FINAL
+DEF RUNNER = 3
 DEF CONFIRM = %10010000
 DEF A_PRESS = %00010000
 DEF B_PRESS = %00100000
@@ -83,7 +94,7 @@ input_pressed: ds 1
 mode: ds 1
 confirmGuard: ds 1
 swapScene: ds 1
-best: ds 2          ; score in tens, 4 packed decimal digits, little-endian
+best: ds 3          ; score in tens, 6 packed decimal digits, little-endian
 tune: ds 2
 tuneWait: ds 1
 bass: ds 1
@@ -92,8 +103,8 @@ logicTick: ds 1
 lastLine: ds 1
 heroRamp: ds 1
 runVars:
-wave: ds 1          ; 0, 1, 2
-banked: ds 2        ; checkpoint excludes all points from the current wave
+wave: ds 1          ; zero based
+banked: ds 3        ; checkpoint excludes all points from the current wave
 pickupBank: ds 2
 bestBank: ds 1
 upgrades:
@@ -101,9 +112,11 @@ rapid: ds 1
 mongo: ds 1
 impact: ds 1
 waveVars:
-score: ds 2
-stars: ds 2
+score: ds 3
+stars: ds 2         ; collected XP, 4 packed decimal digits
 bestChain: ds 1
+DEF SCORE_SNAPSHOT = @ - score
+ASSERT SCORE_SNAPSHOT == upgrades - banked
 cursor: ds 1
 heart: ds 1
 px: ds 1
@@ -144,6 +157,10 @@ subsecond: ds 1
 spawnWait: ds 1
 spawnIndex: ds 1
 typeIndex: ds 1
+dockSide: ds 1      ; 0 left, 2 right
+dockPose: ds 1      ; active side plus preview pulse for the opposite doors
+dockLast: ds 1
+dockGuards: ds 1      ; vent flags in the ordinary actor pool. 1 below, 2 above
 dropHead: ds 1
 reach: ds 1
 bossState: ds 1
@@ -172,6 +189,29 @@ stamp: ds 1
 attr: ds 1
 ringIndex: ds 1
 tally: ds 1
+runnerDue: ds 1     ; first slot is reserved for an announced straight run
+runnerDir: ds 1
+runnerWind: ds 1
+cutoff: ds 1
+cutWait: ds 1
+sectionBeat: ds 1
+flankLeft: ds 1
+flankX: ds 1
+bossAdds: ds 1
+lastPack: ds 1
+doubleCharge: ds 1
+guardFace: ds 1     ; shield right, left, down, up
+curtain: ds 1
+leadWait: ds 1
+alertWait: ds 1
+cueCount: ds 1
+cueTile: ds 1
+cueMap: ds 3*2      ; high, low VRAM address for each of three marks
+storedEnd: ds 1
+storedCues: ds 3*4  ; original palette, tile, low, high
+ASSERT HIGH(cueMap) == HIGH(storedCues+3*4)
+ASSERT LOW(storedCues) > 0
+ASSERT LOW(storedCues + 3*4) > LOW(storedCues)
 
 endVars:
 ASSERT endVars < $d500

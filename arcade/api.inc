@@ -1,4 +1,4 @@
-; Included with rgbasm -P only for the collection. Each game remains a separate
+; Included with rgbasm -P for every arcade ROM. Each game remains a separate
 ; object. Other than the three entry points and these ROM0 calls, labels stay
 ; local to their object. Game IDs double as home banks.
 DEF ARCADE EQU 1
@@ -10,7 +10,9 @@ DEF SURVIVAL_ART    EQU 5
 DEF CROSSING_ART    EQU 6
 DEF MENU_ART        EQU 7
 
-; HL points at a native two-byte best score. Call after local initialization.
+; Best scores hold six packed decimal digits in tens, low pair first.
+; All games keep three contiguous bytes and add a zero on display.
+DEF ARCADE_SCORE_BYTES EQU 3
 MACRO RESTORE_BEST
     ld hl,\1
     call ArcadeRestore

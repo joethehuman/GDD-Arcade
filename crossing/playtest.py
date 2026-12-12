@@ -12,7 +12,7 @@ from pathlib import Path
 
 from pyboy import PyBoy
 
-from tiles import STAGES, profile
+from tiles import STAGES, TRAINS, SHARED_SLOTS, hulls
 
 PLAY, DEAD, BANKED, CLEAR, PAUSE = range(5)
 BUILD = Path("build")
@@ -26,10 +26,14 @@ class Driver:
         self.p = PyBoy(str(rom), window="null", log_level="ERROR", sound_emulated=True)
         self.p.set_emulation_speed(0)
         self.names = {}
+        self.rom = {}
         for line in ROM.with_suffix(".sym").read_text().splitlines():
             if line and not line.startswith(";"):
                 address, name = line.split()
-                self.names[name] = int(address.split(":")[1], 16)
+                bank, ptr = (int(v, 16) for v in address.split(":"))
+                self.names[name] = ptr
+                if ptr < 0x8000:
+                    self.rom[name] = ptr + max(bank - 1, 0) * 0x4000
         self.keys = set()
         self.record = []
         self.detailed = detailed
@@ -46,7 +50,7 @@ class Driver:
 
     def word(self, field):
         addr = self.names["w" + field]
-        return self.p.memory[addr] + 256 * self.p.memory[addr + 1]
+        return int(bytes(self.p.memory[addr:addr + 3])[::-1].hex())
 
     def tick(self, count, *buttons):
         if not count:
@@ -93,8 +97,8 @@ class Driver:
         self.line = max(self.line, self["LogicLY"])
         assert self.busy <= 10
         assert self.line < 144 and 144 <= self["UploadLY"] < 154
-        assert self.bg[5:9] == bytes(27 + int(c) for c in f"{self.word('Score') + self['Pending']:03}0")
-        assert self.bg[16:20] == bytes(27 + int(c) for c in f"{self.word('Best'):03}0")
+        assert self.bg[4:11] == bytes(27 + int(c) for c in f"{min(999999, self.word('Score') + self['Pending']):06}0")
+        assert self.bg[13:20] == bytes(27 + int(c) for c in f"{self.word('Best'):06}0")
         if p.sound.ndarray.any():
             self.audio += 1
 
@@ -128,7 +132,7 @@ def projected(d, row):
     profile_name, period, speed, _ = STAGES[d["Stage"] - 1][1][row - 1]
     addr = d.names["wLanes"] + row * 8
     phase, fraction = d.p.memory[addr + 1:addr + 3]
-    lengths = [(start, len(rows[0])) for start, rows in profile(profile_name)]
+    lengths = hulls(profile_name)
 
     def local(x, t):
         return (x + phase - drift(t)) % period
@@ -179,10 +183,10 @@ def run_tracks(d, lanes, name, direction="up", near=False):
 
 
 def board(d, gate, swept=False):
-    _, drift1, center1 = projected(d, 1)
-    if d["Stage"] == 2:
-        launch = gate - 32
+    if d["Stage"] in (2, 4):
+        launch = gate - 32 if d["Stage"] == 2 else gate + 32
         d.slide(launch)
+        _, _, center1 = projected(d, 1)
         starts = [t for t in range(20, 220) if center1(launch, t + HOP) <= 3]
         wait = starts[0]
         d.tick(wait)
@@ -194,6 +198,7 @@ def board(d, gate, swept=False):
             d.tap("up", 12)
         d.note("on-boat")
     else:
+        _, _, center1 = projected(d, 1)
         _, drift2, center2 = projected(d, 2)
         options = []
         for launch in (gate - 16, gate, gate + 16, gate - 32, gate + 32):
@@ -244,7 +249,73 @@ def board(d, gate, swept=False):
     d.tap("up", 12)
 
 
-def cross(d, slot, swept=False, soak=False):
+def rides(d, rows, gate):
+    """Pilot a chain using safe decks, visible movement and buffered inputs.
+
+    The first hop starts on an ordinary bank. Look for a comfortable landing,
+    at least a quarter second on each deck and room for a correction before
+    the edge. On diving lanes usually choose the solid neighbor. The dedicated
+    immersion tests deliberately ride through the bubbles.
+    """
+    clocks = [projected(d, r) for r in rows]
+    dipping = d["DiveRow"]
+    dive_x = d["DiveX"]
+    steps = [18, 23, 29, 35, 41, 48, 56, 64, 74, 86, 98, 112, 127]
+    found = []
+
+    def choose(i, x, landing, cost, legs):
+        row = rows[i]
+        _, drift, center = clocks[i]
+        miss = center(x, landing)
+        width = hulls(STAGES[d["Stage"]-1][1][row-1][0])[0][1]
+        if miss > min(12, width // 2 - 7):
+            return
+        cost += 3 * miss
+        start = drift(landing)
+        if row == dipping:
+            pitch = 80 if d["Stage"] == 7 else 72
+            left = (dive_x + start) % (pitch * 3)
+            if (x - left) % (pitch * 3) < width:
+                return
+        if i == len(rows)-1 and gate is not None:
+            for t in range(15, 182):
+                target = x + drift(landing + t) - start
+                if abs(target - gate) <= 2:
+                    found.append((cost + t // 3, legs + [t]))
+                    return
+                if target < 8 or target > 152:
+                    return
+            return
+        for ride in steps:
+            go = landing + ride
+            takeoff = x + drift(go) - start
+            if takeoff < 8 or takeoff > 152:
+                break
+            price = cost + abs(ride - 36) // 2 + ride // 5
+            if i == len(rows)-1:
+                found.append((price + abs(takeoff - 72) // 2, legs + [ride]))
+            else:
+                choose(i + 1, takeoff, go + HOP, price, legs + [ride])
+
+    for launch in range(8, 153, 16):
+        walk = abs(d["X"] - launch) // 16 * 12 + 5
+        for wait in range(16, 204, 3):
+            choose(0, launch, walk + wait + HOP, walk + wait, [launch, wait])
+    assert found, ("no transfer", d["Stage"], gate, d.p.frame_count)
+    _, (x, wait, *rests) = min(found)
+    d.slide(x)
+    d.tick(wait)
+    for r, rest in zip(rows, rests):
+        d.note(f"row{r}-approach")
+        d.tap("up", 12)
+        assert d["Row"] == r
+        d.note(f"row{r}-aboard")
+        d.tick(rest + HOP - 12)
+        d.note(f"row{r}-launch")
+    d.tap("up", 12)
+
+
+def cross(d, slot, swept=False, soak=False, quick=False):
     stage, bits, banked = d["Stage"], d["Bits"], d.word("Score")
     gate = STAGES[stage - 1][0][slot]
     d.tick(13)
@@ -268,10 +339,39 @@ def cross(d, slot, swept=False, soak=False):
             d.tick(9)
             return
         board(d, gate, swept)
-    else:
+    elif stage == 3:
         d.slide([40, 72, 120][slot])
         run_tracks(d, [6, 5, 4], "vault-entry")
         board(d, gate, swept)
+    elif stage == 4:
+        d.slide([40, 72, 104][slot])
+        run_tracks(d, [6, 5], "city-street")
+        d.slide([72, 104, 136][slot])
+        run_tracks(d, [3], "city-rush")
+        board(d, gate, swept)
+    elif stage == 5:
+        d.slide([40, 72, 104][slot])
+        run_tracks(d, [6, 5], "station-entry")
+        d.slide([24, 72, 120][slot])
+        run_tracks(d, [3, 2], "station-mid")
+        d.slide(gate)
+        d.tap("up", 12)
+    elif stage == 6:
+        d.slide([40, 72, 104][slot])
+        run_tracks(d, [6, 5], "tangle-entry")
+        d.slide(gate)
+        run_tracks(d, [3, 2, 1], "tangle-line")
+    elif stage == 7:
+        d.slide([56, 72, 104][slot])
+        run_tracks(d, [6], "fortress-pier")
+        rides(d, [4], None)
+        rides(d, [2, 1], gate)
+    elif stage in (8, 9):
+        d.slide([40, 72, 104][slot])
+        run_tracks(d, [6, 5], "hull-entry")
+        rides(d, [3, 2, 1], gate)
+    else:
+        raise AssertionError(stage)
     if swept:
         return
     d.tick(13)
@@ -282,7 +382,7 @@ def cross(d, slot, swept=False, soak=False):
     extra = d["Last"] - 17 - d["Bonus"] - clean
     assert 0 <= extra <= 10 and extra % 2 == 0
     assert d.word("Best") >= d.word("Score")
-    d.tick(24)
+    d.tick(d["BankTime"] if quick else 24)
     assert d["Mode"] == (CLEAR if d["Bits"] == 7 else PLAY)
 
 
@@ -301,7 +401,7 @@ def retry(d, reason):
 
 def route(d, order, failures=False):
     d.tick(150)
-    for stage in (1, 2, 3):
+    for stage in range(1, len(STAGES) + 1):
         assert d["Stage"] == stage
         d.note("start")
         for i, slot in enumerate(order):
@@ -315,13 +415,17 @@ def route(d, order, failures=False):
                     retry(d, 2)
                     cross(d, slot, swept=True)
                     retry(d, 3)
-                else:
+                elif stage in (3, 4):
                     cross(d, slot, swept=True)
                     retry(d, 3)
+                else:
+                    d.tick(3, "up")
+                    d.tick(220)
+                    retry(d, 1)
             cross(d, slot)
         d.note("results")
-        d.tick(140 if stage == 3 else 95)
-        if stage < 3:
+        d.tick(140 if stage == len(STAGES) else 95)
+        if stage < len(STAGES):
             d.tick(4, "a")
             d.tick(86)
     assert d["Mode"] == CLEAR
@@ -359,34 +463,52 @@ def controls(d):
 
 
 def geometry(data, labels):
-    """Compare every phase with the actual tram body and full-width deck lip.
+    """Compare every scrolling phase with compiled 2bpp patterns.
 
-    Check the central eight paw pixels against carts at y=7. For the narrower
-    deck at y=3, both pixels at the centre must be supported by the bright lip.
+    Exclude known background stripes. Both central pixels must be
+    supported by the bright color of a deck lip on its fourth scanline.
     """
-    scenery = labels["Scenery"]
     checked = 0
-    for label, page in labels.items():
-        if not label.startswith("Strip_"):
-            continue
-        _, kind, length, mirror = label.split("_")
-        period = int(length)
-        boat = kind.startswith("boat")
-        for offset in range(period):
-            start = page + (offset % 8) * 32 + offset // 8
-            row = []
-            for tile in data[start:start + 20]:
-                idx = scenery + tile * 16 + (7 if boat else 15)
-                pixels = [bool(data[idx] & (128 >> i)) for i in range(8)]
-                row.extend(pixels[::-1] if int(mirror) else pixels)
-            for x in range(4, 157):
-                marker = data[page + 512 + offset + x]
-                if boat:
-                    miss = not (row[x - 1] and row[x])
-                else:
-                    miss = any(row[x - 4:x + 4])
-                assert miss == bool(marker & 128), (label, offset, x)
-                checked += 1
+    for number, (_, lanes) in enumerate(STAGES, 1):
+        for index, lane in enumerate(lanes, 1):
+            if lane is None:
+                continue
+            kind, period, speed, _ = lane
+            start = labels[f"Stage{number}"] + 3 + index * 8
+            boat = data[start] == 2
+            page = labels[f"Board{number}Contacts"] + ((data[start+5] & 0x7f) - 0x40) * 256
+            contact = labels[f"Board{number}Contacts"] + (data[start+7] - 0xc7) * 256
+            assert page == labels[f"Strip{number}_{kind}_{period}_{int(speed < 0 and kind not in ('Plank', 'Gondola'))}"]
+            attr = labels[f"Stage{number}"] + 67 + 576 + 64 * (index + 1)
+            mirror = data[attr] & 32
+            if boat:
+                lines = (3,)
+            elif kind in TRAINS or kind in ("Handcar", "Handpair"):
+                lines = range(2, 13)
+            else:
+                lines = range(15)
+            for offset in range(period):
+                strip = page + (offset % 8) * 32 + offset // 8
+                row = [False] * 160
+                for y in lines:
+                    addr = strip + (y // 8) * 256
+                    bank = data[attr + 32 * (y // 8)] & 8
+                    for column, tile in enumerate(data[addr:addr + 20]):
+                        if bank:
+                            origin = labels[f"Board{number}Scenery"]
+                        else:
+                            origin = labels[f"Board{number}Patterns"] - SHARED_SLOTS * 16
+                            assert tile >= SHARED_SLOTS
+                        idx = origin + tile * 16 + 2 * (y % 8)
+                        bits = data[idx+1] if boat else data[idx] | data[idx+1]
+                        for k in range(8):
+                            if bits & ((1 << k) if mirror else (128 >> k)):
+                                row[8 * column + k] = True
+                for x in range(4, 157):
+                    marker = data[contact + offset + x]
+                    miss = not (row[x-1] and row[x]) if boat else any(row[x-4:x+4])
+                    assert miss == bool(marker & 128), (kind, offset, x, marker, row[x-4:x+4])
+                    checked += 1
     print(f"aligned contact and visible hull across {checked} lane positions")
 
 
@@ -401,8 +523,24 @@ def openings(data, labels):
         start = labels["Stage3"] + 3 + row * 8
         _, phase, _, speed, period, page = data[start:start + 6]
         speed = (speed + 128) % 256 - 128
-        lanes.append((phase, speed, period, (page + 2) * 256))
+        lanes.append((phase, speed, period, labels["Board3Contacts"] + (data[start + 7] - 0xc7) * 256))
     cycle = math.lcm(*(p * 16 // math.gcd(p * 16, v) for _, v, p, _ in lanes))
+    # At the starting column a held Up traverses three lanes without
+    # planning a sidestep. Count the whole circular interval for each
+    # launch window using the actual contact bytes without extra margins.
+    def straight(t):
+        for (phase, speed, period, page), interval in zip(lanes, (16, 10, 10)):
+            for tick in range(t + HOP, t + interval + 1):
+                if data[page + 72 + (phase - tick * speed // 16) % period] >= 128:
+                    return False
+            t += interval
+        return True
+
+    through = [straight(t) for t in range(cycle)]
+    widths = [(through + through).index(False, i) - i for i in range(cycle)
+              if through[i] and not through[i - 1]]
+    assert len(widths) == 10 and 12 <= min(widths) <= max(widths) <= 20, widths
+    print(f"Pens center openings: {sum(through)}/{cycle} launches, widths {widths}")
     patterns = ((16, 10, 10), (12,) * 3, (16,) * 3, (10,) * 3, (13,) * 3, (9,) * 3)
     worst = 0
     for x in range(8, 153, 16):
@@ -423,8 +561,11 @@ def openings(data, labels):
         starts = [t for t in range(cycle) if any(valid(t, rhythm) for rhythm in patterns)]
         assert starts, x
         worst = max(worst, max(b - a for a, b in zip(starts, starts[1:] + [starts[0] + cycle])))
-    assert worst <= 80, worst
-    print(f"Vault timing model: {cycle} ticks, ten columns, longest interval {worst} ticks")
+    # With the visually joined stampede there is one opening, not two,
+    # every 102.4 ticks. Allow one ordinary tap of slack. See timing.py
+    # for the shifted starts and the choice to sidestep before committing.
+    assert worst <= 110, worst
+    print(f"Pens timing model: {cycle} ticks, ten columns, longest interval {worst} ticks")
 
 
 def main():
@@ -434,7 +575,8 @@ def main():
     args.add_argument("--images", action="store_true")
     opt = args.parse_args()
     data = opt.rom.read_bytes()
-    assert len(data) == 32768 and data[0x143] == 0xc0 and data[0x147:0x14a] == bytes(3)
+    assert len(data) == 32768 << data[0x148] and data[0x143] == 0xc0
+    assert data[0x147] == 0x19 and data[0x149] == 0
     assert data[0x14d] == (-sum(data[0x134:0x14d]) - 25) % 256
     assert int.from_bytes(data[0x14e:0x150], "big") == (sum(data[:0x14e]) + sum(data[0x150:])) % 65536
     print("ROM", hashlib.sha256(data).hexdigest())
@@ -448,7 +590,7 @@ def main():
     d = Driver(opt.rom, detailed=True)
     for count, buttons in json.loads(replay.read_text()):
         d.tick(count, *buttons)
-    assert d["Mode"] == CLEAR and d["Stage"] == 3 and d.word("Score") == expected
+    assert d["Mode"] == CLEAR and d["Stage"] == len(STAGES) and d.word("Score") == expected
     print(f"clear: {d.p.frame_count} frames, {expected * 10} points, {d.oam} objects, "
           f"peak {d.busy}/line, latest logic LY {d.line}, {d.audio} frames with audio")
     d.tick(2, "a")
@@ -457,8 +599,8 @@ def main():
     d.stop()
     if opt.checks:
         assert ROM.read_bytes() == data, "RGBDS symbols require this exact build"
-        geometry(data, d.names)
-        openings(data, d.names)
+        geometry(data, d.rom)
+        openings(data, d.rom)
         d = Driver(opt.rom, detailed=True)
         controls(d)
         d.stop()

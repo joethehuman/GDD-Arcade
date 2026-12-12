@@ -7,18 +7,26 @@ all: arcade
 clean:
 	rm -rf build
 
-# Standalone arcade experiment. Keep the campaign as the default target.
+# Direct-boot development ROMs share the very same banked game objects as
+# the collection. Only the ROM0 shell differs. Each link includes one game.
+ARCADE_FLAGS := -Wall -Werror -P arcade/api.inc
+SOLO_DEPS := arcade/api.inc arcade/main.asm src/input.asm
+build/arcade/boot-magic.o: SOLO=1
+build/arcade/boot-survival.o: SOLO=2
+build/arcade/boot-crossing.o: SOLO=3
+build/arcade/boot-%.o: $(SOLO_DEPS) | build/arcade
+	"$(RGBDS)rgbasm" $(ARCADE_FLAGS) -D SOLO=$(SOLO) -o "$@" arcade/main.asm
+
 .PHONY: magic check-magic
 magic: build/magic/Magic\ Platformer.gbc
 
-build/magic/art.inc: magic/art.py magic/stages.py art/Dungeon-Tiles.aseprite
+build/magic/art.inc: magic/art.py magic/stages.py $(wildcard magic/art/*.aseprite) art/Dungeon-Tiles.aseprite
 	mkdir -p build/magic
 	"$(PYTHON)" magic/art.py "$(ASEPRITE)"
 
-build/magic/Magic\ Platformer.gbc: $(wildcard magic/*.asm magic/*.inc) src/input.asm src/sound.asm build/magic/art.inc
-	"$(RGBDS)rgbasm" -Wall -o build/magic/game.o magic/main.asm
-	"$(RGBDS)rgblink" -m build/magic/game.map -n build/magic/game.sym -o "$@" build/magic/game.o
-	"$(RGBDS)rgbfix" -v -C -p 0xFF -m 0 -t "DONUTMAGIC" "$@"
+build/magic/Magic\ Platformer.gbc: build/arcade/boot-magic.o build/arcade/magic.o
+	"$(RGBDS)rgblink" -p 0xff -m build/magic/game.map -n build/magic/game.sym -o "$@" $^
+	"$(RGBDS)rgbfix" -v -C -p 0xFF -m 0x19 -t "DONUTMAGIC" "$@"
 
 check-magic: magic
 	"$(PYTHON)" magic/check.py
@@ -27,42 +35,37 @@ check-magic: magic
 .PHONY: survival
 survival: build/survival/arcade-survival.gbc
 
-build/survival/assets.inc: survival/assets.py art/Dungeon-Tiles.aseprite
+build/survival/assets.inc: survival/assets.py $(wildcard survival/art/*.aseprite) art/Dungeon-Tiles.aseprite
 	mkdir -p build/survival
 	"$(PYTHON)" survival/assets.py "$(ASEPRITE)"
 
-build/survival/arcade-survival.gbc: $(wildcard survival/*.asm survival/*.inc) src/input.asm src/sound.asm build/survival/assets.inc
-	"$(RGBDS)rgbasm" -Wall -o build/survival/game.o survival/main.asm
-	"$(RGBDS)rgblink" -o "$@" -m build/survival/game.map -n build/survival/game.sym build/survival/game.o
-	"$(RGBDS)rgbfix" -v -C -m 0 -p 0xFF -t "DONUT SURVIVAL" "$@"
+build/survival/arcade-survival.gbc: build/arcade/boot-survival.o build/arcade/survival.o
+	"$(RGBDS)rgblink" -p 0xff -o "$@" -m build/survival/game.map -n build/survival/game.sym $^
+	"$(RGBDS)rgbfix" -v -C -m 0x19 -p 0xFF -t "DONUT SURVIVAL" "$@"
 
-# Standalone arcade experiment. The collection is the default build.
 .PHONY: crossing
 crossing: build/dungeon-crossing.gbc
 
-build/crossing.inc: crossing/tiles.py art/Dungeon-Tiles.aseprite art/Rail-Fittings.aseprite
+build/crossing.inc: crossing/tiles.py $(wildcard crossing/art/*.aseprite) art/Dungeon-Tiles.aseprite
 	mkdir -p build
 	"$(PYTHON)" crossing/tiles.py "$(ASEPRITE)"
 
-build/dungeon-crossing.gbc: build/crossing.inc $(wildcard crossing/*.asm crossing/*.inc) src/input.asm src/sound.asm
-	"$(RGBDS)rgbasm" -Wall -Werror -o build/crossing.o crossing/main.asm
-	"$(RGBDS)rgblink" -t -m build/dungeon-crossing.map -n build/dungeon-crossing.sym -o "$@" build/crossing.o
-	"$(RGBDS)rgbfix" -v -C -m 0 -p 0xFF -t "DUNGEON CROSS" "$@"
+build/dungeon-crossing.gbc: build/arcade/boot-crossing.o build/arcade/crossing.o
+	"$(RGBDS)rgblink" -p 0xff -m build/dungeon-crossing.map -n build/dungeon-crossing.sym -o "$@" $^
+	"$(RGBDS)rgbfix" -v -C -m 0x19 -p 0xFF -t "DUNGEON CROSS" "$@"
 
-# The standalone programs keep separate object files and all of their own
-# private labels. Only the arcade build supplies bank and session hooks.
+# Private symbols remain local to each game object.
 .PHONY: arcade
 arcade: build/arcade/arcade.gbc
 ARCADE_OBJS := $(addprefix build/arcade/,main.o magic.o survival.o crossing.o)
-ARCADE_FLAGS := -Wall -Werror -P arcade/api.inc
 
 build/arcade:
 	mkdir -p $@
 
-build/arcade/menu.inc: arcade/menu.py art/Dungeon-Tiles.aseprite | build/arcade
+build/arcade/menu.inc: arcade/menu.py arcade/Channel-Badges.aseprite art/Dungeon-Tiles.aseprite art/Title.aseprite art/Dedication.aseprite art/interface.py tools/compile_art.py | build/arcade
 	"$(PYTHON)" arcade/menu.py "$(ASEPRITE)"
 
-build/arcade/main.o: arcade/main.asm arcade/menu.asm arcade/api.inc src/input.asm build/arcade/menu.inc
+build/arcade/main.o: arcade/main.asm arcade/menu.asm arcade/opening.asm arcade/api.inc src/input.asm build/arcade/menu.inc
 	"$(RGBDS)rgbasm" $(ARCADE_FLAGS) -o "$@" arcade/main.asm
 
 build/arcade/magic.o: $(wildcard magic/*.asm magic/*.inc) build/magic/art.inc
@@ -77,8 +80,26 @@ build/arcade/arcade.gbc: $(ARCADE_OBJS)
 
 .PHONY: check-arcade
 check-arcade: arcade magic survival crossing
+	"$(PYTHON)" arcade/check_opening.py
 	"$(PYTHON)" arcade/check.py
+	"$(PYTHON)" arcade/check_launch.py
+
+.PHONY: check-arcade-scores
+check-arcade-scores: arcade magic survival crossing
+	"$(PYTHON)" arcade/test_records.py
+
+.PHONY: check-arcade-transfers
+check-arcade-transfers: arcade magic survival crossing
+	"$(PYTHON)" arcade/check_transfers.py
+
+.PHONY: check-arcade-routes
+check-arcade-routes: arcade magic survival crossing
+	"$(PYTHON)" arcade/check_routes.py
 
 .PHONY: arcade-report
 arcade-report: arcade
 	"$(PYTHON)" arcade/resources.py
+
+.PHONY: arcade-inventory
+arcade-inventory:
+	"$(PYTHON)" arcade/inventory.py "$(ASEPRITE)"

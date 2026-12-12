@@ -25,6 +25,74 @@ FURNACE = ("24:b 30:ra 8:a 14:ra 8:rb 22:b 11:ra 26 7:l 10:lb 15:b 11:lb "
            "10:b 13:la 9:l 8 18:b 9:d 21:l 6:a 9 47:r 180")
 KEEP = ("55:b 62 21:a 7:b 20:r 3 7:db 30 7:a 3:lab 13:b 4:r 57:b 5:a 15 "
         "24:r 15:b 17:ra 32 5:a 205")
+FEED = "43:b 48:r 24 4:b 12:a 34:l 5:d 185"
+ROUTES = (
+    MOON, FURNACE, KEEP, FEED,
+    "18:lab 18:l 18:rab 18:db 18:d 18:rdb 18:a 36:ra 150",
+    "12:b 24 12:rab 12:lb 12:rab 12:r 12:ra 12:rb 12 48:d 12:lb 12:ldb 12:la 12:r 48:db 150",
+    "36:rb 18 18:lab 18 36:rd 18:ra 18 18:lab 54:rd 150",
+    "18:lb 18:rb 18:r 18:lab 18:l 18:rd 18:d 18:ab 18:rab 18:rb 18:lab 18:d 150",
+    "18:r 18:rab 18:r 18:lb 18:a 18:rdb 18:d 18:la 18:rb 18:la 150",
+    "36:l 18:rb 36:ra 18:a 36:lb 18:rb 18:a 18:d 150",
+    "18:a 18:rb 18:la 18:b 18:lab 18:b 36:rab 18 18:d 150",
+    "12:ab 12:ld 36:rab 12:d 12:ab 12:rb 12:lab 36 150",
+    "18:rb 36:ab 36:d 18:a 18:ra 18:db 150",
+    "18:ab 18:r 18:a 18:r 18:lb 18:la 18:lb 36:r 18:rd 18:l 18:ld 18:lab 18:d 150",
+    "36:rb 18:ra 18 18:ldb 18:rab 18:lb 18:rab 18:db 36:lab 150",
+    "18:r 18:rb 18:lb 18:ra 18:r 18:ld 18:ra 18:lb 18:rab 18:ld 18:rab 18:ld 150",
+    "18:a 18:rb 18:lab 18:ldb 18:rdb 18:b 18:lab 18 18:ra 36:rab 150",
+    "12:ab 12:d 24:rab 12:rd 12:ab 12:rb 24:la 12:db 12:a 12:r 36:ldb 150",
+)
+
+# One seal at a time. Each score meter runs out before the next pounce.
+SINGLES = (
+    "205 16:ab 16:r 16:rd 16:d 16:b 64 16:a 16:rdb 16:r 96:a 16:d 16:l 32:lb 32 32:a 150",
+    "16:rab 32:r 32:la 16 16:ab 48 16:a 16:l 16:rdb 80:a 16:rd 16:rdb 16:ra 80 32:ld 32:r "
+    "16:l 16:rb 32:a 150",
+    "16:rab 16:rd 16:d 16:b 64 16:a 16:rd 16:rdb 16:r 16:la 64 16:ld 16:lb 16:l 80:a 16:rd "
+    "16:rb 48 16:r 16:la 16:b 96:la 64:r 16:la 16:rb 48 16:a 150",
+    "16:ab 16:r 16:ld 32:r 16:db 64:a 16:d 16:l 16:ld 16:rab 64 16:rd 16 32:d 32:r 32:rab "
+    "150",
+    "16:rb 32:a 16:rd 32:l 16:lb 16:r 16:la 32 16:db 80:l 32:a 16 16:rb 32:ra 48 32:r "
+    "16:ldb 64:r 32:la 150",
+    "16:rab 32:rd 32:l 16:r 16:rb 32:a 16:db 96:r 16:a 32:ld 16:lab 16:l 48 16:l 16:rb 32:r "
+    "32:l 16:r 32:a 80:ra 32:lb 16:ra 150",
+    "16:b 16:a 16:r 32:ra 16:rdb 16:r 32:la 32:r 16:l 16:a 16:b 48 16:a 32:ld 16 16:ld 16:r "
+    "48:ab 16:d 150",
+    "16:l 16:ab 16:l 16:rd 16 16:rd 16:lb 48:a 16:r 16:l 16:rd 16:b 80:ra 16:ldb 32:r 16:l "
+    "32 32:a 16:ab 32:l 48 16:la 16:rd 150",
+    "32:rab 32:rd 64 32:a 32:d 16:lab 80 32:ld 16:l 16:rab 64 32:ld 16:r 16:b 16:ra 48 16:d "
+    "16:l 16:ra 80:b 16:a 150",
+    "16:rb 32:ra 32:lab 16:r 32:ra 16:l 32:la 32:d 16:b 48 16:a 16:ld 16:r 16:b 16:r 48 "
+    "16:a 32:d 16:rab 80 16:d 150",
+    "16:lb 16:a 16:l 16:rd 16:lb 16 16:ra 64 16:d 32:r 16:rb 32 16:a 16:r 16:l 16:la 16:ab "
+    "32 32:d 16:a 32:rd 48:l 16:rb 32:a 150",
+    "16:b 16:a 16:r 16:d 16:r 16:b 32 16:ra 32 16:db 16:r 64 32:a 16:ld 16:la 16:b 80 32:la "
+    "16:db 64 16:la 16:rd 16:ld 16:rab 16 64:a 16:rd 32:r 16 16:lb 16 32:a 150",
+    "16:ab 16:r 64:rd 16:lab 32:l 16:r 16:ldb 16:rdb 64 16:d 32:a 16:lb 80:d 16:a 32:ld 16 "
+    "16:rb 16:l 16 32:a 150",
+    "16:ab 32:r 32:a 16:ld 16:lab 32 16:l 16 16:r 16:rab 64 16:a 16:ld 16:rd 16:rb 80:a "
+    "32:ld 16:lb 64 48:a 80:b 16:la 150",
+    "16:rab 16 16:rd 16:ld 16:rb 16:ra 64 16:d 16:rdb 96:ra 16:ldb 16:r 48:l 16:ra 32 16:db "
+    "80 16:a 16:r 16:lab 96 16:a 32:l 16:r 16:lb 16:a 16:rd 16:la 16 150",
+    "16:rab 16:r 16:rd 16:db 16:r 64 16:a 16:d 16:lb 32:l 16:la 16:r 16 48:a 16:rb 64 16:ra "
+    "16:l 16:rb 96 32:ra 32:l 16:r 32:d 16:ab 16:d 150",
+    "16:lab 16:l 16:rdb 32 16:r 16:a 16:l 32 32:rd 16:rb 48:r 48:a 16:l 16:db 80:a 32:ld "
+    "16:rab 64 16:r 32:ldb 16:l 64 16:la 16:rd 32:a 16:b 16:rd 16:ra 16:rd 16:la 150",
+    "16:rab 48:rd 16:lb 32 32:a 16:db 16 32:l 48 16:a 16:rb 32:r 64:a 16:l 16:rdb 96 16:r "
+    "32:l 16:lab 16 32:ld 16:ra 16 32:rdb 80 16:a 150",
+)
+NEXT = "15:a 60"
+CLEAR = f" {NEXT} ".join(ROUTES)
+SCORES = (
+    1870, 5320, 18360, 20730, 24210, 31370, 33240, 36710, 43390,
+    46860, 50340, 63920, 67400, 74070, 87140, 93810, 106890, 120470,
+)
+SINGLE_SCORES = (
+    740, 1560, 2540, 3280, 4090, 4990, 5730, 6540, 7430,
+    8250, 9060, 10030, 10850, 11750, 12730, 13620, 14590, 15570,
+)
+LONGEST = (4, 5, 7, 4, 5, 6, 4, 5, 6, 5, 5, 7, 5, 6, 7, 6, 7, 7)
 FAST_MOON = "180 32:b 24:ra 12 21:rb 7:b 13:a 7:ab 10:b 8:d 119"
 
 
@@ -51,7 +119,7 @@ class Session:
         return self.gb.memory[SYMBOLS["w" + symbol] + offset]
 
     def points(self, symbol="Score"):
-        return 10 * int(f"{self.read(symbol, 1):02x}{self.read(symbol):02x}")
+        return 10 * int("".join(f"{self.read(symbol, i):02x}" for i in (2, 1, 0)))
 
     def play(self, script, observer=None):
         for duration, buttons in decode(script):
@@ -72,7 +140,18 @@ class Session:
 
 class Audit:
     """Read OAM and the rendered picture on every frame after startup."""
-    def __init__(self):
+    def __init__(self, singles=False):
+        self.singles = singles
+        self.scores = SINGLE_SCORES if singles else SCORES
+        self.room_kills = 0
+        self.air_frames = 0
+        self.drops = [0] * len(ROUTES)
+        self.landed = set()
+        self.ram_warning = 0
+        self.crowded_rooms = []
+        self.apex = False
+        self.tiles = {k.split()[1]: int(k.split()[3]) for k in
+                      (OUT / "art.inc").read_text().splitlines() if k.startswith("DEF ")}
         self.previous = None
         self.peak_line, self.peak_sprites, self.peak_oam = 0, 0, 0
         self.starts, self.cards, self.pops = [], [], []
@@ -82,6 +161,15 @@ class Audit:
         self.arenas = []
         self.active_frames = 0
         self.saw_drop = False
+        self.pounces = []
+        self.captures = {}
+
+    def snap(self, game, key):
+        if self.singles:
+            return
+        if key not in self.captures:
+            self.captures[key] = game.gb.frame_count
+            game.gb.screen.image.save(OUT / "evidence" / (key + ".png"))
 
     def __call__(self, game):
         frame = game.gb.frame_count
@@ -103,6 +191,12 @@ class Audit:
         if mode == PLAY:
             self.active_frames += 1
             assert len(ys) >= 4 and game.read("Hp") == 3, frame
+            # The first four slots must always be a complete 16×16
+            # Donut pose. A fall-through once hid her on the ascent.
+            pose = sorted(oam[2:16:4])
+            assert pose[0] in range(0, 24, 4) and pose == list(range(pose[0], pose[0]+4)), frame
+            assert 24 <= oam[0] == oam[4] == oam[8]-8 == oam[12]-8 <= 128, frame
+            assert 8 <= oam[1] == oam[5]-8 == oam[9] == oam[13]-8 <= 152, frame
             if self.previous and self.previous[0] == PLAY:
                 assert (tick - self.previous[1]) % 256 == 1, frame
             else:
@@ -110,11 +204,45 @@ class Audit:
             self.peak_line = max(self.peak_line, game.read("CpuLine"))
             assert self.peak_line < 144, frame
             live = [i for i in range(0, 7*16, 16) if game.read("Actors", i) in (1, 2, 3)]
-            assert len(live) == game.read("Left"), frame
-            if game.read("HUD", 21) == ord("D"):
+            # LY 0 can sample PopSeal between the actor state and its
+            # counter write. Account for just that in-flight burst.
+            if len(live) != game.read("Left"):
+                pc = game.gb.register_file.PC
+                assert SYMBOLS["PopSeal"] < pc < SYMBOLS["PopSeal.counted"], (frame, pc)
+                assert len(live)+1 == game.read("Left"), frame
+            if self.singles:
+                assert game.read("Combo") <= 1
+                assert sum(game.read("Actors", i) == 2 for i in live) <= 1
+                assert all(game.read("Actors", i) != 3 for i in live)
+            self.air_frames += not game.read("Ground")
+            room = game.read("Stage")
+            for i in live:
+                if game.read("Actors", i+14) == 3 and (room, i) not in self.landed:
+                    self.landed.add((room, i))
+                    self.drops[room] += 1
+            if room == 3:
+                # The 22-frame warning is entirely visible on the ram,
+                # without needing text changes or audio.
+                first = self.tiles["Ram"] + 4
+                if any(oam[a*4] and t in (first, first+2) and (oam[a*4+3] & 7) == 7
+                       for a, t in enumerate(oam[2::4])):
+                    self.ram_warning += 1
+            if game.read("MissedShot") and room+1 not in self.crowded_rooms:
+                self.crowded_rooms.append(room+1)
+            if (room == 16 and self.singles and
+                    game.read("Actors", 96) == 2 and game.read("Actors", 98) == 40):
+                self.apex = True
+                if frame % 16 == 0:
+                    game.gb.screen.image.save(OUT / "evidence" / "17-apex.png")
+            if bytes(game.read("HUD", i) for i in range(21,29)) == b"TAP DOWN":
                 assert game.read("Ground")
+                # LY 0 may be inside the next MoveFoes, one decrement
+                # after the currently displayed hint was computed.
+                pc = game.gb.register_file.PC
+                stepping = SYMBOLS["MoveFoes"] <= pc < SYMBOLS["Patrol"]
                 assert any(game.read("Actors", i) == 2 and
-                           abs(game.read("Actors", i+1) - game.read("X")) <= 10 and
+                           game.read("Actors", i+10) >= 48 - stepping and
+                           abs(game.read("Actors", i+1) - game.read("X")) <= 9 and
                            14 <= game.read("Actors", i+2) - game.read("Y") <= 32 for i in live)
                 self.saw_drop = True
         # Observe scores from the visible BG map, not mid-update WRAM.
@@ -122,49 +250,99 @@ class Audit:
         card = bool(game.gb.memory[0xff40] & 8)
         if card and not self.showing_card:
             self.cards.append(frame)
-            score = bytes(game.gb.memory[0x9c00+11*32+13:0x9c00+11*32+18])
-            assert int(score) == (1870, 5320, 18360)[len(self.cards)-1]
+            score = bytes(game.gb.memory[0x9c00+11*32+11:0x9c00+11*32+18])
+            assert int(score) == self.scores[len(self.cards)-1]
+            best = bytes(game.gb.memory[0x9c00+12*32+11:0x9c00+12*32+18])
+            assert score == best
+            self.pounces.append(game.read("Pounces"))
+            bonus = bytes(game.gb.memory[0x9c00+8*32+2:0x9c00+8*32+18])
+            assert bonus == (b"ONE POUNCE  +500" if self.pounces[-1] == 1 else b" " * 16)
+            tip = bytes(game.gb.memory[0x9c00+14*32:0x9c00+14*32+20])
+            assert tip.strip() == {1:b"TAP a TO HOP LOW", 2:b"HOLD a ON A POUNCE",
+                                   3:b"TAP DOWN TO DROP"}.get(len(self.cards),b"")
+            action = bytes(game.gb.memory[0x9c00+16*32:0x9c00+16*32+20])
+            assert action.strip() == (b"a PLAY AGAIN" if len(self.cards)==len(ROUTES) else b"a NEXT ROOM")
         elif not card:
             if self.showing_card or not self.arenas:
                 self.arenas.append(frame)
+                self.room_kills = 0
             hud = bytes(game.gb.memory[0x9800:0x9814])
-            assert hud[0:2] == f"S{len(self.arenas)}".encode(), (frame, hud)
+            assert hud[0:3] == f"R{len(self.arenas):02}".encode(), (frame, hud)
             assert hud[3:6] == bytes((1, 1, 1))
-            combo = int(hud[14:15])
-            if combo > self.last_combo:
+            room = f"{len(self.arenas):02}"
+            if frame == self.arenas[-1]+5:
+                self.snap(game, room + "-entry")
+            if mode == PLAY and frame == self.starts[-1]+33:
+                self.snap(game, room + "-play")
+            if len(self.arenas) == 4 and mode == PLAY:
+                # Feed Run's first seal is flashing while Donut runs
+                # past two fresher targets. Keep one steady alert until
+                # the burst, even directly above a still-blue seal.
+                footer = bytes(game.gb.memory[0x9800+17*32:0x9800+17*32+20]).strip()
+                if not self.singles and 139 <= game.read("Ticks") <= 169:
+                    assert footer == b"ORBS BREAK SOON!", (frame, footer)
+                if frame - self.starts[-1] in (12, 55, 98, 115, 125, 145, 160, 172, 185, 194):
+                    self.snap(game, room + f"-t{frame-self.starts[-1]:03}")
+            combo = int(hud[15:16])
+            score = int(hud[7:14])
+            base = (0, *self.scores)[len(self.arenas)-1]
+            # A single kill on the exact expiry frame changes the score
+            # even when the visible combo goes straight from 1 to 1.
+            change = int(score > base + 100*self.room_kills) if self.singles else combo-self.last_combo
+            if change > 0:
                 # A single fuse can set off two neighbors on the same frame.
-                self.eliminations += combo - self.last_combo
-                score = int(hud[7:12])
-                base = (0, 1870, 5320)[len(self.arenas)-1]
-                assert score == base + 100 * (2**combo - 1)
+                self.eliminations += change
+                self.room_kills += change
+                assert score == base + 100 * (self.room_kills if self.singles else 2**combo - 1)
                 self.pops.append([frame, combo, score])
+                self.snap(game, room + f"-burst{combo}")
             self.last_combo = combo
+        if card and frame == self.cards[-1]+5:
+            self.snap(game, f"{len(self.cards):02}-card")
         self.showing_card = card
         self.previous = mode, tick
 
 
-def tour(rom):
-    audit = Audit()
+def tour(rom, singles=False):
+    (OUT / "evidence").mkdir(exist_ok=True)
+    audit = Audit(singles)
+    routes = SINGLES if singles else ROUTES
     with Session(rom) as game:
-        for stage, (route, score, longest) in enumerate(zip(
-                (MOON, FURNACE, KEEP), (1870, 5320, 18360), (4, 5, 7))):
+        for stage, (route, score, longest) in enumerate(zip(routes, audit.scores, LONGEST, strict=True)):
             if stage:
-                game.play("15:a 60", audit)
+                game.play(NEXT, audit)
                 assert game.read("Mode") == READY and game.read("Ticks") == 0
             game.play(route, audit)
             assert game.read("Stage") == stage and game.read("Mode") == RESULTS
             assert game.read("Left") == 0 and game.read("Hp") == 3
-            assert game.read("Longest") == longest
+            assert game.read("Longest") == (1 if singles else longest)
+            assert game.read("RunChain") == (1 if singles else max(LONGEST[:stage+1]))
+            shown = game.read("RunChain" if stage == len(routes)-1 else "Longest")
+            assert game.gb.memory[0x9c00+9*32+17] == ord("0") + shown
+            if singles:
+                assert game.read("Pounces") == longest
             assert game.points() == game.points("Best") == score
-        assert audit.saw_drop and audit.eliminations == 16
+        assert audit.eliminations == sum(LONGEST)
+        if not singles:
+            assert audit.saw_drop and audit.pounces[3] == 1 and audit.ram_warning == 22, (
+                audit.saw_drop, audit.pounces, audit.ram_warning)
+            assert audit.drops[6] and audit.drops[7] == 2
+            assert audit.pounces[-1] == 1 and audit.pounces[11] == 1
+        else:
+            assert audit.apex
+        assert not audit.crowded_rooms, audit.crowded_rooms
         inputs = game.inputs.copy()
+        script = f" {NEXT} ".join(routes)
+        assert inputs == [[n, buttons] for n, buttons in decode(script)]
         game.play("45:a 20")
         assert game.read("Stage") == 0 and game.read("Mode") == READY
-        assert game.read("Ticks") == 0 and game.points() == 0 and game.points("Best") == 18360
+        assert game.read("RunChain") == 0
+        assert game.read("Ticks") == 0 and game.points() == 0 and game.points("Best") == audit.scores[-1]
         game.play("18:b")
         assert game.read("Mode") == PLAY and game.read("Actors") == 2
     return inputs, {key: value for key, value in vars(audit).items()
-                    if key not in ("previous", "last_combo", "showing_card")}
+                    if key not in ("previous", "last_combo", "showing_card", "tiles",
+                                   "room_kills", "landed")}
 
 
 def controls(rom):
@@ -178,6 +356,10 @@ def controls(rom):
             assert game.read("Y") == (128 if frames < 9 else 96)
     assert heights == [18, 23, 26, 31, 33, 39]
     with Session(rom) as game:
+        game.play("180 8:a")
+        assert game.read("VY") > 128
+        assert list(game.gb.memory[0xfe02:0xfe12:4]) == [8, 9, 10, 11]
+    with Session(rom) as game:
         game.play("180 20:a 4 3:a")
         assert game.read("Y") < 96 and game.read("VY") > 128  # buffered jump
     with Session(rom) as game:
@@ -187,6 +369,13 @@ def controls(rom):
         assert game.read("Y") == 64
         game.play("3:d 12")
         assert game.read("Y") > 96
+    with Session(rom) as game:
+        # Down during the ascent speeds the fall. Holding it does not
+        # skip the landing. A fresh press passes through just this shelf.
+        game.play("180 12:a 40:d")
+        assert game.read("Y") == 96 and game.read("Ground")
+        game.play("2 4:d")
+        assert 96 < game.read("Y") < 128 and not game.read("Ground")
     with Session(rom) as game:
         game.play("180 10:b 25:r 12")
         assert game.read("Actors") == 2 and game.read("X") == game.read("Actors", 1)
@@ -207,16 +396,38 @@ def controls(rom):
     return heights
 
 
+def warning(rom):
+    """Advise a safe drop. Retire the advice before the purple release cue."""
+    for wait in (0, 139):
+        with Session(rom) as game:
+            game.play(f"180 1:r 80 10:b 10:ra 22 {wait+1}")
+            assert game.read("Ground") and game.read("Y") == 96
+            assert game.read("Actors") == 2 and game.read("Actors", 1) == 39
+            assert game.read("Actors", 10) == 140-wait
+            prompt = bytes(game.gb.memory[0x9800+17*32:0x9800+17*32+20]).strip()
+            if wait:
+                assert prompt == b"ORBS BREAK SOON!", prompt
+                game.gb.screen.image.save(OUT / "evidence" / "01-break.png")
+                continue
+            assert prompt == b"TAP DOWN TO DROP!", prompt
+            game.play("1:d 11")
+            assert game.points() == 100 and game.read("Hp") == 3
+
+
 def recovery(rom):
     with Session(rom) as game:
         game.play(MOON)
         game.play("15:a 60 24:b 30:ra 8:a 18:ra 625:r")
         assert game.read("Mode") == DEAD and game.read("Hp") == 0
+        assert not (game.gb.memory[0xff1a] & 0x80)
         assert game.points() == 1970
-        # The last wisp reached the actual paw lane. Holding A after the
+        # The last goblin reached the actual paw lane. Holding A after the
         # retry must not start moving or start the clock.
         assert game.read("Actors", 18) == game.read("Y")
         assert abs(game.read("Actors", 17) - game.read("X")) <= 7
+        game.play("12:b 3 10:b 1")
+        assert game.read("Mode") == DEAD and game.read("Stage") == 1
+        assert game.points() == 1970 and game.points("Checkpoint") == 1870
         game.play("3:a")
         assert game.read("Mode") == READY and game.read("Hp") == 3
         game.play("50:a 15")
@@ -225,34 +436,142 @@ def recovery(rom):
         assert game.points() == 1870 and game.points("Best") == 1970
         game.play("30:b 10:s")
         assert game.read("Mode") == PAUSED
-        first = bytes(game.gb.memory[SYMBOLS["wActors"]:SYMBOLS["input_held"]])
+        assert not (game.gb.memory[0xff26] & 15)
+        first = bytes(game.gb.memory[SYMBOLS["wActors"]:SYMBOLS["wSession"]])
         frozen = tuple(game.read(k) for k in ("X", "Y", "Ticks", "Fraction"))
         game.play("60:ra 10")
-        assert bytes(game.gb.memory[SYMBOLS["wActors"]:SYMBOLS["input_held"]]) == first
+        assert bytes(game.gb.memory[SYMBOLS["wActors"]:SYMBOLS["wSession"]]) == first
         assert frozen == tuple(game.read(k) for k in ("X", "Y", "Ticks", "Fraction"))
-        game.play("3:s 10")
+        game.play("3:s 20")
         assert game.read("Mode") == PLAY and game.read("Ticks") != frozen[2]
+        assert game.gb.memory[0xff1a] & 0x80
     with Session(rom) as game:
         game.play(f"{FAST_MOON} 2:a 18 {FURNACE} 2:a 20 {KEEP}")
         assert game.read("Mode") == RESULTS and game.read("Stage") == 2
         assert game.points() == 18370 and game.read("Hp") == 3
+    with Session(rom) as game:
+        # A six-digit checkpoint, natural defeat, late casts and
+        # single-frame retry in the last room. No WRAM fixtures.
+        game.play(" ".join(x+" "+NEXT for x in ROUTES[:-1]))
+        assert game.points() == SCORES[-2] == game.points("Checkpoint") >= 100_000
+        game.play("12:b 22:r 2:a 40 520:r 8:b 1 8:b")
+        assert game.read("Mode") == DEAD and game.read("Stage") == 17
+        assert game.points() == game.points("Best") == SCORES[-2]+100
+        game.gb.screen.image.save(OUT / "evidence" / "18-loss.png")
+        game.play("1:a 18")
+        assert game.read("Mode") == READY and game.read("Hp") == 3
+        assert game.read("Ticks") == 0 and game.read("Stage") == 17
+        assert game.points() == SCORES[-2] and game.points("Best") == SCORES[-2]+100
+        game.gb.screen.image.save(OUT / "evidence" / "18-retry.png")
+        game.play(ROUTES[-1])
+        assert game.read("Mode") == RESULTS and game.points() == SCORES[-1]
+    with Session(rom) as game:
+        # Earlier seven-link setups should still be acknowledged when
+        # the last room was cleared with seven separate, isolated jumps.
+        game.play(" ".join(x+" "+NEXT for x in ROUTES[:-1]))
+        game.play(SINGLES[-1])
+        assert game.read("Mode") == RESULTS and game.read("Longest") == 1
+        assert game.read("RunChain") == 7
+        assert game.gb.memory[0x9c00+9*32+17] == ord("7")
+        game.gb.screen.image.save(OUT / "evidence" / "18-run-best.png")
+
+
+def firing_lanes(rom):
+    """Put a held cast on a physically full row, then fire across two towers."""
+    with Session(rom) as g:
+        g.play(" ".join(x+" "+NEXT for x in ROUTES[:9]))
+        g.play("10:a 22 6:a 24:b 25:rb 35:b")
+        assert [g.read("Actors", i) for i in range(0, 80, 16)] == [1, 2, 2, 2, 2]
+        assert g.read("Y") == 80 and g.read("Hp") == 3
+        assert not (g.read("CastWait") or g.read("BoltTime") or g.read("MissedShot"))
+        rows = g.gb.memory[0xfe00:0xfea0][0::4]
+        assert rows.count(80) == rows.count(88) == 10
+        g.gb.screen.image.save(OUT / "evidence" / "10-full.png")
+        g.play("8:ab")
+        assert g.read("BoltTime") and not g.read("MissedShot")
+        g.play("20:b")
+        assert g.read("Pounces") == 1
+    with Session(rom) as g:
+        g.play(" ".join(x+" "+NEXT for x in ROUTES[:13]))
+        g.play("10:ra 10:rdb 10:lab 20:ld 10:l 10:la 20:rb 10:l "
+               "10:ldb 10:ra 10:d 16:lab 7:rb")
+        assert g.read("Hp") == 3 and g.read("BoltTime") and not g.read("MissedShot")
+        tiles = Audit().tiles
+        oam = g.gb.memory[0xfe00:0xfea0]
+        ids = [oam[i+2] for i in range(0, 160, 4) if oam[i]]
+        assert tiles["BatTuck"] in ids and tiles["BatTuck"]+1 in ids
+        assert any(t in (tiles["Bolt"], tiles["Bolt"]+1) for t in ids)
+        g.gb.screen.image.save(OUT / "evidence" / "14-tuck.png")
+
+
+def dropper(rom):
+    """Read the actual tiles while baiting a drop in Bell Tower."""
+    prefix = " ".join(x+" "+NEXT for x in ROUTES[:6])
+    poses = []
+    ghoul = Audit().tiles["Ghoul"]
+    with Session(rom) as g:
+        g.play(prefix)
+        assert g.read("Mode") == READY and g.read("Stage") == 6
+
+        def frame(g):
+            oam = g.gb.memory[0xfe00:0xfea0]
+            tops = [(oam[i+2]-ghoul, oam[i+3]&7) for i in range(0, 160, 4)
+                    if oam[i] and oam[i+2] in range(ghoul, ghoul+12, 2)]
+            assert len(tops) == 1
+            poses.append(tops[0])
+            if len(poses) in (20, 34, 56, 66, 98):
+                g.gb.screen.image.save(OUT / "evidence" / f"07-drop-{len(poses):02}.png")
+
+        g.play("9:b 27:r 11:l 65", frame)
+        assert g.read("Hp") == 3 and g.read("Actors", 46) == 4
+        assert set(poses) == {(0, 0), (2, 0), (4, 7), (6, 7), (8, 0), (10, 0)}
+        assert sum(p == 7 for _, p in poses) == 22+8  # windup and wake-up
+        assert poses.count((8, 0)) == 10 and poses.count((10, 0)) == 28
+    with Session(rom) as g:
+        g.play(prefix+" 9:b 27:r 22")
+        assert g.read("Hp") == 2 and g.read("Actors", 46) == 2
+
+
+def score_music(rom):
+    """Hear the whole first 12-bar suite on a safe shelf, then its repeat."""
+    with Session(rom) as g:
+        g.play("180")
+        assert not (g.gb.memory[0xff26] & 15)
+        g.play("15:a 17")
+        assert g.gb.memory[0xff26] & 4
+        address = lambda: g.read("Melody") + 256*g.read("Melody", 1)
+        p = address()
+        pitches = set()
+        for i in range(3):
+            g.play("288", lambda g: pitches.add(g.gb.memory[0xff1c] & 0x60))
+            assert g.read("Hp") == 3 and g.read("Y") == 96
+            assert address() == p+((i+1) % 3)*24
+        assert pitches == {0, 0x40, 0x60}
 
 
 def main(rom):
     image = rom.read_bytes()
     assert image == BUILT.read_bytes()
-    assert len(image) == 32768 and image[0x143] == 0xc0 and image[0x147:0x14a] == bytes(3)
+    assert len(image) == 32768 << image[0x148] and image[0x143] == 0xc0
+    assert image[0x147] == 0x19 and image[0x149] == 0
     assert image[0x14d] == (-sum(image[0x134:0x14d]) - 25) & 255
     assert int.from_bytes(image[0x14e:0x150], "big") == (sum(image[:0x14e]) + sum(image[0x150:])) & 65535
     inputs, stats = tour(rom)
+    single_inputs, single_stats = tour(rom, singles=True)
     heights = controls(rom)
+    warning(rom)
     recovery(rom)
+    firing_lanes(rom)
+    dropper(rom)
+    score_music(rom)
     report = dict(pyboy=version("pyboy"), sha256=hashlib.sha256(image).hexdigest(),
-                  frames=sum(n for n, _ in inputs), jump_heights=heights, **stats)
+                  frames=sum(n for n, _ in inputs), jump_heights=heights,
+                  single_run=dict(frames=sum(n for n, _ in single_inputs), **single_stats), **stats)
     (OUT / "clear.json").write_text(json.dumps(inputs) + "\n")
+    (OUT / "singles.json").write_text(json.dumps(single_inputs) + "\n")
     (OUT / "checks.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
-    print("Three stages, no damage, score and record, restart, hops, grace, "
+    print(f"{len(ROUTES)} rooms twice, no damage, score and record, restart, hops, grace, "
           "buffer, drop, seal expiry, pause, natural death and retry passed.")
 
 

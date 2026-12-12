@@ -2,7 +2,7 @@
 
 Each traffic lane is a repeating strip. A single phase picks both its scrolled
 image and its contact table. All vehicle and water pixels are background tiles.
-The original Aseprite actors, alphabet and ironwork are read without changes.
+The original Donut, Mongo and alphabet tiles are read without changes.
 """
 from pathlib import Path
 import subprocess
@@ -11,17 +11,67 @@ import sys
 from PIL import Image
 
 BUILD = Path("build")
-TILE, STRIP = [], []
+TILE, STRIP, SET = [], [], []
+ART, COLORS = {}, {}
+# Distances refer to the full cel. Leave a one-pixel margin on the two
+# sides of a hazard. The plate or body itself supplies the contact edge.
+ACTORS = {
+    "Fin": 24, "Crab": 24, "Submarine": 32, "Spume": 16,
+    "Pontoon": 40, "Cargo": 40, "Dive": 16, "Landing": 16,
+    "Courier": 24, "Coach": 32, "Gondola": 48, "Express": 40,
+    "Goblin": 24, "Boar": 24, "Dozer": 32, "Porter": 24,
+    "Crates": 40, "Plank": 32, "Wake": 8, "Dust": 24, "Handcar": 24, "Train": 32,
+}
+SCENERY = {"Hatchery": 192, "Freight": 160, "Pens": 160, "Station": 160,
+           "City": 128, "Tangle": 144, "Harbor": 144, "Akula": 128, "Regatta": 112}
+ASSETS = ACTORS | SCENERY
+RIDES = {"Crates", "Plank", "Gondola", "Pontoon", "Cargo"}
+PAIRS = {"Handpair": ("Handcar", 56), "Herd": ("Boar", 56),
+         "Dispatch": ("Courier", 56), "Claws": ("Crab", 56), "School": ("Fin", 56)}
+TRAINS = {"Train", "Express"}
+CHUNKS = {}
+SHARED_SLOTS = 96
+
+
+def read_art(editor):
+    """Export the layered, indexed source cels without resampling them.
+
+    Top and bottom each have four inks on actors, including the backing.
+    Index eight is transparent. Static scenery chooses a ramp per cell.
+    """
+    for name, width in ASSETS.items():
+        path = BUILD / f"crossing-{name}.png"
+        subprocess.run([editor, "-b", f"crossing/art/{name}.aseprite",
+                        "--sheet-type", "horizontal", "--sheet", str(path),
+                        "--data", str(path.with_suffix(".json"))], check=True)
+        with Image.open(path) as im:
+            assert im.mode == "P" and im.height == 16 and im.width % width == 0
+            pal = im.getpalette()[:24]
+            COLORS[name] = [tuple(bytes(pal[j:j + 3]).hex() for j in range(i, i + 12, 3))
+                            for i in (0, 12)]
+            cells = im.load()
+            if name in SCENERY:
+                CHUNKS[name] = [cells[x, 0] // 4 for x in range(0, width, 16)]
+                for x in range(width):
+                    for y in range(16):
+                        assert cells[x, y] // 4 == CHUNKS[name][x // 16]
+            else:
+                for x in range(im.width):
+                    for y in range(16):
+                        assert cells[x, y] == 8 or cells[x, y] // 4 == y // 8
+            poses = [tuple("".join("." if cells[x, y] == 8 else str(cells[x, y] % 4)
+                                   for x in range(offset, offset + width)) for y in range(16))
+                     for offset in range(0, im.width, width)]
+            assert len(poses) in (1, 2, 4, 8)
+            ART[name] = poses
+
+
 INKS = [
-    # BG: scoreboard, lit arch, claimed arch, local, express, boats, deck, vault
+    # BG: scoreboard, lit arch, claimed arch. The board installs its five other ramps.
     ("100f25", "38365a", "72edd5", "fff3d6"),
     ("180f24", "733750", "f39b3c", "fff3a0"),
     ("0b182b", "234453", "3aa988", "95fad4"),
-    ("111025", "33314b", "db3e58", "fff0b5"),
-    ("111025", "32304a", "ea7f36", "fff39e"),
-    ("101b3b", "225285", "3fb9b0", "b3ffcf"),
-    ("151627", "292f47", "40536a", "8196a8"),
-    ("1a102b", "372449", "5d436a", "ac88a3"),
+
     # OBJ: identical to the campaign coat, crown and feathers ramps
     ("000000", "503030", "b86838", "f8e0a0"),
     ("000000", "503030", "b86838", "f8d048"),
@@ -30,59 +80,18 @@ INKS = [
     ("000000", "101028", "ff4347", "ffec94"),
     ("000000", "102040", "43aeff", "cdffff"),
     ("000000", "101028", "40dfbe", "bfffe6"),
-    ("000000", "541938", "fb678b", "fffdf0"),
+    ("000000", "fff5af", "fb678b", "fffdf0"),
 ]
 
-# Left to right. An additional eight-pixel middle panel makes a long tram.
-CART = (
-    "000000000000000000000000",
-    "000000002222222220000000",
-    "000222223333333332220000",
-    "002333332000000002332000",
-    "002100012033033302032000",
-    "002100012033033302032200",
-    "002222222000000002222320",
-    "022222222222222222223330",
-    "022003220032200322223330",
-    "022200322003220032222220",
-    "022003220032200322200220",
-    "022222222222222222222220",
-    "003333333333333333333300",
-    "000010010000000010010000",
-    "111012210111111012210111",
-    "000011110000000011110000",
-)
-PANEL = (
-    "00000000", "22222222", "33333333", "00000000",
-    "33003300", "33003300", "00000000", "22222222",
-    "00322003", "20032200", "00322003", "22222222",
-    "33333333", "00000000", "11111111", "00000000",
-)
-BED = (
-    "00000000", "01000010", "01000010", "11111111",
-    "01000010", "00000000", "00000000", "00000000",
-    "00000000", "00000000", "00000000", "01000010",
-    "01000010", "01000010", "11111111", "01000010",
-)
+TRACK = ("11111111", "01000010") + ("00000000",) * 11 + ("01000010", "01000010", "11111111")
+PATH = ("00000000",) * 15 + ("11111111",)
 WATER = (
     "00000000", "00000000", "11000001", "00111000",
     "00000000", "00000000", "00000110", "00011000",
     "00000000", "00000000", "00000000", "10000001",
     "01110000", "00000000", "00000000", "00000000",
 )
-# Build a launch of arbitrary length from its prow, deck and reflected prow.
-PROW = (
-    "00000000", "00002222", "00023333", "00233333",
-    "02330000", "02302222", "02302022", "02302222",
-    "02302222", "02302022", "02302222", "02330000",
-    "00233333", "00022222", "00000111", "00000000",
-)
-DECK = (
-    "00000000", "22222222", "33333333", "33333333",
-    "00000000", "22022222", "22022222", "22022222",
-    "22022220", "22022222", "22022222", "00000000",
-    "33333333", "22222222", "11111111", "00000000",
-)
+
 ARCH = (
     "0000023333200000", "0002332222332000",
     "0023200000023200", "0232000000002320",
@@ -103,50 +112,66 @@ CLAIM = (
     "0320000000000230", "0220222222220220",
     "2333333333333332", "1222222222222221",
 )
-WALL = (
-    "3333333333333333", "2222222022222220",
-    "1111112011111120", "1111111011111110",
-    "0000000000000000", "2220222222202222",
-    "1110211111102111", "1110111111101111",
-    "0000000000000000", "2222222022222220",
-    "1111112011111120", "1111111011111110",
-    "0000000000000000", "1110111111101111",
-    "1110111111101111", "0000000000000000",
-)
-BANK = (
-    "3333333333333333", "2220222222202220",
-    "1111111111111110", "1111111111111110",
-    "1311111111111310", "1011111111111010",
-    "1111111111111110", "1111111111111110",
-    "1111111111111110", "1111111111111110",
-    "1311111111111310", "1011111111111010",
-    "1111111111111110", "2222222222222220",
-    "1111111111111110", "0000000000000000",
-)
-STEPS = (
-    "00000000", "00033000", "00333300", "03300330",
-    "00000000", "00022000", "00222200", "02200220",
+# Stamps are columns in the corresponding Aseprite master. Row 0 is the
+# wall behind the arches. Mark the exit columns in each intervening bank.
+SCENES = (
+    ("Hatchery", {0: "600110B106", 2: "543A472A48", 4: "84724A3945", 7: "549A427345"}),
+    ("Freight",  {0: "0312101203", 2: "7458656457", 5: "7656458457", 7: "7458656459"}),
+    ("Pens",     {0: "0302101300", 3: "7546956457", 7: "7568459457"}),
+    ("City",     {0: "0122010201", 2: "7546354567", 4: "3564756533", 7: "7546354573"}),
+    ("Station",  {0: "1100197001", 1: "5423488245", 4: "5488432345", 7: "5432482845"}),
+    ("Tangle",   {0: "0103200102", 4: "7654856457", 7: "7456456857"}),
+    ("Harbor",   {0: "3012201023", 3: "7546584587", 5: "7584568547", 7: "7546584587"}),
+    ("Akula",    {0: "3102010103", 4: "7654546457", 7: "7456544657"}),
+    ("Regatta",  {0: "3010200130", 4: "6544454456", 7: "6544454456"}),
 )
 
-# Tracks and ferries, from the gate row down. The tuple gives the profile,
-# spacing, speed in sixteenths of a pixel/frame and opening phase in pixels.
-# A blank row is always a safe stopping place. No random spawns.
+# Gates and six lanes from the top. Positive speeds move right in sixteenths
+# of a pixel per tick. A blank row always represents a safe bank.
+NAMES = ("MONGO'S HATCHERY", "FREIGHT LANDING", "FLOODED PENS",
+         "OVER CITY", "PLATFORM 83", "IRON TANGLE",
+         "GNOME FORTRESS", "THE AKULA", "ROYAL REGATTA")
 STAGES = (
     ((24, 72, 136), (
-        ("car", 96, -9, 70), None, ("car", 88, 8, 12), None,
-        ("car", 96, -8, 32), ("car", 96, 7, 82),
+        ("Goblin", 96, -9, 70), None, ("Boar", 88, 8, 12), None,
+        ("Goblin", 96, -8, 32), ("Goblin", 96, 7, 82),
     )),
     ((40, 88, 136), (
-        ("boat40", 80, 9, 20), None, ("train", 80, -14, 51),
-        ("car", 72, 12, 3), None, ("train", 88, 12, 66),
+        ("Crates", 80, 9, 20), None, ("Dozer", 80, -14, 51),
+        ("Porter", 72, 12, 3), None, ("Dozer", 88, 12, 66),
     )),
     ((24, 88, 136), (
-        ("boat32", 64, -11, 49), ("boat40", 72, 10, 27), None,
-        # The single and paired cars share a beat. The opposing train
-        # crosses the screen three times for every two cycles of their gaps.
-        ("pair", 96, -15, 10), ("train", 64, 15, 45), ("car", 96, -15, 22),
+        ("Plank", 64, -11, 49), ("Crates", 72, 10, 27), None,
+        # Bring each boar four pixels toward the pair's center. Their
+        # pace and phase relative to the other two lanes stay intact.
+        ("Herd", 96, -15, 6), ("Dozer", 64, 15, 45), ("Boar", 96, -15, 22),
+    )),
+    ((24, 88, 120), (
+        ("Gondola", 88, -10, 20), None, ("Dispatch", 96, 11, 56), None,
+        ("Coach", 88, -12, 70), ("Courier", 80, 11, 24),
+    )),
+    ((24, 72, 136), (
+        None, ("Handpair", 96, 11, 58), ("Train", 96, -16, 25), None,
+        ("Train", 88, 15, 66), ("Handcar", 80, -13, 20),
+    )),
+    ((40, 88, 136), (
+        ("Handcar", 96, 16, 44), ("Train", 72, -16, 52), ("Express", 96, 16, 32),
+        None, ("Handpair", 96, -16, 4), ("Train", 88, 11, 48),
+    )),
+    ((24, 72, 120), (
+        ("Pontoon", 72, -11, 29), ("Crates", 80, 11, 4), None,
+        ("Pontoon", 80, -9, 35), None, ("Crab", 80, 12, 62),
+    )),
+    ((40, 72, 136), (
+        ("Cargo", 80, 10, 26), ("Plank", 64, -12, 41), ("Pontoon", 80, 11, 8),
+        None, ("Submarine", 80, 16, 22), ("School", 96, -10, 88),
+    )),
+    ((24, 88, 136), (
+        ("Plank", 72, -13, 38), ("Pontoon", 72, 11, 22), ("Cargo", 80, -12, 56),
+        None, ("Submarine", 88, -11, 9), ("Claws", 96, 16, 44),
     )),
 )
+
 
 
 def atlas(editor, name):
@@ -169,7 +194,7 @@ def pattern(rows):
 
 def add(rows, bank=TILE):
     entry = pattern(rows)
-    if bank is STRIP and entry in bank:
+    if bank is not TILE and entry in bank:
         return bank.index(entry)
     bank.append(entry)
     assert len(bank) <= 256
@@ -182,9 +207,10 @@ def block(rows):
 
 def static_tiles(editor):
     base = atlas(editor, "Dungeon-Tiles")
-    fittings = atlas(editor, "Rail-Fittings")
     glyphs = dict(zip(" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", (add(r) for r in [base[13]] + base[31:67])))
     marks = {
+        "'": "00033000/00033000/00030000/00300000/00000000/00000000/00000000/00000000",
+        "=": "00000000/00000000/03333330/00000000/03333330/00000000/00000000/00000000",
         "/": "00000030/00000300/00000300/00003000/00030000/00300000/00300000/03000000",
         "+": "00000000/00030000/00030000/03333300/00030000/00030000/00000000/00000000",
         "!": "00030000/00030000/00030000/00030000/00030000/00000000/00030000/00000000",
@@ -199,123 +225,215 @@ def static_tiles(editor):
     ids.update(DonutUp=ids["DonutSide"] + 8, DonutDown=ids["DonutSide"] + 16)
     ids["Mongo"] = add(base[142])
     add(base[143])
-    ids["Shadow"] = add(("00000000",) * 5 + ("00111100", "01111110", "00000000"))
+    # Slot four is a dark shadow in the air and a narrow pale sight
+    # under the next ride when stationary. Its tip spans the paw samples.
+    ids["Shadow"] = add(("00000000",) * 4 + ("00011000", "00111100", "00000000", "00000000"))
     ids["Spark"] = add(("00030000", "00030000", "00232000", "33232330",
                          "00232000", "00030000", "00030000", "00000000"))
     ids["Burst"] = add(("22003002", "22233022", "02333320", "23333332",
                          "23333332", "02333320", "22233022", "22003002"))
-    ids["Wake"] = add(("00000000", "00002000", "02003300", "03002200",
-                        "00200002", "00330003", "00022022", "00000000"))
+    ids["Wake"] = add(("00200000", "03300002", "02002303", "00003202",
+                        "23002320", "03200232", "02232023", "00022222"))
     ids["Alert"] = add(("00022000", "00233200", "02300320", "23033032",
                          "23033032", "02300320", "00233200", "00022000"))
-    ids["Arrow"] = add(STEPS)
-    for title, art in (("Bank", BANK), ("Wall", WALL), ("Gate", ARCH), ("Taken", CLAIM)):
+    ids["Lamp"] = add(("00111100", "01222210", "12233221", "12333321",
+                       "12233221", "01222210", "00133100", "00122100"))
+    add(("00111100", "01222210", "12111121", "12122121",
+         "12111121", "01222210", "00133100", "00122100"))
+    for title, art in (("Gate", ARCH), ("Taken", CLAIM)):
         ids[title] = block(art)[0]
-    ids["Girder"] = add(fittings[13])
     ids["Cap"] = add(("22222222", "03333330", "00222200", "00000000") + ("00000000",) * 4)
     ids["Sill"] = add(("00000000",) * 4 + ("00000000", "00222200", "03333330", "22222222"))
+    ids["Spawn"] = block(ART["Landing"][0])[0]
+    ids["Dip"] = block([row.replace(".", "0") for row in ART["Dive"][0]])[0]
     return glyphs, ids
 
 
-def profile(name):
-    if name.startswith("boat"):
-        size = int(name[4:])
-        return [(0, tuple(p + d * (size // 8 - 2) + p[::-1] for p, d in zip(PROW, DECK)))]
-    if name == "train":
-        return [(0, tuple(row[:8] + panel + row[8:] for row, panel in zip(CART, PANEL)))]
-    return [(0, CART), (40, CART)] if name == "pair" else [(0, CART)]
+def base_actor(name):
+    return PAIRS[name][0] if name in PAIRS else name
+
+
+def hulls(name):
+    return [(0, PAIRS[name][1] if name in PAIRS else ACTORS[name])]
+
+
+def profile(name, shift):
+    if name in PAIRS:
+        actor, width = PAIRS[name]
+        body = profile(actor, shift)
+        # A visible link occupies the entire tempting pocket.
+        if name == "Handpair":
+            joint = ("..........",) * 10 + ("2332212332", "1112211111") + ("..........",) * 4
+        else:
+            seam = "Spume" if name in ("Claws", "School") else "Dust"
+            bridge = profile(seam, shift)
+            n = (ACTORS[seam] - (width - 2 * ACTORS[actor] + 2)) // 2
+            joint = [row[n:-n] for row in bridge]
+        return tuple(row[:-1] + link + row[1:] for row, link in zip(body, joint))
+    poses = ART[name]
+    return poses[(shift % 8) * len(poses) // 8]
 
 
 def scrolling(name, period, mirror):
-    """Emit two x-phase pages and one 256-byte contact page.
+    """Compile two phase pages of patterns and a contact page.
 
-    Contacts use the player's central eight pixels and the flat face of each
-    cart. A boat supports the paw line, with two pixels of overlap required
-    under both feet. The close-call band lies outside the entire hurt box.
+    A full stride is eight pixels of motion. A vertical pair of BG tiles
+    shows one gait pose at a time. Flip directional art in hardware to let
+    opposite lanes reuse exactly the same pattern slots.
     """
     assert period % 8 == 0 and period <= 96
-    boat = name.startswith("boat")
-    sprites = profile(name)
-    rows = [list(row * (period // 8)) for row in (WATER if boat else BED)]
-    for start, art in sprites:
-        for y, row in enumerate(art):
-            rows[y][start:start + len(row)] = row[::-1] if mirror else row
-    data = bytearray()
+    boat = name in RIDES
+    width = hulls(name)[0][1]
+    ground = WATER if boat else TRACK if name in TRAINS or base_actor(name) == "Handcar" else PATH
+    if name == "Gondola":
+        ground = ("11111111",) + ("00000000",) * 15
+    elif base_actor(name) in ("Crab", "Submarine", "Fin"):
+        ground = ("00000000",) * 15 + ("11000111",)
+    pages = []
+    for phase in range(8):
+        rows = [list((row[::-1] if mirror else row) * (period // 8)) for row in ground]
+        body = profile(name, phase if mirror else -phase)
+        for y, row in enumerate(body):
+            assert len(row) == width
+            for dx, value in enumerate(row[::-1] if mirror else row):
+                if value != ".":
+                    rows[y][dx] = value
+        if boat and name != "Gondola":
+            leftward = name == "Plank" or mirror
+            wake = profile("Wake", phase if leftward else -phase)
+            offset = width if leftward else period - ACTORS["Wake"]
+            for y, row in enumerate(wake):
+                for dx, value in enumerate(row if leftward else row[::-1]):
+                    if value != ".":
+                        rows[y][offset + dx] = value
+        pages.append(rows)
+    halves = []
     for y in (0, 8):
-        for phase in range(8):
+        tiles = []
+        for phase, rows in enumerate(pages):
             for tile in range(32):
                 x = phase + 8 * tile
                 run = ["".join(row[(x + n) % period] for n in range(8)) for row in rows[y:y + 8]]
-                data.append(add([r[::-1] for r in run] if mirror else run, STRIP))
+                tiles.append(pattern([r[::-1] for r in run] if mirror else run))
+        halves.append(tiles)
+    contact = bytearray()
     for x in range(256):
-        contact = 0
-        for start, art in sprites:
-            width = len(art[0])
-            dx = (x - start) % period
-            if boat:
-                if not 3 <= dx <= width - 3:
-                    contact = 128
-                elif abs(dx - width // 2) <= 5:
-                    contact = 1
-            else:
-                # Occupied columns [1, width-2], paw interval [x-4,x+3].
-                gap = min(dx - width - 3, period - dx - 3)
-                if gap < 0:
-                    contact = 128
-                elif gap <= 5:
-                    contact |= 1
-        data.append(contact)
-    assert len(data) == 768
-    return data
+        dx = x % period
+        if boat:
+            # Both central paw pixels must touch the solid lip at y = 3.
+            value = 128 if not 3 <= dx <= width - 3 else int(abs(dx - width // 2) <= 5)
+        else:
+            # Occupied columns [1, width-2], paw interval [x-4,x+3].
+            gap = min(dx - width - 3, period - dx - 3)
+            value = 128 if gap < 0 else int(gap <= 5)
+        contact.append(value)
+    return halves, contact
+
+
+def pack(profiles):
+    """Choose one CGB VRAM bank per 8px row, including all eight offsets.
+
+    The visible palette and bank bits stay in the tile map while the tile
+    indices scroll. An exact search of at most 1,024 splits keeps duplicates
+    together and leaves as much room as possible for both pattern sets.
+    """
+    groups = [set(half) for pair, _ in profiles.values() for half in pair]
+    assert len(groups) <= 10
+    fits = []
+    for mask in range(1 << len(groups)):
+        banks = [set(SET), set()]
+        for i, group in enumerate(groups):
+            banks[mask >> i & 1].update(group)
+        a, b = map(len, banks)
+        if a <= 256 - SHARED_SLOTS and b <= 256:
+            fits.append((a + b, max(a * 8, b * 5), mask))
+    assert fits, (len(SET), [len(g) for g in groups], len(set.union(*groups)))
+    _, _, mask = min(fits)
+    for name, (halves, contact) in profiles.items():
+        index, attrs = bytearray(), []
+        for tiles in halves:
+            bank = mask & 1
+            attrs.append(bank * 8)
+            patterns = STRIP if bank else SET
+            for value in tiles:
+                if value not in patterns:
+                    patterns.append(value)
+                index.append(patterns.index(value) + (0 if bank else SHARED_SLOTS))
+            mask >>= 1
+        assert len(index) == 512 and len(contact) == 256
+        yield name, index + contact, attrs
 
 
 def stage(stops, lanes, number, glyphs, ids, streams):
     grid, attrs = bytearray(576), bytearray(576)
-    grid[:20] = bytes(glyphs[ch] for ch in f"{number}/3 *0000    HI 0000")
-    attrs[:20] = bytes([1] * 3 + [0] + [1] + [0] * 8 + [2] * 2 + [0] * 5)
+    grid[:20] = bytes(glyphs[ch] for ch in f"{number}/{len(STAGES)}*0000000HI0000000")
+    attrs[:20] = bytes([1] * 4 + [0] * 7 + [2] * 9)
     grid[47:52] = bytes(glyphs[ch] for ch in "~+150")
     attrs[47:52] = bytes([1] * 5)
-    lines = [db(stops), db(bytes(8))]  # the gate row never moves
-    deck = (6, 6, 7)[number - 1]
+    source, stamps = SCENES[number - 1]
+    colors = list(COLORS[source])
+    profiles, labels = {}, {}
 
     def put(x, y, value, attr):
         grid[y * 32 + x], attrs[y * 32 + x] = value, attr
 
-    def cell(x, y, master, attr):
-        for dy in (0, 1):
-            for dx in (0, 1):
-                put(x + dx, y + dy, ids[master] + dy * 2 + dx, attr)
+    def stamp(x, y, which, mirror=False):
+        rows = ART[source][0]
+        offset = which * 16
+        for dy in (0, 8):
+            for dx in (0, 8):
+                run = [r[offset + dx:offset + dx + 8] for r in rows[dy:dy + 8]]
+                slot = SHARED_SLOTS + add(run, SET)
+                assert slot <= 255
+                attr = 3 + CHUNKS[source][which] + (32 if mirror else 0)
+                put(x + (1 - dx // 8 if mirror else dx // 8), y + dy // 8, slot, attr)
 
-    for n in range(10):
-        goal = 16 * n + 8 in stops
-        cell(n * 2, 2, "Gate" if goal else "Wall", 1 if goal else deck)
-    for r, lane in enumerate((*lanes, None), 1):
-        y = 2 + 2 * r
+    for r, row in stamps.items():
+        assert len(row) == 10
+        y = 2 + r * 2
+        for n, item in enumerate(row):
+            spawn = r == 7 and n == 4
+            if spawn or (r == 0 and 16 * n + 8 in stops):
+                slot, color = (ids["Spawn"], 0) if spawn else (ids["Gate"], 1)
+                for dy in (0, 1):
+                    for dx in (0, 1):
+                        put(n * 2 + dx, y + dy, slot + dy * 2 + dx, color)
+            else:
+                stamp(n * 2, y, int(item, 16), r > 0 and n == 9)
+
+    for r, lane in enumerate(lanes, 1):
+        assert (lane is None) == (r in stamps)
+        if lane:
+            name, period, speed, phase = lane
+            assert 0 <= phase < period and 0 < abs(speed) <= 16
+            mirror = name not in ("Gondola", "Plank") and speed < 0
+            label = f"Strip{number}_{name}_{period}_{int(mirror)}"
+            labels[r] = label, mirror
+            if label not in profiles:
+                profiles[label] = scrolling(name, period, mirror)
+    banks = {}
+    for label, stream, halves in pack(profiles):
+        streams[label], banks[label] = stream, halves
+    lines = [db(stops), db(bytes(8))]
+    for r, lane in enumerate(lanes, 1):
         if not lane:
-            for n in range(10):
-                cell(n * 2, y, "Bank", deck if number != 2 or r == 7 else 7)
-            for stop in stops:
-                # Standing safe banks line up visually with the three arches.
-                put(stop // 8 - 1, y, ids["Arrow"], 6 if deck == 6 else 7)
-                put(stop // 8, y, ids["Arrow"], 6 if deck == 6 else 7)
-            for x in (0, 19):
-                put(x, y, ids["Girder"], deck)
-                put(x, y + 1, ids["Girder"], deck | 64)
             lines.append(db(bytes(8)))
             continue
         name, period, speed, phase = lane
-        assert 0 <= phase < period and 0 < abs(speed) <= 16
-        boat = name.startswith("boat")
-        mirror = not boat and speed < 0
-        attr = (5 if boat else 4 if name in ("train", "pair") else 3) | 8 | (32 if mirror else 0)
-        for line in (y, y + 1):
-            attrs[line * 32:line * 32 + 20] = bytes([attr]) * 20
-        stream = f"Strip_{name}_{period}_{int(mirror)}"
-        if stream not in streams:
-            streams[stream] = scrolling(name, period, mirror)
-        lines.append(f"    db {2 if boat else 1}, {phase}, 0, {speed}, {period}, HIGH({stream}), 0, 0")
-    return "\n".join(lines + [db(grid), db(attrs)])
-
+        label, mirror = labels[r]
+        for half, ramp in enumerate(COLORS[base_actor(name)]):
+            if ramp not in colors:
+                colors.append(ramp)
+            attr = 3 + colors.index(ramp) | banks[label][half] | (32 if mirror else 0)
+            start = (2 + 2 * r + half) * 32
+            attrs[start:start + 20] = bytes([attr]) * 20
+        kind = 2 if name in RIDES else 1
+        page = list(streams).index(label)
+        lines.append(f"    db {kind}, {phase}, 0, {speed}, {period}, HIGH({label}), 0, HIGH(wContacts) + {page}")
+    lines.append(db(bytes(8)))  # The spawn row is always safe.
+    assert len(colors) <= 5, (source, colors)
+    colors.extend([colors[0]] * (5 - len(colors)))
+    return "\n".join(lines + [db(grid), db(attrs)]), colors
 
 def db(data):
     return "\n".join("    db " + ",".join(f"${n:02x}" for n in data[i:i + 16])
@@ -327,27 +445,72 @@ def rgb555(hexcode):
     return (r | g << 5 | b << 10).to_bytes(2, "little")
 
 
-def main(editor):
-    glyphs, ids = static_tiles(editor)
+def assemble_board(number, spec, glyphs, ids):
+    STRIP.clear()
+    SET.clear()
     streams = {}
-    stages = [stage(*spec, n, glyphs, ids, streams) for n, spec in enumerate(STAGES, 1)]
+    data, colors = stage(*spec, number, glyphs, ids, streams)
+    assert len(streams) <= 5
+    # Each board shares an ABI. Keep contact pages in work RAM. Only the
+    # two 32-byte rows per moving lane are fetched from the bank.
+    bank = 15 + number
+
+    def section(tag, at):
+        return f'SECTION "Crossing {number} {tag}", ROMX[${at:04x}], BANK[{bank}]'
+
+    out = [section("contacts", 0x4000), f"Board{number}Contacts:"]
+    for stream in streams.values():
+        out.append(db(stream[512:]))
+    out += [section("palette and map", 0x4500),
+            db(b"".join(rgb555(c) for ramp in colors for c in ramp)),
+            f"Stage{number}:", data, section("phases", 0x4a00)]
+    for name, stream in streams.items():
+        out += [name + ":", db(stream[:512])]
+    out += [section("patterns", 0x5400), f"Board{number}Patterns:", db(b"".join(SET)), f"Board{number}PatternsEnd:",
+            section("scenery", 0x6000), f"Board{number}Scenery:", db(b"".join(STRIP)),
+            f"Board{number}SceneryEnd:"]
+    print(f"Crossing {number}: {len(TILE)} + {len(SET)} / {len(STRIP)} tiles and {len(streams)} streams")
+    return out
+
+
+def main(editor):
+    assert len(STAGES) == len(NAMES) == len(SCENES)
+    read_art(editor)
+    glyphs, ids = static_tiles(editor)
+    assert len(TILE) <= SHARED_SLOTS
     output = [f"DEF T{name} EQU {n}" for name, n in ids.items()]
     output += [f'CHARMAP "{ch}", {n}' for ch, n in glyphs.items()]
-    output += ['IF DEF(ARCADE)', 'SECTION "Crossing tiles", ROMX, BANK[CROSSING_ART]',
-               'ELSE', 'SECTION "Crossing art", ROM0', 'ENDC',
+    output += [f"DEF BOARD_COUNT EQU {len(STAGES)}", "DEF FIRST_BOARD EQU 16",
+               'SECTION "Crossing tiles", ROMX, BANK[CROSSING_ART]',
                'Covers:', db(b"".join(TILE)), 'CoversEnd:',
-               'Scenery:', db(b"".join(STRIP)), 'SceneryEnd:',
-               'IF DEF(ARCADE)', 'SECTION "Crossing colors", ROMX, BANK[CROSSING_BANK]', 'ENDC',
+               'SECTION "Crossing colors", ROMX, BANK[CROSSING_BANK]',
                'Palettes:', db(b"".join(rgb555(c) for colors in INKS for c in colors)),
-               'IF DEF(ARCADE)', 'SECTION "Crossing stages", ROMX, BANK[CROSSING_ART]', 'ENDC']
-    for n, data in enumerate(stages, 1):
-        output += [f"Stage{n}:", data]
-    output += ['IF DEF(ARCADE)', 'SECTION "Crossing phases", ROMX, BANK[CROSSING_BANK], ALIGN[8]',
-               'ELSE', 'SECTION "Crossing phases", ROM0, ALIGN[8]', 'ENDC']
-    for name, data in streams.items():
-        output += [f"{name}:", db(data)]
+               'StageNames:', '    dw ' + ', '.join('BoardName' + str(i) for i in range(len(NAMES)))]
+    for i, name in enumerate(NAMES):
+        assert len(name) <= 16
+        assert i == 0 or len(name) <= 15
+        label = name.rjust((17 + len(name)) // 2).ljust(16)
+        output.append(f'BoardName{i}: db "{label}", $ff')
+    output += ["WarningSets:", "    dw " + ", ".join(f"Warn{n}" for n in range(1, len(NAMES) + 1))]
+    for n, (_, lanes) in enumerate(STAGES, 1):
+        output.append(f"Warn{n}:")
+        count = 0
+        for i, lane in enumerate(lanes, 1):
+            if not lane or lane[0] not in TRAINS:
+                continue
+            name, pitch, speed, _ = lane
+            ahead = (28 * abs(speed) + 15) // 16
+            # The first lit pixel lies at 1 on the left and width−2 on the
+            # right. Count backwards from its arrival on the incoming edge.
+            phase = hulls(name)[0][1] - 1 if speed > 0 else (1 - 159 - ahead) % pitch
+            assert phase + ahead <= pitch, "split wrapping signal interval"
+            output.append(db([8 * i + 1, phase, ahead, i * 16 + 36, 8 if speed > 0 else 160]))
+            count += 1
+        assert count <= 4
+        output.append("    db 0")
+    for i, spec in enumerate(STAGES, 1):
+        output.extend(assemble_board(i, spec, glyphs, ids))
     (BUILD / "crossing.inc").write_text("\n".join(output) + "\n")
-    print(f"Crossing: {len(TILE)} station/actor tiles, {len(STRIP)} scrolling tiles, {len(streams)} lane templates.")
 
 
 if __name__ == "__main__":

@@ -19,6 +19,8 @@ clocks:
     COOL dashBuffer
     COOL novaBuffer
     COOL proc
+    COOL leadWait
+    COOL alertWait
     ret
 
 steer:
@@ -307,4 +309,4 @@ contact:
     ld c,a
     ld a,2
     call addSpark
-    jp sfx_hurt
+    jp hurtSound

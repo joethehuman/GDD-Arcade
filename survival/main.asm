@@ -1,18 +1,9 @@
-; Arcade Survival. This 32 KiB ROM shares the campaign's art, pad and sound
+; Arcade Survival. This game shares the campaign's art, pad and sound
 ; routines. Build with `make survival` independently from the adventure.
 INCLUDE "survival/state.inc"
 
-IF DEF(ARCADE)
 SECTION "Survival", ROMX, BANK[SURVIVAL_BANK]
 SurvivalBoot::
-ELSE
-SECTION "Header", ROM0[$100]
-    nop
-    jp boot
-    ds $150 - @,0
-
-SECTION "Arcade", ROM0[$150]
-ENDC
 boot:
     di
     ld sp,$dfff
@@ -40,48 +31,37 @@ boot:
     ld hl,allVars
     ld bc,endVars-allVars
     call clear
-IF DEF(ARCADE)
     RESTORE_BEST best
-ENDC
+    CHECK_EXIT best
     ld hl,dmaCode
     ld de,transfer
     ld bc,dmaEnd-dmaCode
     call copy
     ld hl,tiles
     ld de,$8000
-IF DEF(ARCADE)
     xor a
     ldh [rVBK],a
     BANK_COPY tiles, tilesEnd-tiles
-ELSE
-    ld bc,tilesEnd-tiles
-    xor a
-    ldh [rVBK],a
-    call copy
-ENDC
+    CHECK_EXIT best
     ld a,1
     ldh [rVBK],a
     ld hl,actors
     ld de,$8000
-IF DEF(ARCADE)
     BANK_COPY actors, actorsEnd-actors
-ELSE
-    ld bc,actorsEnd-actors
-    call copy
-ENDC
+    CHECK_EXIT best
     xor a
     ldh [rVBK],a
     call initAudio
     call setRamps
     call makeCard
+    CHECK_EXIT best
     call present
+    CHECK_EXIT best
 .loop:
     call vblank
     call present
     call input_update
-IF DEF(ARCADE)
     LEAVE_ON_SELECT best
-ENDC
     ld hl,logicTick
     inc [hl]
     call advance
@@ -136,41 +116,38 @@ advance:
     and a
     jr z,.ready
     dec [hl]
-    ; Don't turn a last-second dash into a purchase or a late Nova into a
-    ; discarded run. Ignore fresh confirms for a quarter second. Retry
-    ; from a loss stays immediate, and a held button never becomes a press.
-    ld a,[mode]
-    cp DEAD
-    ld a,[input_pressed]
-    jr z,.retryOnly
-    and ~CONFIRM & $ff
-    jr .mask
-.retryOnly:
-    and ~B_PRESS & $ff
-.mask:
+    ; Keep a last-second turn or dash from moving a new card's cursor.
+    ; Select was polled first and retry has no delay.
+    xor a
     ld [input_pressed],a
 .ready:
     ld a,[mode]
     cp PLAY
     jp z,tick
+    cp VICTORY
+    jp z,bossFinish
     cp CHOOSE
     jr z,.upgrade
     cp PAUSED
     jr z,.resume
+    cp NEXT
+    jr z,.continue
     cp DEAD
     jr nz,.other
     ld a,[input_pressed]
-    and B_PRESS
-    jr nz,newRun
-    ld a,[input_pressed]
-    and CONFIRM
+    and A_PRESS
     ret z
-    jr startWave
+    jp startWave
 .other:
     ld a,[input_pressed]
     and CONFIRM
     ret z
-    jr newRun
+    jp newRun
+.continue:
+    ld a,[input_pressed]
+    and CONFIRM
+    ret z
+    jr .advance
 .resume:
     ld a,[input_pressed]
     and CONFIRM
@@ -179,6 +156,7 @@ advance:
     ld [mode],a
     ld a,3
     ld [swapScene],a
+    call wakeBass
     ret
 .upgrade:
     ld a,[input_pressed]
@@ -196,27 +174,54 @@ advance:
     ld a,3
 .up:
     dec a
-    jr .select
-.down:
-    ld a,[cursor]
-    inc a
-    cp 3
-    jr c,.select
-    xor a
-.select:
     ld [cursor],a
+    call upgradeSlot
+    ld a,[hl]
+    cp 2
+    jr c,.select
+    ld a,[cursor]
+    and a
+    jr nz,.up
+    ld a,3
+    jr .up
+.down:
+    call nextPower
+.select:
     call click
     jp makeCard
 .accept:
+    call upgradeSlot
+    ld a,[hl]
+    cp 2
+    ret nc
+    inc [hl]
+.advance:
+    ld hl,wave
+    inc [hl]
+    jr startWave
+
+; At most three upgrades have been taken on entry to a choice screen.
+; At least two rows are therefore always available.
+nextPower:
+    ld a,[cursor]
+    inc a
+    cp 3
+    jr c,.store
+    xor a
+.store:
+    ld [cursor],a
+    call upgradeSlot
+    ld a,[hl]
+    cp 2
+    jr nc,nextPower
+    ret
+upgradeSlot:
     ld a,[cursor]
     ld e,a
     ld d,0
     ld hl,upgrades
     add hl,de
-    inc [hl]
-    ld hl,wave
-    inc [hl]
-    jr startWave
+    ret
 
 newRun:
     ld hl,runVars
@@ -242,7 +247,7 @@ startWave:
     call clear
     ld hl,banked
     ld de,score
-    ld bc,5
+    ld bc,SCORE_SNAPSHOT
     call copy
     ld a,PLAY
     ld [mode],a
@@ -257,9 +262,12 @@ startWave:
     ld a,60
     ld [subsecond],a
     ld a,[wave]
+    cp DOCK
+    jr z,.duration
     add a
     add a
     ld [spawnIndex],a
+.duration:
     ld a,[wave]
     ld e,a
     ld d,0
@@ -275,9 +283,7 @@ startWave:
     dec [hl]
     jr nz,.seed
     call startBeat
-IF DEF(ARCADE)
     CHECK_EXIT best
-ENDC
     call makeFloor
     call friendPos
     call draw
@@ -285,7 +291,19 @@ ENDC
     ld [swapScene],a
     ret
 
-durations: db 20,24,12
+durations: db 20,24,12,22,24,12,26,28,12
+ASSERT @ - durations == LAST_WAVE+1
+afterWave: db CHOOSE,CHOOSE,NEXT,CHOOSE,NEXT,CHOOSE,NEXT,NEXT,WON
+ASSERT @ - afterWave == LAST_WAVE+1
+
+bossRound:
+    ld a,[wave]
+    cp DOZER
+    ret z
+    cp KEEPER
+    ret z
+    cp FINAL
+    ret
 
 tick:
     ld a,[input_pressed]
@@ -293,6 +311,7 @@ tick:
     jr z,.run
     ld a,PAUSED
     ld [mode],a
+    call silence
     jp makeCard
 .run:
     ld hl,time
@@ -312,10 +331,10 @@ tick:
     call record
     ld a,[heart]
     and a
-    jr z,.lost
+    jp z,loss
     ld a,[bossDown]
     and a
-    jr nz,.clear
+    jp nz,knockout
     ld a,[seconds]
     and a
     jp z,draw
@@ -326,12 +345,11 @@ tick:
     ld hl,seconds
     dec [hl]
     jp nz,draw
-    ld a,[wave]
-    cp 2
-    jr nz,.clear
+    call bossRound
+    jr nz,waveClear
     call bossEnter
     jp draw
-.clear:
+waveClear:
     ld a,[heart]
     ld b,a
 .bonus:
@@ -342,26 +360,71 @@ tick:
     call record
     ld hl,score
     ld de,banked
-    ld bc,5
+    ld bc,SCORE_SNAPSHOT
     call copy
     ld a,[wave]
-    cp 2
-    ld a,CHOOSE
+    ld e,a
+    ld d,0
+    ld hl,afterWave
+    add hl,de
+    ld a,[hl]
+    cp CHOOSE
     jr nz,.done
-    ld a,WON
+    ld a,2
+    ld [cursor],a
+    call nextPower
+    ld a,CHOOSE
 .done:
     ld [mode],a
     ld a,16
     ld [confirmGuard],a
+    call silence
     call victorySound
     jp makeCard
-.lost:
+loss:
     ld a,DEAD
     ld [mode],a
-    ld a,16
-    ld [confirmGuard],a
+    call silence
     call defeatSound
     jp makeCard
+
+; Freeze the ordinary threats for a short final hit. The damaged pose
+; breaks into a lavender ring at the exact center where the boss fell.
+knockout:
+    ld a,VICTORY
+    ld [mode],a
+    xor a
+    ld [cueCount],a
+    ld [bossState],a
+    ld a,28
+    ld [curtain],a
+    ld a,[bx]
+    ld [blastX],a
+    ld a,[by]
+    ld [blastY],a
+    ld a,5
+    ld [blastPower],a
+    ld a,1
+    ld [blastStep],a
+    call silence
+    call blastSound
+    jp draw
+bossFinish:
+    ld hl,curtain
+    dec [hl]
+    jp z,waveClear
+    ld hl,time
+    inc [hl]
+    ld a,[curtain]
+    cp 22
+    jp nc,draw
+    ld b,a
+    ld a,22
+    sub b
+    srl a
+    inc a
+    ld [blastStep],a
+    jp draw
 
 ; Score is awarded in packed decimal tens. Clamp instead of wrapping.
 points:
@@ -373,15 +436,26 @@ points:
     ld a,[hl]
     adc 0
     daa
+    ld [hl+],a
+    ld a,[hl]
+    adc 0
+    daa
     ld [hl],a
     jr nc,.ok
     ld a,$99
+    ld [hl-],a
     ld [hl-],a
     ld [hl],a
 .ok:
     pop hl
     ret
 record:
+    ld a,[best+2]
+    ld b,a
+    ld a,[score+2]
+    cp b
+    ret c
+    jr nz,.new
     ld a,[best+1]
     ld b,a
     ld a,[score+1]
@@ -393,11 +467,14 @@ record:
     ld a,[score]
     cp b
     ret c
+    ret z
 .new:
     ld a,[score]
     ld [best],a
     ld a,[score+1]
     ld [best+1],a
+    ld a,[score+2]
+    ld [best+2],a
     ret
 
 DirVec:
@@ -408,20 +485,19 @@ INCLUDE "survival/player.asm"
 INCLUDE "survival/crowd.asm"
 INCLUDE "survival/combat.asm"
 INCLUDE "survival/display.asm"
+INCLUDE "survival/signals.asm"
 INCLUDE "survival/sprites.asm"
 INCLUDE "survival/audio.asm"
 
-IF DEF(ARCADE)
 SECTION "Survival tiles", ROMX, BANK[SURVIVAL_ART]
-ELSE
-SECTION "Arcade art", ROMX, BANK[1]
-ENDC
 tiles: INCBIN "build/survival/tiles.bin"
 tilesEnd:
 actors: INCBIN "build/survival/sprites.bin"
 actorsEnd:
-IF DEF(ARCADE)
-SECTION "Survival data", ROMX, BANK[SURVIVAL_BANK]
-ENDC
+SECTION "Survival boards", ROMX, BANK[12]
 boards: INCBIN "build/survival/boards.bin"
+ASSERT @ - boards == 2*MAPLEN*(1+LAST_WAVE)
+SECTION "Survival data", ROMX, BANK[SURVIVAL_BANK], ALIGN[4]
+DockFrames: INCBIN "build/survival/hatches.bin"
+ASSERT @ - DockFrames == 6*160
 INCLUDE "build/survival/assets.inc"

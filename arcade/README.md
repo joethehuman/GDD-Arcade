@@ -1,96 +1,72 @@
 # Goddamnit Donut Arcade
 
-The collection boots straight to three challenges. Up and Down choose a game. A or Start turns the row gold. Release the pad to play. **Select returns to the menu from anywhere in a game**, including pause, a loss and a score screen. The menu keeps your selection and each game's best. Starting a game from the menu begins a fresh run. Reset or power-off clears all three records.
+A private three-game cartridge for Jessie. [Design decisions and sources](Design.md) · [Art direction](Art%20direction.md) · [Editable artwork](Masters.md)
 
-| Challenge | How to play | What earns another try |
+After the dedication and title, choose a row with the D-pad and press A or Start. A or Start skips the cold opening. The highlighted icon moves, then settles. Release the pad to launch. **Select returns to the same highlighted game** during play, pause, retry and results. Starting again from the menu starts a fresh game. The three session records last until power-off or reset.
+
+| Game | Play | Retry and mastery |
 | --- | --- | --- |
-| [Magic Platformer](../magic/README.md) | Left and Right steer. B traps. Tap A for a short hop or hold for height. Land on the blue orbs. Down drops through a shelf. | Set up a chain across several heights. |
-| [Arcade Survival](../survival/README.md) | Move in eight directions. Auto-cast targets enemies. A dashes and B fires Nova. Collect XP and choose a power between waves. | Change the build and time a counterattack after the Dozer hits a wall. |
-| [Dungeon Crossing](../crossing/README.md) | Hop with the D-pad. Tap again after boarding a raft. Light three gold gates in each yard. | Get all nine without a miss, then take faster lines. |
+| [Magic Platformer](../magic/README.md) · [Rooms](../magic/Rooms.md) | Move left or right. B seals enemies. Tap A for a short jump, hold for height. Land on a seal from above. Down drops through a ledge. | A retries the room. Aim for linked seals, plan a rebound and beat the bonus clock. A single landing can be worth more than a series of quick pops. |
+| [Arcade Survival](../survival/README.md) · [Waves](../survival/Waves.md) | Move in eight directions. Magic fires automatically. A dashes and B releases Nova. Collect six crystals for Surge. Choose upgrades with Up, Down and A. | A retries the wave with its original score and build. Plan a return through crystals, exploit the exposed boss and use the next upgrade to change the route. |
+| [Dungeon Crossing](../crossing/README.md) · [Boards](../crossing/Boards.md) | Tap the D-pad for one hop or hold to repeat across an opening. After boarding, tap again to leave a ride. Fill the three gold gates in any order. | A retries the current crossing. Lit gates remain. Look for close departures, centered ride landings, a faster time and a clean board. |
 
-Start pauses in play. A retries a loss. In the local preview use the arrows, Z for A, X for B, Enter for Start and P for Select. The individual ROMs keep their original controls. In the collection, use Up and Down for Survival upgrades because Select always leaves.
+Start pauses during play. In the local Chromatic player the standard bindings are arrows, Z for A, X for B, Enter for Start and P for Select. The direct builds skip the menu and Select restarts their game with the current session best.
 
-## Build and verify
+## Build a revision
 
-Use RGBDS 1.0.4, Aseprite CLI and Python with Pillow. Use the ModRetro Python environment with PyBoy 2.7.0 for the scripted checks. As with the adventure, make accepts `RGBDS` as a directory prefix ending in a slash, `ASEPRITE` as an executable path and `PYTHON` as the Python executable. From the source root run the commands needed for the change.
+Use RGBDS 1.0.4, Aseprite CLI, Python with Pillow 12.3 or later and the ModRetro toolchain’s PyBoy 2.7 runtime. Set `RGBDS` to a directory prefix ending in a slash, `ASEPRITE` to the executable and `PYTHON` to the Python executable if these tools are outside the normal path. Nothing is fetched by the build. A bare `make` builds the collection. A game change generally needs just its own target and targeted checks first.
 
 ```sh
 make arcade
 make arcade-report
+make arcade-inventory
 make check-arcade
+make check-arcade-scores
+make check-arcade-transfers
+make check-arcade-routes
 ```
 
-- `make arcade` builds `build/arcade/arcade.gbc`, its map and symbols. A plain `make` still builds the [adventure](../README.md). No gameplay assets or code are fetched at build time.
-- `make arcade-report` checks the combined header and writes [the resource accounting](resources.py) to `build/arcade/resources.json`. It measures occupied linker sections, including alignment holes inside a section. It reports unoccupied bytes separately from unaddressed cartridge capacity.
-- `make check-arcade` links all four targets, then runs the focused [integration check](check.py). The three standalone checks can also run independently using `make check-magic`, `python survival/check.py` and `python crossing/playtest.py --checks`. Their input traces are separate files.
-- To check a review copy against this exact link, run `python arcade/check.py "/path/to/copy.gbc"`. It requires the same bytes and symbols. The full combined joypad trace, menu snapshots, win screens and measurements stay under `build/arcade/`.
-- For keyboard play on the local ModRetro setup, use `node tools/preview.mjs build/arcade/arcade.gbc` with the same environment as the adventure. The player prints its loopback URL and cartridge digest. Keep an active player's previous session open until they finish.
+- [Resource accounting](resources.py) verifies CGB and MBC5 flags, cartridge and header checksums, section ownership, room resources and unlinked fill. The live numbers are in `build/arcade/resources.json`. Recompute on a new link instead of carrying a table forward.
+- [Artwork inventory](inventory.py) opens every master in Aseprite and compares the layer, dimension and frame index with [Masters.md](Masters.md). Review the changes in `build/arcade/Masters.md`, then run `python arcade/inventory.py "$ASEPRITE" --write-update` to accept an intentional change.
+- [Opening check](check_opening.py) validates the entire tile sets and maps for both plates, the title sound and silent selector, both skip buttons and individual animation frames on the selected badge.
+- [Integration run](check.py) reads the direct symbols because names can repeat in separate address contexts. It executes the same held buttons on a direct ROM and through the selector. Only the direct cold start is shortened. It compares pixels, OAM, readable audio registers, clocks, modes and scores frame by frame, plus both VRAM banks after transitions settle. Independent assertions catch a hidden player pose, a missed gameplay update, a changed payout or an overloaded line even if the same error occurs in both builds. The test also exercises loss and completion exits, pause, every ordered pair of games including the same game, and short Select taps during transfers.
+- [Launch test](check_launch.py) earns three scores without memory edits. It tests Select together with A or Start, then cancels a highlighted launch or a blank transition on every game. It verifies the restored records and selection, normal clock speed, silent APU, cleared work areas and empty OAM.
+- [Transfer test](check_transfers.py) plays a second continuous tour in the opposite order, starts each game again from its final card and checks both the reset score and retained best. For the extra one-frame Select tests a separate emulator loads snapshots taken on the uninterrupted run. Each fork checks the menu, all records, sound, OAM and cleared working areas. An award that finishes on the exit tick must also occur at that instant in the uninterrupted run. Run after `make check-arcade`.
+- [Counter test](test_records.py) is the only one of these checks that seeds scores in emulator memory. It verifies actual carry across 99,990, seven-digit display, saturation and return to the menu. It has its own target and is separate from gameplay evidence.
+- [Alternate routes](check_routes.py) tests another C, B, A run. Rotate through all six gate orders, take two ranks of Fast Cast and two of Dash Blast, then mix high chains with cautious rooms. A separate cold run finishes all Magic rooms one enemy at a time. `build/arcade/routes/` contains the second set of direct button files and frame comparisons.
 
-## How the cartridge works
+For an exact local review copy run `python arcade/check.py "/path/to/review.gbc"` with the same linked output present. The script requires a byte match. The input traces in `build/arcade/` are JSON pairs of frame count and held buttons. Run independent review on the exact delivered bytes again after any change.
 
-[The fixed dispatcher](main.asm) owns the CGB header, cold boot, menu, reset, score slots, and MBC5 writes. [The interface](api.inc) is pre-included with RGBDS only when building the collection. Each game is its own object file. The linker places code at its actual execution address. Game-private names such as `wStage` may occur twice in the combined symbol listing. Use the matching standalone symbol file for private RAM labels. The integration test verifies their addresses against the combined link.
+## Cartridge and banks
 
-The image is CGB-only (`$c0`), MBC5 (`$19`), 128 KiB (`$02`) with no cartridge RAM (`$00`). The dispatcher keeps the high ROM bank bit clear and uses the low eight bits for banks 1–255 on a 4 MiB layout. Bank 0 stays mapped. Changing the switchable window while running from that window would replace the next instruction. All changes happen in fixed code. Each launch jumps to an exported entry point. A return discards the previous stack.
+This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://github.com/gbdev/pandocs/blob/master/src/MBC5.md), type `$19`, color flag `$c0` and no cartridge RAM declared. The [Codex cartridge product description](https://openai.com/supply/product/modretro-codex-cartridge/) supplies the 4 MB planning limit. The build limits addressing to 256 banks of 16 KiB. It leaves the ninth bank bit clear and pads only to a standard ROM size that covers the highest assigned bank. Padding is not allocated content.
 
-| Bank | Contents | Occupied bytes | Free bytes |
-| --- | --- | ---: | ---: |
-| 0 | Header, reset, bank transfer, input, menu logic | 938 | 15,446 |
-| 1 | Magic program, maps, palette and encounter data | 9,891 | 6,493 |
-| 2 | Survival program, boards and live tables | 9,999 | 6,385 |
-| 3 | Crossing program, lane phases and colors | 11,979 | 4,405 |
-| 4 | Magic tiles | 3,392 | 12,992 |
-| 5 | Survival tiles | 4,352 | 12,032 |
-| 6 | Crossing tiles and three stages | 8,233 | 8,151 |
-| 7 | [Menu artwork](menu.py), maps and palettes | 3,920 | 12,464 |
+| Banks | Responsibility |
+| --- | --- |
+| 0 | Header, [boot and dispatcher](main.asm), input, [selector](menu.asm), [cold opening](opening.asm), copy and transfer helpers |
+| 7 | Dedication and title plates, tile lettering, palettes, badge animation and selector maps |
+| 1, 4, 8–11 | Magic home, common art and room-local maps, colors and patterns |
+| 2, 5, 12–15 | Survival home, actor sheet and wave assets |
+| 3, 6, 16–27 | Crossing home, common tiles and per-board data |
+| 28–255 | Available for later allocation, subject to the cartridge size limit |
 
-The linked content totals **52,704 bytes**. Shared and menu content uses 4,858, Magic 13,283, Survival 14,351 and Crossing 20,212. Of the 131,072-byte file, 78,368 bytes are padding. A 4 MiB target has another 248 complete banks outside this image. The fixed-bank free count includes the 256-byte vector area. Keep that available for entry points and interrupt handlers. The contiguous free tail in bank 0 is 15,190 bytes.
+The ranges are planning boundaries. Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
-Each game keeps per-frame tables in its home bank. The `BANK_COPY` macro passes a source bank, a source pointer in HL, destination in DE and a compile-time length to ROM0. The routine restores the active game's bank before returning. Transfers are synchronous and limited to 8,191 bytes per call. Split larger resources. Crossing copies its gate and lane data, then its maps, into separate work areas from a single contiguous stage record. Sample Select even across frame-spanning loads. Keep large live transfers outside the rendering deadline.
+[The assembler interface](api.inc) defines game IDs and bank IDs. A game keeps its home bank at `$4000–$7fff`. The `BANK_COPY` macro passes the source bank, HL source, DE destination and up to 8,191 bytes to fixed ROM. `ArcadeCopy` switches banks only from ROM0 and restores the home bank before returning. HL and DE advance to the end. There is no interrupt-driven bank switching. All games poll the display and keep interrupts disabled. Any future interrupt-driven audio will need to preserve this contract.
 
-### Boot, game and menu boundaries
+## Transition contract
 
-1. Boot disables interrupts and clears the session bytes. The menu selects Magic initially. It waits for all controls to be released before treating any input as new. Navigation alters the background attributes. A and Start give immediate palette and sound feedback, then wait for a neutral pad.
-2. The dispatcher mutes the APU, waits for VBlank before disabling an active LCD, resets registers, and restores normal CPU speed. It empties both active WRAM windows with an empty stack, the working HRAM, both VRAM banks, OAM, wave RAM and both color palette sets. It selects WRAM bank 1 and leaves external cartridge RAM disabled.
-3. The destination reloads its own tiles, palette, DMA code, sound setup and initial scene. Magic and Crossing run at normal speed. Survival switches to double speed. The programs poll the display directly with interrupts disabled. No interrupt can enter a game through a bank that has already been replaced.
-4. Each game restores its own two-byte high score after clearing its local state. A game observes Select in its normal frame loop. Magic and Survival also sample Select during multi-frame loads, without modifying the game's edge-triggered pad history. `ArcadeExit` copies only the native best back to the game's slot, resets the stack, and takes the same cleanup path as launch.
-5. In HRAM, `hArcadeGame` is zero in the menu and 1–3 in a game. `hArcadeChoice` retains the selected row. `hArcadeBest` holds three little-endian words in menu order. Magic and Survival use packed decimal tens. Crossing uses binary tens. The menu converts those values only for display. `hArcadeReady` is one when the menu accepts fresh input.
+1. Only cold boot clears the session records. A zero initial choice requests the dedication and title from the existing Aseprite masters. The menu uses the original character pixels and [four-frame badges](Channel-Badges.aseprite). Navigation changes a background attribute map and selected badge tiles. Select takes priority over confirmation, including a simultaneous press. The row turns gold on confirmation and launch waits for a neutral pad. A separate press held into the first game frame is live input.
+2. The dispatcher resets the stack, mutes audio, waits for VBlank before turning off an active LCD, and restores normal CPU speed. It clears both active work RAM windows with an empty stack, working HRAM, both VRAM banks, OAM, wave RAM and palettes. It reinstates WRAM bank 1 and leaves cartridge RAM disabled.
+3. The destination restores its own best, uploads its graphics, installs its DMA routine, initializes sound and starts a fresh run. Magic and Crossing use normal speed. Survival uses double speed. Select is sampled in long loads as well as the game loop. A canceled launch before the local best is restored leaves the HRAM record untouched.
+4. `ArcadeExit` stores only the active game's best, then uses the same cleanup path. The selector remembers the last choice, skips the opening plates, waits for release and accepts a fresh press. Each game's score and checkpoint rules stay local to that game.
 
-There is no persistent save path or battery assumption in this prototype. Retaining a record across game switches proves only powered-session retention. Verify the specific cartridge's mapper and nonvolatile storage independently before designing save data. Treat any physical write, save test or erase as a separate decision.
+Three little-endian packed decimal bytes store six digits in tens, displayed as seven digits. The maximum is 9,999,990. `hArcadeBest` has nine bytes in menu order, with `hArcadeGame` zero for the selector or 1–3 for active games. `hArcadeReady` is one only when fresh menu input is accepted. No save data or cartridge battery is assumed. A record that survives Select is a **powered-session record**. Confirm the actual cartridge's nonvolatile storage separately before designing a save format. Hardware writes, erases and save tests need Joe’s specific authorization.
 
-### RAM and display budgets
+## Timing and memory
 
-The programs use the same `SECTION UNION` for their work at `$c000` and DMA code at `$ff80`. Only the active game owns those bytes, the tile banks, palettes, OAM and audio channels. The table uses the three-stage routes. Data counts exclude page alignment. The WRAM0 span includes that alignment. Tile counts are 8×8 patterns in VRAM banks 0 and 1. VRAM counts include the visible map and attribute rows the game initializes.
+The games share a `SECTION UNION` at `$c000` and a DMA routine at `$ff80`. Only the active game owns those bytes, tile banks, palettes, OAM and sound channels. The badge timer at `$ffef` clears on a switch. The session occupies `$fff0–$fffd`. Magic and Crossing start SP at `$d000`, Survival at `$dfff`. Reserve the top 256 bytes of each active 4 KiB window. The stack numbers in tests are sampled lower bounds. Six additional switchable WRAM pages remain unused. Give any new pages explicit ownership and cleanup.
 
-| Active module | WRAM0 data / span | WRAM bank 1 data | Tiles 0 / 1 | VRAM bytes 0 / 1 | Peak objects / line |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Menu | 0 / 0 | 0 | 96 / 0 | 2,112 / 576 | 0 / 0 |
-| Magic | 440 / 536 | 0 | 135 / 77 | 3,312 / 2,384 | 23 / 8 |
-| Survival | 2,648 / 3,648 | 709 | 128 / 144 | 3,200 / 3,456 | 36 / 10 |
-| Crossing | 1,417 / 1,664 | 0 | 94 / 192 | 2,080 / 3,648 | 9 / 6 |
+Treat 40 total objects and ten per scanline as hard limits. Prioritize Donut and live hazards, then decorative feedback. Changing the color palette or moving art to another VRAM bank does not create sprite slots. [Pan Docs on object selection](https://github.com/gbdev/pandocs/blob/master/src/OAM.md)
 
-- The largest overlaid area ends at `$ce3f`. The linker protects 256-byte stack regions at `$cf00` and `$df00` in WRAM bank 1. After those reservations, 192 bytes are free in WRAM0 and 3,131 in WRAM bank 1. Six more switchable 4 KiB WRAM banks remain unused. New state in those banks needs explicit ownership and clearing.
-- A and C start SP at `$d000`. B starts at `$dfff`. On the demonstrated runs, nonzero stack bytes reached at least 14, 12 and 8 bytes deep respectively. These are sampled lower bounds. Protect the reserved regions when adding nested calls.
-- HRAM reserves 16 bytes for the active OAM transfer routine and 11 bytes for the session. 100 bytes remain. This is separate from the 160 bytes of hardware OAM.
-- The busiest Survival line already reaches the ten-object limit. Keep hostile hitboxes visible and use backgrounds for more effects or scenery. Recheck the active layout against the 40-object limit after each art change. Free VRAM alone does not add sprite or scanline capacity.
-
-## Regression evidence
-
-The clean PyBoy routes require ordinary controller inputs. After matching the boot delays, the check compares every 160×144 framebuffer from standalone frame 80 through the final card, plus enabled OAM, readable sound controls `$ff10–$ff25`, phase and scores. It also checks the active tick counter and RAM cleanup. It confirms all nine ordered pairs of launches, every same-game relaunch, cold boot with held buttons, a held choice, normal play, pause, natural deaths and returns from all three finales. Eleven short Select probes cover the loading gaps and the Dozer.
-
-| Game | Compared frames | Final best | Latest sampled active logic line |
-| --- | ---: | ---: | ---: |
-| Magic | 1,805 | 18,360 | 43 |
-| Survival | 4,174 | 19,760 | 69 |
-| Crossing | 3,434 | 3,390 | 54 |
-
-All 9,413 compared pictures matched. No active update was skipped. The latest Crossing stage change reached line 117, before VBlank at 144. Sound controls and menu silence are checked in emulation. Physical speed changes, sound, display contrast, controller feel and the urge to play another round still need a Chromatic playtest.
-
-## Continuing development
-
-The import bases are Magic `9db4b78`, Survival `9f8ea2a` and Crossing `e80b812`. Keep development on the individual branches and the combined work on `arcade/integration`. The adventure remains intact in the same repository. To integrate new work, inspect the change since the last imported commit in that game's directory. Apply the relevant changes to the integration worktree while retaining its menu hooks, overlay declarations, asset bank sections and distinct replay paths. Record the new import point in the commit. Preserve [upstream credits](../CREDITS.md) and the [license](../LICENSE).
-
-Build the affected standalone inside the integration checkout and compare it byte for byte with its intended independent revision. When changing a level, record a new legal route and update the corresponding expected score. Re-run the collection check and resource report. Review the exact resulting ROM and keep its source ID, hash and evidence together.
-
-The first expansion step is more switchable data for new stages or songs. Keep the active simulation local. If a home bank fills, move infrequently used setup data into an asset bank or use a fixed-bank call that restores the caller's bank. A future interrupt-driven music player must preserve the active bank as well. If the ROM grows past eight banks, add the new sections to the ownership table in `resources.py`, then check the new size code and padding.
-
-The menu uses the existing type, gold, violet and mint with both characters from the editable dungeon master. A later shared dedication, title and short broadcast cue can sit before the menu without changing the games. Keep future achievements or viewer totals separate from stage checkpoints and the three native score records.
+A [normal blanking interval](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is ten lines of 456 display dots. Double speed gives Survival more CPU time without lengthening this interval. Budget [synchronous VRAM transfers](https://github.com/gbdev/pandocs/blob/master/src/CGB_Registers.md) separately. A low sampled LY in one emulator can understate the cost. Verify the busiest transfers in a timing-aware second core, including the first frame of a board, full card maps, sprite uploads and the frame that restores gameplay.

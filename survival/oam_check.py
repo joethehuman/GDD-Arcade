@@ -1,0 +1,151 @@
+"""Separate debugger observation on two legal controller routes.
+
+Game.step ends at a PyBoy frame boundary partway through simulating the
+next tick. Compare actors and physical OAM immediately after the ROM has
+transferred the complete display list, before it reads the new D-pad.
+The uninstrumented cold-boot playthrough remains in check.py.
+"""
+
+import json
+from hashlib import sha256
+
+from check import BUILD, CLEAR, PLAY, ROM, SYMS, WON, Game, check_oam, sweep
+from dock_check import enter
+
+
+def inspect_cues(g, report):
+    count = g("cueCount")
+    assert count <= 3 and bool(g("storedEnd")) == bool(count)
+    start = SYMS["cueMap"]
+    # Two arrows for each runner, three for the Pen flank or a boss lock.
+    cells = {256*g.mem[i] + g.mem[i+1] for i in range(start, start+2*count, 2)}
+    if count:
+        key = "locks" if g("boss") else "runners" if count == 2 else "flank"
+        report[key] += 1
+        tile = g("cueTile") + bool(g("time") & 8)
+        for address in cells:
+            assert 0x9820 <= address < 0x9a20
+            assert g.mem[address] == tile and g.mem[1, address] == 5
+    # No stale warnings or stray gold attributes on the next visible map.
+    for address in g.previous_cues - cells:
+        assert not 240 <= g.mem[address] <= 245
+        assert g.mem[1, address] == g.mem[SYMS["floorColors"]+address-0x9800]
+    g.previous_cues = cells
+    bar = g.mem[0x9a20:0x9a34]
+    xp = g("xp")
+    assert xp < 6 and bar[14:] == [21]*xp + [102]*(6-xp), (xp, bar)
+    assert g.mem[1, 0x9a2e:0x9a34] == [6]*6
+    label = b"X2" if g("surge") else b"XP"
+    if g("chainTime"):
+        n = g("chainSize")
+        assert n >= 2
+        assert bar[10:11+len(str(n))] == [38, *str(n).encode()]
+        report["chains"] += 1
+        if xp == 5:
+            report["last_gem"] += 1
+        if n >= 10:
+            assert bar[13] == (246 if g("surge") else 0)
+        else:
+            assert bar[12:14] == (list(label) if g("surge") else [0, 0])
+    else:
+        assert bar[10:14] == [0, 42 if g("proc") else 0, *label]
+    for offset, ready_tile, wait in ((0, 96, "dashWait"), (5, 97, "novaWait")):
+        expected = ready_tile + (13 if g(wait) else 0)
+        assert bar[offset] == expected
+
+
+def inspect(g):
+    if g("mode") != PLAY:
+        return
+    assert g.mem[0xff40] == 0x93
+    start, end = SYMS["enemies"], SYMS["boss"]
+    foes = g.mem[start:end]
+    poses = ((11, 18), (12, 19), (14, 15), (20, 25, 26, 27))
+    expected = [(foes[i+1]+4, foes[i+2]+12, poses[foes[i+3]])
+                for i in range(0, end-start, 8) if foes[i]]
+    raw = g.mem[0xfe00:0xfea0]
+    count, line = check_oam(raw, False)
+    if g("boss"):
+        x, y = g.mem[end+1], g.mem[end+2]+8
+        first = raw[18] & ~3
+        if g("wave") == 2:
+            assert 28 <= first < 44
+        elif g("wave") == 8:
+            assert 44 <= first < 60
+            icon = [37, 34, 34, 247, 34][g("bossState")]
+            assert g.mem[0x9804] == icon, (g.frame, g("bossState"), g.mem[0x9804])
+        else:
+            assert g("wave") == 5 and (60 <= first < 76 or 104 <= first < 136)
+        if g("bossState") == 1:
+            slot = 4*(4+4+len(expected))
+            assert raw[slot+2] == (17 if g("wave") == 8 else 16) and raw[slot+6] == 8
+            assert g("cueCount") == 3 and g("cueTile") == 240
+        if g("bossState") == 3:
+            slot = 4*(4+4+len(expected))
+            assert raw[slot+2] == 0 and raw[slot+3] == 9, (g.frame, x, y, g("guardFace"))
+        flip = bool(raw[19] & 32)
+        expected[:0] = [(x+dx, y+dy, (first+(j^flip),)) for j, (dx, dy)
+                        in enumerate(((0, 0), (8, 0), (0, 8), (8, 8)))]
+    assert (raw[1], raw[0]) == (g("px"), g("py")+8)
+    for i, (x, y, allowed) in enumerate(expected, 4):
+        oy, ox, tile, attr = raw[4*i:4*i+4]
+        assert (x, y) == (ox, oy) and tile in allowed and attr & 8, (g.frame, i, tile)
+    wave = g("wave")+1
+    report = g.observed.setdefault(wave, dict(ticks=0, enemies=0, objects=0, line=0,
+                                             locks=0, runners=0, flank=0, chains=0, last_gem=0))
+    inspect_cues(g, report)
+    report["ticks"] += 1
+    report["enemies"] = max(report["enemies"], len(expected)-3*bool(g("boss")))
+    report["objects"] = max(report["objects"], count)
+    report["line"] = max(report["line"], line)
+
+
+def observe(twins):
+    with Game(ROM) as g:
+        g.observed = {}
+        g.previous_cues = set()
+        # PyBoy can swallow exceptions raised inside Cython hooks. Reraise
+        # outside the hook so even a single bad update fails the check.
+        failures = []
+
+        def guarded(game):
+            if not failures:
+                try:
+                    inspect(game)
+                except Exception as failure:
+                    failures.append(failure)
+
+        g.gb.hook_register(2, SYMS["input_update"], guarded, g)
+        if twins:
+            enter(g, 1, 1)
+            sweep(g, 5)
+            g.choose(2)
+            sweep(g, 5)
+            g.advance()
+            sweep(g, 5)
+            g.choose(2)
+            sweep(g, 5)
+            g.advance()
+            sweep(g, 5)
+            g.advance()
+            sweep(g, 5)
+        else:
+            g.play(0, sum(frames for frames, keys in CLEAR))
+        if failures:
+            raise failures[0]
+        assert g("mode") == WON and g("mongo") == 2
+        assert g.observed[4]["ticks"] == 1320
+        assert all(report["objects"] <= 40 and report["line"] <= 10
+                   for report in g.observed.values())
+        assert max(report["objects"] for report in g.observed.values()) >= 36
+        assert g.observed[7]["last_gem"] > 0
+        return g.observed
+
+
+if __name__ == "__main__":
+    report = dict(sha256=sha256(ROM.read_bytes()).hexdigest(),
+                  hand=observe(False), twins=observe(True))
+    (BUILD / "visibility.json").write_text(json.dumps(report, indent=2)+"\n")
+    print("All live enemies represented in physical OAM at the expected coordinates.")
+    print("Monitored updates", sum(v["ticks"] for key in ("hand", "twins")
+                                   for v in report[key].values()))

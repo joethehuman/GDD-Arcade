@@ -20,7 +20,7 @@ BUILD = ROOT / "build" / "survival"
 SOURCE = ROOT / "survival"
 ROM = BUILD / "arcade-survival.gbc"
 CLEAR = json.loads((SOURCE / "clear.json").read_text())
-READY, PLAY, CHOOSE, DEAD, WON, PAUSED = range(6)
+READY, PLAY, CHOOSE, DEAD, WON, PAUSED, NEXT, VICTORY = range(8)
 SYMS = {
     name: int(location.split(":")[1], 16)
     for line in (BUILD / "game.sym").read_text().splitlines()
@@ -49,7 +49,8 @@ class Game:
 
     def decimal(self, name):
         addr = SYMS[name]
-        return int(f"{self.mem[addr+1]:02x}{self.mem[addr]:02x}")
+        width = 3 if name in ("score", "best", "banked") else 2
+        return int(bytes(reversed(self.mem[addr:addr+width])).hex())
 
     def step(self, frames=1, keys=(), render=False):
         buttons = set(keys.split() if isinstance(keys, str) else keys)
@@ -73,12 +74,25 @@ class Game:
 
     def choose(self, index):
         assert self("mode") == CHOOSE
+        before = [self(key) for key in ("rapid", "mongo", "impact")]
+        assert before[index] < 2 and before[self("cursor")] < 2
         self.step(86)
-        self.step(4, ("", "down", "up")[index])
+        self.step(4, ("", "down", "up")[(index-self("cursor")) % 3])
         self.step(45)
         assert self("cursor") == index
-        self.step(2, "a")
-        self.step(2)
+        # Preserve the short taps from the four-wave regression.
+        quick = self("wave") <= 1
+        self.step(2 if quick else 3, "a")
+        self.step(1 if quick else 3)
+        assert self("mode") == PLAY
+        before[index] += 1
+        assert before == [self(key) for key in ("rapid", "mongo", "impact")]
+
+    def advance(self):
+        assert self("mode") == NEXT
+        self.step(32)
+        self.step(3, "a")
+        self.step(3)
         assert self("mode") == PLAY
 
 
@@ -99,8 +113,8 @@ def check_oam(items, hit):
         touching = []
         for i in range(16, 160, 4):
             sy, sx, tile, _ = items[i:i+4]
-            if sy and tile in (11, 12, 14, 15, 18, 19, 21):
-                big = tile == 21
+            big = i == 16 and (28 <= tile < 76 or 104 <= tile < 136)
+            if sy and (tile in (11, 12, 14, 15, 18, 19, 20, 25, 26, 27) or big):
                 dx = abs(x - sx + (0 if big else 4))
                 dy = abs(y - sy + (8 if big else 12))
                 if max(dx, dy) < (11 if big else 7) and dx + dy < (18 if big else 11):
@@ -142,18 +156,26 @@ def clear_run(path):
                     objects, line = check_oam(g.mem[0xfe00:0xfea0], hit)
                     peak_count, peak_line = max(peak_count, objects), max(peak_line, line)
                     assert g.gb.screen.image.size == (160, 144)
-        assert events == [(222, PLAY, 1, 0), (1423, CHOOSE, 1, 4350),
-                          (1577, PLAY, 2, 4350), (3018, CHOOSE, 2, 12720),
-                          (3204, PLAY, 3, 12720), (4096, WON, 3, 19760)], events
-        assert dozer and sound and hits == 4 and g("heart") == 2
-        assert g.decimal("stars") == 176 and g("bestChain") == 4
-        assert (g("rapid"), g("mongo"), g("impact")) == (0, 1, 1)
+        assert events == [(223, PLAY, 1, 0), (1423, CHOOSE, 1, 4350),
+                          (1578, PLAY, 2, 4350), (3018, CHOOSE, 2, 12720),
+                          (3205, PLAY, 3, 12720), (4096, VICTORY, 3, 19560),
+                          (4123, NEXT, 3, 19760), (4255, PLAY, 4, 19760),
+                          (5575, CHOOSE, 4, 29700), (5715, PLAY, 5, 29700),
+                          (7155, NEXT, 5, 40140), (7328, PLAY, 6, 40140),
+                          (8501, VICTORY, 6, 47730), (8528, CHOOSE, 6, 47830),
+                          (8704, PLAY, 7, 47830), (10264, NEXT, 7, 58370),
+                          (10429, PLAY, 8, 58370), (12109, NEXT, 8, 70260),
+                          (12302, PLAY, 9, 70260), (13496, VICTORY, 9, 76380),
+                          (13523, WON, 9, 76580)], events
+        assert dozer and sound and hits == 20 and g("heart") == 2
+        assert g.decimal("stars") == 685 and g("bestChain") == 7
+        assert (g("rapid"), g("mongo"), g("impact")) == (1, 2, 1)
         print(f"{g.frame} frames, {events}")
         print(f"OAM {peak_count}/40, scanline {peak_line}/10, latest active LY {latest}, {hits} contacts")
         g.step(3, "a")
         g.step(3)
         assert g("mode") == PLAY and g("wave") == 0 and g.decimal("score") == 0
-        assert g.decimal("best") == 1976 and not any(g(n) for n in ("rapid", "mongo", "impact"))
+        assert g.decimal("best") == 7658 and not any(g(n) for n in ("rapid", "mongo", "impact"))
 
 
 def controls(path):
@@ -200,13 +222,18 @@ def controls(path):
 
     with Game(path) as g:
         g.play(0, 1423)
-        g.step(3, "a")
+        g.step(3, "down a")
         g.step(2)
-        assert g("mode") == CHOOSE
+        assert g("mode") == CHOOSE and g("cursor") == 0
         g.choose(1)
-        g.step(1500)
+        while g("mode") == PLAY and g.frame < 3120:
+            g.step()
         assert g("mode") == DEAD and g("wave") == 1
         record = g.decimal("best")
+        g.step(34, "right")
+        g.step(9, "right b")
+        g.step(2)
+        assert g("mode") == DEAD and g("wave") == 1 and g("mongo") == 1
         g.step(3, "a")
         g.step(2)
         assert g("wave") == 1 and g("heart") == 4 and g("mongo") == 1
@@ -214,6 +241,12 @@ def controls(path):
         assert g.decimal("best") == record
         g.step(1500)
         g.step(3, "b")
+        g.step(2)
+        assert g("mode") == DEAD and g("wave") == 1 and g("mongo") == 1
+        g.step(3, "select")
+        g.step(48)
+        assert g("mode") == READY
+        g.step(3, "a")
         g.step(2)
         assert g("wave") == 0 and g("mongo") == 0 and g.decimal("score") == 0
         assert g.decimal("best") == record
@@ -245,6 +278,8 @@ def sweep(g, step):
             keys += " a"
         g.step(step, keys)
         elapsed += step
+    if g("mode") == VICTORY:
+        g.step(32)
     g.step(4)
 
 
@@ -282,11 +317,42 @@ def no_final_xp(path):
         for count, keys in tape:
             g.step(count, keys)
             assert g("mode") != DEAD
-            if g("wave") == 2:
+            # The wave index changes before the checkpoint copy completes.
+            if g("wave") == 2 and g("mode") in (PLAY, NEXT):
                 assert g.decimal("stars") == 110 and not g("surge")
-        assert g("mode") == WON and g.decimal("score") == 1750
+        g.step(38)
+        assert g("mode") == NEXT and g.decimal("score") == 1750
         assert g("heart") == 2 and g("rapid") == g("mongo") == 1
-    print("Dozer defeated without collecting any XP in the final wave")
+    print("Dozer defeated without collecting any XP in wave three")
+
+
+def fast_cast(path):
+    """Replay a frozen collector trace. Observe all three bosses and wave awards."""
+    tape = json.loads((SOURCE / "fast-cast.json").read_text())
+    settled = []
+    bosses = set()
+    mode = READY
+    with Game(path, sound=True) as g:
+        for count, keys in tape:
+            for _ in range(count):
+                g.step(1, keys, True)
+                if g.frame < 150:
+                    continue
+                assert g("mode") != DEAD
+                if g("boss"):
+                    bosses.add(g("wave")+1)
+                if g("mode") != mode:
+                    mode = g("mode")
+                    if mode in (CHOOSE, NEXT, WON):
+                        settled.append((g.frame, g("wave")+1, g.decimal("score")*10))
+        assert settled == [(1423, 1, 4350), (3127, 2, 13400), (4675, 3, 22630),
+                           (6160, 4, 32900), (7984, 5, 43720), (9340, 6, 51670),
+                           (11288, 7, 63810), (13130, 8, 76760), (14525, 9, 83540)], settled
+        assert bosses == {3, 6, 9} and mode == WON and g("heart") == 2
+        assert (g("rapid"), g("mongo"), g("impact")) == (2, 0, 2)
+        assert g.decimal("stars") == 785 and g("bestChain") == 6
+        assert g.decimal("best") == 8354
+        print(f"Fast Cast II and Dash Blast II in {g.frame} frames, {settled}")
 
 
 def variants(path):
@@ -298,8 +364,13 @@ def variants(path):
                 sweep(g, 5)
                 g.choose(second)
                 sweep(g, 9 if first == second == 2 else 5)
-                assert g("mode") == WON, (first, second)
-                print(f"Upgrades {first}/{second} won with {g('heart')} HP")
+                assert g("mode") == NEXT, (first, second)
+                g.step(32)
+                g.step(2, "a")
+                g.step(3)
+                sweep(g, 9 if {first, second} == {1, 2} else 5)
+                assert g("mode") == CHOOSE, (first, second)
+                print(f"Upgrades {first}/{second} cleared the Dock with {g('heart')} HP")
 
 
 if __name__ == "__main__":
@@ -308,13 +379,15 @@ if __name__ == "__main__":
     parser.add_argument("--variants", action="store_true")
     args = parser.parse_args()
     data = args.rom.read_bytes()
-    assert len(data) == 32768 and data[0x143] == 0xc0
+    assert data[0x143] == 0xc0 and data[0x147] == 0x19
+    assert 0 <= data[0x148] <= 7 and len(data) == (32768 << data[0x148])
     assert data[0x14d] == (-25 - sum(data[0x134:0x14d])) % 256
     assert int.from_bytes(data[0x14e:0x150], "big") == (sum(data[:0x14e]) + sum(data[0x150:])) % 65536
     print(hashlib.sha256(data).hexdigest())
     clear_run(args.rom)
     controls(args.rom)
     if args.variants:
+        fast_cast(args.rom)
         passive(args.rom)
         variants(args.rom)
         no_final_xp(args.rom)

@@ -2,7 +2,7 @@
 ; source pixel by three picks the phase and the first coarse tile.
 MACRO DRAW_LANE
     ld a, [wLanes + \1 * LANE_SIZE + PICTURE]
-    and a
+    and $7f
     jr z, .skip\@
     ld h, a
     ld a, [wLanes + \1 * LANE_SIZE + PHASE]
@@ -18,13 +18,20 @@ ENDM
 Render:
     ld a, [wMode]
     cp CLEAR
-    jr z, .actors
+    jp z, .actors
     FOR i, 1, 7
         DRAW_LANE i
     ENDR
+    call FloodDeck
 .actors:
     call EdgeWarning
     call Actors
+    ld a, [wDive]
+    and a
+    call nz, DiveSprites
+    ld a, [wDiveRow]
+    and a
+    call z, Signals
     jp HUD
 
 ; Alert on the outgoing edge only, about half a second before a ride
@@ -35,6 +42,13 @@ EdgeWarning:
     ret z
     and a
     jr nz, .off
+    ld a, [wHop]
+    and a
+    jr z, .riding
+    ld a, [wDir]
+    cp UP
+    jr nc, .off
+.riding:
     ld a, [wRow]
     call Lane
     ld a, [hl]
@@ -66,21 +80,16 @@ EdgeWarning:
     ret
 
 Strip:
+    ; Advance DE by a complete tile row. Copying twelve off-screen cells
+    ; via the fixed unrolled path is faster than looping over twenty.
+    push hl
     call .line
-    ld a, e
-    add 12
-    ld e, a
-    ld a, l
-    sub 20
-    ld l, a
+    pop hl
     inc h
 .line:
-    REPT 20
-        ld a, [hl+]
-        ld [de], a
-        inc e
-    ENDR
-    ret
+    ld bc, 1 << 8
+    ld a, [wStageBank]
+    jp ArcadeCopy
 
 LightGate:
     ld a, [wAim]
@@ -114,13 +123,13 @@ LightGate:
 
 HUD:
     ld hl, wScore
-    ld de, wMap + 5
+    ld de, wMap + 4
     ld a, [wPending]
-    call Four
+    call Seven
     ld hl, wBest
-    ld de, wMap + 16
+    ld de, wMap + 13
     xor a
-    call Four
+    call Seven
     ld a, [wBonus]
     ld de, wMap + 49
     call Three
@@ -132,12 +141,11 @@ HUD:
     ld de, wMap + 32
     ld a, [wMode]
     cp DEAD
-    jr z, .miss
+    jp z, .miss
     cp BANKED
-    jr z, .bank
-    ld hl, MsgClear
+    jp z, .bank
     cp CLEAR
-    jp z, Text
+    jp z, .result
     ld hl, MsgPause
     cp PAUSE
     jp z, Text
@@ -145,6 +153,46 @@ HUD:
     and a
     ld hl, MsgJump
     jp nz, Text
+    ld a, [wDive]
+    and a
+    jr z, .flash
+    cp DIVE_GONE
+    jr z, .flash
+    call NearDive
+    ld hl, MsgDip
+    jp c, Text
+.flash:
+    ; Let the first ride teach the stopping rule. A score spark can
+    ; still play. A miss, edge warning or wrong gate takes precedence.
+    ld a, [wCount]
+    and a
+    jr nz, .award
+    ld a, [wStage]
+    cp 2
+    jr nz, .fortress
+    ld a, [wRow]
+    cp 2
+    ld hl, MsgBoat
+    jp z, Text
+    dec a
+    jr nz, .award
+    ld a, [wFlash]
+    and a
+    jr z, .firstRide
+    ld a, [wFeedback]
+    cp EVT_AIM
+    jr nc, .award
+.firstRide:
+    ld hl, MsgTap
+    jp Text
+.fortress:
+    cp 7
+    jr nz, .award
+    ld a, [wRow]
+    cp 5
+    ld hl, MsgBubbles
+    jp z, Text
+.award:
     ld a, [wFlash]
     and a
     jr z, .goal
@@ -168,6 +216,9 @@ HUD:
     ld hl, MsgPool
     cp MISS_POOL
     jp z, Text
+    ld hl, MsgDive
+    cp MISS_DIVE
+    jp z, Text
     ld hl, MsgEdge
     jp Text
 .bank:
@@ -175,71 +226,100 @@ HUD:
     call Text
     ld a, [wLast]
     jp Three
+.result:
+    ld a, [wStage]
+    cp BOARD_COUNT
+    ld hl, MsgClear
+    jp nz, Text
+    jr .venue
 .goal:
+    ld a, [wIntro]
+    and a
+    jr z, .prompt
+.venue:
+    call StageTitle
+    inc hl
+    jp Text
+.prompt:
     ld a, [wRow]
+    cp 5
+    jr nz, .bankCue
+    ld a, [wDiveRow]
+    cp 4
+    ld hl, MsgBubbles
+    jp z, Text
+    ld a, 5
+.bankCue:
     call Lane
     ld a, [hl]
     cp BOAT
     jr z, .ride
-    ld a, [wStage]
-    cp 1
-    jr z, .count
+    and a
+    jr nz, .count
     ld a, [wRow]
-    cp 4
-    jr nc, .count
+    dec a
+    call Lane
+    ld a, [hl]
+    cp BOAT
+    jr nz, .count
     ld hl, MsgBoat
     jp Text
 .ride:
     ld a, [wRow]
-    cp 1
+    dec a
     ld hl, MsgRide
     jp z, Text
+    call Lane
+    ld a, [hl]
+    cp BOAT
     ld hl, MsgSwitch
+    jp z, Text
+    ld hl, MsgBank
     jp Text
 .count:
     ld a, [wCount]
-    ld hl, MsgThree
     and a
-    jp z, Text
+    jr z, .three
     ld hl, MsgTwo
     cp 1
     jp z, Text
     ld hl, MsgOne
     jp Text
+.three:
+    ld a, [wStage]
+    cp 3
+    ld hl, MsgThree
+    jp nz, Text
+    ld a, [wRow]
+    cp 7
+    jp nz, Text
+    ld hl, MsgHerd
+    jp Text
 
-; HL points at a two-byte score in tens. A adds any unbanked progress.
-Four:
-    add [hl]
-    ld c, a
-    inc hl
-    ld a, [hl]
-    adc 0
-    ld h, a
-    ld l, c
-    ld c, TDigit
-.loop:
-    ld a, h
-    and a
-    jr nz, .more
-    ld a, l
-    cp 100
-    jr c, .print
-.more:
-    ld a, l
-    sub 100
-    ld l, a
-    ld a, h
-    sbc 0
-    ld h, a
-    inc c
-    jr .loop
-.print:
+Seven:
+    call RunningScore
+    call DigitPair
+    ld a, b
+    call DigitPair
     ld a, c
+    call DigitPair
+    jr DigitZero
+DigitPair:
+    ld h, a
+    swap a
+    and 15
+    add TDigit
     ld [de], a
     inc de
-    ld a, l
+    ld a, h
+    and 15
+    add TDigit
+    ld [de], a
+    inc de
+    ret
 Three:
     call Two
+DigitZero:
     ld a, TDigit
     ld [de], a
     inc de
@@ -274,12 +354,18 @@ Text:
 MsgThree:  db "REACH 3 GATES", $ff
 MsgTwo:    db "2 GATES LEFT", $ff
 MsgOne:    db "1 GATE LEFT", $ff
-MsgBoat:   db "RIDE THE RAFTS", $ff
+MsgBoat:   db "RIDE MINT DECKS", $ff
+MsgTap:    db "TAP UP AT GOLD", $ff
+MsgHerd:   db "WATCH BOAR PAIR", $ff
+MsgBank:   db "HOP TO BANK", $ff
 MsgRide:   db "HOP TO GOLD", $ff
-MsgSwitch: db "SWITCH RAFTS", $ff
+MsgSwitch: db "SWITCH DECKS", $ff
 MsgJump:   db "EDGE! HOP OFF", $ff
 MsgCart:   db "CRASH! @ RETRY", $ff
 MsgPool:   db "SPLASH @ RETRY", $ff
+MsgBubbles: db "BUBBLES = DIP", $ff
+MsgDip:    db "DECK WILL DIP!", $ff
+MsgDive:   db "SUNK! @ RETRY", $ff
 MsgEdge:   db "SWEPT! @ RETRY", $ff
 MsgPause:  db "PAUSED  START", $ff
 MsgGate:   db "GATE   +", $ff
@@ -289,13 +375,33 @@ MsgAim:    db "AIM FOR GOLD", $ff
 MsgTaken:  db "ALREADY LIT", $ff
 MsgClear:  db "ALL GATES LIT", $ff
 
+StageTitle:
+    ld a, [wStage]
+    dec a
+    add a
+    ld c, a
+    ld b, 0
+    ld hl, StageNames
+    add hl, bc
+    ld a, [hl+]
+    ld h, [hl]
+    ld l, a
+    ret
+
 Results:
-    ld hl, wMap + 4 * 32
-    ld bc, 12 * 32
-    call Blank
-    ld hl, wAttrs + 4 * 32
-    ld bc, 12 * 32
-    call Blank
+    ; Hide every board-specific tile before the next tile bank is loaded.
+    ; The HUD and three claimed gate arches use static art.
+    ld hl, wMap + 2 * 32
+    ld b, 16
+    call .erase
+    ld hl, wAttrs + 2 * 32
+    ld b, 16
+    call .erase
+    FOR i, 0, 3
+        ld a, [wGates + i]
+        ld [wAim], a
+        call LightGate
+    ENDR
     ld hl, wMap + 4 * 32 + 2
     ld de, wMap + 15 * 32 + 2
     REPT 16
@@ -314,29 +420,24 @@ Results:
         ld [de], a
         inc de
     ENDR
-    ld de, wMap + 6 * 32 + 4
     ld a, [wStage]
-    ld hl, Yard
-    cp 1
-    jr z, .title
-    ld hl, Canal
-    cp 2
-    jr z, .title
-    ld hl, Vault
-.title:
+    cp BOARD_COUNT
+    ld hl, LabelLights
+    call nz, StageTitle
+    ld de, wMap + 6 * 32 + 2
     call Text
-    ld de, wMap + 8 * 32 + 4
+    ld de, wMap + 8 * 32 + 3
     ld hl, LabelScore
     call Text
     ld hl, wScore
     xor a
-    call Four
-    ld de, wMap + 9 * 32 + 4
+    call Seven
+    ld de, wMap + 9 * 32 + 3
     ld hl, LabelBest
     call Text
     ld hl, wBest
     xor a
-    call Four
+    call Seven
     ld de, wMap + 11 * 32 + 4
     ld a, [wFalls]
     and a
@@ -353,14 +454,22 @@ Results:
     ld de, wMap + 13 * 32 + 4
     ld a, [wStage]
     ld hl, LabelNext
-    cp 3
+    cp BOARD_COUNT
     jp nz, Text
     ld hl, LabelAgain
     jp Text
 
-Yard:       db " YARD CLEAR!", $ff
-Canal:      db "CANAL CLEAR!", $ff
-Vault:      db " 9 OF 9 LIT!", $ff
+.erase:
+    xor a
+.line:
+    REPT 32
+        ld [hl+], a
+    ENDR
+    dec b
+    jr nz, .line
+    ret
+
+LabelLights: db "  27 GATES LIT!", $ff
 LabelScore: db "SCORE   ", $ff
 LabelBest:  db "BEST    ", $ff
 LabelClean: db "NO MISS +100", $ff
@@ -368,10 +477,61 @@ LabelFalls: db "RETRIES   ", $ff
 LabelNext:  db "@ NEXT STAGE", $ff
 LabelAgain: db "@ PLAY AGAIN", $ff
 
+; The signal is off the instant the first cab pixel enters. Use a fixed
+; place on that lane so the flash never follows or covers the train.
+Signals:
+    ld a, [wMode]
+    cp CLEAR
+    ret z
+    ld a, [wStage]
+    dec a
+    add a
+    ld c, a
+    ld b, 0
+    ld hl, WarningSets
+    add hl, bc
+    ld a, [hl+]
+    ld h, [hl]
+    ld l, a
+    ld de, wOAM + 40
+    ld b, HIGH(wLanes)
+.next:
+    ld a, [hl+]
+    and a
+    ret z
+    ld c, a
+    ld a, [bc]
+    sub [hl]
+    inc hl
+    cp [hl]
+    inc hl
+    jr nc, .off
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    ld a, [wFrame]
+    and 4
+    rrca
+    rrca
+    add TLamp
+    ld [de], a
+    inc e
+    ld a, 4
+    ld [de], a
+    inc e
+    jr .next
+.off:
+    inc hl
+    inc hl
+    jr .next
+
 Actors:
     ld hl, wOAM
     xor a
-    REPT 48
+    REPT 56
         ld [hl+], a
     ENDR
     ld hl, wOAM + 20
@@ -394,7 +554,7 @@ Actors:
     ENDR
     ld a, [wMode]
     cp CLEAR
-    ret z
+    jp z, Victory
     cp BANKED
     jp z, Sparks
     ld a, [wX]
@@ -442,7 +602,10 @@ Actors:
     call Pair
     ld a, [wHop]
     and a
-    jr z, .effect
+    jr nz, .shadow
+    call Sight
+    jr .effect
+.shadow:
     ld a, [wX]
     add 4
     ld b, a
@@ -476,12 +639,44 @@ Actors:
     ld a, [wMode]
     cp DEAD
     jr z, Sparks
+    and a
+    ret nz
+    ; Reward precise landings for eight ticks at most. Leave the next
+    ; jump and the immersion signals completely clear.
     ld a, [wFlash]
-    cp 15
+    cp 23
     ret c
     ld a, [wFeedback]
     cp EVT_AIM
     ret nc
+    ld a, [wHop]
+    ld b, a
+    ld a, [wDive]
+    or b
+    ret nz
+    jr Sparks
+
+; Hold the aiming point steady beneath the next deck. It follows the
+; actor, never the correct landing. Leave the timing to the player.
+Sight:
+    ld a, [wMode]
+    and a
+    ret nz
+    ld a, [wRow]
+    dec a
+    call Lane
+    ld a, [hl]
+    cp BOAT
+    ret nz
+    ld a, [wX]
+    add 4
+    ld b, a
+    ld a, [wY]
+    add 8
+    ld c, a
+    ld de, (TShadow << 8) | 7
+    ld hl, wOAM + 16
+    jp Object
 
 Sparks:
     ld hl, wOAM + 32
@@ -512,6 +707,28 @@ Sparks:
     add 22
     ld b, a
     set 5, e
+    jp Object
+
+; Flank the last board's total with alternating gold stars. Reuse the
+; two burst slots so special effects never have to evict another actor.
+Victory:
+    ld a, [wStage]
+    cp BOARD_COUNT
+    ret nz
+    ld hl, wOAM + 32
+    ld de, (TSpark << 8) | 3
+    ld a, [wFrame]
+    and 16
+    rrca
+    rrca
+    add 62
+    ld c, a
+    ld b, 28
+    call Object
+    ld a, 128
+    sub c
+    ld c, a
+    ld b, 148
     jp Object
 
 Lift:

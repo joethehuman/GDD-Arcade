@@ -20,7 +20,7 @@ DMA:
     ret
 .end:
 
-; HL = 16-byte aligned ROM address. DE = aligned VRAM destination.
+; HL = aligned source in ROM or WRAM. DE = aligned VRAM destination.
 ; A = number of 16-byte blocks minus one. All transfers are synchronous.
 Blit:
     ld b,a
@@ -49,26 +49,20 @@ CopyPage:
     ldh [rVBK],a
     ret
 
-; Bit 7 of HDMA5 selects HBlank mode, so limit each synchronous
-; transfer to 128 tiles even when the complete sheet fills the bank.
+; Boot only, with LCD off. Split the initial banked transfer to poll
+; Select between chunks, including when the object sheet is full.
 MACRO LOAD_TILES
     ASSERT (\1.end - \1) <= 4096
-IF DEF(ARCADE)
-    ld hl,\1
-    ld de,$8000
-    BANK_COPY \1, \1.end - \1
-ELSE
-    FOR OFFSET, 0, (\1.end - \1), 2048
+    FOR OFFSET, 0, (\1.end - \1), 1536
         ld hl,\1 + OFFSET
         ld de,$8000 + OFFSET
-        IF (\1.end - \1 - OFFSET) > 2048
-            ld a,127
+        IF (\1.end - \1 - OFFSET) > 1536
+            BANK_COPY \1, 1536
         ELSE
-            ld a,(\1.end - \1 - OFFSET)/16 - 1
+            BANK_COPY \1, \1.end - \1 - OFFSET
         ENDC
-        call Blit
+        CHECK_EXIT wBest
     ENDR
-ENDC
 ENDM
 
 InitGraphics:
@@ -92,10 +86,7 @@ InitGraphics:
     jp CopyPage
 
 Tint:
-    ld a,[wPalette]
-    ld l,a
-    ld a,[wPalette+1]
-    ld h,a
+    ld hl,wPalette
     ld a,$80
     ldh [rBGPI],a
     REPT 64
@@ -133,10 +124,13 @@ Present:
     ld hl,wHeader
     ROW $9c00+4*32,20
     ROW $9c00+7*32+15,3
+    ROW $9c00+8*32+2,16
     ROW $9c00+9*32+17,1
-    ROW $9c00+11*32+13,5
-    ROW $9c00+12*32+13,5
-    ROW $9c00+15*32,20
+    ROW $9c00+11*32+11,SCORE_WIDTH
+    ROW $9c00+12*32+11,SCORE_WIDTH
+    ROW $9c00+16*32,20
+    ASSERT wRoomName == wActionText + 20
+    ROW $9c00+14*32,20
     ld a,$9b
     ldh [rLCDC],a
     ret
@@ -144,7 +138,7 @@ Present:
 FormatCard:
     ld hl,Header
     ld a,[wStage]
-    cp 2
+    cp ROOM_COUNT-1
     jr nz,.header
     ld hl,FinalHeader
 .header:
@@ -153,15 +147,34 @@ FormatCard:
     call Copy
     ld hl,Advance
     ld a,[wStage]
-    cp 2
+    cp ROOM_COUNT-1
     jr z,.again
-    add '1'
-    ld [wHeader+9],a
+    inc a
+    call Decimal
+    ld de,wHeader+8
+    call Digits
     jr .message
 .again:
     ld hl,Replay
 .message:
     ld de,wActionText
+    ld b,20
+    call Copy
+    ; One short lesson on each early card. The arena title is unused
+    ; here and ResetStage restores it for every new attempt.
+    ld a,[wStage]
+    ld hl,HopTip
+    and a
+    jr z,.tip
+    ld hl,BounceTip
+    dec a
+    jr z,.tip
+    ld hl,DropTip
+    dec a
+    jr z,.tip
+    ld hl,NoTip
+.tip:
+    ld de,wRoomName
     ld b,20
     call Copy
     ld a,[wSeconds]
@@ -170,19 +183,41 @@ FormatCard:
     call Digits
     ld a,'0'
     ld [de],a
+    ld a,[wPounces]
+    cp 1
+    ld hl,SweepRow
+    jr z,.sweep
+    ld hl,EmptyRow
+.sweep:
+    ld de,wSweepText
+    ld b,16
+    call Copy
+    ; Room cards describe this clear. ALL CLEAR celebrates the best
+    ; chain of the whole run, even after a cautious finish or a retry.
     ld a,[wLongest]
+    ld hl,wRunChain
+    cp [hl]
+    jr c,.peak
+    ld [hl],a
+.peak:
+    ld a,[wStage]
+    cp ROOM_COUNT-1
+    ld a,[hl]
+    jr z,.show
+    ld a,[wLongest]
+.show:
     add '0'
     ld [wTopText],a
     ld de,wScoreText
-    ld hl,wScore+1
+    ld hl,wScore+SCORE_BYTES-1
     call Number
     ld de,wBestText
-    ld hl,wBest+1
+    ld hl,wBest+SCORE_BYTES-1
 Number:
-    ld a,[hld]
-    call Digits
-    ld a,[hl]
-    call Digits
+    REPT SCORE_BYTES
+        ld a,[hld]
+        call Digits
+    ENDR
     ld a,'0'
     ld [de],a
     ret
@@ -207,8 +242,10 @@ HUD:
     ld b,20
     call Copy
     ld a,[wStage]
-    add '1'
-    ld [wHUD+1],a
+    inc a
+    call Decimal
+    ld de,wHUD+1
+    call Digits
     ld hl,wHUD+3
     ld a,[wHp]
     and a
@@ -220,12 +257,12 @@ HUD:
     dec b
     jr nz,.heart
 .score:
-    ld hl,wScore+1
+    ld hl,wScore+SCORE_BYTES-1
     ld de,wHUD+7
     call Number
     ld a,[wCombo]
     add '0'
-    ld [wHUD+14],a
+    ld [wHUD+15],a
     ld a,[wComboTime]
     and a
     jr z,.time
@@ -233,31 +270,63 @@ HUD:
     swap a
     and 7
     add 8
-    ld [wHUD+15],a
+    ld [wHUD+16],a
 .time:
     ld a,[wSeconds]
     call Decimal
-    ld de,wHUD+17
+    ld de,wHUD+18
     call Digits
     ld a,[wMode]
+    cp READY
+    jr nz,.active
+    ld a,[wStage]
+    and a
+    jp z,.learn
+    ld hl,wRoomName
+    ld de,wHUD+20
+    ld b,20
+    call Copy
+    ld hl,TitleTint
+    ld b,20
+    jp Copy
+.active:
     ld hl,Retry
     cp DEAD
-    jr z,.prompt
+    jp z,.prompt
     ld hl,Pause
     cp PAUSED
-    jr z,.prompt
+    jp z,.prompt
     ld hl,Cleared
     cp CELEBRATE
-    jr z,.prompt
-    ; Show the drop cue only for a sealed enemy directly below the
-    ; paws on the next tier. Never point away from the last target.
+    jr nz,.inPlay
+    ld a,[wPounces]
+    cp 1
+    jp nz,.prompt
+    ld hl,Sweep
+    jp .prompt
+.inPlay:
+    ld a,[wFuses]
+    and a
+    ld hl,Cascade
+    jp nz,.prompt
+    ; E records an aligned drop. Check every other trap before using
+    ; it so a faster warning cannot flicker as Donut crosses a shelf.
     ld hl,wActors
     ld d,0
+    ld e,0
 .seek:
     ld a,[hl]
     cp TRAPPED
     jr nz,.next
     inc d
+    FIELD 10
+    ld a,[hl]
+    cp SEAL_WARNING
+    jr nc,.safe
+    ld hl,Escape
+    jp .prompt
+.safe:
+    FIELD 0
     ld a,[wGround]
     and a
     jr z,.next
@@ -265,7 +334,7 @@ HUD:
     ld a,[wX]
     sub [hl]
     call Abs
-    cp 11
+    cp 10 ; allow the last pixel of braking before a straight drop
     jr nc,.skip
     inc l
     ld a,[wY]
@@ -275,8 +344,7 @@ HUD:
     sub 14
     cp 19
     jr nc,.skip
-    ld hl,DropOn
-    jr .prompt
+    inc e
 .skip:
     FIELD 0
 .next:
@@ -288,6 +356,20 @@ HUD:
     ld a,d
     and a
     jr z,.idle
+    ld a,e
+    and a
+    ld hl,DropOn
+    jr nz,.prompt
+    ld a,[wPounces]
+    and a
+    jr nz,.links
+    ; Read this once while setting up. The ram itself shows when to
+    ; shoot, without requiring a glance away from a short wind-up.
+    ld a,[wLure]
+    and a
+    ld hl,Lure
+    jr nz,.prompt
+.links:
     ld a,[wLinked]
     and a
     ld hl,LandOn
@@ -309,15 +391,23 @@ HUD:
     ld b,40
     jp Copy
 
-Bar: db "S1 ",2,2,2," 00000 ",4,"0 ",3,"40 "
+Bar: db "R01",2,2,2," 0000000",4,"0 ",3,"40"
+    ASSERT @ - Bar == 20
+SweepRow: db "ONE POUNCE  +500"
+EmptyRow: ds 16,' '
+TitleTint: ds 20,1
 MACRO PROMPT
 \1: db \2
     ASSERT @ - \1 == 20, "HUD width"
 ENDM
-    PROMPT Header,      "*  STAGE 1 CLEAR  * "
+    PROMPT Header,      "*  ROOM 01 CLEAR  * "
     PROMPT FinalHeader, " *   ALL CLEAR!   * "
-    PROMPT Advance,     "    a NEXT STAGE    "
+    PROMPT Advance,     "    a NEXT ROOM     "
     PROMPT Replay,      "    a PLAY AGAIN    "
+    PROMPT HopTip,      "  TAP a TO HOP LOW  "
+    PROMPT BounceTip,   " HOLD a ON A POUNCE "
+    PROMPT DropTip,     "  TAP DOWN TO DROP  "
+    PROMPT NoTip,       "                    "
 ; Each hint carries its own color spans (length, palette). Keycaps
 ; stay gold while ice stays cyan, wherever they occur on the row.
 MACRO HINT
@@ -333,15 +423,27 @@ ENDM
     HINT Learn,       " b TRAP a JUMP ON o ", 1,0, 1,1, 6,0, 1,1, 9,0, 1,3
     HINT Linked,      "JUMP ON LINKED ORBS!", 8,0, 6,1, 6,3
     HINT LandOn,      " LAND ON BLUE ORBS! ", 9,0, 10,3
-    HINT DropOn,      " DOWN TO DROP ON IT ", 1,0, 4,1
+    HINT DropOn,      " TAP DOWN TO DROP!  ", 5,0, 4,1
     HINT Chain,       " HOLD b TO LINK MORE", 6,0, 1,1
     HINT Retry,       "    a RETRY NOW     ", 4,0, 1,1, 10,2
     HINT Pause,       "   START RESUMES    ", 3,0, 5,1
     HINT Cleared,     "   * ALL CLEAR *    ", 20,1
+    HINT Sweep,       "  ONE POUNCE  +500  ", 20,1
+    HINT Cascade,     "  CHAIN REACTION!   ", 20,1
+    HINT Lure,        "LURE RAM THEN b TRAP", 5,0, 3,2, 6,0, 1,1, 1,0, 4,3
+    HINT Escape,      "  ORBS BREAK SOON!  ", 2,0, 4,3, 1,0, 11,2
 
 Draw:
     xor a
     ld [wCursor],a
+    ld hl,wRows
+    ld b,21
+.rows:
+    REPT 8
+        ld [hl+],a
+    ENDR
+    dec b
+    jr nz,.rows
     ld hl,wOAM
     REPT 40
         ld [hli],a
@@ -355,7 +457,10 @@ Draw:
     call HUD
     call DrawCat
     call DrawActors
-    jp DrawBolt
+    ld a,[wBoltTime]
+    and a
+    jp nz,DrawBolt
+    jp DrawDust
 .card:
     ld b,72
     ld c,26
@@ -410,7 +515,7 @@ DrawCat:
     ld d,CatLand
     ld a,[wSoftLanding]
     and a
-    jr nz,.squash
+    jp nz,Portrait
     ld d,CatStep
     ld a,[wVX]
     and a
@@ -420,27 +525,6 @@ DrawCat:
     jr z,Portrait
     ld d,CatStep+4
     jr Portrait
-.squash:
-    call Portrait
-    ; At most six actor pieces and two cat pieces can share a row.
-    ; Reserve the last pair for either the bolt or landing dust.
-    ld a,[wBoltTime]
-    and a
-    ret nz
-    ld d,Dust
-    ld e,7
-    ld a,b
-    sub 6
-    ld b,a
-    ld a,c
-    add 1
-    ld c,a
-    call Place
-    ld a,b
-    add 20
-    ld b,a
-    ld e,7|FLIP_X
-    jp Place
 .air:
     ld a,[wVY]
     add 12
@@ -451,6 +535,32 @@ DrawCat:
     ld d,CatFall
     jr z,Portrait
     ld d,CatRise
+    jr Portrait
+
+DrawDust:
+    ld a,[wGround]
+    and a
+    ret z
+    ld a,[wSoftLanding]
+    and a
+    ret z
+    ld d,Dust
+    ld e,7
+    ld a,[wX]
+    sub 6
+    ld b,a
+    ld a,[wY]
+    add 9
+    ld c,a
+    ld a,8
+    call HasSpace
+    ret c
+    call Place
+    ld a,b
+    add 20
+    ld b,a
+    ld e,7|FLIP_X
+    jp Place
 Portrait:
     call Pair
     ld a,e
@@ -512,6 +622,24 @@ Place:
     ld [hli],a
     ld a,l
     ld [wCursor],a
+    ld h,HIGH(wRows)
+    ld l,c
+    REPT 8
+        inc [hl]
+        inc l
+    ENDR
+    ret
+
+; Carry if any covered line already has more than A objects. Four
+; 16-pixel seals and Donut can fill all ten slots on their shared rows.
+HasSpace:
+    ld h,HIGH(wRows)
+    ld l,c
+    REPT 8
+        cp [hl]
+        ret c
+        inc l
+    ENDR
     ret
 
 DrawActors:
@@ -542,7 +670,7 @@ DrawActors:
 .lit:
     ld d,Seal+4
     ld e,7
-    call Quad
+    call SealFace
 .drawn:
     pop hl
 .skip:
@@ -556,12 +684,40 @@ DrawActors:
 DrawLive:
     FIELD 6
     ld a,[hli]
-    ld d,Wisp
-    ld e,2
     and a
-    jr z,.phase
-    cp RUSHER
-    jr nz,.bat
+    jr nz,.special
+    ; Four scavenger frames. The sack swings every eight steps.
+    ld a,[hl]
+    rrca
+    rrca
+    and 6
+    add Goblin
+    ld d,a
+    ld e,2
+    jp .facing
+.special:
+    cp HOPPER
+    jr z,.bat
+    cp DROPPER
+    jr z,.ghoul
+    cp SENTRY
+    jr nz,.ram
+    ; Head-on guard at the gate. Turn sideways to telegraph the
+    ; direction of the rush through the entire warning interval.
+    ld a,[hl]
+    and 127
+    cp 80
+    jr nc,.ram
+    FIELD 1
+    ld d,[hl]
+    FIELD 4
+    ld a,d
+    cp [hl]
+    ld d,Ram+12
+    ld e,4
+    jp z,.coords
+    FIELD 7
+.ram:
     ld d,Ram
     ld e,4
     ld a,[hl]
@@ -569,19 +725,75 @@ DrawLive:
     cp 80
     jr c,.phase
     cp 102
-    ld d,RamRush
-    jr nc,.facing
-    ld d,RamWarn
-    bit 2,a
-    jr z,.facing
+    ld d,Ram+8
+    jr nc,.quick
+    ld d,Ram+4
     ld e,7
-    jr .facing
+    jr .quick
 .bat:
-    ld d,Bat
-    ld e,3
+    ld e,6
+    ld a,[hl]
+    bit 5,a
+    jr nz,.wings
+    ld d,BatFold
+    bit 3,a
+    jr z,.low
+    inc d
+    jr .low
+.wings:
+    ; If all four possible 16 px silhouettes converge under a shot,
+    ; show the vertical wing beat for its duration. Keep both eyes.
+    ld a,[wBoltTime]
+    and a
+    jr z,.spread
+    ld a,[wTuckWings]
+    and a
+    jr z,.spread
+    ld a,[wBoltY]
+    sub c
+    add 19
+    cp 23
+    ld d,BatTuck
+    jr c,.coords
+.spread:
+    ld a,[hl]
+    rrca
+    and 12
+    add Bat
+    ld d,a
+    jp Quad
+.ghoul:
+    FIELD 14
+    ld e,[hl]
+    FIELD 7
+    ld a,e
+    ld e,0
+    ld d,Ghoul
+    cp 1
+    jr z,.crouch
+    cp 2
+    jr nz,.land
+    ld d,Ghoul+8
+    jr .coords
+.land:
+    cp 3
+    jr nz,.phase
+    ld a,[hl]
+    cp 28
+    jr nc,.crouch
+    ld d,Ghoul+10
+    jr .facing
+.crouch:
+    ld d,Ghoul+4
+    ld e,7
+.quick:
+    bit 2,[hl]
+    jr .animate
 .phase:
     bit 3,[hl]
+.animate:
     jr z,.facing
+    inc d
     inc d
 .facing:
     FIELD 5
@@ -592,6 +804,14 @@ DrawLive:
     ld a,b
     add 4
     ld b,a
+    call Place
+    inc d
+    jr .feet
+.low:
+    ld a,b
+    add 4
+    ld b,a
+.feet:
     ld a,c
     add 8
     ld c,a
@@ -602,7 +822,7 @@ DrawTrap:
     ld d,Seal
     ld e,5
     ld a,[hl]
-    cp 48
+    cp SEAL_WARNING
     jr nc,.shine
     bit 2,a
     jr z,.shine
@@ -614,9 +834,21 @@ DrawTrap:
 .linked:
     FIELD 12
     bit 0,[hl]
-    jp z,Quad
+    jr z,SealFace
     ld a,d
     add 8
+    ld d,a
+SealFace:
+    FIELD 6
+    ld a,[hl]
+    cp SENTRY
+    jr c,.index
+    ld a,1
+    jr z,.index
+    ld a,3
+.index:
+    swap a
+    add d
     ld d,a
     jp Quad
 
@@ -630,6 +862,22 @@ DrawBurst:
     ld d,Burst+4
     cp 20
     jp nc,Quad
+    ; Each record gives the maximum lift of a label. A high bat or
+    ; busy shelf can thereby never push a number over a heart or foe.
+    push hl
+    push af
+    FIELD 15
+    ld a,[hl]
+    and 15
+    ld d,a
+    pop af
+    pop hl
+    add d
+    cp 14
+    jr nc,.lift
+    ld a,14
+.lift:
+    sub d
     add c
     sub 14
     ld c,a
@@ -661,7 +909,17 @@ DrawBolt:
     add 12
     ld c,a
     ld e,6
+    ld a,9
+    call HasSpace
+    jr nc,.visible
+    ld a,1
+    ld [wMissedShot],a
+    ret
+.visible:
     call Place
+    ld a,9
+    call HasSpace
+    ret c
     ld a,[wBoltDir]
     and a
     ld a,b

@@ -39,15 +39,29 @@ present:
     call mapDMA
     xor a
     ldh [rVBK],a
+    ; A fresh dock always begins on the left. Rearm its ten dynamic tiles
+    ; during a clear or loss card, never alongside gameplay palette loads.
+    ld a,[mode]
+    cp PAUSED
+    jr z,.showCard
+    xor a
+    ld [dockPose],a
+    call drawDock
+.showCard:
     ld a,$99
     ldh [rLCDC],a
     ret
 .normal:
     ld a,[mode]
+    cp VICTORY
+    jr z,.play
     cp PLAY
     ret nz
+.play:
     call transfer
     call heroColors
+    call drawDock
+    call restoreCues
     ld hl,floorMap
     ld de,$9800
     call .bar
@@ -56,7 +70,7 @@ present:
     call .bar
     ld a,[tileCount]
     and a
-    ret z
+    jp z,showCues
     ld c,a
     ld hl,edits
 .edits:
@@ -70,7 +84,7 @@ present:
     jr nz,.edits
     xor a
     ld [tileCount],a
-    ret
+    jp showCues
 .bar:
     REPT 20
         ld a,[hl+]
@@ -116,11 +130,12 @@ setRamps:
     ENDR
 bgRamps:
     ld a,[wave]
-    rrca
-    rrca
-    ld e,a
-    ld d,0
-    ld hl,BgRamps
+    ld l,a
+    ld h,0
+    REPT 6
+        add hl,hl
+    ENDR
+    ld de,BgRamps
     add hl,de
     ld a,$80
     ldh [rBGPI],a
@@ -177,77 +192,54 @@ tileEdit:
 ASSERT MOBS*2+DROPS <= 64
 
 makeFloor:
+    ; Preset maps and attributes have exactly the same stride in every wave.
     ld hl,boards
-    ld de,MAPLEN
+    ld de,MAPLEN*2
     ld a,[wave]
     and a
     jr z,.copy
+.step:
     add hl,de
     dec a
-    jr z,.copy
-    add hl,de
+    jr nz,.step
 .copy:
     ld de,floorMap
-    ld bc,MAPLEN
-    call copy
-    ld hl,floorMap+32
-    ld de,floorColors+32
-    ld b,16
-.row:
-    ld c,32
-.cell:
-    ld a,[hl+]
-    cp 8
-    jr c,.plain
-    cp 13
-    jr nc,.plain
-    cp 9
-    ld a,1
-    jr nz,.flip
-    inc a
-    jr .flip
-.plain:
-    xor a
-.flip:
-    push af
-    ld a,c
-    cp 23
-    jr c,.end
-    pop af
-    jr .vertical
-.end:
-    pop af
-.right:
-    or 32
-.vertical:
-    push af
-    ld a,b
-    cp 9
-    jr nc,.top
-    pop af
-    or 64
-    jr .put
-.top:
-    pop af
-.put:
-    ld [de],a
-    inc de
-    dec c
-    jr nz,.cell
-    dec b
-    jr nz,.row
-    ld hl,.topRamps
+    BANK_COPY boards, MAPLEN
     ld de,floorColors
-    ld bc,20
-    call copy
-    ld hl,.bottomRamps
-    ld de,floorColors+17*32
-    ld bc,20
-    jp copy
-.topRamps:
-    db 4,4,4,4,4, 5,5,5,5,5, 5,5,5,3,3, 3,3,3,3,3
-.bottomRamps:
-    db 6,6,6,6,6, 3,7,7,7,7, 7,3,5,5,5, 5,5,5,5,5
+    BANK_COPY boards, MAPLEN
+    ret
+
+; Animate six shutters and two vents without overwriting XP. Changed frames
+; cost ten 16-byte blocks, with no additional OAM.
+drawDock:
+    ld a,[wave]
+    cp DOCK
+    ret nz
+    ld hl,dockLast
+    ld a,[dockPose]
+    cp [hl]
+    ret z
+    ld [hl],a
+    ld hl,DockFrames
+    ld de,160
+    and a
+    jr z,.send
+.seek:
+    add hl,de
+    dec a
+    jr nz,.seek
+.send:
+    ld a,h
+    ldh [$ff51],a
+    ld a,l
+    ldh [$ff52],a
+    ld a,$08
+    ldh [$ff53],a
+    xor a
+    ldh [$ff54],a
+    ld a,9
+    ldh [$ff55],a
+    ret
 
 hud:
     ld hl,floorMap
@@ -268,6 +260,12 @@ hud:
     ld a,[boss]
     and a
     jr nz,.boss
+    ld a,[bossDown]
+    and a
+    jr z,.running
+    xor a
+    jr .boss
+.running:
     xor a
     ld [hl+],a
     ld a,'W'
@@ -277,8 +275,7 @@ hud:
     ld [hl+],a
     xor a
     ld [hl+],a
-    ld a,[wave]
-    cp 2
+    call bossRound
     ld a,25
     jr nz,.clock
     ld a,37
@@ -298,30 +295,61 @@ hud:
     ld [hl+],a
     jr .score
 .boss:
+    ld b,a
     ld [hl],37
+    and a
+    jr z,.bar
+    call boltGuard
+    jr z,.weak
+    ld [hl],34
+    jr .bar
+.weak:
+    ld a,[bossState]
+    cp 3
+    jr nz,.bar
+    call vulnerable
+    jr z,.bar
+    ld [hl],246
+    ld a,[wave]
+    cp FINAL
+    jr nz,.bar
+    inc [hl]
+.bar:
     inc hl
+    ld a,[wave]
+    cp DOZER
+    ld a,b
+    jr nz,.wide
     add a
+.wide:
     ld b,8
     call gauge
 .score:
-    ld hl,floorMap+14
+    ld hl,floorMap+13
     ld de,score
     call printScore
     ld hl,floorMap+17*32
-    ld [hl],96
-    inc hl
     ld a,[dashWait]
     ld b,a
+    and a
+    ld a,96
+    jr z,.dash
+    ld a,109
+.dash:
+    ld [hl+],a
     ld a,64
     sub b
     srl a
     ld b,4
     call gauge
-    inc hl
-    ld [hl],97
-    inc hl
     ld a,[novaWait]
     ld e,a
+    and a
+    ld a,97
+    jr z,.nova
+    ld a,110
+.nova:
+    ld [hl+],a
     ld d,0
     push hl
     ld hl,NovaGauge
@@ -330,22 +358,60 @@ hud:
     pop hl
     ld b,4
     call gauge
-    inc hl
+    ; Keep the last six cells for the next refill, even mid-chain.
+    ; Adjacent buttons leave room for the link count and a live 2x.
     ld a,[chainTime]
     and a
-    jr nz,.chain
-    ld a,[proc]
-    and a
-    jr nz,.surge
-    ld [hl],'X'
+    jr z,.plain
+    ld [hl],38
     inc hl
+    ld a,[chainSize]
+    cp 10
+    jr nc,.double
+    add '0'
+    ld [hl+],a
     ld a,[surge]
     and a
-    ld a,'P'
+    jr nz,.boost
+    ld [hl+],a
+    ld [hl+],a
+    jr .meter
+.double:
+    ; Two digits use the compact 2x badge shared with the boss gauge.
+    ld e,a
+    ld d,0
+    ld hl,Seconds
+    add hl,de
+    ld a,[hl]
+    ld hl,floorMap+17*32+11
+    call printPair
+    ld a,[surge]
+    and a
     jr z,.unit
+    ld a,246
+    jr .unit
+.plain:
+    ld [hl+],a
+    ld a,[proc]
+    and a
+    jr z,.unmarked
+    ld a,'*'
+.unmarked:
+    ld [hl+],a
+    ld a,[surge]
+    and a
+    jr nz,.boost
+    ld [hl],'X'
+    inc hl
+    ld a,'P'
+    jr .unit
+.boost:
+    ld [hl],'X'
+    inc hl
     ld a,'2'
 .unit:
     ld [hl+],a
+.meter:
     ld a,[xp]
     ld b,a
     ld c,6
@@ -355,32 +421,12 @@ hud:
     ld a,102
     jr z,.missing
     dec b
-    ld a,20
+    ld a,21
 .missing:
     ld [hl+],a
     dec c
     jr nz,.xp
     ret
-.chain:
-    ld de,floorMap+17*32+12
-    ld hl,.chainText
-    ld bc,6
-    call copy
-    ld a,[chainSize]
-    ld e,a
-    ld d,0
-    ld hl,Seconds
-    add hl,de
-    ld a,[hl]
-    ld hl,floorMap+17*32+18
-    jp printPair
-.chainText: db "CHAIN "
-.surge:
-    ld de,floorMap+17*32+12
-    ld hl,.surgeText
-    ld bc,8
-    jp copy
-.surgeText: db "SURGE X2"
 
 ; Fill B eight-pixel cells, A pixels lit.
 gauge:
@@ -402,6 +448,10 @@ gauge:
 
 printScore:
     inc de
+    inc de
+    ld a,[de]
+    call printPair
+    dec de
     ld a,[de]
     call printPair
     dec de
@@ -450,11 +500,13 @@ makeCard:
     call writeCard
     ld a,[mode]
     cp READY
-    jr z,.ready
+    jp z,.ready
     cp CHOOSE
     jp z,.choose
     cp PAUSED
-    jr z,.pause
+    jp z,.pause
+    cp NEXT
+    jr z,.between
     cp DEAD
     jr nz,.finishRun
     ld hl,.lose
@@ -473,13 +525,13 @@ makeCard:
     call writeCard
     ld hl,.results
     call writeCard
-    ld hl,cardMap+6*32+12
+    ld hl,cardMap+6*32+11
     ld de,score
     call printScore
-    ld hl,cardMap+8*32+12
+    ld hl,cardMap+8*32+11
     ld de,best
     call printScore
-    ld hl,cardMap+12*32+15
+    ld hl,cardMap+12*32+16
     ld a,[bestChain]
     ld e,a
     ld d,0
@@ -489,18 +541,42 @@ makeCard:
     ld a,[hl]
     pop hl
     call printPair
-    ld hl,cardMap+10*32+13
+    ld hl,cardMap+10*32+14
     ld a,[stars+1]
     call printPair
     ld a,[stars]
     call printPair
     jr .finish
-.pause:
-    ld hl,.paused
+.between:
+    ld hl,.upNext
+    call writeCard
+    ld hl,cardMap+4*32+6
+    ld de,score
+    call printScore
     ld a,[wave]
-    cp 2
-    jr nz,.compose
-    ld hl,.bossTips
+    add '1'
+    ld [cardMap+2*32+8],a
+    inc a
+    ld [cardMap+6*32+15],a
+    ld a,[wave]
+    inc a
+    jr .lesson
+.pause:
+    ld hl,.pauseTitle
+    call writeCard
+    ld a,[wave]
+    add '1'
+    ld [cardMap+4*32+12],a
+    ld a,[wave]
+.lesson:
+    add a
+    ld e,a
+    ld d,0
+    ld hl,.briefs
+    add hl,de
+    ld a,[hl+]
+    ld h,[hl]
+    ld l,a
     jr .compose
 .ready:
     ld hl,.help
@@ -517,15 +593,20 @@ makeCard:
     add '1'
     ld [cardMap+32+8],a
     ld a,[wave]
-    add '2'
-    ld [cardMap+16*32+14],a
-    ld a,[wave]
     and a
-    jr z,.score
+    ld hl,.feed
+    jr z,.objective
+    cp 1
     ld hl,.dozer
+    jr z,.objective
+    cp DOCK
+    ld hl,.night
+    jr z,.objective
+    ld hl,.break
+.objective:
     call writeCard
 .score:
-    ld hl,cardMap+2*32+7
+    ld hl,cardMap+2*32+6
     ld de,score
     call printScore
     ld a,[cursor]
@@ -554,15 +635,47 @@ makeCard:
     dec b
     jr nz,.glow
     ld a,[rapid]
+    cp 2
+    jr c,.fast
+    ld hl,.maxFast
+    call writeCard
+    jr .mongo
+.fast:
+    and a
+    ld hl,.faster
+    call nz,writeCard
+    ld a,[rapid]
     add '1'
     ld [cardMap+5*32+17],a
+.mongo:
+    ld a,[mongo]
+    cp 2
+    jr c,.bite
+    ld hl,.maxMongo
+    call writeCard
+    jr .dash
+.bite:
+    and a
+    ld hl,.twin
+    call nz,writeCard
     ld a,[mongo]
     add '1'
     ld [cardMap+8*32+17],a
+.dash:
+    ld a,[impact]
+    cp 2
+    jr c,.blast
+    ld hl,.maxDash
+    call writeCard
+    jp .finish
+.blast:
+    and a
+    ld hl,.bigger
+    call nz,writeCard
     ld a,[impact]
     add '1'
     ld [cardMap+11*32+17],a
-    jr .finish
+    jp .finish
 .trim:
     ROW 0,0,LILAC,"____________________"
     ROW 0,17,LILAC,"____________________"
@@ -573,7 +686,7 @@ makeCard:
     dw 0
 .help:
     ROW 2,2,GOLD,"ARCADE SURVIVAL"
-    ROW 2,4,SPLIT,"SURVIVE 3 WAVES"
+    ROW 2,4,SPLIT,"SURVIVE 9 WAVES"
     GLYPH 1,6,MINT,22
     ROW 3,6,MINT,"MOVE"
     ROW 9,6,SPLIT,"AUTO CAST"
@@ -581,19 +694,20 @@ makeCard:
     ROW 3,8,MINT,"DASH"
     GLYPH 11,8,LILAC,97
     ROW 13,8,LILAC,"NOVA"
-    GLYPH 1,10,MINT,21
-    ROW 3,10,SPLIT,"RUN OVER 6 XP"
-    ROW 3,11,GOLD,"FOR A 2X SURGE"
+    GLYPH 3,10,MINT,21
+    ROW 5,10,SPLIT,"6 CRYSTALS"
+    ROW 1,11,GOLD,"2X SURGE + READY"
+    GLYPH 18,11,LILAC,97
     ROW 4,13,LILAC,"START PAUSES"
-    GLYPH 6,15,GOLD,96
-    ROW 8,15,GOLD,"PLAY"
+    GLYPH 4,15,GOLD,96
+    ROW 6,15,GOLD,"GREEN ROOM"
     dw 0
 .choices:
     ROW 3,1,GOLD,"WAVE 1 CLEAR!"
     ROW 3,4,SPLIT,"PICK A POWER"
     GLYPH 3,5,LILAC,105
     ROW 5,5,MINT,"FAST CAST"
-    ROW 4,6,SPLIT,"SHORTER DELAY"
+    ROW 4,6,SPLIT,"3 TO 4 PER SEC"
     GLYPH 3,8,ROSE,104
     ROW 5,8,MINT,"MONGO"
     ROW 4,9,SPLIT,"ORBIT AND BITE"
@@ -601,15 +715,46 @@ makeCard:
     ROW 5,11,MINT,"DASH BLAST"
     ROW 4,12,SPLIT,"BLAST ON STOP"
     ROW 2,14,LILAC,"UP DOWN TO PICK"
-    GLYPH 6,16,GOLD,96
-    ROW 9,16,GOLD,"WAVE 2"
+    dw 0
+.maxFast:
+    ROW 15,5,LILAC,"MAX"
+    ROW 4,6,LILAC,"6 PER SEC     "
+    dw 0
+.maxMongo:
+    ROW 15,8,LILAC,"MAX"
+    ROW 4,9,LILAC,"TWO RAPTORS   "
+    dw 0
+.maxDash:
+    ROW 15,11,LILAC,"MAX"
+    ROW 4,12,LILAC,"WIDE 2X BLAST "
+    dw 0
+.faster:
+    ROW 4,6,SPLIT,"4 TO 6 PER SEC"
+    dw 0
+.twin:
+    ROW 4,9,SPLIT,"SECOND RAPTOR "
+    dw 0
+.bigger:
+    ROW 4,12,SPLIT,"WIDER 2X BLAST"
+    dw 0
+.feed:
+    GLYPH 3,16,GOLD,96
+    ROW 5,16,GOLD,"FEEDING TIME"
     dw 0
 .dozer:
     GLYPH 2,16,GOLD,96
-    ROW 4,16,GOLD,"BEAT THE DOZER  "
+    ROW 4,16,GOLD,"BEAT THE DOZER"
+    dw 0
+.night:
+    GLYPH 2,16,GOLD,96
+    ROW 4,16,GOLD,"DODGE RUNNERS"
+    dw 0
+.break:
+    GLYPH 4,16,GOLD,96
+    ROW 6,16,GOLD,"PEN BREAK"
     dw 0
 .win:
-    ROW 4,2,GOLD,"DOZER DOWN!"
+    ROW 3,2,GOLD,"ARENA CHAMPION!"
     ROW 1,4,MINT,"ALL WAVES CLEARED"
     GLYPH 5,14,GOLD,96
     ROW 7,14,GOLD,"NEW RUN"
@@ -618,8 +763,7 @@ makeCard:
     ROW 4,2,ROSE,"WAVE 1 LOST"
     GLYPH 3,14,GOLD,96
     ROW 5,14,GOLD,"RETRY WAVE"
-    GLYPH 3,16,SPLIT,97
-    ROW 5,16,SPLIT,"NEW RUN"
+    ROW 3,16,SPLIT,"SELECT TO EXIT"
     dw 0
 .try:
     ROW 3,4,MINT,"RUN FOR THE XP"
@@ -633,25 +777,65 @@ makeCard:
     ROW 3,10,MINT,"XP TAKEN"
     ROW 3,12,LILAC,"BEST CHAIN"
     dw 0
-.bossTips:
-    ROW 7,2,GOLD,"PAUSE"
-    ROW 2,5,MINT,"DODGE THE MARKS"
-    ROW 2,7,LILAC,"AFTER A CRASH"
-    ROW 2,8,LILAC,"DEAL 2X DAMAGE"
-    ROW 2,10,SPLIT,"6 XP BOOSTS CAST"
-    ROW 2,11,SPLIT,"AND FILLS NOVA"
+.upNext:
+    ROW 3,2,GOLD,"WAVE 1 CLEAR!"
+    ROW 5,6,LILAC,"NEXT WAVE 1"
     GLYPH 5,14,GOLD,96
-    ROW 7,14,GOLD,"RESUME"
+    ROW 7,14,GOLD,"CONTINUE"
     dw 0
-.paused:
+.pauseTitle:
     ROW 7,2,GOLD,"PAUSE"
-    ROW 2,5,MINT,"DASH THROUGH FOES"
-    ROW 3,7,LILAC,"NOVA HITS ALL"
-    ROW 3,8,LILAC,"FOES IN RANGE"
-    ROW 2,10,SPLIT,"6 XP BOOSTS CAST"
-    ROW 2,11,SPLIT,"AND FILLS NOVA"
-    GLYPH 5,14,GOLD,96
-    ROW 7,14,GOLD,"RESUME"
+    ROW 7,4,LILAC,"WAVE 1"
+    GLYPH 6,14,GOLD,96
+    ROW 8,14,GOLD,"RESUME"
+    dw 0
+.briefs:
+    dw .hintGreen,.hintFeeding,.hintDozer,.hintDock,.hintNight,.hintKeeper,.hintPens,.hintLast,.hintChampion
+.hintGreen:
+    ROW 5,8,MINT,"GREEN ROOM"
+    ROW 1,10,SPLIT,"DASH FOR CRYSTALS"
+    ROW 3,11,SPLIT,"6 REFILL NOVA"
+    dw 0
+.hintFeeding:
+    ROW 4,8,MINT,"FEEDING TIME"
+    ROW 1,10,SPLIT,"TURN TO FOOL BATS"
+    ROW 3,11,SPLIT,"BURST THE PACK"
+    dw 0
+.hintDozer:
+    ROW 4,8,MINT,"MURDER DOZER"
+    ROW 1,10,SPLIT,"SIDESTEP THE MARK"
+    ROW 2,11,SPLIT,"2X AFTER A CRASH"
+    dw 0
+.hintDock:
+    ROW 4,8,MINT,"LOADING DOCK"
+    ROW 2,10,SPLIT,"LIT HATCHES OPEN"
+    ROW 2,11,SPLIT,"DASH BACK FOR XP"
+    dw 0
+.hintNight:
+    ROW 4,8,MINT,"NIGHT SHIFT"
+    ROW 1,10,SPLIT,"PALE RUNNERS DASH"
+    ROW 1,11,SPLIT,"STEP OFF THE LINE"
+    dw 0
+.hintKeeper:
+    ROW 5,8,MINT,"THE KEEPER"
+    ROW 2,10,SPLIT,"SLIP PAST SHIELD"
+    ROW 2,11,SPLIT,"2X FROM THE REAR"
+    dw 0
+.hintPens:
+    ROW 5,8,MINT,"PEN BREAK"
+    ROW 2,10,SPLIT,"HEAVIES IN PAIRS"
+    ROW 2,11,SPLIT,"WATCH THE FLANK"
+    dw 0
+.hintLast:
+    ROW 5,8,MINT,"LAST CALL"
+    ROW 3,10,SPLIT,"GROUPS CHANGE"
+    ROW 2,11,SPLIT,"EVERY 7 SECONDS"
+    dw 0
+.hintChampion:
+    ROW 4,8,MINT,"CHAMPIONSHIP"
+    ROW 1,10,SPLIT,"DODGE BOTH RUSHES"
+    ROW 1,11,SPLIT,"ARMOR BLOCKS BOLTS"
+    ROW 3,12,GOLD,"3X AT THE STAR"
     dw 0
 
 writeCard:

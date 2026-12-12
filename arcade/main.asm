@@ -15,11 +15,12 @@ SECTION "CGB header", ROM0[$0100]
 SECTION "Arcade state", HRAM[$fff0]
 hArcadeGame:   ds 1 ; 0 menu, 1 Magic, 2 Survival, 3 Crossing
 hArcadeChoice: ds 1
-hArcadeBest:   ds 6 ; A/B packed BCD tens, C binary tens
+hArcadeBest:   ds 3 * ARCADE_SCORE_BYTES
 input_held:    ds 1
 input_pressed: ds 1
 hArcadeReady:  ds 1 ; input accepted by the menu
 hArcadeEnd:
+ASSERT hArcadeEnd <= $ffff
 
 ; Keep both stacks out of linked work areas. A and C, like the menu, start
 ; at $d000. B sets its own SP to $dfff with SVBK 1 before any calls.
@@ -39,8 +40,13 @@ ArcadeBoot:
     ld [hl+],a
     dec b
     jr nz,.init
-    inc a
+IF DEF(SOLO)
+    ld a,SOLO
+    ldh [hArcadeGame],a
     ldh [hArcadeChoice],a
+ENDC
+    ; In the collection, zero choice denotes a cold boot until the menu
+    ; has shown the dedication and stored the initial selection.
     jr ArcadeReset
 
 ; HL is the active game's local best. DE selects the corresponding session
@@ -48,7 +54,9 @@ ArcadeBoot:
 BestSlot:
     ldh a,[hArcadeGame]
     dec a
+    ld e,a
     add a
+    add e
     add LOW(hArcadeBest)
     ld e,a
     ld d,$ff
@@ -56,24 +64,35 @@ BestSlot:
 
 ArcadeRestore::
     call BestSlot
-    ld a,[de]
-    ld [hl+],a
-    inc de
-    ld a,[de]
-    ld [hl],a
+    REPT ARCADE_SCORE_BYTES
+        ld a,[de]
+        ld [hl+],a
+        inc de
+    ENDR
     ret
 
 ArcadeExit::
     di
     ld sp,$d000
     call BestSlot
-    ld a,[hl+]
-    ld [de],a
-    inc de
-    ld a,[hl]
-    ld [de],a
+    REPT ARCADE_SCORE_BYTES
+        ld a,[hl+]
+        ld [de],a
+        inc de
+    ENDR
+IF DEF(SOLO)
+    ; No selector in a direct-boot ROM. Select returns to its opening.
+    ; Do not feed a held reset button into the new run.
+    xor a
+    ldh [$ff26],a
+.release:
+    call input_update
+    and a
+    jr nz,.release
+ELSE
     xor a
     ldh [hArcadeGame],a
+ENDC
     jr ArcadeReset
 
 Launch:
@@ -97,6 +116,7 @@ ArcadeReset:
     ldh a,[rLCDC]
     bit 7,a
     call nz,WaitBlank
+    call CancelLaunch
     xor a
     ldh [rLCDC],a
     ldh [$ff41],a
@@ -122,13 +142,23 @@ ArcadeReset:
     xor a
     ldh [$ff0f],a
     ld hl,$c000
-    ld b,0
-.work:
-    REPT 32
-        ld [hl+],a
+    ; Keep the stack empty while clearing each page.
+    ; Sample Select between pages and during the blank video transfer.
+    ; A cancellation keeps all three session records intact, even when
+    ; the destination hasn't restored its copy yet.
+    FOR PAGE, 0, 2
+        call CancelLaunch
+        xor a
+        ld b,128
+.work{d:PAGE}:
+        REPT 32
+            ld [hl+],a
+        ENDR
+        dec b
+        jr nz,.work{d:PAGE}
     ENDR
-    dec b
-    jr nz,.work
+    call CancelLaunch
+    xor a
     ld hl,$fe00
     ld b,160
 .oam:
@@ -169,9 +199,21 @@ ArcadeReset:
         ld b,127
         call VideoCopy
     ENDR
+    call CancelLaunch
     dec c
     jr z,.video
     ldh a,[hArcadeGame]
+IF DEF(SOLO)
+    ld [$2000],a
+    IF SOLO == MAGIC_BANK
+        jp MagicBoot
+    ELIF SOLO == SURVIVAL_BANK
+        jp SurvivalBoot
+    ELSE
+        ASSERT SOLO == CROSSING_BANK
+        jp CrossingBoot
+    ENDC
+ELSE
     and a
     jp z,Menu
     ld [$2000],a
@@ -180,6 +222,18 @@ ArcadeReset:
     cp SURVIVAL_BANK
     jp z,SurvivalBoot
     jp CrossingBoot
+ENDC
+
+; Keep identical polling and reset duration in the direct test builds.
+; Their Select button resets the game instead of canceling the launch.
+CancelLaunch:
+    call ArcadeSelect
+    ret nz
+IF !DEF(SOLO)
+    xor a
+    ldh [hArcadeGame],a
+ENDC
+    ret
 
 ; Z if Select is held, preserving BC/DE/HL and each game's pad history.
 ArcadeSelect::
@@ -252,4 +306,6 @@ WaitBlank:
 DirVec:
     db 0,-1, 0,1, -1,0, 1,0, -1,-1, 1,-1, -1,1, 1,1
 INCLUDE "src/input.asm"
+IF !DEF(SOLO)
 INCLUDE "arcade/menu.asm"
+ENDC

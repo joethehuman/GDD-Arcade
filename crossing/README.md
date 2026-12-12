@@ -1,40 +1,49 @@
 # Dungeon Crossing
 
-Light all three gold arches, in any order, on each of three screens. Mongo marks the gates you have reached. Try a clean run, then chase the session best.
+Reach three gold arches on each of nine boards. Mongo marks each gate you've already rescued. The harder boards let you trade a slower, safer approach for a chance to step straight from one moving deck to another. There is no lethal time limit.
 
-- **D-pad** hops one cell per tap. A turn tapped during a hop is queued. Hold to repeat after a short delay. Boarding a raft stops the repeat so you can ride it. Tap again to leave.
-- **A** retries immediately after a miss, advances from the results card or plays another round. **Start** pauses and resumes.
-- **Yard** has four tracks and two safe banks. Watch the cart lights and line up with the arrows.
-- **Canal** has opposing traffic and a moving raft. Board to the left of the gate you want, then hop up when it lines up.
-- **Vault** opens with a three-track sprint. Use the bank to plan a transfer between opposite rafts. An edge marker, text and sound warn before the current sweeps you out.
+## Controls
 
-A vertical hop escapes the old lane on takeoff and tests the new one at touchdown. Lateral track hops check contact throughout. The central eight pixels of Donut’s stance take cart hits. The two centre pixels must land on deck. The crown and tail are forgiving.
+| Input | Action |
+| --- | --- |
+| Tap the D-pad | Hop one square. A second direction during the hop queues the next turn. |
+| Hold a direction | Repeat after 16 ticks, then every ten. Boarding a moving deck stops the repeat. Tap again to jump off. |
+| A | Retry a miss immediately, advance a result or replay the collection of nine boards. |
+| Start | Pause or resume the current crossing. |
+| Select | Return to the collection menu. In the development ROM, reopen the first board. |
 
-## Scoring
+Let a running creature, machine or train clear the path, including its tail and any visible link. Land on a flat mint top to ride. A small pale mark ahead of Donut shows the width and line of her two central paws. Watch for bubbles and dropping ends on a pontoon. A red signal at the edge of a rail warns of an arriving train. A flashing marker on the outgoing side of a ride says to jump before the current carries you off the screen.
 
-Each new row toward the gates earns 10. A close departure from a cart or a centred raft landing earns 20 more on a new row. Reaching a gate banks the crossing plus 100 and the remaining time bonus. The clock starts on the first hop and drops from 150 to zero by 10 per second. Take as long as needed. A clean stage pays another 100.
+## Score
 
-A miss costs the current crossing’s unbanked points and the clean-stage bonus. Completed gates and banked points survive. The session best updates when a gate lights. A new round shifts the opening phases. Reset or power-off clears the record.
+A new furthest row earns 10. A close takeoff through traffic or a centered landing on a ride can earn 20 extra. The gate pays 100 plus a time award that starts at 150. It drops by 10 every 60 active ticks after the first hop. Light all three gates on the board without missing for another 100.
 
-## Build and replay
+A miss costs the current climb's provisional points and the clean-board bonus. The other gates and confirmed score survive. Best updates on each rescue. A new round shifts the opening positions. Select preserves the best for this game. A reset or power cycle clears the session.
 
-Use RGBDS 1.0.4, Aseprite CLI and Python with Pillow and PyBoy. From the repository root, run the following commands. As with the campaign, `RGBDS`, `ASEPRITE` and `PYTHON` may be supplied to make.
+See [Boards](Boards.md) for exact layouts, timing, scoring and routes. [Art](Art.md) lists the Aseprite sources. [Review](Review.md) covers native screenshots, tests, performance and outstanding questions. [Expansion](Expansion.md) records the earlier four-board checkpoint.
+
+## Build and test
+
+Use RGBDS, Aseprite CLI and Python with Pillow, NumPy and PyBoy. Set `RGBDS`, `ASEPRITE` and `PYTHON` for make if they live outside the normal search path. Use the same Python environment for the checks. Run from the source root.
 
 ```sh
 make crossing
 python crossing/playtest.py --checks --images
+python crossing/carry.py
+python crossing/timing.py
+python crossing/dive_test.py
+python crossing/sound_test.py
+python crossing/probe.py --matrix --sessions
 ```
 
-The separate `build/dungeon-crossing.gbc` is a 32 KiB CGB-only, ROM-only cartridge. The matching map and RGBDS symbols are beside it. The target leaves the campaign build alone. The compiler reads the existing Donut, Mongo, main alphabet and rail fitting masters. The lane art, palette values, level data and hull tables are editable in [tiles.py](tiles.py). The shared joypad and impact sound come from the project’s [Valkir Dungeon sources](../CREDITS.md).
+The first line builds `build/dungeon-crossing.gbc`, a direct-boot 512 KiB CGB MBC5 ROM, and matching RGBDS symbols and map. The collection links the same Crossing object with its own boot and menu. Keep the [shared bank and score contracts](../arcade/README.md). Run cross-game checks and the resource report at the integration revision with matching game and reporting code.
 
-The playtest reads the lane clock to plan crossings. It uses joypad input for every move, exports `build/crossing-clear.json` as a list of frame counts and held-button sets, and replays that file from cold boot. It writes events to `build/crossing-frames.json` and optional native frames to `build/crossing-evidence/`. Pass `--rom path/to/copy.gbc` to check an identical review copy against this build.
+- [playtest.py](playtest.py) reads lane state to plan legitimate moves, writes button durations to `build/crossing-clear.json`, events to `build/crossing-frames.json`, and images to `build/crossing-evidence/`. It replays those buttons after a cold boot. Pass `--rom path/to/copy.gbc` to check a matching review copy. Images from previous builds can remain in the same folder. Use the current frame manifest to select them.
+- [carry.py](carry.py) seeds two counters to test otherwise unreachable score limits. Leave this separate from play footage. [timing.py](timing.py) reads contact and lane data from the linked ROM. It writes the all-phase model to `build/crossing-timing.json`.
+- [dive_test.py](dive_test.py) and [sound_test.py](sound_test.py) use the current cold tape to reach each board. [probe.py](probe.py) checks the prefetch, incoming lamps, diving decks, aim and rewards. Its two optional flags exercise all gate orders at varied timings and one uninterrupted 32-round session. Results go to `build/crossing-probes.json`.
 
-## Feel passes and evidence
+## Editing
 
-1. The first downward hop appeared to hang because the lift cancelled the movement. Shortened the vertical arc, moved input sampling later in the displayed frame, tightened repeat timing, stopped unwanted repeats on rafts and matched both sides of each cart to the same eight-pixel footprint.
-2. Some Vault starts made a direct sprint awkward after a death. Timed the single and paired cars together, with an opposing train passing three times in two cart cycles. A model checked ten starting columns over all 1,024 first-round ticks at six rhythms, requiring two spare pixels. The largest interval between viable starts fell from 471 to 66 ticks. The edge cue now takes priority over score notices. A clean-stage award gives a reason to replay after a narrow clear.
-3. Listening to the emulator recording revealed an almost inaudible hop click. Gave it a short rising pitch and softened the precision bell so the gate fanfare stands out.
+[tiles.py](tiles.py) has the six lanes per board in `STAGES`, in **top-to-bottom** order. Put a stationary bank in `SCENES` whenever a lane is `None`. Update the corresponding 16-pixel stamps in [art](art/). The build checks pose counts, indexed ramps, stamp partitions, VRAM packing, phase bounds and palette limits. The generated `build/crossing.inc` is disposable.
 
-The clean replay takes 3,513 PyBoy frames including card holds, scoring 1,150 after the Yard, 2,230 after the Canal and 3,390 at the finish. Six more runs exercise each gate order after a crash, a missed raft and carries off both edges. The checks cover A recovery, queued turns, holds, pause, repeated-hop scoring, same-session replay and best-score retention. The compiled hull checks cover 137,088 phase and position pairs.
-
-In the clean run, every monitored map, attribute and OAM transfer matched its prepared data. No skipped logic ticks were observed. The busiest scanline used six of ten objects. The latest sampled end of logic was LY 120 before VBlank at 144. All traffic and boats are background tiles. The game uses short chip cues and has no music or persistent save. The test routes are scripted. Human reaction time, handheld readability, sound and hardware timing still need a physical playtest.
+[main.asm](main.asm) owns lifecycle and bounded transfers. [play.asm](play.asm) handles input, motion, contact and scoring. [dive.asm](dive.asm) keeps the disappearing deck, collision and cues on one clock. [render.asm](render.asm) composes lanes and actors. [audio.asm](audio.asm) and [music.asm](music.asm) separate effects from the single-voice score. Keep the original [Valkir Dungeon credits](../CREDITS.md) with the shared input, transfer conventions and hit cue.

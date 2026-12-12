@@ -1,0 +1,12 @@
+# GDD Arcade
+
+This is the private three-game Chromatic collection for Jessie. Open this repository root as the Codex project. Read README.md and docs/Roadmap.md, then the relevant game guide. The adventure, story plans and legacy worktrees are maintained separately. Never use them as the starting point for arcade work.
+
+## Development
+
+- Check git status and the current branch first. main is the verified 36-stage collection. For the new selector, map, achievements and saves continue on feature/menus-and-saves. Preserve existing edits. Never replace that branch with main.
+- Use one primary checkout. Add temporary worktrees only when simultaneous work requires them. Retire only your own clean, merged worktrees after acceptance. Keep generated files under build or Review.
+- Keep each direct game buildable and preserve the credits, original editable masters and cartridge limits. Keep the three approved names. Prioritize responsive controls, readable silhouettes, fair deaths and replayability. Check the full 160 × 144 screen during play and on result screens.
+- For menu work leave the games' controls, levels and scoring alone. Keep Select as the escape to the picker, protect saves and test input release. Never use a player's save for tests.
+- Build and test the exact ROM using the instructions for your branch. Inspect actual emulator frames and audio. Distinguish emulator checks from hardware testing. Save review ROMs with source revision and checksum in ROMs/Review.
+- Keep the gift private. Joe decides gameplay acceptance, merges, publishing and cartridge writes. Never erase a save or flash a cartridge without his explicit request.

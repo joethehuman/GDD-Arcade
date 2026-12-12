@@ -9,6 +9,10 @@ DEF rNR21 EQU $ff16
 DEF rNR22 EQU $ff17
 DEF rNR23 EQU $ff18
 DEF rNR24 EQU $ff19
+DEF rNR30 EQU $ff1a
+DEF rNR32 EQU $ff1c
+DEF rNR33 EQU $ff1d
+DEF rNR34 EQU $ff1e
 DEF rNR41 EQU $ff20
 DEF rNR42 EQU $ff21
 DEF rNR43 EQU $ff22
@@ -58,9 +62,14 @@ DEF FUSE EQU 3
 DEF BURSTING EQU 4
 DEF RUSHER EQU 1
 DEF HOPPER EQU 2
+DEF SENTRY EQU 3
+DEF DROPPER EQU 4
 DEF SEAL_LIFE EQU 180
+DEF SEAL_WARNING EQU 48 ; final 47 steps flash purple
 DEF CHAIN_WINDOW EQU 120
 DEF TIMER_START EQU 40
+DEF SCORE_BYTES EQU 3 ; six packed digits followed by an implied zero
+DEF SCORE_WIDTH EQU SCORE_BYTES * 2 + 1
 
 SECTION UNION "Game work", WRAM0[$c000]
 wOAM: ds 160
@@ -69,6 +78,9 @@ wActors: ds ACTOR_COUNT * ACTOR_SIZE
 ; Offsets +0..+10 are state, center, feet, patrol left, patrol right,
 ; facing left, kind, clock, home row, 4-bit fraction and state lifetime.
 ; +11 remembers the multiplier as the burst rises. +12 marks linked ice.
+; +13 specifies the lower landing. +14 records the dropper's current
+; movement. +15 limits the lift of the burst numeral under crowded tiers,
+; with bit 7 marking an actor that can share a four-actor scanline.
 DEF ACTOR_END EQU LOW(wActors) + ACTOR_COUNT * ACTOR_SIZE
 
 ASSERT @ == $c170
@@ -76,28 +88,35 @@ wSession:
 input_held: ds 1
 input_pressed: ds 1
 wStage: ds 1
-wBest: ds 2         ; packed BCD, omitting a fixed trailing zero
-wCheckpoint: ds 2
+wBest: ds SCORE_BYTES
+wCheckpoint: ds SCORE_BYTES
 wFrame: ds 1        ; display cadence, including paused and frozen frames
 wCpuLine: ds 1      ; LY after simulation and OAM assembly
-wPalette: ds 2
+wRoomBank: ds 1
+wTileBlocks: ds 1
 wLedges: ds 2
 wCursor: ds 1
 wHUD: ds 60
 wHeader: ds 20
 wTimeText: ds 3
+wSweepText: ds 16
 wTopText: ds 1
-wScoreText: ds 5
-wBestText: ds 5
+wScoreText: ds SCORE_WIDTH
+wBestText: ds SCORE_WIDTH
 wActionText: ds 20
+wRoomName: ds 20
+wRunChain: ds 1     ; biggest burst streak in a cleared room this run
 
 wAttempt:
 wMode: ds 1
 wCountdown: ds 1
-wScore: ds 2
+wScore: ds SCORE_BYTES
 wCombo: ds 1
 wLongest: ds 1
 wComboTime: ds 1
+wPounces: ds 1
+wLure: ds 1
+wFuses: ds 1
 wSeconds: ds 1
 wFraction: ds 1
 wLeft: ds 1
@@ -128,10 +147,29 @@ wBoltTime: ds 1
 wBoltX: ds 1
 wBoltY: ds 1
 wBoltDir: ds 1
+wTuckWings: ds 1
+wMissedShot: ds 1 ; set if an attempt ever exhausts all ten slots under a bolt
 wCastWait: ds 1
 wNote: ds 1
 wNoteTime: ds 1
+wMelody: ds 2
+wMelodyTime: ds 1
 wAttemptEnd:
+ASSERT wAttemptEnd - wSession < 256
+
+; OAM Y includes a 16-pixel origin offset. Keep index and the seven
+; following rows in a single page, including partially clipped objects.
+    ds $c300 - @
+wRows: ds 168
+wRowsEnd:
+
+; Reuse this area for the 2 × 576-byte map, then 1024-byte art loads.
+; Its last 64 bytes keep the palette through both phases of a transition.
+    ds $c400 - @
+wRoomBuffer: ds 2 * 576
+wPalette: ds 64
+wRoomBufferEnd:
+ASSERT wRoomBufferEnd <= $cf00
 
 SECTION UNION "DMA code", HRAM[$ff80]
 hTransfer: ds 16

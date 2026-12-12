@@ -1,0 +1,95 @@
+# Arcade artwork · editable masters
+
+60 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
+
+The [shared atlas](../art/Dungeon-Tiles.aseprite) supplies the approved player art and lettering. Small effect grids and HUD marks are also editable in [the menu](menu.py), [caption font](../art/interface.py), [Magic](../magic/art.py), [Survival](../survival/assets.py) and [Crossing](../crossing/tiles.py).
+
+Run `make arcade-inventory` to check the index and write per-file hashes, frame durations and tags to `build/arcade/masters.json`. After an intentional source change, refresh this page with [inventory.py](inventory.py).
+
+## Cartridge and shared cast
+
+[Art notes and sprite usage](Art%20direction.md) · 4 masters
+
+| Source | Pixels | Frames | Layers, back to front |
+| --- | ---: | ---: | --- |
+| [Dedication](../art/Dedication.aseprite) | 160×144 | 1 | Background |
+| [Title](../art/Title.aseprite) | 160×144 | 1 | Title and frame / Princess Donut / Gold tiara / Violet ornaments |
+| [Dungeon-Tiles](../art/Dungeon-Tiles.aseprite) | 128×96 | 1 | Background |
+| [Channel-Badges](../arcade/Channel-Badges.aseprite) | 48×16 | 4 | Night / Spell - glass / Spell - glints / Surge - cut crystal / Surge - burst / Passage - masonry / Passage - arrow |
+
+## Magic Platformer
+
+[Art notes and sprite usage](../magic/Art.md) · 21 masters
+
+| Source | Pixels | Frames | Layers, back to front |
+| --- | ---: | ---: | --- |
+| [Backstage](../magic/art/Backstage.aseprite) | 160×128 | 1 | 01 • stage, ropes and footlights / 02 • gathered velvet / 03 • scalloped pelmet / 04 • cymbal lights |
+| [Bell-Tower](../magic/art/Bell-Tower.aseprite) | 160×128 | 1 | 01 • river and distant spires / 02 • belfry and hinges / 03 • cast bell and clapper / 04 • clapper rope and side lanterns |
+| [Best-in-Show](../magic/art/Best-in-Show.aseprite) | 160×128 | 1 | 01 • plum starfield and scalloped hall / 02 • crown and jewels / 03 • inner proscenium / 04 • wing lights and golden stars |
+| [Cast](../magic/art/Cast.aseprite) | 112×64 | 1 | 01 • Scavenger, right profile / 02 • Ram, walk, paw, charge, sentry / 03 • Bat, fold, climb, glide, fall / 04 • Jikininki, creep, crouch, dive, recover |
+| [Feed-Run](../magic/art/Feed-Run.aseprite) | 160×128 | 1 | 01 • masonry and ventilation / 02 • vaulted animal pens / 03 • brass feed hopper / 04 • hopper supports |
+| [Furnace](../magic/art/Furnace.aseprite) | 160×128 | 1 | 01 • copper wall and struts / 02 • copper pipework / 03 • furnace vault and firebox / 04 • red-hot vents and coke bins |
+| [Hatchery](../magic/art/Hatchery.aseprite) | 160×128 | 1 | 01 • boilers and incubator vents / 02 • warmer lamps / 03 • shattered shell and nest / 04 • vent trim |
+| [High-Keep](../magic/art/High-Keep.aseprite) | 160×128 | 1 | 01 • cool cloud strata / 02 • twin keep turrets / 03 • falling banners / 04 • raised chains |
+| [Hump-Town](../magic/art/Hump-Town.aseprite) | 160×128 | 1 | 01 • twilight over Hump Town / 02 • blue onion domes / 03 • crescent moon / 04 • carved portals |
+| [Iron-Tangle](../magic/art/Iron-Tangle.aseprite) | 160×128 | 1 | 01 • steel ribs and tunnel / 02 • crossing girders / 03 • hanging switch lantern / 04 • signal cables |
+| [Moon-Court](../magic/art/Moon-Court.aseprite) | 160×128 | 1 | 01 • high court skyline / 02 • fluted colonnade / 03 • the lunar disk / 04 • lantern chains and open stars |
+| [Open-Cages](../magic/art/Open-Cages.aseprite) | 160×128 | 1 | 01 • back wall and vaulted recesses / 02 • unlatched doors / 03 • winch and brass counterweight / 04 • hanging floor struts |
+| [Platform-83](../magic/art/Platform-83.aseprite) | 160×128 | 1 | 01 • tiled station wall / 02 • waiting carriage / 03 • enamel platform number / 04 • platform lights |
+| [Rooftops](../magic/art/Rooftops.aseprite) | 160×128 | 1 | 01 • evening skyline / 02 • copper sun / 03 • ridged roof tiles / 04 • tower and weather vane |
+| [Sand-Castle](../magic/art/Sand-Castle.aseprite) | 160×128 | 1 | 01 • desert sky and dune horizon / 02 • sand gate and stairs / 03 • split obelisks / 04 • sun crest and pennants |
+| [Seals](../magic/art/Seals.aseprite) | 64×64 | 1 | Ice / Four faces / Paired glints / Link spark |
+| [Sky-Market](../magic/art/Sky-Market.aseprite) | 160×128 | 1 | 01 • sunset above docks / 02 • fluted market posts / 03 • scalloped market awnings / 04 • wind lanterns and side stalls |
+| [Surfaces](../magic/art/Surfaces.aseprite) | 48×48 | 1 | 01 • moonstone / 02 • brass angle / 03 • curved eaves / 04 • rail girders / 05 • carved stone / 06 • gold filigree |
+| [Transfer](../magic/art/Transfer.aseprite) | 160×128 | 1 | 01 • lift shaft / 02 • cross braces / 03 • amber signal housings / 04 • route arrows and switch marks |
+| [Trophy-Hall](../magic/art/Trophy-Hall.aseprite) | 160×128 | 1 | 01 • vaulted trophy niches / 02 • first-place cup / 03 • award ribbons / 04 • brass floor plaques |
+| [Watchtower](../magic/art/Watchtower.aseprite) | 160×128 | 1 | 01 • charred red dusk / 02 • watch posts / 03 • inward standards / 04 • brazier arch |
+
+## Arcade Survival
+
+[Art notes and sprite usage](../survival/Art.md) · 4 masters
+
+| Source | Pixels | Frames | Layers, back to front |
+| --- | ---: | ---: | --- |
+| [Arena-Cast](../survival/art/Arena-Cast.aseprite) | 32×24 | 1 | Night / Sack and contour / Face and cloth / Catchlights |
+| [Loading-Dock](../survival/art/Loading-Dock.aseprite) | 48×32 | 1 | Cast iron and beam / Shutter teeth / Caution lights / Cargo vents |
+| [Pit-Champions](../survival/art/Pit-Champions.aseprite) | 64×80 | 1 | Silhouette / Iron and seams / Copper and enamel / Upper light |
+| [Venue-Fixtures](../survival/art/Venue-Fixtures.aseprite) | 96×64 | 1 | Ground / Dark planes / Upper edge |
+
+## Dungeon Crossing
+
+[Art notes and sprite usage](../crossing/Art.md) · 31 masters
+
+| Source | Pixels | Frames | Layers, back to front |
+| --- | ---: | ---: | --- |
+| [Akula](../crossing/art/Akula.aseprite) | 128×16 | 1 | Foundation / Materials / Highlights |
+| [Boar](../crossing/art/Boar.aseprite) | 24×16 | 4 | Bristles, shoulder and snout / Gallop / Tusks and highlights |
+| [Cargo](../crossing/art/Cargo.aseprite) | 40×16 | 2 | Hoist rail / Container, ribs and keel / Safety lugs |
+| [City](../crossing/art/City.aseprite) | 128×16 | 1 | Foundation / Materials / Highlights |
+| [Coach](../crossing/art/Coach.aseprite) | 32×16 | 2 | Domed cab and lamp / Wheels and steps / Cab trim and spokes |
+| [Courier](../crossing/art/Courier.aseprite) | 24×16 | 4 | Cyclist, satchel and scarf / Pedals and tires / Mail and wheel gleam |
+| [Crab](../crossing/art/Crab.aseprite) | 24×16 | 4 | Pincers and feelers / Sidestepping legs / Eye glints and shell |
+| [Crates](../crossing/art/Crates.aseprite) | 40×16 | 2 | Freight and angled slats / Wake / Flat lip and lugs |
+| [Dive](../crossing/art/Dive.aseprite) | 16×16 | 1 | Sinking end caps / Bubble stems / Rims and droplets |
+| [Dozer](../crossing/art/Dozer.aseprite) | 32×16 | 2 | Plated body, driver, blade / Drive and tread / Reflectors and visor |
+| [Dust](../crossing/art/Dust.aseprite) | 24×16 | 2 | Plume / Hoof dust / Sunlit cap |
+| [Express](../crossing/art/Express.aseprite) | 40×16 | 2 | Amber express, windshield / Running gear / Lightning stripe and lamp |
+| [Fin](../crossing/art/Fin.aseprite) | 24×16 | 2 | Dorsal and tail / Bow wave / Teeth and eye |
+| [Freight](../crossing/art/Freight.aseprite) | 160×16 | 1 | Foundation / Materials / Highlights |
+| [Goblin](../crossing/art/Goblin.aseprite) | 24×16 | 4 | Head and body / Footwork / Highlights |
+| [Gondola](../crossing/art/Gondola.aseprite) | 48×16 | 2 | Cable shoes and boarding rail / Suspended basket / Rim and lamps |
+| [Handcar](../crossing/art/Handcar.aseprite) | 24×16 | 4 | Pumper and lever / Bogies / Lamps and handholds |
+| [Harbor](../crossing/art/Harbor.aseprite) | 144×16 | 1 | Foundation / Materials / Highlights |
+| [Hatchery](../crossing/art/Hatchery.aseprite) | 192×16 | 1 | Foundation / Materials / Highlights |
+| [Landing](../crossing/art/Landing.aseprite) | 16×16 | 1 | Seat / Base / Corner brackets |
+| [Pens](../crossing/art/Pens.aseprite) | 160×16 | 1 | Foundation / Materials / Highlights |
+| [Plank](../crossing/art/Plank.aseprite) | 32×16 | 2 | Split planks and grain / Lower cross ties, foam / Mint knots and top |
+| [Pontoon](../crossing/art/Pontoon.aseprite) | 40×16 | 2 | Buoyant step / Twin floats and bands / End caps and gloss |
+| [Porter](../crossing/art/Porter.aseprite) | 24×16 | 4 | Packing case and hardhat / Boots / Slats and eyes |
+| [Regatta](../crossing/art/Regatta.aseprite) | 112×16 | 1 | Foundation / Materials / Highlights |
+| [Spume](../crossing/art/Spume.aseprite) | 16×16 | 2 | Spray / Joined wave / Glint |
+| [Station](../crossing/art/Station.aseprite) | 160×16 | 1 | Foundation / Materials / Highlights |
+| [Submarine](../crossing/art/Submarine.aseprite) | 32×16 | 2 | Conning tower and periscope / Hull and rudder / Portholes |
+| [Tangle](../crossing/art/Tangle.aseprite) | 144×16 | 1 | Foundation / Materials / Highlights |
+| [Train](../crossing/art/Train.aseprite) | 32×16 | 2 | Carriage and cab / Running gear / Lamps and line |
+| [Wake](../crossing/art/Wake.aseprite) | 8×16 | 2 | Water / Foam / Crest |

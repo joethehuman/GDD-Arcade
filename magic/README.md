@@ -1,45 +1,50 @@
 # Magic Platformer
 
-Clear the room by landing on every sealed enemy. The first move, jump or cast starts the action. The campaign is still the default build.
+Trap a moving enemy with B, jump with A and land on top of the blue seal. A little star means the burst can jump to another seal. Take an easy pair now or try to connect a whole room before the first trap breaks.
 
-| Input | Action |
+| Control | What it does |
 | --- | --- |
 | Left / Right | Run, face a target and steer in the air. |
-| A | Tap to hop. Hold for the next ledge or a taller rebound. |
-| B | Cast horizontally. Hold to keep firing through existing seals. |
-| Down | Drop through a shelf or accelerate a descent. |
-| Start | Pause or resume. |
-| A after a loss or clear | Retry the stage, advance, or play another round. |
+| A | Tap for a low hop. Hold for a high shelf. Keep holding through a pounce for a tall rebound. |
+| B | Cast horizontally. Hold to fire again through seals you already made. |
+| Down in the air | Fall faster. Donut still lands on the next shelf. |
+| Down on a shelf | A fresh press drops through that shelf. If you held Down on the way in, release it first. |
+| Start | Pause or resume during play. |
+| A after losing the last heart | Immediately retry this room at its entry score. Late B presses are harmless. |
+| A on the results card | Next room, or another run after Best in Show. |
+| Select | Return to the arcade selector. The direct development ROM reopens Moon Court after button release. |
 
-Jump through a blue orb from below or enter from the side safely. Descend onto its top to burst it. A star glint marks a pair close enough to detonate together. The pulse can travel through more trapped enemies. Purple flashes warn that an orb is about to open.
+Take a moment to read each room. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. A horned ram plants its feet before charging. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.
 
-A first pop earns 100. The next earns 200, then 400 and so on. A hit or an empty gold gauge breaks the chain. Each remaining second is worth 10 at the clear. The clock can run out without ending play. Each room restores three hearts. A retry restores the entry score. The best score lasts until reset or power-off.
+Clear all enemies to advance. Each room gives three hearts. A hit or an empty gold meter breaks the combo. The first pop pays 100, then 200, 400 and so on through 6,400 for the seventh. Separate quick landings can earn the same rising combo. Bursting the entire room in one pounce pays another 500. Each second left is worth 10. Play continues at zero. The best Magic score lasts for this powered session, including returns to the selector.
 
-## Three rooms
+## Six sets of three
 
-- **Moon Court** leaves a wide landing lane for a first ground pair. The two shelf targets reward casting during a rebound.
-- **Furnace** alternates 24- and 32-pixel steps. Horned runners stop and point before dashing. A player can take the upper route or attack from below.
-- **High Keep** staggers the center shelves and mixes hopping bats with runners. A late shot during a drop can join the opposite shelf to a chain already in motion.
+The first three result cards teach a low hop, a held rebound and a deliberate drop in turn. Try each one in the following room. Tap Down directly above a blue seal for a shortcut.
+
+| Rooms | Try this |
+| --- | --- |
+| 01–03 · Moon Court to High Keep | Hold B for the floor pair. Learn when to release A to stay under the next shelf. |
+| 04–06 · Hatchery | Stop casting before the last ram. Walk close, wait for the rush and drop onto the linked seals. |
+| 07–09 · Over City | Pull enemies down from the balconies or catch them early to keep the lower path open. |
+| 10–12 · Iron Tangle | Race above a whole platform of traps, then use a falling enemy to connect two tiers. |
+| 13–15 · Sand Castle | Use a bat for a shortcut. Leave yourself a way out of the bowl. |
+| 16–18 · Broadcast finale | Choose your flank. A seven-link finish can cascade down both sides of the crown. |
+
+[Room specifications](Rooms.md) · [Art direction and inventory](Art.md) · [Verification and limits](Verification.md) · [Original four-room experiment](Feed%20Run.md)
 
 ## Build and replay
 
-Use RGBDS 1.0.4, Aseprite CLI and Python with Pillow and PyBoy. The Makefile accepts the same `RGBDS`, `ASEPRITE` and `PYTHON` settings as the campaign. `RGBDS` is a directory prefix with a trailing slash.
+Use RGBDS 1.0.4, Aseprite CLI and Python with Pillow and PyBoy. The Makefile accepts the adventure’s `RGBDS`, `ASEPRITE` and `PYTHON` settings. Give `RGBDS` a directory prefix with a trailing slash. Run the Python commands in the same environment.
 
 ```sh
 make magic
 make check-magic
+python magic/feed_trial.py
+python magic/pressure.py
+python magic/score_bounds.py
 ```
 
-The ROM is `build/magic/Magic Platformer.gbc`. The check writes `build/magic/clear.json` with a cold-boot list of frame counts and complete held keys, and `build/magic/checks.json` with timing and score observations. Run `python magic/check.py path/to/copy.gbc` to replay a byte-identical copy.
+The direct and combined ROMs link the same game object. The direct ROM is `build/magic/Magic Platformer.gbc`. Use `python magic/check.py path/to/copy.gbc` to check an identical copy after building. The direct tests produce `clear.json`, `singles.json`, `checks.json` and native pictures under `build/magic/`. Each input pair gives a frame count and the complete held-button set. The separate arithmetic fixture seeds only the running score. Both full plays start at cold boot with controller inputs alone.
 
-The arena data in [stages.py](stages.py) drives both the visible ledges and their contacts. [art.py](art.py) packs the editable project [Dungeon Tiles](../art/Dungeon-Tiles.aseprite) for Donut, Mongo, the wisp, hearts and type, along with the arcade-specific pixel grids and poses. Mongo joins Donut on each results card. The build reuses the original pad and impact drivers. [Upstream credits](../CREDITS.md) · [License](../LICENSE)
-
-## Feel passes and verification
-
-1. The first jump could catch a shelf over the intended pounce. Widened the opening lane, buffered casts, protected upward passes through higher ledges and limited the drop cue to a target directly below. Replaced the small letter marks with filled keycaps.
-2. A three-frame A press already reached the next shelf. Retuned release velocity. One to five frames now give an 18–23 pixel hop. Nine frames reach the 32-pixel shelf, with a 39-pixel maximum. Added the chain gauge, a longer combo window, direction cues before a charge and staggered tiers in the last room.
-3. Close traps could look equally connected on either side of the range limit. The glint and chain use the same distance test. Longer score bursts show the order. A held continue or retry press now leaves the new arena safely idle.
-
-PyBoy 2.7.0 cleared all three rooms without damage using only ordinary joypad input. The 1,884-frame demonstration produced chains of 4, 5 and 7 and a final 18,360. A faster opening reached 18,370. The check also covers natural death in the second room, held retry, pause, buffered jumping, late takeoff, dropping, side entry, expiry, score rollback and same-session replay. At peak the demonstration used 23 visible objects and eight on a scanline. The frame counter advanced every active frame. The latest sampled simulation finish was scanline 43.
-
-These are short deterministic rooms. Holding B makes catching isolated targets easy. The challenge is routing several into one score chain. The demonstration and controls checks are emulator evidence. Physical controls, speaker balance and a first-time player's reaction are unverified.
+[stages.py](stages.py) defines every contact plane and spawn. [art.py](art.py) compiles the Aseprite sources, small effect grids and shared type. [main.asm](main.asm) handles boot, transitions, attempts and scores. [donut.asm](donut.asm) handles movement, [foes.asm](foes.asm) actors and trapping, and [display.asm](display.asm) drawing. [audio.asm](audio.asm) carries the effects and fanfares. [Paws in Three](waltz.asm) provides the original wave-channel music. Preserve the [upstream credits](../CREDITS.md) and [license](../LICENSE).

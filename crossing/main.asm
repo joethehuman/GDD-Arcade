@@ -1,4 +1,4 @@
-; Dungeon Crossing — independent 32 KiB, ROM-only CGB cartridge.
+; Dungeon Crossing — MBC5 CGB cartridge, solo or on the collection.
 ; The input reader, impact cue and OAM transfer use the project's Valkir
 ; Dungeon conventions (Equipo Espajoda, Universidad de Alicante, MIT).
 INCLUDE "build/crossing.inc"
@@ -32,6 +32,7 @@ DEF PAUSE EQU 4
 DEF MISS_CART  EQU 1
 DEF MISS_POOL  EQU 2
 DEF MISS_EDGE  EQU 3
+DEF MISS_DIVE  EQU 4
 DEF EVT_NEAR   EQU 1
 DEF EVT_CENTER EQU 2
 DEF EVT_AIM    EQU 3
@@ -46,6 +47,7 @@ DEF SPEED EQU 3
 DEF PERIOD EQU 4
 DEF PICTURE EQU 5
 DEF CARRY_X EQU 6
+DEF HULL EQU 7
 
 SECTION UNION "Game work", WRAM0[$c000]
 wOAM:       ds 160
@@ -57,13 +59,26 @@ wUploadLY:  ds 1
 wMode:      ds 1
 wStage:     ds 1
 wRun:       ds 1
-wBest:      ds 2 ; best and score are 16-bit counts of tens of points
-wScore:     ds 2 ; confirmed at gold gates
+wBest:      ds 3 ; six packed decimal digits in tens, least significant pair first
+wScore:     ds 3 ; confirmed at gold gates
 wBits:      ds 1
 wCount:     ds 1
 wFalls:     ds 1
 wLast:      ds 1
 wBankTime:  ds 1
+wStageBank: ds 1 ; hot lane art comes from this bank until the next results card
+wNextBank:  ds 1 ; prefetch only after hiding the old board
+wLoad:      ds 1 ; remaining work is one bounded chunk per card frame
+wTransfer:  ds 1 ; upload this tile page or palette instead of an unchanged map
+wAdvance:   ds 1 ; even a one-frame A during the prefetch is honored
+wTune:      ds 2
+wCursor:    ds 2
+wBeat:      ds 1
+wPluck:     ds 1
+wDiveRow:   ds 1
+wDiveX:     ds 1
+wDive:      ds 1
+wIntro:     ds 1 ; stage name until the first hop or ninety ticks
 wAlive:
 wPending:   ds 1 ; provisional points, lost on a miss
 wStarted:   ds 1
@@ -95,20 +110,18 @@ ASSERT LOW(wLanes) == 0
     ds $c200 - @
 wMap:       ds 18 * 32
 wAttrs:     ds 18 * 32
+    ds $c700 - @
+; No collision tests on a results card. Reuse these pages for the next
+; board's tile upload, then replace them with its five hot contact tables.
+wContacts:  ds 5 * 256
+wColors:    ds 40
+wContactsEnd:
+ASSERT LOW(wContacts) == 0 && wContactsEnd <= $cf00
 SECTION UNION "DMA code", HRAM[$ff80]
 hTransfer:  ds 16
 
-IF DEF(ARCADE)
 SECTION "Crossing program", ROMX, BANK[CROSSING_BANK]
 CrossingBoot::
-ELSE
-SECTION "Header", ROM0[$0100]
-    nop
-    jp Boot
-    ds $150 - @, 0
-
-SECTION "Crossing program", ROM0
-ENDC
 Boot:
     di
     ld sp, $d000
@@ -120,39 +133,23 @@ Boot:
     ldh [$ff42], a
     ldh [$ff43], a
     ldh [rVBK], a
-    ld hl, wOAM
-    ld bc, $700
-    call Blank
-IF DEF(ARCADE)
+    ; The collection dispatcher also runs on standalone boot. It already
+    ; cleared both active WRAM windows and all video memory.
     RESTORE_BEST wBest
-ENDC
+    CHECK_EXIT wBest
     ld hl, Transfer
     ld de, hTransfer
     ld bc, TransferEnd - Transfer
     call Copy
     ld hl, Covers
     ld de, $8000
-IF DEF(ARCADE)
     BANK_COPY Covers, CoversEnd - Covers
-ELSE
-    ld bc, CoversEnd - Covers
-    call Copy
-ENDC
-    ld a, 1
-    ldh [rVBK], a
-    ld hl, Scenery
-    ld de, $8000
-IF DEF(ARCADE)
-    BANK_COPY Scenery, SceneryEnd - Scenery
-ELSE
-    ld bc, SceneryEnd - Scenery
-    call Copy
-ENDC
+    CHECK_EXIT wBest
     ld a, $80
     ldh [$ff68], a
     ldh [$ff6a], a
     ld hl, Palettes
-    ld b, 64
+    ld b, 24
 .bg:
     ld a, [hl+]
     ldh [$ff69], a
@@ -172,11 +169,26 @@ ENDC
     ldh [$ff24], a
     ld a, $ff
     ldh [$ff25], a
+    ld a, FIRST_BOARD
+    ld [wNextBank], a
+    ld a, 1
+    ld [wLoad], a
+.load:
+    call Preload
+    CHECK_EXIT wBest
+    call SendPage
+    ld a, [wLoad]
+    and a
+    jr nz, .load
+    xor a
+    ld [wTransfer], a
     call NewRun
     call Render
     call Upload
+    CHECK_EXIT wBest
     ld a, $93
     ldh [rLCDC], a
+    CHECK_EXIT wBest
 .frame:
     ; Sample the pad while the current picture is on screen, before composing
     ; the next one. Even a stage change has until LY 144 to finish.
@@ -184,12 +196,13 @@ ENDC
     cp 24
     jr nz, .frame
     call input_update
-IF DEF(ARCADE)
     LEAVE_ON_SELECT wBest
-ENDC
     ld hl, wFrame
     inc [hl]
+    xor a
+    ld [wTransfer], a
     call Update
+    call Music
     call Render
     ldh a, [rLY]
     ld [wLogicLY], a
@@ -208,6 +221,12 @@ WaitBlank:
 ; Whole map and attribute writes are two 36-block CGB GDMA transfers. The
 ; player and effects follow them in the same VBlank, irrespective of traffic.
 Upload:
+    ld a, [wTransfer]
+    and a
+    jr z, .map
+    call SendPage
+    jp hTransfer
+.map:
     xor a
     ldh [rVBK], a
     ld a, HIGH(wMap)
@@ -261,46 +280,128 @@ Copy:
     jr nz, Copy
     ret
 
+; Stage-specific patterns are needed only while playing. On the clear
+; card the revealed cells all use the shared set. Reuse the contact buffer
+; for up to 1 KiB on each of seven frames, then install new contacts.
+; The same bounded steps also work on cold boot while the screen is off.
+Preload:
+    ld a, [wLoad]
+    ld [wTransfer], a
+    cp 8
+    jr z, .tables
+    inc a
+    ld [wLoad], a
+    sub 2
+    add a
+    add a
+    add HIGH(Board1Patterns)
+    ld h, a
+    ld l, 0
+    ld de, wContacts
+    ld bc, 32 << 8
+    ld a, [wNextBank]
+    jp ArcadeCopy
+.tables:
+    xor a
+    ld [wLoad], a
+    ld hl, Board1Contacts
+    ld de, wContacts
+    ld bc, (40 << 8) | 0 ; 5 aligned contact pages
+    ld a, [wNextBank]
+    call ArcadeCopy
+    ld bc, (1 << 8) | 8 ; followed by five 8-byte background palettes
+    ld a, [wNextBank]
+    jp ArcadeCopy
+
+SendPage:
+    ld a, [wTransfer]
+    cp 8
+    jr z, .palette
+    ; VRAM0 starts at tile 96. Its last page uses only 512 bytes.
+    ; VRAM1 starts at tile zero, aligned at $6000 in every level bank.
+    ld c, 63
+    dec a
+    add a
+    add a
+    cp 12
+    jr c, .bank0
+    sub 12
+    ld b, a
+    ld a, 1
+    jr .write
+.bank0:
+    cp 8
+    jr nz, .full
+    ld c, 31
+.full:
+    add 6
+    ld b, a
+    xor a
+.write:
+    ldh [rVBK], a
+    ld a, HIGH(wContacts)
+    ldh [$ff51], a
+    xor a
+    ldh [$ff52], a
+    ldh [$ff54], a
+    ld a, b
+    ldh [$ff53], a
+    ld a, c
+    ldh [$ff55], a
+    ret
+.palette:
+    ld a, $98 ; reserve the first three palettes for shared type and gates
+    ldh [$ff68], a
+    ld hl, wColors
+    REPT 40
+        ld a, [hl+]
+        ldh [$ff69], a
+    ENDR
+    ret
+
+NextCard:
+    ld a, [wStage]
+    cp BOARD_COUNT
+    jr c, .keep
+    xor a
+.keep:
+    add FIRST_BOARD
+    ld [wNextBank], a
+    ld a, 1
+    ld [wLoad], a
+    xor a
+    ld [wAdvance], a
+    jp Results
+
 NewRun:
     xor a
     ld [wScore], a
     ld [wScore + 1], a
+    ld [wScore + 2], a
     inc a
     ld [wStage], a
 
 NewStage:
+    ld a, [wStage]
+    dec a
+    jr z, .intro
+    ld a, 90
+.intro:
+    ld [wIntro], a
     xor a
     ld [wBits], a
     ld [wCount], a
     ld [wFalls], a
-    ld a, [wStage]
-    ld hl, Stage1
-    cp 1
-    jr z, .load
-    ld hl, Stage2
-    cp 2
-    jr z, .load
-    ld hl, Stage3
-.load:
+    ld hl, Stage1 ; same address in every board bank
     ld de, wGates
-IF DEF(ARCADE)
-    BANK_COPY Stage1, 3 + 8 * LANE_SIZE
+    ld bc, (2 << 8) | 3
+    ld a, [wNextBank]
+    ld [wStageBank], a
+    call ArcadeCopy
     ld de, wMap
-    BANK_COPY Stage1, 2 * 18 * 32
-ELSE
-    ld bc, 3 + 8 * LANE_SIZE
-    call Copy
-    ld de, wMap
-    ld b, 36
-.rows:
-    REPT 32
-        ld a, [hl+]
-        ld [de], a
-        inc de
-    ENDR
-    dec b
-    jr nz, .rows
-ENDC
+    ld bc, 36 << 8
+    ld a, [wStageBank]
+    call ArcadeCopy
     ; A new session round changes the opening offsets, never mid-crossing.
     ld hl, wLanes + LANE_SIZE
     ld de, LANE_SIZE
@@ -330,6 +431,8 @@ ENDC
     add hl, de
     dec b
     jr nz, .align
+    call InitDive
+    call TuneStage
 
 Spawn:
     xor a
@@ -360,16 +463,28 @@ Update:
     jr z, .bank
     cp PAUSE
     jr z, .pause
+    cp DEAD
+    jr nz, .card
     ld a, [input_pressed]
     bit 4, a
     ret z
-    ld a, [wMode]
-    cp DEAD
-    jp z, Spawn
+    jp Spawn
+.card:
+    ld a, [input_pressed]
+    and $10
+    ld hl, wAdvance
+    or [hl]
+    ld [hl], a
+    ld a, [wLoad]
+    and a
+    jp nz, Preload
+    ld a, [wAdvance]
+    and a
+    ret z
     ld hl, wStage
     inc [hl]
     ld a, [hl]
-    cp 4
+    cp BOARD_COUNT + 1
     jp c, NewStage
     ld a, [wRun]
     add 11
@@ -392,7 +507,7 @@ Update:
     jp nz, Spawn
     ld a, CLEAR
     ld [wMode], a
-    jp Results
+    jp NextCard
 
 ; Shared project code. The input reader also exposes the original game’s
 ; direction-vector helper, unused here because every move is cardinal.
@@ -403,3 +518,5 @@ INCLUDE "src/sound.asm"
 INCLUDE "crossing/play.asm"
 INCLUDE "crossing/render.asm"
 INCLUDE "crossing/audio.asm"
+INCLUDE "crossing/dive.asm"
+INCLUDE "crossing/music.asm"

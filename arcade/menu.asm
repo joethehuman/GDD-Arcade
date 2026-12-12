@@ -1,7 +1,17 @@
+; Idle counter for the highlighted seal, Surge crystal or gate. Reset
+; with the rest of the overlay. No gameplay RAM or sprite slots used.
+SECTION "Badge clock", HRAM[$ffef]
+hBadgeClock: ds 1
+
 SECTION "Arcade menu", ROM0
 Menu:
     ld a,MENU_ART
     ld [$2000],a
+    ldh a,[hArcadeChoice]
+    and a
+    call z,Opening
+    xor a
+    ldh [$ff26],a
     ld a,$80
     ldh [$ff26],a
     ld a,$66
@@ -26,23 +36,13 @@ Menu:
     ld b,35
     call VideoCopy
     call Highlight
-    ld hl,hArcadeBest+1
-    ld de,$9800+5*32+14
-    call Packed
-    ld hl,hArcadeBest+3
-    ld de,$9800+8*32+14
-    call Packed
-    ldh a,[hArcadeBest+4]
-    ld l,a
-    ldh a,[hArcadeBest+5]
-    ld h,a
-    ld de,$9800+11*32+14
-    FOR N,0,4
-        ld bc,-(10 ** (3-N))
-        call DecimalDigit
+    ld a,48
+    ldh [hBadgeClock],a
+    FOR N, 3
+        ld hl,hArcadeBest + (N + 1) * ARCADE_SCORE_BYTES - 1
+        ld de,$9800 + (5 + N * 3) * 32 + 12
+        call Packed
     ENDR
-    ld a,'0'
-    ld [de],a
     ld a,$91
     ldh [rLCDC],a
     ; Select may still be held after leaving a game. Discard every held
@@ -57,6 +57,10 @@ Menu:
 .loop:
     call WaitBlank
     call input_update
+    ; Select wins on the confirmation poll too. Keep sampling so any
+    ; action held beyond Select still needs a fresh press to launch.
+    bit 6,a
+    jr nz,.loop
     ldh a,[input_pressed]
     and %10010000
     jr nz,.choose
@@ -65,7 +69,10 @@ Menu:
     jr nz,.down
     ldh a,[input_pressed]
     and %00000110
-    jr z,.loop
+    jr nz,.up
+    call Shine
+    jr .loop
+.up:
     ldh a,[hArcadeChoice]
     dec a
     jr nz,.update
@@ -80,6 +87,9 @@ Menu:
 .update:
     ldh [hArcadeChoice],a
     call Highlight
+    xor a
+    ldh [hBadgeClock],a
+    call Rest
     call Click
     jr .loop
 .choose:
@@ -99,11 +109,13 @@ Menu:
 .release:
     call WaitBlank
     call input_update
+    bit 6,a
+    jp nz,ArcadeReset ; Select while the row is gold cancels confirmation
     and a
     jr nz,.release
     jp Launch
 
-; Only the attributes change on selection. No LCD disable or OAM required.
+; The names stay in place. Only the two text colors and the cursor change.
 Highlight:
     ldh a,[hArcadeChoice]
     ld hl,MenuAttributes
@@ -124,6 +136,52 @@ Highlight:
     ldh [rVBK],a
     ret
 
+; The badge has a 104-frame rest pose and three moving poses of eight
+; frames each. On a new selection, settle the old badge immediately.
+Shine:
+    ld hl,hBadgeClock
+    inc [hl]
+    ld a,[hl]
+    and 127
+    ret z
+    cp 32
+    jr z,Rest
+    ret nc
+    ld b,a
+    and 7
+    ret nz
+    ld hl,BadgeMotion
+    ld de,3*64
+    ldh a,[hArcadeChoice]
+    dec a
+    jr z,.pose
+    add hl,de
+    dec a
+    jr z,.pose
+    add hl,de
+.pose:
+    ld a,b
+    sub 8
+    add a
+    add a
+    add a
+    ld e,a
+    add hl,de
+    ldh a,[hArcadeChoice]
+    dec a
+    rrca
+    rrca
+    ld e,a
+    ld d,$86
+    ld b,3
+    jp VideoCopy
+
+Rest:
+    ld hl,MenuTiles+96*16
+    ld de,$8600
+    ld b,11
+    jp VideoCopy
+
 Click:
     ldh a,[hArcadeChoice]
     add a
@@ -131,7 +189,9 @@ Click:
     ld d,0
     ld hl,.notes-2
     add hl,de
-    ld a,$80
+    ; End pulse 2 after one eighth second even if the player leaves
+    ; the selector idle. The envelope reaches zero just before it stops.
+    ld a,$a0
     ldh [$ff16],a
     ld a,$71
     ldh [$ff17],a
@@ -141,13 +201,13 @@ Click:
     ldh [$ff19],a
     ret
 .notes:
-    dw $8000+1798,$8000+1858,$8000+1881
+    dw $c000+1798,$c000+1858,$c000+1881
 
 Packed:
-    ld a,[hl-]
-    call Pair
-    ld a,[hl]
-    call Pair
+    REPT ARCADE_SCORE_BYTES
+        ld a,[hl-]
+        call Pair
+    ENDR
     ld a,'0'
     ld [de],a
     ret
@@ -165,22 +225,8 @@ Pair:
     inc de
     ret
 
-DecimalDigit:
-    ld a,'0'-1
-.count:
-    inc a
-    add hl,bc
-    jr c,.count
-    ld [de],a
-    inc de
-    ld a,l
-    sub c
-    ld l,a
-    ld a,h
-    sbc b
-    ld h,a
-    ret
-
+INCLUDE "arcade/opening.asm"
 SECTION "Menu art", ROMX, BANK[MENU_ART], ALIGN[4]
 INCLUDE "build/arcade/menu.inc"
 ASSERT MenuMap - MenuTiles <= 2048 && LOW(MenuMap) % 16 == 0
+ASSERT LOW(BadgeMotion) % 16 == 0 && DedicationColors-BadgeMotion == 9*64

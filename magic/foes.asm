@@ -10,6 +10,9 @@ ENDC
 ENDM
 
 MoveFoes:
+    xor a
+    ld [wLure],a
+    ld [wFuses],a
     ld hl,wActors
 .each:
     ld a,[hl]
@@ -19,6 +22,11 @@ MoveFoes:
     cp ACTIVE
     jr z,.active
     ld b,a
+    cp FUSE
+    jr nz,.tick
+    ld a,1
+    ld [wFuses],a
+.tick:
     FIELD 10
     dec [hl]
     jr nz,.done
@@ -59,9 +67,13 @@ Patrol:
     ld a,[hl]
     ld b,6
     and a
-    jr z,.slide
+    jp z,.slide
     cp RUSHER
-    jr z,.rush
+    jp z,.rush
+    cp SENTRY
+    jp z,.sentry
+    cp DROPPER
+    jp z,Dropper
     ; A bat stays at floor height for half the cycle, then hops.
     push hl
     ld a,c
@@ -74,11 +86,66 @@ Patrol:
     pop hl
     FIELD 8
     ld a,[hl]
+    ; A high perch leaves an eight-pixel wing beat. At y40 the top
+    ; of a frozen bat is still two pixels below Donut's ceiling.
+    cp 56
+    jr nc,.full
+    srl c
+.full:
     sub c
     ld c,a
     FIELD 2
     ld [hl],c
     ld b,11
+    jr .slide
+.sentry:
+    ; The ram at the far end of a pen watches until Donut approaches
+    ; at floor height. It plants its feet before committing left. A
+    ; miss is recoverable: it walks back to the post and watches again.
+    ld b,10
+    ld a,c
+    and 127
+    cp 102
+    jr nc,.running
+    cp 80
+    jr nc,.paw
+    FIELD 1
+    ld d,[hl]
+    FIELD 4
+    ld a,[hl]
+    cp d
+    jr nz,.slide
+    ld a,1
+    ld [wLure],a
+    inc l
+    ld [hl],1
+    FIELD 7
+    ld a,c
+    and 63
+    ld [hl],a
+    ld a,[wX]
+    sub d
+    call Abs
+    cp 49
+    ret nc
+    ld a,[wY]
+    ld b,a
+    FIELD 2
+    ld a,[hl]
+    sub b
+    call Abs
+    cp 10
+    ret nc
+    FIELD 7
+    ld [hl],80
+.paw:
+    ld a,2
+    ld [wLure],a
+    ret
+.running:
+    ld a,3
+    ld [wLure],a
+    ld b,27
     jr .slide
 .rush:
     ld b,10
@@ -110,7 +177,7 @@ Patrol:
     ld b,[hl]
     inc l
     ld [hl],1
-    jr .set
+    jr .turn
 .left:
     FIELD 1
     ld a,[hl]
@@ -123,15 +190,105 @@ Patrol:
     ld b,[hl]
     FIELD 5
     ld [hl],0
+.turn:
+    inc l
+    ld a,[hl]
+    cp SENTRY
+    jr z,.home
+    cp RUSHER
+    jr nz,.set
+    ; Hitting an end post spends the charge. A fast return needs a
+    ; second visible windup, even on a short rail.
+    inc l
+    ld a,[hl]
+    and 127
+    cp 102
+    jr c,.set
+    ld [hl],0
+    jr .set
+.home:
+    ; The pen sentry must not reverse at rush speed on the retreat.
+    FIELD 5
+    bit 0,[hl]
+    jr nz,.set
+    FIELD 7
+    ld [hl],0
+    xor a
+    ld [wLure],a
 .set:
     FIELD 1
     ld [hl],b
     ret
 
-Hop:
-    ds 32,0
-    db 0,2,4,6,8,10,11,12,13,14,15,15,16,16,16,16
-    db 16,16,16,16,15,15,14,13,12,11,10,8,6,4,2,0
+; A Jikininki patrols the marked inner edge until Donut crosses below
+; it. Lock X on approach, so stepping aside always dodges the fall.
+; Both patrol planes and the landing position are checked at build time.
+Dropper:
+    FIELD 14
+    ld a,[hl]
+    cp 1
+    jr z,.crouch
+    cp 2
+    jr z,.drop
+    cp 3
+    jr z,.recover
+    and a
+    jr nz,.walk
+    FIELD 1
+    ld a,[wX]
+    sub [hl]
+    call Abs
+    cp 23
+    jr nc,.walk
+    inc l
+    ld a,[wY]
+    sub [hl]
+    cp 12
+    jr c,.walk
+    cp 128
+    jr nc,.walk
+    FIELD 13
+    ld a,[hl]
+    add 9
+    ld b,a
+    ld a,[wY]
+    cp b
+    jr nc,.walk
+    inc l
+    inc [hl]
+    FIELD 7
+    ld [hl],0
+    ret
+.crouch:
+    ld a,c
+    cp 22
+    ret c
+    inc [hl]
+.drop:
+    FIELD 13
+    ld d,[hl]
+    FIELD 2
+    ld a,[hl]
+    add 3
+    cp d
+    jr nc,.land
+    ld [hl],a
+    ret
+.land:
+    ld [hl],d
+    FIELD 14
+    inc [hl]
+    FIELD 7
+    ld [hl],0
+    ret
+.recover:
+    ld a,c
+    cp 36
+    ret c
+    inc [hl]
+.walk:
+    ld b,5
+    jp Patrol.slide
 
 ; A horizontal spell stops on the first mobile enemy. Sealed enemies
 ; let the next bolt through, so a held cast can set up several targets.
@@ -167,6 +324,9 @@ Magic:
     ld a,[wStun]
     and a
     ret nz
+    call FiringLane
+    ret z
+.fire:
     call CastSound
     xor a
     ld [wCastBuffer],a
@@ -233,6 +393,80 @@ Magic:
     jr c,.each
     ret
 
+; Keep one real object available for a live bolt throughout its flight.
+; The eight shot rows are [paws-8, paws). D counts stationary effects
+; covering them. Labels cannot create a new full row by construction.
+; B counts additional bats
+; that could spread their wings here during flight. E marks a live foe.
+; No other change can add a seal until this shot itself is consumed.
+FiringLane:
+    ld a,[wY]
+    ld c,a
+    ld d,0
+    ld b,0
+    ld e,0
+    ld hl,wActors
+.each:
+    ld a,[hl]
+    and a
+    jr z,.next
+    cp ACTIVE
+    jr z,.live
+    FIELD 15
+    bit 7,[hl]
+    jr z,.next
+    FIELD 2
+    ld a,[hl]
+    sub c
+    add 7
+    cp 23
+    jr nc,.bat
+    inc d
+    jr .next
+.live:
+    inc e
+    FIELD 15
+    bit 7,[hl]
+    jr z,.next
+.bat:
+    FIELD 6
+    ld a,[hl]
+    cp HOPPER
+    jr nz,.next
+    inc l
+    inc l
+    ld a,[hl]
+    sub c
+    add 7
+    cp 39
+    jr nc,.next
+    inc b
+.next:
+    ld a,l
+    and $f0
+    add ACTOR_SIZE
+    ld l,a
+    cp ACTOR_END
+    jr c,.each
+    ; Four seals plus Donut fill a row. Save the shot for an escape
+    ; or another tier, even if someone is still alive elsewhere.
+    ld a,d
+    cp 4
+    jr c,.check
+    xor a
+    ret
+.check:
+    add b
+    cp 4
+    ld a,0
+    jr c,.room
+    inc a
+.room:
+    ld [wTuckWings],a
+    ld a,e
+    and a
+    ret
+
 ; The sealed target has no solid sides. Sweep the paws through a band
 ; near the top of the ice, giving a little leeway on the outer curve.
 Pounce:
@@ -266,6 +500,9 @@ Pounce:
     jr nc,.skip
 .land:
     ld [wY],a
+    ld a,[wPounces]
+    inc a
+    ld [wPounces],a
     FIELD 0
     ld a,-64
     call Launch
@@ -301,6 +538,7 @@ PopSeal:
     ld a,[wLeft]
     dec a
     ld [wLeft],a
+.counted:
     ld a,[wCombo]
     inc a
     ld [wCombo],a
@@ -324,6 +562,8 @@ PopSeal:
     call InReach
     jr nc,.next
     ld [hl],FUSE
+    ld a,1
+    ld [wFuses],a
     FIELD 10
     ld [hl],6
     FIELD 0
@@ -467,6 +707,12 @@ Hurt:
     cp 128
     jr c,.skip
 .hurt:
+    ; A flattened dropper is still catchable, but harmless until it
+    ; gets back on its feet. All other species leave this field at 0.
+    FIELD 14
+    ld a,[hl]
+    cp 3
+    jr z,.skip
     ld a,[wHp]
     dec a
     ld [wHp],a

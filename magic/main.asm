@@ -1,44 +1,34 @@
-; Magic Platformer • standalone CGB arcade experiment for Goddamnit Donut.
-; The project keeps its original campaign target. This image is ROM-only.
+; Magic Platformer • shared game object for direct boot and the collection.
 INCLUDE "magic/defs.inc"
 INCLUDE "build/magic/art.inc"
 
-IF DEF(ARCADE)
 SECTION "Magic tiles", ROMX, BANK[MAGIC_ART]
-ELSE
-SECTION "Arcade data", ROMX[$4000], BANK[1]
-ENDC
 Background: INCBIN "build/magic/bg.2bpp"
 .end:
 Objects: INCBIN "build/magic/objects.2bpp"
 .end:
-IF DEF(ARCADE)
+; Five rooms fit per bank even when every local pattern slot is used.
+ASSERT ROOM_COUNT <= 20
+FOR I, ROOM_COUNT
+SECTION "Magic room {d:I}", ROMX, BANK[8 + I / 5]
+Map{d:I}: INCBIN "build/magic/stage{d:I}.map"
+    INCBIN "build/magic/stage{d:I}.pal"
+    INCBIN "build/magic/stage{d:I}.2bpp"
+.end:
+    ASSERT (.end - Map{d:I}) % 32 == 0 && .end - Map{d:I} <= 3264
+ENDR
 SECTION "Magic data", ROMX, BANK[MAGIC_BANK], ALIGN[4]
-ENDC
 ObjColors: INCBIN "build/magic/objects.pal"
 ResultMap: INCBIN "build/magic/results.map"
-FOR I, 3
-Map{d:I}: INCBIN "build/magic/stage{d:I}.map"
-Colors{d:I}: INCBIN "build/magic/stage{d:I}.pal"
-ENDR
-FOR I, 3
+FOR I, ROOM_COUNT
 Actors{d:I}: INCBIN "build/magic/stage{d:I}.dat"
 ENDR
 Stages:
     INCLUDE "build/magic/stages.inc"
 
 
-IF DEF(ARCADE)
 SECTION "Magic", ROMX, BANK[MAGIC_BANK]
 MagicBoot::
-ELSE
-SECTION "Cartridge", ROM0[$100]
-    nop
-    jp Boot
-    ds $150 - @, 0
-
-SECTION "Magic", ROM0[$150]
-ENDC
 Boot:
     di
     ld sp,$d000
@@ -53,9 +43,8 @@ Boot:
     ld hl,wSession
     ld b,wAttemptEnd-wSession
     call Clear
-IF DEF(ARCADE)
     RESTORE_BEST wBest
-ENDC
+    CHECK_EXIT wBest
     ld hl,DMA
     ld de,hTransfer
     ld b,DMA.end-DMA
@@ -64,16 +53,16 @@ ENDC
     call InitSound
     call LoadStage
     call Draw
+    CHECK_EXIT wBest
     call Present
+    CHECK_EXIT wBest
 .frame:
     call WaitBlank
     call input_update
     call Present
-IF DEF(ARCADE)
     ; Keep the OAM and HUD writes at the original VBlank offset.
     ld a,[input_held]
     LEAVE_ON_SELECT wBest
-ENDC
     call Update
     call Draw
     ldh a,[rLY]
@@ -82,8 +71,9 @@ ENDC
     inc [hl]
     jr .frame
 
-; The result screen uses the second map. Swap the next arena into the
-; hidden map in one blanking period, then restore play at the next one.
+; The card stays up on the second map with its own static font. Stage
+; map and attributes, then up to two pattern chunks, go into unused VRAM
+; during separate VBlanks. All MBC5 changes stay inside ArcadeCopy.
 LoadStage:
     call StageEntry
     ld a,[hli]
@@ -91,33 +81,69 @@ LoadStage:
     ld e,a
     inc hl
     ld a,[hli]
-    ld [wPalette],a
+    ld [wRoomBank],a
     ld a,[hli]
-    ld [wPalette+1],a
+    ld [wTileBlocks],a
     ld h,d
     ld l,e
-    ldh a,[rLCDC]
-    bit 7,a
-    call nz,WaitBlank
+    ld b,(wRoomBufferEnd-wRoomBuffer)/32
+    call .stage
+    push hl
+    ld hl,wRoomBuffer
     ld de,$9800
     call CopyPage
-IF DEF(ARCADE)
+    pop hl
     CHECK_EXIT wBest
-ENDC
+    ld de,$8800
+.tiles:
+    ld a,[wTileBlocks]
+    cp 32
+    jr c,.last
+    ld a,32
+.last:
+    ld b,a
+    add a
+    dec a
+    push de
+    push af
+    ld a,[wTileBlocks]
+    sub b
+    ld [wTileBlocks],a
+    call .stage
+    pop af
+    pop de
+    push hl
+    ld hl,wRoomBuffer
+    call Blit
+    pop hl
+    ld de,$8c00
+    ld a,[wTileBlocks]
+    and a
+    jr nz,.tiles
+    ; At most 64 GDMA blocks × 32 dots and 64 palette pairs × 20
+    ; dots here, with the remaining 1232 dots for setup and polling.
+    call Tint
+    CHECK_EXIT wBest
+    jr ResetStage
+.stage:
+    ld de,wRoomBuffer
+    ld c,0
+    ld a,[wRoomBank]
+    call ArcadeCopy
+    CHECK_EXIT wBest
     ldh a,[rLCDC]
     bit 7,a
-    call nz,WaitBlank
-    call Tint
-IF DEF(ARCADE)
+    ret z
+    call WaitBlank
     CHECK_EXIT wBest
-ENDC
+    ret
 ResetStage:
     ld hl,wAttempt
     ld b,wAttemptEnd-wAttempt
     call Clear
     ld hl,wCheckpoint
     ld de,wScore
-    ld b,2
+    ld b,SCORE_BYTES
     call Copy
     call StageEntry
     ld de,4
@@ -149,7 +175,22 @@ ResetStage:
     ld [wHp],a
     ld a,TIMER_START
     ld [wSeconds],a
-    ret
+    ld a,[wStage]
+    ld c,a
+    ld b,0
+    ld h,b
+    ld l,c
+    add hl,hl
+    add hl,hl
+    add hl,bc
+    add hl,hl
+    add hl,hl
+    ld de,RoomNames
+    add hl,de
+    ld de,wRoomName
+    ld b,20
+    call Copy
+    jp CueWaltz
 
 StageEntry:
     ld a,[wStage]
@@ -199,10 +240,11 @@ Update:
     jr z,.go
     ld a,PAUSED
     ld [wMode],a
-    ret
+    jp Hush
 .go:
     ld a,PLAY
     ld [wMode],a
+    call Waltz
     ld a,[input_pressed]
     bit PAD_B,a
     jr z,.jump
@@ -236,7 +278,7 @@ Update:
     jr nz,.checkClear
     ld a,DEAD
     ld [wMode],a
-    ret
+    jp StopWaltz
 .checkClear:
     ld a,[wLeft]
     and a
@@ -248,7 +290,7 @@ Update:
     xor a
     ld [wBoltTime],a
     ld [wVX],a
-    ret
+    jp StopWaltz
 
 Celebrate:
     ld hl,wCountdown
@@ -263,6 +305,14 @@ Celebrate:
     call MoveFoes
     jp Fall
 .bonus:
+    ; A room-wide detonation from a single landing beats splitting an
+    ; equally quick combo. Every room uses this rule, with no quota.
+    ld a,[wPounces]
+    cp 1
+    jr nz,.time
+    ld bc,$0050
+    call Award
+.time:
     ; Round the visible time to tens of points. No pass/fail timer.
     ld a,[wSeconds]
     call Decimal
@@ -280,19 +330,21 @@ NextStage:
     ret z
     ld a,[wStage]
     inc a
-    cp 3
+    cp ROOM_COUNT
     jr z,.again
     ld [wStage],a
     ld hl,wScore
     ld de,wCheckpoint
-    ld b,2
+    ld b,SCORE_BYTES
     call Copy
     jp LoadStage
 .again:
     xor a
     ld [wStage],a
-    ld [wCheckpoint],a
-    ld [wCheckpoint+1],a
+    ld [wRunChain],a
+    ld hl,wCheckpoint
+    ld b,SCORE_BYTES
+    call Clear
     jp LoadStage
 
 Clock:
@@ -320,7 +372,9 @@ Clock:
     dec [hl]
     ret
 
-; BC is a BCD value in tens. The longest possible round fits five digits.
+; BC is a packed BCD award in tens. Carry through all three bytes.
+; The 18 rooms bound a perfect run at 128,000. Saturate even if later
+; expansions exceed the seven-digit display.
 Award:
     ld hl,wScore
     ld a,[hl]
@@ -330,21 +384,34 @@ Award:
     ld a,[hl]
     adc b
     daa
+    ld [hli],a
+    ld a,[hl]
+    adc 0
+    daa
     ld [hl],a
-    ld b,a
-    ld a,[wBest+1]
-    cp b
+    jr nc,.compare
+    ld a,$99
+    ld [hl-],a
+    ld [hl-],a
+    ld [hl+],a
+    inc hl
+.compare:
+    ld de,wBest+SCORE_BYTES-1
+    ld b,SCORE_BYTES
+.digit:
+    ld a,[de]
+    cp [hl]
     jr c,.update
     ret nz
-    ld a,[wBest]
-    ld b,a
-    ld a,[wScore]
-    cp b
-    ret c
+    dec de
+    dec hl
+    dec b
+    jr nz,.digit
+    ret
 .update:
     ld hl,wScore
     ld de,wBest
-    ld b,2
+    ld b,SCORE_BYTES
     jp Copy
 
 ; A = 0..99 => packed BCD.
@@ -386,3 +453,4 @@ INCLUDE "magic/donut.asm"
 INCLUDE "magic/foes.asm"
 INCLUDE "magic/display.asm"
 INCLUDE "magic/audio.asm"
+INCLUDE "magic/waltz.asm"

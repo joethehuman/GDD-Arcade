@@ -9,6 +9,12 @@ PlayFrame:
     ld [wHold], a
     ret
 .go:
+    ld hl, wIntro
+    ld a, [hl]
+    and a
+    jr z, .feedback
+    dec [hl]
+.feedback:
     ld hl, wFlash
     ld a, [hl]
     and a
@@ -22,6 +28,7 @@ PlayFrame:
     ; Departure uses the position just shown. A successful vertical hop
     ; leaves that track immediately, even on its last safe pixel.
     call MoveLanes
+    call MoveDive
     ld a, [wStarted]
     and a
     jr z, .move
@@ -149,6 +156,8 @@ TryHop:
 .aim:
     ld [wAim], a
 .launch:
+    xor a
+    ld [wIntro], a
     ld a, 8
     ld [wHop], a
     ld a, 1
@@ -264,15 +273,33 @@ Contact:
     ld b, a
     and a
     ret z
+    cp BOAT
+    jr nz, .hull
+    ld a, [wDive]
+    cp DIVE_GONE
+    jr nz, .hull
+    ld a, [wDiveRow]
+    ld c, a
+    ld a, [wRow]
+    cp c
+    jr nz, .hull
+    ld a, [wDiveX]
+    ld c, a
+    ld a, [wX]
+    sub c
+    cp 40
+    jr nc, .hull
+    ld b, MISS_DIVE
+    ld a, $80
+    ret
+.hull:
     ld a, [wX]
     add [hl]
     ld c, a
-    REPT PICTURE - PHASE
+    REPT HULL - PHASE
         inc l
     ENDR
     ld h, [hl]
-    inc h
-    inc h
     ld l, c
     ld a, [hl]
     ret
@@ -426,22 +453,25 @@ Claim:
     ld [wLast], a
     ld [hl], 0
     ld hl, wScore
-    add [hl]
-    ld [hl+], a
-    ld e, a
-    ld a, [hl]
-    adc 0
-    ld [hl], a
+    call RunningScore
     ld d, a
+    ld [hl-], a
+    ld a, b
+    ld [hl-], a
+    ld [hl], c
     ld hl, wBest
     ld a, [hl+]
-    sub e
+    sub c
+    ld a, [hl+]
+    sbc b
     ld a, [hl]
     sbc d
     jr nc, .keep
-    ld [hl], d
-    dec hl
-    ld [hl], e
+    ld a, d
+    ld [hl-], a
+    ld a, b
+    ld [hl-], a
+    ld [hl], c
 .keep:
     ld a, BANKED
     ld [wMode], a
@@ -467,3 +497,36 @@ Miss:
     inc [hl]
 .sound:
     jp MissSound
+
+; Add the provisional or rescued points to the score addressed by HL.
+; A is binary tens (under 100 on a climb). Return packed BCD in A:B:C,
+; leave HL pointing to the highest pair and preserve the HUD destination DE.
+RunningScore:
+    ld b, 0
+.convert:
+    cp 10
+    jr c, .ready
+    sub 10
+    ld c, a
+    ld a, b
+    add $10
+    ld b, a
+    ld a, c
+    jr .convert
+.ready:
+    or b
+    add [hl]
+    daa
+    ld c, a
+    inc hl
+    ld a, [hl+]
+    adc 0
+    daa
+    ld b, a
+    ld a, [hl]
+    adc 0
+    daa
+    ret nc
+    ld a, $99
+    ld bc, $9999
+    ret

@@ -53,6 +53,24 @@ BumpSound:
     ldh [$ff19], a
     ret
 
+; Two descending water drops. Only sound them near the dipping board
+; when pulse 2 is free of a hop.
+BubbleSound:
+    ld a, $39
+    ldh [$ff16], a
+    ld a, $61
+    ldh [$ff17], a
+    ld a, [wDive]
+    cp DIVE_LATE
+    ld a, $9d
+    jr nz, .tone
+    ld a, $54
+.tone:
+    ldh [$ff18], a
+    ld a, $c7
+    ldh [$ff19], a
+    ret
+
 EdgeSound:
     ld a, $4d
     ldh [rNR13], a
@@ -72,6 +90,13 @@ BonusSound:
     jr Bell
 
 Chime:
+    ld a, [wStage]
+    cp BOARD_COUNT
+    jr nz, .gate
+    ld a, [wCount]
+    cp 3
+    jr z, VictoryChime
+.gate:
     ld a, [wBankTime]
     cp 32
     ld b, $05
@@ -102,6 +127,38 @@ Bell:
     ld a, $87
     ldh [rNR14], a
     ret
+
+; Turn the gate arpeggio around into a final flourish. The low C answer
+; decays before the next tune even when A is tapped immediately.
+VictoryChime:
+    ld a, [wBankTime]
+    cp 2
+    jr z, .resolve
+    ld hl, .notes
+    ld c, a
+    ld b, 0
+    add hl, bc
+    ld a, [hl]
+    and a
+    ret z
+    ld b, $81
+    jr Bell
+.resolve:
+    ld a, $80
+    ldh [$ff16], a
+    ld a, $62
+    ldh [$ff17], a
+    ld a, $0b
+    ldh [$ff18], a
+    ld a, $86
+    ldh [$ff19], a
+    ld b, $82
+    ld a, $83
+    jr Bell
+.notes:
+    ; Indexed by remaining frames. C5 E5 G5 C6 A5 G5 then resolve C6/C4.
+    db 0, 0, 0, 0, 0, 0, 0, 0, 0, $59, 0, 0, 0, $6b, 0, 0
+    db 0, $83, 0, 0, 0, 0, $59, 0, 0, 0, 0, $39, 0, 0, 0, 0, $05
 
 MissSound:
     ld a, [wMiss]
