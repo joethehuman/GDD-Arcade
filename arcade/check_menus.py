@@ -1,270 +1,493 @@
-"""Run the independent game routes through the map UI, then power cycle."""
+"""Controller routes, stage records, checkpoints and cold boots. Run make check-menus.
 
+An optional path must be a byte-identical review copy of the linked ROM.
+Every boot uses an in-memory cartridge. Only synthetic or play-earned
+test data from this run enters the emulator.
+"""
+
+from hashlib import sha256
+from itertools import product
 import json
-import re
-import tempfile
 from pathlib import Path
+import sys
 
-from check import GAMES, LINK, VARS
-from check_routes import FAST_CAST, crossing, magic
-from pyboy import PyBoy
-
-ROM = Path("build/arcade/arcade.gbc")
-OUT = ROM.parent / "selector"
-OUT.mkdir(exist_ok=True)
-SYM = dict(LINK)
-DIGITS = int(re.search(r"^DEF MenuDigits EQU (\d+)$", (ROM.parent / "menu.inc").read_text(), re.MULTILINE)[1])
+from check import GAMES, ROM, VARS, platform
+from check_profiles import (EXTRA, SKILL, SYM, boot, boundaries,
+                            migrate, points, recover)
+from check_routes import FAST_CAST, ORDERS
+from crossing.playtest import Driver, cross, run_tracks
 
 
-def boot():
-    global p, m
-    p = PyBoy(str(cart), window="null", sound_emulated=True, log_level="ERROR")
-    p.set_emulation_speed(0)
-    m = p.memory
-    step(300)
+def field(c, game, name):
+    return c.m[VARS[GAMES[game]][name]]
 
 
-def step(n):
-    p.tick(n, True, True)
+def live(c, game):
+    g = GAMES[game]
+    score, best = [VARS[g][s] for s in (g.score, g.best)]
+    return points(c.m[score:score+3]), points(c.m[best:best+3])
 
 
-def press(button, wait=24):
-    p.button_press(button)
-    step(4)
-    p.button_release(button)
-    step(wait)
+def result(c, game, attempt, best, total, improved=True):
+    """Verify the displayed numbers in the actual active tile map."""
+    assert live(c, game) == (attempt, best)
+    assert c["sRecord"] == improved
+    assert sum(c.records(game)) == total
+    base = 0x9c00 if c.m[0xff40] & 8 else 0x9800
+    digit, blank = (27, 0) if game == 2 else (48, 32)
+    for j, value in enumerate((attempt, best, total)):
+        addr = base+32*((10, 4, 8)[game]+j)+11
+        shown = c.m[0, addr:addr+7]
+        expected = [blank if x == " " else digit+int(x) for x in f"{value:7d}"]
+        assert shown == expected, (game, j, shown, expected)
+    c.copies(game)
 
 
-def shot(name):
-    p.screen.image.save(OUT / (name + ".png"))
+def menu_press(c, button, frames=21):
+    for t in range(frames):
+        c.step(1, *([button] if t < 3 else []))
+        assert c.m[0xff40] & 128 and len(c.p.screen.image.getcolors()) > 1
 
 
-def slots():
-    return [m[0xFF90 + i * 16] for i in range(3)]
+def opening(c):
+    c.shot("title")
+    menu_press(c, "b")
+    c.shot("locked")
+    menu_press(c, "left")
+    assert c["sCursor"] == 2
+    menu_press(c, "up")
+    assert c["sCursor"] == 8
+    menu_press(c, "start")
+    assert c["sCursor"] == 17 and c["sPage"] == 9
+    menu_press(c, "a")
+    c.shot("skill-goal")
+    menu_press(c, "right")
+    assert c["sCursor"] == 0
+    menu_press(c, "b")
+    menu_press(c, "b")
+    assert not c["hArcadeReady"]
+    menu_press(c, "start")
+    assert c["hArcadeReady"]
+    c.shot("fresh")
+    menu_press(c, "a")
+    menu_press(c, "right")
+    assert c["sCursor"] == c["sLimit"] == 1
+    c.step(12, "a")
+    assert not c["hArcadeGame"]
+    c.step(24, "a", "select")
+    c.step(8, "a")
+    assert not c["hArcadeReady"]
+    c.step(12)
+    assert c["hArcadeReady"] and not c["sTotal"]
+    assert not any(c.ram())
 
 
-def shown_record():
-    # Read the visible map in VRAM bank zero, even if its artwork uses bank one.
-    base = 0x9C00 if m[0xFF40] & 8 else 0x9800
-    start = base + 14 * 32 + 13
-    tiles = m[0, start : start + 7]
-    assert all(DIGITS <= t < DIGITS + 10 for t in tiles)
-    return int("".join(str(t - DIGITS) for t in tiles))
+def room(c, script):
+    for n, keys in platform.decode(script):
+        c.step(n, *keys)
 
 
-def menu_press(button, frames=16):
-    # A page turn should never expose an empty or disabled display.
-    for n in range(frames):
-        if n == 0:
-            p.button_press(button)
-        if n == 3:
-            p.button_release(button)
-        step(1)
-        assert m[0xFF40] & 128 and len(p.screen.image.getcolors()) > 1
+def magic(c):
+    c.map(0)
+    c.launch()
+    room(c, platform.SINGLES[0])
+    result(c, 0, 740, 740, 740)
+    c.shot("first-clear")
+    c.tap("a", 75)
+    assert live(c, 0) == (0, 0)
+    room(c, platform.ROUTES[1])
+    result(c, 0, 3450, 3450, 4190)
+    older = c.ram()
+    c.step(38, "start")
+    assert c["sCursor"] == 2 and not c["hArcadeGame"]
+    c.step(6)
+    c.tap("left")
+    assert c["sCursor"] == 1 and c["sLimit"] == 3
+    c.shot("old-best")
+    c.launch()
+    assert live(c, 0) == (0, 740)
+    room(c, platform.ROUTES[0])
+    result(c, 0, 1870, 1870, 5320)
+    c.shot("record")
+    newer = c.ram()
+    for script, score in ((platform.SINGLES[0], 740), (platform.ROUTES[0], 1870)):
+        c.tap("b", 39)
+        assert live(c, 0) == (0, 1870)
+        room(c, script)
+        result(c, 0, score, 1870, 5320, False)
+        assert c.ram() == newer
+        if score == 740:
+            c.shot("best-kept")
+    c.tap("a", 75)
+    room(c, "24:b 30:ra 8:a 18:ra 625:r")
+    assert field(c, 0, "wMode") == 2 and live(c, 0) == (100, 3450)
+    assert c.ram() == newer
+    c.shot("room-loss")
+    c.tap("a", 12)
+    assert live(c, 0) == (0, 3450)
+    c.exit()
+    assert c.picker_score(4) == 5320
+    c.map(0)
+    assert c["sCursor"] == 3
+    c.shot("room-map")
+    c.launch()
+    for stage, script in enumerate(platform.ROUTES[2:], 3):
+        if stage > 3:
+            c.tap("a", 75)
+        assert field(c, 0, "wStage") == stage-1 and live(c, 0) == (0, 0)
+        c.shot(f"room-{stage:02}")
+        room(c, script)
+        assert c["sMagic"] == stage
+        total = platform.SCORES[stage-1]
+        award = total-platform.SCORES[stage-2]
+        result(c, 0, award, award, total)
+        c.shot(f"room-{stage:02}-clear")
+    assert c.profile(0)[SKILL:SKILL+3] == bytes([7, 3, 1])
+    c.tap("a", 42)
+    assert c["sLimit"] == c["sCursor"] == 18 and not c["hArcadeGame"]
+    c.tap("b")
+    assert c.picker_score(4) == 120470
+    return older, newer
 
 
-def navigate():
-    menu_press("b")
-    shot("locked")
-    menu_press("left")
-    assert m[SYM["sCursor"]] == 2
-    menu_press("up")
-    assert m[SYM["sCursor"]] == 8
-    menu_press("a")
-    shot("goal")
-    menu_press("right")
-    assert m[SYM["sCursor"]] == 0
-    menu_press("b")
-    menu_press("b")
-    assert not m[SYM["hArcadeReady"]]
-    menu_press("start")
-    assert m[SYM["hArcadeReady"]]
-    menu_press("a")
-    # Launch waits for neutral. Select cancels, and holding both keys must
-    # neither launch the game nor send the player straight to the gallery.
-    p.button_press("a")
-    step(12)
-    assert not m[SYM["hArcadeGame"]]
-    p.button_press("select")
-    step(18)
-    p.button_release("select")
-    step(6)
-    assert not m[SYM["hArcadeReady"]]
-    p.button_release("a")
-    step(12)
-    assert m[SYM["hArcadeReady"]] and slots() == [0, 0, 0]
+def powers(c):
+    return tuple(field(c, 1, x) for x in ("rapid", "mongo", "impact"))
 
 
-def play_route(i, commands, replay=False):
-    game = GAMES[i]
-    p.button_press("a")
-    step(6)
-    p.button_release("a")
-    held = set()
-    for j, (length, keys) in enumerate(commands):
-        if replay and i == 1 and j == 1:
-            continue  # Practice skips the opening instructions and their A press.
-        for key in held - set(keys):
-            p.button_release(key)
-        for key in set(keys) - held:
-            p.button_press(key)
-        held = set(keys)
-        step(length if j else length - game.shorten)
-        if replay:
-            if m[VARS[game][game.mode]] == game.end:
-                break
-            continue
-        stage = slots()[i]
-        if (i, stage) in ((0, 13), (1, 4), (2, 4), (1, 2)) and (i, stage) not in snapshots:
-            snapshot((i, stage))
-        if i == 2 and m[0xC0AF] == 1 and "gate" not in snapshots:
-            snapshot("gate")
-    for key in held:
-        p.button_release(key)
-    step(24)
-    assert m[VARS[game][game.mode]] == game.end
-    assert m[SYM["sPractice"]] == replay
-    shot(("replay-" if replay else "clear-") + game.name)
+def wave_start(c):
+    assert live(c, 1)[0] == 0
+    for key in ("stars", "bestChain", "xp", "surge", "chainSize", "bossBite"):
+        assert not field(c, 1, key), key
+    assert field(c, 1, "heart") == 4
 
 
-def finish_replays(routes, data):
-    # Select the first stage on each mid-campaign map, complete it, then
-    # leave via the result prompt. Check even the unused portion of SRAM.
-    for i, (commands, _) in enumerate(routes):
-        if i:
-            press("down")
-        press("a")
-        for key in ("up", "up") if i == 0 else ("up", "left", "left"):
-            press(key)
-        assert m[SYM["sCursor"]] == 1
-        play_route(i, commands, replay=True)
-        press("a", 42)
-        assert slots() == [13, 4, 4]
-        assert m[SYM["hArcadeReady"]] and not m[SYM["hFresh"]]
-        snapshot("practice")
-        assert snapshots["practice"] == data, GAMES[i].name + " replay changed SRAM"
+def court(c):
+    c.tap("down")
+    c.map(1)
+    c.tap("right")
+    assert c["sCursor"] == 1
+    c.launch()
+    c.shot("court-lesson")
+    shown, previous = set(), 0
+    for n, keys in json.loads(Path("survival/fast-cast.json").read_text()):
+        c.step(n, *keys)
+        mode = field(c, 1, "mode")
+        stage = field(c, 1, "wave")+1
+        if mode == 1 and previous != 1:
+            wave_start(c)
+            assert sum(powers(c)) == (0, 1, 2, 2, 3, 3, 4, 4, 4)[stage-1]
+        if mode == 1 and field(c, 1, "seconds") <= 10 and stage not in shown:
+            c.shot(f"wave-{stage:02}")
+            shown.add(stage)
+        if mode == 7 and previous == 1:
+            assert c["sArena"] == stage
+            if stage == 3:
+                boss = c.copies(1)
+        if mode in (2, 4, 6) and (mode == previous or previous == 7):
+            total = FAST_CAST[stage-1]
+            award = total-(FAST_CAST[stage-2] if stage > 1 else 0)
+            result(c, 1, award, award, total)
+            assert c["sArena"] == stage
+            c.shot(f"wave-{stage:02}-clear")
+            if stage == 1:
+                pending = c.ram()
+        previous = mode
+    assert len(shown) == 9 and c["sArena"] == 9
+    result(c, 1, 6780, 6780, 83540)
+    c.shot("wave-09-clear")
+    assert c.profile(1)[SKILL:SKILL+3] == bytes([6, 4, 0])
+    c.exit()
+    assert c.picker_score(8) == 83540
+    return pending, boss
 
 
-def exercise():
-    boot()
-    shot("title")
-    navigate()
-    assert slots() == [0, 0, 0]
-    routes = [
-        magic({2, 5, 7, 10, 11, 13, 16, 17}),
-        (json.loads(Path("survival/fast-cast.json").read_text()), FAST_CAST),
-        crossing(),
-    ]
-    for i, (commands, expected) in enumerate(routes):
-        if i:
-            press("down")
-        press("a")
-        press("right")
-        assert m[0xFFC1] == 1, "locked stage selectable"
-        play_route(i, commands)
-        assert slots()[i] == 255
-        p.button_press("select")
-        for _ in range(24):
-            step(1)
-            assert m[0xFF40] & 128, "LCD blanked during return to picker"
-        assert not (m[0xFF4D] & 128) and not any(m[0xFE00:0xFEA0])
-        assert not m[SYM["hArcadeReady"]] and not m[SYM["hArcadeGame"]]
-        p.button_release("select")
-        step(36)
-        assert m[SYM["hArcadeReady"]] and m[SYM["hArcadeChoice"]] == i + 1
-        assert shown_record() == expected[-1]
-        assert m[SYM["hFresh"]] == (6, 7, 9)[i]
-        shot(f"record-{i}")
-    menu_press("select")
-    assert m[SYM["sCursor"]] == 8 and not m[SYM["hFresh"]]
-    assert m[0xFFC5] == 36 and m[0xFFD0] == 9
-    shot("all")
-    menu_press("a")
-    shot("earned")
-    menu_press("select")
-    assert m[SYM["hArcadeReady"]]
-    p.stop()
-    boot()
-    assert not m[SYM["hFresh"]], "announced an old trophy"
-    press("b")
-    assert slots() == [255] * 3
-    press("b")
-    press("a")
-    assert slots() == [255] * 3
-    p.stop()
-
-    # Compose one mid-campaign save from three unmodified channel records.
-    data = snapshots[0, 13][:64] + snapshots[1, 4][64:128] + snapshots[2, 4][128:]
-    ram.write_bytes(data)
-    boot()
-    press("a")
-    assert slots() == [13, 4, 4]
-    shot("picker")
-    press("select")
-    shot("awards")
-    press("b", 36)
-    press("a")
-    shot("map")
-    press("left")
-    press("a", 90)
-    assert m[0xC172] == 11 and m[0xFFC0] == 1
-    press("select", 40)
-    finish_replays(routes, data)
-    p.stop()
-    assert ram.read_bytes() == data, "replay changed SRAM"
-    boot()
-    press("a")
-    for i, (addr, length) in enumerate(((0xC176, 3), (0xD310, 10), (0xC0AB, 3))):
-        if i:
-            press("down")
-        press("a")
-        slot = 0xFF94 + 16 * i
-        entry = m[slot : slot + length]
-        press("a", 75)
-        assert m[addr : addr + length] == entry
-        press("select", 40)
-    p.stop()
-    ram.write_bytes(snapshots[1, 2])
-    boot()
-    press("a")
-    press("down")
-    press("a")
-    press("a", 75)
-    assert m[0xD302] == 2
-    press("a", 55)
-    assert m[0xD310] == 1
-    p.stop()
-    ram.write_bytes(snapshots["gate"])
-    boot()
-    press("a")
-    press("up")
-    press("a")
-    bits = m[0xFFB7]
-    press("a", 75)
-    assert m[0xC0AF] == 1 and m[0xC0AE] == bits
-    p.stop()
-    # Simulate an incomplete write on the latest of two alternate copies.
-    broken = bytearray(data)
-    newest = 32 if broken[32] == 13 else 0
-    broken[newest + 18] = 0
-    ram.write_bytes(broken)
-    boot()
-    press("a")
-    assert slots() == [12, 4, 4]
-    p.stop()
+def wave_replay(c):
+    c.map(1)
+    c.shot("court-map")
+    c.tap("up")
+    c.tap("up")
+    assert c["sCursor"] == 3
+    c.launch("start")
+    assert powers(c) == (2, 0, 0)
+    for _ in range(3):
+        c.tap("right")
+    assert powers(c) == (0, 1, 1)
+    c.shot("powers")
+    # Play the hand-steered Dozer segment with Mongo and Dash Blast.
+    # A single press commits the build and starts at the same tick.
+    for i, (n, keys) in enumerate(json.loads(Path("survival/clear.json").read_text())[165:232]):
+        c.step(n, *keys)
+        if i == 0:
+            wave_start(c)
+    result(c, 1, 7040, 9230, 83540, False)
+    assert c.profile(1)[SKILL+2] == 1 and c["hFresh"] == 15
+    c.shot("bite-club-replay")
+    c.tap("b", 4)
+    wave_start(c)
+    c.step(1600)
+    assert field(c, 1, "mode") == 3
+    assert live(c, 1)[1] == 9230 and sum(c.records(1)) == 83540
+    c.shot("wave-loss")
+    c.tap("start", 45)
+    assert c["sCursor"] == 3
+    c.launch()
+    assert powers(c) == (0, 1, 1)
+    c.exit()
+    return c.copies(1)
 
 
-def snapshot(key):
-    # Enable the SRAM read window between input chunks, then close it.
-    m[0] = 10
-    snapshots[key] = bytes(m[0xA000:0xC000])
-    m[0] = 0
+def configurations(image, pending, boss, replay):
+    with boot(image, pending) as c:
+        c.picker(1)
+        c.map(1)
+        c.shot("power-due-map")
+        c.launch()
+        assert field(c, 1, "mode") == 2 and powers(c) == (0, 0, 0)
+        c.shot("power-due")
+        c.tap("down")
+        c.tap("a", 4)
+        wave_start(c)
+        assert field(c, 1, "wave") == 1 and powers(c) == (0, 1, 0)
+        assert c.records(1)[:2] == [4350, 0]
+    with boot(image, boss) as c:
+        assert c["sArena"] == 3 and c.records(1)[2] == 9230
+    with boot(image, replay) as c:
+        c.picker(1)
+        c.map(1)
+        for stage, budget in zip(range(9, 1, -1), (4, 4, 4, 3, 3, 2, 2, 1)):
+            assert c["sCursor"] == stage
+            c.launch("start")
+            assert field(c, 1, "mode") == 8
+            if stage == 3:
+                assert powers(c) == (0, 1, 1)
+            legal = {r for r in product(range(3), repeat=3) if sum(r) == budget}
+            start = powers(c)
+            for _ in range(len(legal)):
+                legal.remove(powers(c))
+                c.tap("right", 10)
+            assert not legal and powers(c) == start
+            c.tap("left")
+            c.tap("b", 46)
+            assert c.ram() == replay  # cancelling the edit changes nothing
+            c.tap("right" if 4 <= stage <= 6 else "left")
+        assert c["sCursor"] == 1
+        c.launch("start")
+        assert powers(c) == (0, 0, 0) and field(c, 1, "mode") == 1
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    cart = Path(tmp) / "menus.gbc"
-    cart.write_bytes(ROM.read_bytes())
-    ram = Path(str(cart) + ".ram")
-    snapshots = {}
-    exercise()
-    print("36 stages / 9 awards / reboot / replay isolation / pending upgrade / gate / recovery passed")
+class Crossing(Driver):
+    """Read the actual collection lane clocks with the original hop planner."""
+
+    def __init__(self, cart):
+        self.c = cart
+        self.p = cart.p
+        self.names = VARS[GAMES[2]]
+        self.milestones, self.screenshots = [], False
+
+    def tick(self, n, *buttons):
+        if n:
+            self.c.step(n, *buttons)
+
+
+def boards(c):
+    c.tap("down")
+    c.map(2)
+    c.tap("right")
+    assert c["sCursor"] == 1
+    c.launch()
+    d = Crossing(c)
+    totals = (1150, 2290, 3450, 4550, 5690, 6860, 7990, 9180, 10300)
+    for stage, order in enumerate(ORDERS, 1):
+        if stage > 1:
+            c.tap("a", 94)
+        assert d["Stage"] == stage and live(c, 2) == (0, 0)
+        c.shot(f"board-{stage:02}")
+        for slot in order:
+            cross(d, slot, board_records=True)
+            if d["Count"] < 3:
+                assert c["sRiver"] == stage-1
+                assert sum(c.records(2)) == (totals[stage-2] if stage > 1 else 0)
+                if stage == 1 and d["Count"] == 1:
+                    gate = c.copies(2)
+        c.step(70)
+        value = totals[stage-1]-(totals[stage-2] if stage > 1 else 0)
+        result(c, 2, value, value, totals[stage-1])
+        c.shot(f"board-{stage:02}-clear")
+    assert c["sRiver"] == 9 and c["sTotal"] == 36
+    assert c.profile(2)[SKILL:SKILL+3] == bytes([3, 2, 3])
+    c.exit()
+    assert c["hFresh"] == 9 and c.picker_score(12) == 10300
+    c.shot("grand-picker")
+    menu_press(c, "select")
+    assert c["sCursor"] == 8 and not c["hFresh"]
+    c.shot("goals")
+    menu_press(c, "a")
+    c.shot("jessie")
+    menu_press(c, "select")
+    return gate
+
+
+def first_board(c):
+    c.map(2)
+    for key in ("up", "up", "left", "left"):
+        c.tap(key)
+    assert c["sCursor"] == 1
+    c.launch()
+    return Crossing(c)
+
+
+def express(c, d):
+    for wait, path, cadence in ((69, "UUUUUUU", 12), (0, "UUUUULLLUU", 11), (57, "UUUUURRRRUU", 14)):
+        d.tick(wait)
+        for key in path:
+            d.tap(dict(U="up", L="left", R="right")[key], cadence)
+        assert d["Mode"] == 2 and d["Quick"] == d["Count"]
+        d.tick(40 if d["Count"] < 3 else d["BankTime"])
+    assert d["Mode"] == 3 and d["Load"] and d.word("Score") == 114
+
+
+def board_replay(c):
+    d = first_board(c)
+    express(c, d)
+    assert c["sAwards"] == 18 and c["hFresh"] == 17
+    assert live(c, 2) == (1140, 1150) and sum(c.records(2)) == 10300
+    full = c.copies(2)
+    # One frame of B while the next board is being staged. The retry
+    # needs the current patterns and no gates, even after all nine clears.
+    c.step(1, "b")
+    c.step(28)
+    assert d["Stage"] == 1 and d["Count"] == 0 and live(c, 2) == (0, 1150)
+    cross(d, 1, board_records=True)
+    assert d["Bits"] == 2
+    first = c.copies(2)
+    c.exit()
+    c.map(2)
+    c.launch()
+    assert d["Stage"] == 9 and d["Bits"] == 0
+    cross(d, 2, board_records=True)
+    second = c.copies(2)
+    assert second[768+EXTRA:768+EXTRA+4] == first[768+EXTRA:768+EXTRA+4]
+    return full, second
+
+
+def unfinished(image, data, two):
+    with boot(image, data) as c:
+        c.picker(2)
+        c.map(2)
+        c.shot("gate-map")
+        c.launch()
+        d = Crossing(c)
+        assert d["Bits"] == d["Count"] == 1 and live(c, 2) == (330, 0)
+        # Return to the same gold arch by following the first-board lanes.
+        d.tick(13)
+        d.slide(56)
+        run_tracks(d, [6, 5], "entry")
+        d.slide(40)
+        run_tracks(d, [3], "mid")
+        d.slide(24)
+        run_tracks(d, [1], "taken")
+        assert d["Feedback"] == 4 and d["Bits"] == d["Count"] == 1
+        assert live(c, 2) == (330, 0) and c.ram() == data
+        c.shot("duplicate")
+        d.tick(240)
+        assert d["Mode"] == 1 and not d["Pending"]
+        miss = c.copies(2)
+    with boot(image, miss) as c:
+        c.picker(2)
+        c.map(2)
+        c.launch()
+        d = Crossing(c)
+        assert d["Falls"] == 1 and d["Bits"] == 1 and not d["Pending"]
+        cross(d, 1, board_records=True)
+        assert not any(c.records(2))
+        cross(d, 2, quick=True, board_records=True)
+        assert d["Load"] and c["sRiver"] == 1
+        assert c.profile(2)[SKILL] < 3 and not any(c.profile(2)[EXTRA:EXTRA+4])
+        score = live(c, 2)[0]
+        assert score < 1140 and c.records(2)[0] == score
+        c.step(1, "a")
+        c.step(36)
+        assert d["Stage"] == 2 and live(c, 2) == (0, 0)
+        c.exit()
+        c.map(2)
+        c.tap("left")
+        c.launch()
+        express(c, d)
+        c.step(28)
+        result(c, 2, 1140, 1140, 1140)
+        c.shot("board-improved")
+        c.tap("start", 46)
+        assert c["sCursor"] == 1 and c["sLimit"] == 2
+    with boot(image, two) as c:
+        c.picker(2)
+        d = first_board(c)
+        assert d["Bits"] == 2 and live(c, 2) == (370, 1150)
+        c.exit()
+        c.map(2)
+        c.shot("board-map")
+        c.launch()
+        assert d["Stage"] == 9 and d["Bits"] == 4 and d["Count"] == 1
+        assert c.ram() == two
+
+
+def gallery(image, data):
+    with boot(image, data) as c:
+        assert c["sTotal"] == 36 and c["sAwards"] == 18 and not c["hFresh"]
+        assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
+        c.picker(0)
+        for game, total in enumerate((120470, 83540, 10300)):
+            assert sum(c.records(game)) == total == c.picker_score(4+game*4)
+        c.shot("picker")
+        menu_press(c, "select")
+        menu_press(c, "start")
+        c.shot("skills")
+        menu_press(c, "a")
+        for i in range(18):
+            cursor = (9+i) % 18
+            assert c["sCursor"] == cursor
+            c.shot(f"trophy-{cursor+1:02}")
+            menu_press(c, "right")
+        menu_press(c, "b")
+        menu_press(c, "select")
+        assert c["hArcadeReady"] and c.ram() == data
+
+
+def victory_exit(image):
+    with boot(image) as c:
+        c.picker(0)
+        c.map(0)
+        c.launch()
+        for n, keys in platform.decode(platform.ROUTES[0]):
+            for _ in range(n):
+                c.step(1, *keys)
+                if field(c, 0, "wMode") == 3:
+                    c.exit()
+                    assert c.picker_score(4) == 1870 and c["sMagic"] == 1
+                    return
+        raise AssertionError("no victory animation")
+
+
+def check(image):
+    assert image == ROM.read_bytes(), "rebuild for the exact ROM and link symbols"
+    print("SHA-256", sha256(image).hexdigest(), flush=True)
+    with boot(image) as c:
+        opening(c)
+        before, after = magic(c)
+        pending, boss = court(c)
+        replay = wave_replay(c)
+        gate = boards(c)
+        full, two = board_replay(c)
+    gallery(image, full)
+    print("36 stages, 27 gates and 18 earned trophies. Totals 120470 / 83540 / 10300.", flush=True)
+    configurations(image, pending, boss, replay)
+    unfinished(image, gate, two)
+    victory_exit(image)
+    print("Replays, losses, rank combinations, input release and unfinished boards passed.", flush=True)
+    migrate(image)
+    recover(image, before, after)
+    boundaries(image, full)
+    print("Migration, interrupted writes, CRC, generation wrap and seven-digit totals passed.")
+
+
+if __name__ == "__main__":
+    check((Path(sys.argv[1]) if len(sys.argv) == 2 else ROM).read_bytes())

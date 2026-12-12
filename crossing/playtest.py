@@ -315,7 +315,8 @@ def rides(d, rows, gate):
     d.tap("up", 12)
 
 
-def cross(d, slot, swept=False, soak=False, quick=False):
+def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False):
+    previous = d.word("Best")
     stage, bits, banked = d["Stage"], d["Bits"], d.word("Score")
     gate = STAGES[stage - 1][0][slot]
     d.tick(13)
@@ -381,7 +382,12 @@ def cross(d, slot, swept=False, soak=False, quick=False):
     assert d.word("Score") - banked == d["Last"]
     extra = d["Last"] - 17 - d["Bonus"] - clean
     assert 0 <= extra <= 10 and extra % 2 == 0
-    assert d.word("Best") >= d.word("Score")
+    if board_records:
+        # In the collection, one and two gates are resumable, not records.
+        expected = max(previous, d.word("Score")) if d["Count"] == 3 else previous
+        assert d.word("Best") == expected
+    else:
+        assert d.word("Best") >= d.word("Score")
     d.tick(d["BankTime"] if quick else 24)
     assert d["Mode"] == (CLEAR if d["Bits"] == 7 else PLAY)
 
