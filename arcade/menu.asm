@@ -9,7 +9,16 @@ Menu:
     ld [$2000],a
     ldh a,[hArcadeChoice]
     and a
-    call z,Opening
+    jr nz,.load
+    call Opening
+    jr .load
+.title:
+    call WaitBlank
+    xor a
+    ldh [rLCDC],a
+    call ShowTitle
+.load:
+    call LoadSaves
     xor a
     ldh [$ff26],a
     ld a,$80
@@ -29,7 +38,11 @@ Menu:
     jr nz,.pal
     ld hl,MenuTiles
     ld de,$8000
-    ld b,(MenuMap-MenuTiles)/16-1
+    ld b,127
+    call VideoCopy
+    ld hl,MenuTiles+2048
+    ld de,$8800
+    ld b,(MenuMap-MenuTiles)/16-129
     call VideoCopy
     ld hl,MenuMap
     ld de,$9800
@@ -39,10 +52,29 @@ Menu:
     ld a,48
     ldh [hBadgeClock],a
     FOR N, 3
+        ld hl,sMagic+16*N+1
+        ld de,hArcadeBest+3*N
+        REPT 3
+            ld a,[hl+]
+            ld [de],a
+            inc e
+        ENDR
+        ld hl,sMagic+16*N
+        ld a,[hl]
+        ld de,$9800+(5+N*3)*32+3
+        ld c,112+3*N
+        call Progress
         ld hl,hArcadeBest + (N + 1) * ARCADE_SCORE_BYTES - 1
         ld de,$9800 + (5 + N * 3) * 32 + 12
         call Packed
     ENDR
+    call CountAwards
+    ldh a,[sAwards]
+    add '0'
+    ld [$9800+16*32+15],a
+    ldh a,[sTarget]
+    and a
+    jp nz,Awards
     ld a,$91
     ldh [rLCDC],a
     ; Select may still be held after leaving a game. Discard every held
@@ -57,13 +89,13 @@ Menu:
 .loop:
     call WaitBlank
     call input_update
-    ; Select wins on the confirmation poll too. Keep sampling so any
-    ; action held beyond Select still needs a fresh press to launch.
-    bit 6,a
-    jr nz,.loop
     ldh a,[input_pressed]
+    bit 6,a
+    jp nz,Awards
+    bit 5,a
+    jp nz,.title
     and %10010000
-    jr nz,.choose
+    jp nz,MapScreen
     ldh a,[input_pressed]
     and %00001001
     jr nz,.down
@@ -91,30 +123,7 @@ Menu:
     ldh [hBadgeClock],a
     call Rest
     call Click
-    jr .loop
-.choose:
-    xor a
-    ldh [hArcadeReady],a
-    ; Give immediate confirmation even if the player rests on a button.
-    ld a,$80+3*8
-    ldh [$ff68],a
-    ld hl,PressedColors
-    ld b,16
-.pressed:
-    ld a,[hl+]
-    ldh [$ff69],a
-    dec b
-    jr nz,.pressed
-    call Click
-.release:
-    call WaitBlank
-    call input_update
-    bit 6,a
-    jp nz,ArcadeReset ; Select while the row is gold cancels confirmation
-    and a
-    jr nz,.release
-    jp Launch
-
+    jp .loop
 ; The names stay in place. Only the two text colors and the cursor change.
 Highlight:
     ldh a,[hArcadeChoice]
@@ -134,6 +143,33 @@ Highlight:
     call VideoCopy
     xor a
     ldh [rVBK],a
+    ret
+
+Progress:
+    and a
+    ret z
+    cp $ff
+    jr z,.won
+    ld b,a
+    ld a,c
+    REPT 3
+        ld [de],a
+        inc de
+        inc a
+    ENDR
+    ld a,b
+    cp 10
+    jr c,.one
+    add 6
+.one:
+    jp Pair
+.won:
+    ld a,176
+    REPT 4
+        ld [de],a
+        inc de
+        inc a
+    ENDR
     ret
 
 ; The badge has a 104-frame rest pose and three moving poses of eight
@@ -226,7 +262,8 @@ Pair:
     ret
 
 INCLUDE "arcade/opening.asm"
+INCLUDE "arcade/pages.asm"
 SECTION "Menu art", ROMX, BANK[MENU_ART], ALIGN[4]
 INCLUDE "build/arcade/menu.inc"
-ASSERT MenuMap - MenuTiles <= 2048 && LOW(MenuMap) % 16 == 0
+ASSERT MenuMap - MenuTiles <= 4096 && LOW(MenuMap) % 16 == 0
 ASSERT LOW(BadgeMotion) % 16 == 0 && DedicationColors-BadgeMotion == 9*64

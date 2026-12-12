@@ -51,7 +51,24 @@ Boot:
     call Copy
     call InitGraphics
     call InitSound
+IF DEF(COLLECTION)
+    ld a,[sMagic]
+    dec a
+    cp ROOM_COUNT
+    jr nc,.fresh
+    ld [wStage],a
+    ld hl,sMagic+4
+    ld de,wCheckpoint
+    ld b,3
+    call Copy
+    ld a,[sMagic+7]
+    ld [wRunChain],a
+.fresh:
+ENDC
     call LoadStage
+IF DEF(COLLECTION)
+    call SaveRoom
+ENDC
     call Draw
     CHECK_EXIT wBest
     call Present
@@ -322,12 +339,38 @@ Celebrate:
     ld a,RESULTS
     ld [wMode],a
     call FormatCard
+IF DEF(COLLECTION)
+    ld a,[wStage]
+    inc a
+    cp ROOM_COUNT
+    jr nz,.more
+    ld a,$ff
+    jr .bank
+.more:
+    inc a
+.bank:
+    ld [sMagic],a
+    ld hl,wScore
+    call SaveRoomScore
+ENDC
     jp Fanfare
 
 NextStage:
     ld a,[input_pressed]
     bit PAD_A,a
     ret z
+IF DEF(COLLECTION)
+    ld a,[sPractice]
+    and a
+    jr nz,.return
+    ld a,[sMagic]
+    cp $ff
+    jr nz,.go
+.return:
+    ld hl,wBest
+    jp ArcadeExit
+.go:
+ENDC
     ld a,[wStage]
     inc a
     cp ROOM_COUNT
@@ -345,8 +388,26 @@ NextStage:
     ld hl,wCheckpoint
     ld b,SCORE_BYTES
     call Clear
+IF DEF(COLLECTION)
+    call SaveRoom
+ENDC
     jp LoadStage
 
+IF DEF(COLLECTION)
+SaveRoom:
+    ld a,[wStage]
+    inc a
+    ld [sMagic],a
+    ld hl,wCheckpoint
+SaveRoomScore:
+    ld de,sMagic+4
+    ld b,3
+    call Copy
+    ld a,[wRunChain]
+    ld [sMagic+7],a
+    ld hl,wBest
+    jp CommitRun
+ENDC
 Clock:
     ld hl,wTicks
     inc [hl]

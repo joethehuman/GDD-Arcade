@@ -157,6 +157,13 @@ FormatCard:
 .again:
     ld hl,Replay
 .message:
+IF DEF(COLLECTION)
+    ld a,[sPractice]
+    and a
+    jr z,.normalAction
+    ld hl,Replay
+.normalAction:
+ENDC
     ld de,wActionText
     ld b,20
     call Copy
@@ -403,7 +410,11 @@ ENDM
     PROMPT Header,      "*  ROOM 01 CLEAR  * "
     PROMPT FinalHeader, " *   ALL CLEAR!   * "
     PROMPT Advance,     "    a NEXT ROOM     "
+IF DEF(COLLECTION)
+    PROMPT Replay,      "    a GAME MENU     "
+ELSE
     PROMPT Replay,      "    a PLAY AGAIN    "
+ENDC
     PROMPT HopTip,      "  TAP a TO HOP LOW  "
     PROMPT BounceTip,   " HOLD a ON A POUNCE "
     PROMPT DropTip,     "  TAP DOWN TO DROP  "

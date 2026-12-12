@@ -477,9 +477,45 @@ Claim:
     ld [wMode], a
     ld a, 32
     ld [wBankTime], a
+IF DEF(COLLECTION)
+    call SaveBoard
+ENDC
     call LightGate
     jp Chime
 
+IF DEF(COLLECTION)
+SaveBoard:
+    ld hl,wScore
+    ld de,sRiver+4
+    ld b,6
+.loop:
+    ld a,[hl+]
+    ld [de],a
+    inc de
+    dec b
+    jr nz,.loop
+    ld a,[wRun]
+    ld [sRiver+10],a
+    ld a,[wStage]
+    ld b,a
+    ld a,[wCount]
+    cp 3
+    ld a,b
+    jr nz,.bank
+    xor a
+    ld [sRiver+7],a
+    ld [sRiver+8],a
+    ld [sRiver+9],a
+    ld a,b
+    inc a
+    cp BOARD_COUNT+1
+    jr c,.bank
+    ld a,$ff
+.bank:
+    ld [sRiver],a
+    ld hl,wBest
+    jp CommitRun
+ENDC
 OverEdge:
     ld b, MISS_EDGE
 Miss:
@@ -495,6 +531,9 @@ Miss:
     cp 99
     jr nc, .sound
     inc [hl]
+IF DEF(COLLECTION)
+    call SaveBoard
+ENDC
 .sound:
     jp MissSound
 

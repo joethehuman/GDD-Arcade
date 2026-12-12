@@ -452,6 +452,12 @@ Results:
     call Two
 .next:
     ld de, wMap + 13 * 32 + 4
+IF DEF(COLLECTION)
+    ld a,[sPractice]
+    and a
+    ld hl,LabelAgain
+    jp nz,Text
+ENDC
     ld a, [wStage]
     ld hl, LabelNext
     cp BOARD_COUNT
@@ -475,7 +481,11 @@ LabelBest:  db "BEST    ", $ff
 LabelClean: db "NO MISS +100", $ff
 LabelFalls: db "RETRIES   ", $ff
 LabelNext:  db "@ NEXT STAGE", $ff
+IF DEF(COLLECTION)
+LabelAgain: db "@ GAME MENU", $ff
+ELSE
 LabelAgain: db "@ PLAY AGAIN", $ff
+ENDC
 
 ; The signal is off the instant the first cab pixel enters. Use a fixed
 ; place on that lane so the flash never follows or covers the train.

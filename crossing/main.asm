@@ -169,7 +169,17 @@ Boot:
     ldh [$ff24], a
     ld a, $ff
     ldh [$ff25], a
+IF DEF(COLLECTION)
+    ld a,[sRiver]
+    dec a
+    cp BOARD_COUNT
+    jr nc,.first
+    add FIRST_BOARD
+    jr .board
+.first:
+ENDC
     ld a, FIRST_BOARD
+.board:
     ld [wNextBank], a
     ld a, 1
     ld [wLoad], a
@@ -182,7 +192,39 @@ Boot:
     jr nz, .load
     xor a
     ld [wTransfer], a
+IF DEF(COLLECTION)
+    ld a,[sRiver]
+    dec a
+    cp BOARD_COUNT
+    jr nc,.fresh
+    inc a
+    ld [wStage],a
+    ld a,[sRiver+10]
+    ld [wRun],a
+    call NewStage
+    ld hl,sRiver+4
+    ld de,wScore
+    ld b,6
+.restore:
+    ld a,[hl+]
+    ld [de],a
+    inc de
+    dec b
+    jr nz,.restore
+    FOR gate,3
+        ld a,[wBits]
+        bit gate,a
+        jr z,.off{d:gate}
+        ld a,[wGates+gate]
+        ld [wAim],a
+        call LightGate
+.off{d:gate}:
+    ENDR
+    jr .ready
+.fresh:
+ENDC
     call NewRun
+.ready:
     call Render
     call Upload
     CHECK_EXIT wBest
@@ -380,7 +422,13 @@ NewRun:
     ld [wScore + 2], a
     inc a
     ld [wStage], a
-
+IF DEF(COLLECTION)
+    xor a
+    ld [wBits],a
+    ld [wCount],a
+    ld [wFalls],a
+    call SaveBoard
+ENDC
 NewStage:
     ld a, [wStage]
     dec a
@@ -481,6 +529,18 @@ Update:
     ld a, [wAdvance]
     and a
     ret z
+IF DEF(COLLECTION)
+    ld a,[sPractice]
+    and a
+    jr nz,.return
+    ld a,[sRiver]
+    cp $ff
+    jr nz,.go
+.return:
+    ld hl,wBest
+    jp ArcadeExit
+.go:
+ENDC
     ld hl, wStage
     inc [hl]
     ld a, [hl]

@@ -56,11 +56,13 @@ Opening:
     call input_update
     ld a,[input_pressed]
     and %10010000
-    jr nz,.done
+    jr nz,.skip
     dec c
     jr nz,.gift
+.skip:
     xor a
     ldh [rLCDC],a
+ShowTitle:
     SHOW_CARD Title
     ld a,$80
     ldh [$ff26],a
@@ -73,12 +75,17 @@ Opening:
     call WaitBlank
     call input_update
     ld a,[input_pressed]
-    and %10010000
+    and %10110000
     jr nz,.done
+    ld a,c
+    and a
+    jr z,.title
     call StationID
     dec c
-    jr nz,.title
+    jr .title
 .done:
+    and $20
+    ldh [sTarget],a
     xor a
     ldh [rLCDC],a
     ret

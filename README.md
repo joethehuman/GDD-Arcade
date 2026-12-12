@@ -19,7 +19,7 @@ export RGBDS="$PWD/build/toolchain/rgbds-1.0.4/"
 export ASEPRITE="/Applications/Aseprite.app/Contents/MacOS/aseprite"
 export PYTHON="$HOME/Library/Application Support/modretro-chromatic/toolchain/.local/pyboy-venv/bin/python"
 make arcade arcade-report
-make check-arcade
+make check-menus
 ```
 
 Default output is `build/arcade/arcade.gbc`. [Technical guide](arcade/README.md) · [Art direction](arcade/Art%20direction.md) · [Editable assets](arcade/Masters.md) · [Credits](CREDITS.md) · [License](LICENSE)

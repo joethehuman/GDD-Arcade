@@ -520,6 +520,14 @@ makeCard:
     ld hl,.kept
     jr .stats
 .finishRun:
+IF DEF(COLLECTION)
+    ld a,[sPractice]
+    and a
+    jr z,.fullRun
+    ld hl,.practice
+    jr .stats
+.fullRun:
+ENDC
     ld hl,.win
 .stats:
     call writeCard
@@ -753,11 +761,23 @@ makeCard:
     GLYPH 4,16,GOLD,96
     ROW 6,16,GOLD,"PEN BREAK"
     dw 0
+IF DEF(COLLECTION)
+.practice:
+    ROW 4,2,GOLD,"WAVE CLEARED"
+    ROW 3,4,MINT,"REPLAY COMPLETE"
+    GLYPH 4,14,GOLD,96
+    ROW 6,14,GOLD,"GAME MENU"
+    dw 0
+ENDC
 .win:
     ROW 3,2,GOLD,"ARENA CHAMPION!"
     ROW 1,4,MINT,"ALL WAVES CLEARED"
     GLYPH 5,14,GOLD,96
+IF DEF(COLLECTION)
+    ROW 7,14,GOLD,"GAME MENU"
+ELSE
     ROW 7,14,GOLD,"NEW RUN"
+ENDC
     dw 0
 .lose:
     ROW 4,2,ROSE,"WAVE 1 LOST"

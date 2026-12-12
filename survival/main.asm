@@ -53,7 +53,33 @@ boot:
     ldh [rVBK],a
     call initAudio
     call setRamps
+IF DEF(COLLECTION)
+    ld a,[sArena]
+    dec a
+    cp 9
+    jr nc,.title
+    ld hl,sArena+4
+    ld de,runVars
+    ld bc,waveVars-runVars
+    call copy
+    ld a,[sArena+14]
+    cp CHOOSE
+    jr z,.choice
+    call startWave
+    jr .ready
+.choice:
+    ld [mode],a
+    ld hl,banked
+    ld de,score
+    ld bc,SCORE_SNAPSHOT
+    call copy
+    ld a,2
+    ld [cursor],a
+    call nextPower
+.title:
+ENDC
     call makeCard
+.ready:
     CHECK_EXIT best
     call present
     CHECK_EXIT best
@@ -142,11 +168,25 @@ advance:
     ld a,[input_pressed]
     and CONFIRM
     ret z
+IF DEF(COLLECTION)
+    ld a,[mode]
+    cp WON
+    jr nz,.begin
+.exit:
+    ld hl,best
+    jp ArcadeExit
+.begin:
+ENDC
     jp newRun
 .continue:
     ld a,[input_pressed]
     and CONFIRM
     ret z
+IF DEF(COLLECTION)
+    ld a,[sPractice]
+    and a
+    jp nz,.exit
+ENDC
     jr .advance
 .resume:
     ld a,[input_pressed]
@@ -190,6 +230,11 @@ advance:
     call click
     jp makeCard
 .accept:
+IF DEF(COLLECTION)
+    ld a,[sPractice]
+    and a
+    jp nz,.exit
+ENDC
     call upgradeSlot
     ld a,[hl]
     cp 2
@@ -287,10 +332,45 @@ startWave:
     call makeFloor
     call friendPos
     call draw
+IF DEF(COLLECTION)
+    call SaveWave
+ENDC
     ld a,2
     ld [swapScene],a
     ret
 
+IF DEF(COLLECTION)
+SaveWave:
+    ld hl,runVars
+    ld de,sArena+4
+    ld bc,waveVars-runVars
+    call copy
+    ld a,[mode]
+    ld [sArena+14],a
+    cp WON
+    jr z,.won
+    cp NEXT
+    jr nz,.check
+    ld hl,sArena+4
+    inc [hl]
+.check:
+    ld a,[sArena+4]
+    inc a
+    ld hl,sArena+14
+    ld b,a
+    ld a,[hl]
+    cp CHOOSE
+    ld a,b
+    jr nz,.store
+    inc a
+    jr .store
+.won:
+    ld a,$ff
+.store:
+    ld [sArena],a
+    ld hl,best
+    jp CommitRun
+ENDC
 durations: db 20,24,12,22,24,12,26,28,12
 ASSERT @ - durations == LAST_WAVE+1
 afterWave: db CHOOSE,CHOOSE,NEXT,CHOOSE,NEXT,CHOOSE,NEXT,NEXT,WON
@@ -375,10 +455,22 @@ waveClear:
     call nextPower
     ld a,CHOOSE
 .done:
+IF DEF(COLLECTION)
+    ld b,a
+    ld a,[sPractice]
+    and a
+    ld a,b
+    jr z,.normal
+    ld a,WON
+.normal:
+ENDC
     ld [mode],a
     ld a,16
     ld [confirmGuard],a
     call silence
+IF DEF(COLLECTION)
+    call SaveWave
+ENDC
     call victorySound
     jp makeCard
 loss:

@@ -63,7 +63,7 @@ def ram(address, layout):
 
 def measure():
     assert len(DATA) == (32768 << DATA[0x148]) <= CAP
-    assert DATA[0x143] == 0xc0 and DATA[0x147] == 0x19 and DATA[0x149] == 0
+    assert DATA[0x143] == 0xc0 and DATA[0x147] == 0x1b and DATA[0x149] == 2
     assert DATA[0x14d] == (-25-sum(DATA[0x134:0x14d])) % 256
     assert int.from_bytes(DATA[0x14e:0x150], "big") == (sum(DATA[:0x14e])+sum(DATA[0x150:])) % 65536
     areas, addr = sections(), symbols()

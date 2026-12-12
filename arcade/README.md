@@ -1,5 +1,7 @@
 # Goddamnit Donut Arcade
 
+**Current branch** • [Active selector, saves and test instructions](Menu-review.md). The original collection below describes main only. Use `make check-menus` on this branch.
+
 A private three-game cartridge for Jessie. [Design decisions and sources](Design.md) · [Art direction](Art%20direction.md) · [Editable artwork](Masters.md)
 
 After the dedication and title, choose a row with the D-pad and press A or Start. A or Start skips the cold opening. The highlighted icon moves, then settles. Release the pad to launch. **Select returns to the same highlighted game** during play, pause, retry and results. Starting again from the menu starts a fresh game. The three session records last until power-off or reset.

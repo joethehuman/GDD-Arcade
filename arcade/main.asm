@@ -33,6 +33,10 @@ SECTION "Arcade dispatcher", ROM0[$0150]
 ArcadeBoot:
     di
     ld sp,$d000
+IF DEF(COLLECTION)
+    xor a
+    ldh [sTarget],a
+ENDC
     ld hl,hArcadeGame
     ld b,hArcadeEnd-hArcadeGame
     xor a
@@ -47,7 +51,7 @@ IF DEF(SOLO)
 ENDC
     ; In the collection, zero choice denotes a cold boot until the menu
     ; has shown the dedication and stored the initial selection.
-    jr ArcadeReset
+    jp ArcadeReset
 
 ; HL is the active game's local best. DE selects the corresponding session
 ; slot. Each module is responsible for deciding when a score is bankable.
@@ -74,6 +78,11 @@ ArcadeRestore::
 ArcadeExit::
     di
     ld sp,$d000
+IF DEF(COLLECTION)
+    push hl
+    call CommitRun
+    pop hl
+ENDC
     call BestSlot
     REPT ARCADE_SCORE_BYTES
         ld a,[hl+]
@@ -166,7 +175,11 @@ ArcadeReset:
     dec b
     jr nz,.oam
     ld hl,$ff80
+IF DEF(COLLECTION)
+    ld b,sMagic-$ff80
+ELSE
     ld b,hArcadeGame-$ff80
+ENDC
 .fast:
     ld [hl+],a
     dec b
@@ -307,5 +320,6 @@ DirVec:
     db 0,-1, 0,1, -1,0, 1,0, -1,-1, 1,-1, -1,1, 1,1
 INCLUDE "src/input.asm"
 IF !DEF(SOLO)
+INCLUDE "arcade/save.asm"
 INCLUDE "arcade/menu.asm"
 ENDC

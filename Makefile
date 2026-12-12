@@ -57,7 +57,7 @@ build/dungeon-crossing.gbc: build/arcade/boot-crossing.o build/arcade/crossing.o
 # Private symbols remain local to each game object.
 .PHONY: arcade
 arcade: build/arcade/arcade.gbc
-ARCADE_OBJS := $(addprefix build/arcade/,main.o magic.o survival.o crossing.o)
+ARCADE_OBJS := $(addprefix build/arcade/,main.o menu-magic.o menu-survival.o menu-crossing.o)
 
 build/arcade:
 	mkdir -p $@
@@ -65,8 +65,11 @@ build/arcade:
 build/arcade/menu.inc: arcade/menu.py arcade/Channel-Badges.aseprite art/Dungeon-Tiles.aseprite art/Title.aseprite art/Dedication.aseprite art/interface.py tools/compile_art.py | build/arcade
 	"$(PYTHON)" arcade/menu.py "$(ASEPRITE)"
 
-build/arcade/main.o: arcade/main.asm arcade/menu.asm arcade/opening.asm arcade/api.inc src/input.asm build/arcade/menu.inc
-	"$(RGBDS)rgbasm" $(ARCADE_FLAGS) -o "$@" arcade/main.asm
+build/arcade/main.o: arcade/main.asm arcade/menu.asm arcade/save.asm arcade/pages.asm arcade/opening.asm arcade/api.inc src/input.asm build/arcade/menu.inc
+	"$(RGBDS)rgbasm" $(ARCADE_FLAGS) -D COLLECTION -o "$@" arcade/main.asm
+
+build/arcade/menu-%.o: build/arcade/%.o
+	"$(RGBDS)rgbasm" $(ARCADE_FLAGS) -D COLLECTION -o "$@" "$*/main.asm"
 
 build/arcade/magic.o: $(wildcard magic/*.asm magic/*.inc) build/magic/art.inc
 build/arcade/survival.o: $(wildcard survival/*.asm survival/*.inc) build/survival/assets.inc
@@ -76,7 +79,7 @@ build/arcade/%.o: arcade/api.inc src/input.asm src/sound.asm | build/arcade
 
 build/arcade/arcade.gbc: $(ARCADE_OBJS)
 	"$(RGBDS)rgblink" -p 0xff -m build/arcade/arcade.map -n build/arcade/arcade.sym -o "$@" $(ARCADE_OBJS)
-	"$(RGBDS)rgbfix" -v -C -m 0x19 -p 0xff -t "DONUT ARCADE" "$@"
+	"$(RGBDS)rgbfix" -v -C -m 0x1b -r 2 -p 0xff -t "DONUT ARCADE" "$@"
 
 .PHONY: check-arcade
 check-arcade: arcade magic survival crossing
@@ -103,3 +106,7 @@ arcade-report: arcade
 .PHONY: arcade-inventory
 arcade-inventory:
 	"$(PYTHON)" arcade/inventory.py "$(ASEPRITE)"
+
+.PHONY: check-menus
+check-menus: arcade magic survival crossing
+	"$(PYTHON)" arcade/check_menus.py
