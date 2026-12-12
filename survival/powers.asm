@@ -170,7 +170,12 @@ rememberPowers:
     call packRanks
     or POWER_SET
     cp [hl]
+    jr nz,.save
+    ld a,[sArena+P_ERROR]
+    and a
     ret z
+    jp CommitProfile
+.save:
     ld [hl],a
     jp CommitProfile
 
@@ -229,19 +234,22 @@ buildCard:
     FOR I,3
         ld a,[upgrades+I]
         add '0'
-        ld [cardMap+(5+3*I)*32+16],a
+        ld [cardMap+(5+3*I)*32+15],a
     ENDR
     jp makeCard.finish
 .body:
     ROW 3,2,GOLD,"WAVE 1 POWERS"
     GLYPH 2,5,LILAC,105
     ROW 4,5,MINT,"FAST CAST"
+    ROW 15,5,GOLD,"0/2"
     ROW 4,6,SPLIT,"FIRE FASTER"
     GLYPH 2,8,ROSE,104
     ROW 4,8,MINT,"MONGO"
+    ROW 15,8,GOLD,"0/2"
     ROW 4,9,SPLIT,"ORBIT AND BITE"
     GLYPH 2,11,GOLD,106
     ROW 4,11,MINT,"DASH BLAST"
+    ROW 15,11,GOLD,"0/2"
     ROW 4,12,SPLIT,"BLAST ON STOP"
     GLYPH 6,14,LILAC,22
     ROW 8,14,LILAC,"CHANGE"
@@ -357,7 +365,7 @@ waveCard:
     ROW 4,2,MINT,"* NEW BEST *"
     dw 0
 .both:
-    ROW 2,2,MINT,"NEW BEST +TROPHY"
+    ROW 1,2,MINT,"NEW BEST + TROPHY"
     dw 0
 .scores:
     ROW 3,1,GOLD,"WAVE 1 CLEAR!"

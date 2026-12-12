@@ -594,6 +594,7 @@ def map_page(g, title, unit, base):
         return row.patterns()
 
     notes = [
+        strip("SAVE FAILED!", ink=3, top=1),
         strip(("SAVES AFTER EACH ROOM", "SAVES AFTER EACH WAVE", "SAVES AT EACH GATE")[g], ink=2, top=1),
         strip("NO SCORE YET", ink=2, top=1),
         record(),

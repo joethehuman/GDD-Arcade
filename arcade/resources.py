@@ -91,7 +91,7 @@ def measure():
         ("shadow", 160), ("enemies", "boss"), ("boss", 8), ("traffic", 160), ("lines", 160),
         ("drops", 128), ("edits", 192), ("floorMap", 576), ("floorColors", 576), ("cardMap", 576)]))
     modules["crossing"].update(ram(addr, [
-        (0xc000, "wAliveEnd"), ("wGates", "wLanes"), ("wLanes", 64), ("wMap", "wAttrs"),
+        (0xc000, "wAliveEnd"), ("wQuick", 1), ("wGates", "wLanes"), ("wLanes", 64), ("wMap", "wAttrs"),
         ("wAttrs", 576), ("wContacts", "wContactsEnd")]))
     modules["survival"]["wramx1_data"] = areas["WRAMX"]["Card colors"] + areas["WRAMX"]["Runtime"]
     assert max(m.get("wram0_span", 0) for m in modules.values()) == areas["WRAM0"]["Game work"]
@@ -154,7 +154,12 @@ def measure():
     for group, cap in (("WRAM0", 4096), ("WRAMX", 4096), ("HRAM", 127)):
         used = sum(areas[group].values())
         memory[group] = dict(sections=areas[group], linked=used, free=cap-used)
+    assert [addr[k] for k in ("sMagic", "sArena", "sRiver")] == [0xd400, 0xd500, 0xd600]
+    assert addr["endVars"] <= addr["sMagic"] and areas["WRAMX"]["Player records"] == 768
     memory["other_wram_banks"] = 6 * 4096
+    # Bank 0 only. Preserve both original records per game and their gap.
+    memory["battery_ram"] = dict(capacity=8192, legacy=192, gap=64, slots=6, slot_bytes=128,
+                                 payload_bytes=80, crc_and_marker=3, unallocated=8192-1024)
     return dict(sha256=sha256(DATA).hexdigest(), rom_size=len(DATA), linked=linked, fixed=fixed,
                 fixed_free_after_vector_reserve=PAGE-fixed-256,
                 free_on_4MiB=CAP-linked, unlinked_bytes_verified_ff=True,

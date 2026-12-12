@@ -138,7 +138,7 @@ ENDC
 IF DEF(COLLECTION)
     ROW $9c00+6*32,20
     ld hl,wHUD
-    ROW $9c00+14*32+2,16
+    ROW $9c00+14*32+1,18
     ROW $9c00+12*32+11,SCORE_WIDTH
     ROW $9c00+17*32+5,9
 ELSE
@@ -151,23 +151,18 @@ ENDC
 FormatCard:
 IF DEF(COLLECTION)
     ; The HUD is idle on the results map.
-    call ResultNotice
-    swap a
-    ld e,a
-    ld d,0
-    ld hl,ClearNotices
-    add hl,de
+    CARD_NOTICE ClearNotices
     ld de,wHUD
-    ld b,16
+    ld b,18
     call Copy
-    CARD_SCORE sMagic+P_TOTAL,wHUD+16,'0',' '
+    CARD_SCORE sMagic+P_TOTAL,wHUD+18,'0',' '
     ld a,[wStage]
     cp ROOM_COUNT-1
     ld hl,.map
     jr nz,.controls
     ld hl,EmptyRow
 .controls:
-    ld de,wHUD+23
+    ld de,wHUD+25
     ld b,9
     call Copy
     jr .headerText
@@ -453,12 +448,8 @@ ENDM
     PROMPT FinalHeader, " *   ALL CLEAR!   * "
 IF DEF(COLLECTION)
 ClearNotices:
-    db "   BEST KEPT    "
-    db "   NEW TROPHY!  "
-    db "  * NEW BEST *  "
-    db "NEW BEST +TROPHY"
-    db "  SAVE FAILED!  "
-    ASSERT @ - ClearNotices == 5*16
+    CARD_NOTICES
+    ASSERT @ - ClearNotices == 5*18
     PROMPT Advance,     "  a NEXT   b RETRY  "
     PROMPT Replay,      "  a MAP    b RETRY  "
 ELSE

@@ -70,6 +70,27 @@ DEF POWER_SET EQU $80
 ASSERT P_BESTS + 18 * ARCADE_SCORE_BYTES <= P_VERSION
 ASSERT P_GATES + 9 * 4 <= P_VERSION
 
+; The same award wording is encoded in the local character set of each
+; game. One space on the left gives the 17-character double award room.
+MACRO CARD_NOTICES
+    db "    BEST KEPT     "
+    db "   NEW TROPHY!    "
+    db "   * NEW BEST *   "
+    db "NEW BEST + TROPHY "
+    db "   SAVE FAILED!   "
+ENDM
+MACRO CARD_NOTICE
+    call ResultNotice
+    ld e,a
+    swap a
+    add e
+    add e
+    ld e,a
+    ld d,0
+    ld hl,\1
+    add hl,de
+ENDM
+
 ; Result cards share the picker's right-aligned, unpadded seven places.
 ; Low score address, tile destination, digit zero, space.
 MACRO CARD_SCORE

@@ -303,7 +303,7 @@ def picker(badges):
         hints.extend(ids(c))
     p.extras["Hints"] = bytes(hints)
     old = Canvas(24, 8)
-    old.text(2, 2, "OLD", small=True)
+    old.text(2, 1, "OLD")
     p.extras["OldLabel"] = ids(old)
     error = Canvas(80, 8)
     error.text(4, 1, "SAVE FAILED!")

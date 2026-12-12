@@ -411,8 +411,13 @@ CommitProfile::
     xor MIRROR
     call .write
     ld l,P_ERROR
+    jr z,.verified
     ld [hl],1
-    jr nz,.close
+    ; A failed attempt must not consume a generation.
+    ld l,P_SERIAL
+    dec [hl]
+    jr .close
+.verified:
     ld [hl],0
     ld l,P_SLOT
     ld a,[hl]
@@ -650,6 +655,11 @@ ResultNotice::
 ; All three games already have a clear flourish. On a new best, add a
 ; brief, quiet high harmony on the free square channel.
 RecordAccent::
+    call ActiveProfile
+    ld l,P_ERROR
+    ld a,[hl]
+    and a
+    ret nz
     ld a,[sRecord]
     and a
     ret z

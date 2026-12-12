@@ -245,10 +245,24 @@ def configurations(image, pending, boss, replay):
         assert field(c, 1, "mode") == 2 and powers(c) == (0, 0, 0)
         c.shot("power-due")
         c.tap("down")
-        c.tap("a", 4)
-        wave_start(c)
-        assert field(c, 1, "wave") == 1 and powers(c) == (0, 1, 0)
-        assert c.records(1)[:2] == [4350, 0]
+        # Clear Feeding Time with Mongo, then return via its map, change to
+        # Fast Cast and improve it without playing the opening again.
+        for i, (n, keys) in enumerate(json.loads(Path("survival/clear.json").read_text())[82:161]):
+            c.step(n, *keys)
+            if i == 0:
+                wave_start(c)
+                assert field(c, 1, "wave") == 1 and powers(c) == (0, 1, 0)
+                assert c.records(1)[:2] == [4350, 0]
+        result(c, 1, 8370, 8370, 12720)
+        due = c.profile(1)[EXTRA+2]
+        c.tap("start", 40)
+        c.launch("start")
+        c.tap("left")
+        assert powers(c) == (1, 0, 0)
+        for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[80:230]:
+            c.step(n, *keys)
+        result(c, 1, 9050, 9050, 13400)
+        assert c.profile(1)[EXTRA+2] == due
     with boot(image, boss) as c:
         assert c["sArena"] == 3 and c.records(1)[2] == 9230
     with boot(image, replay) as c:

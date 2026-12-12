@@ -22,6 +22,7 @@ Menu:
     ; Existing progress is welcome, but it isn't a new unlock.
     ldh [hFresh],a
     ldh [hChime],a
+    ldh [hResult],a
     jp Opening
 
 PickerBack:

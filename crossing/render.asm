@@ -419,13 +419,17 @@ Results:
         call LightGate
     ENDR
     ld hl, wMap + 4 * 32 + 2
+IF !DEF(COLLECTION)
     ld de, wMap + 15 * 32 + 2
+ENDC
     REPT 16
         ld a, TCap
         ld [hl+], a
+IF !DEF(COLLECTION)
         ld a, TSill
         ld [de], a
         inc de
+ENDC
     ENDR
     ld hl, wAttrs + 6 * 32
 IF DEF(COLLECTION)
@@ -441,6 +445,16 @@ ENDC
         inc de
     ENDR
 IF DEF(COLLECTION)
+    ; Match the score, gold best and mint total on the other cards.
+    ld hl,wAttrs+9*32
+    ld de,wAttrs+10*32
+    REPT 20
+        ld a,1
+        ld [hl+],a
+        ld a,2
+        ld [de],a
+        inc de
+    ENDR
     ld hl,wMap
     ld b,2
     call .erase
@@ -507,14 +521,9 @@ ENDC
     call Two
 .next:
 IF DEF(COLLECTION)
-    call ResultNotice
-    swap a
-    ld e,a
-    ld d,0
-    ld hl,LabelNotice
-    add hl,de
-    ld de,wMap+14*32+2
-    ld bc,16
+    CARD_NOTICE LabelNotice
+    ld de,wMap+14*32+1
+    ld bc,18
     call Copy
     ld de,wMap+16*32+2
     ld a,[wStage]
@@ -561,12 +570,8 @@ LabelNext:  db "A NEXT   B RETRY",$ff
 LabelAgain: db "A MAP    B RETRY",$ff
 LabelMap:   db "START MAP",$ff
 LabelNotice:
-    db "   BEST KEPT    "
-    db "   NEW TROPHY!  "
-    db "  * NEW BEST *  "
-    db "NEW BEST +TROPHY"
-    db "  SAVE FAILED!  "
-    ASSERT @ - LabelNotice == 5*16
+    CARD_NOTICES
+    ASSERT @ - LabelNotice == 5*18
 ELSE
 LabelNext:  db "@ NEXT STAGE", $ff
 LabelAgain: db "@ PLAY AGAIN", $ff

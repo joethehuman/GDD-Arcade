@@ -115,8 +115,8 @@ Launch:
     ldh a,[hArcadeChoice]
     ldh [hArcadeGame],a
 
-; Nothing returns through this path. Zero both active WRAM windows with an
-; empty stack. All three games leave SVBK at 1. No other page is used.
+; Nothing returns through this path. Clear both game workspaces with an
+; empty stack, preserving the profile pages. All games leave SVBK at 1.
 ArcadeReset:
     di
     ld sp,$d000
@@ -161,7 +161,7 @@ ArcadeReset:
     ld hl,$c000
     ; Keep the stack empty while clearing each page.
     ; Sample Select between pages and during the blank video transfer.
-    ; A cancellation keeps all three session records intact, even when
+    ; A cancellation keeps all three game records intact, even when
     ; the destination hasn't restored its copy yet.
     IF DEF(COLLECTION)
         ; Preserve the three 256-byte profile pages in bank 1. All game

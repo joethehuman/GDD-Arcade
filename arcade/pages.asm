@@ -373,7 +373,8 @@ CaptionText:
     ld de,Caption
     ld b,20
     call Blocks
-    ; Status strip 0 = next, 1 = migrated without a record, 2 = best.
+    ; Status 0 = next, 1 = migrated without a record, 2 = best.
+    ; The first strip is reserved for a failed cartridge readback.
     ; The court can have a pending pick. Each crossing owns its own mask.
     ld bc,0
     call Slot
@@ -437,10 +438,18 @@ CaptionText:
     jr z,.context
     ld b,3
 .context:
+    call Slot
+    ld l,P_ERROR
+    ld a,[hl]
+    and a
+    jr z,.regular
+    ld b,$ff
+.regular:
     push bc
     ld hl,MapInfo
     call Indirect
     ld a,b
+    inc a
     ld bc,320
     call Strip
     ld de,Caption+320
@@ -457,6 +466,8 @@ CaptionText:
     call Blocks
     pop bc
     ld a,b
+    cp $ff
+    ret z
     cp 2
     jr z,.best
     cp 5
