@@ -1,6 +1,6 @@
 # The arcade menus
 
-The private `feature/menus-and-saves` branch builds one 512 KiB color cartridge. The three direct builds retain their own startup, controls, results and scoring.
+The collection on GitHub main builds one 512 KiB color cartridge. The three direct builds retain their own startup, controls, results and scoring.
 
 ## Playing
 
@@ -36,4 +36,4 @@ Checkpoints and Select preserve best scores. Active jumps, live encounters and u
 
 Use the [build environment](../README.md#build-and-verify), then run `make arcade arcade-report` and `make check-menus`. The menu check uses a temporary cartridge and disposable saves. It covers both entrances to the trophy room, held buttons and launch cancellation, the three full routes, nine unlocks, displayed records, power cycles, a pending power, a saved gate, completed replays in each game and a torn write. Review the captured frames under `build/arcade/selector/`.
 
-The older `check-arcade` tools target the original collection on main. Verify battery-backed persistence separately on the intended hardware before release. Never use a player's save for tests.
+The older `check-arcade` tools target the original collection at `v0.2-collection`. Verify battery-backed persistence separately on the intended hardware before release. Never use a player's save for tests.

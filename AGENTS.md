@@ -4,7 +4,7 @@ This is the private three-game Chromatic collection for Jessie. Open this reposi
 
 ## Development
 
-- Check git status and the current branch first. main is the verified 36-stage collection. For the new selector, map, achievements and saves continue on feature/menus-and-saves. Preserve existing edits. Never replace that branch with main.
+- Check git status and the current branch first. GitHub main includes the selector, illustrated maps, achievements, saves and portrait. Fetch and branch from current origin/main here for new work. Continue an active review on its own branch. Preserve existing edits.
 - Use one primary checkout. Add temporary worktrees only when simultaneous work requires them. Retire only your own clean, merged worktrees after acceptance. Keep generated files under build or Review.
 - Keep each direct game buildable and preserve the credits, original editable masters and cartridge limits. Keep the three approved names. Prioritize responsive controls, readable silhouettes, fair deaths and replayability. Check the full 160 × 144 screen during play and on result screens.
 - For menu work leave the games' controls, levels and scoring alone. Keep Select as the escape to the picker, protect saves and test input release. Never use a player's save for tests.

@@ -8,7 +8,7 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 | Royal Court Chaos | 9 waves | [Waves](survival/Waves.md) | `make survival` |
 | Princess Puddle Jumper | 9 boards and 27 gates | [Boards](crossing/Boards.md) | `make crossing` |
 
-**main** reproduces the original 36-stage collection. The original on-screen working names and session records remain in that release. **feature/menus-and-saves** holds the [launcher, maps, trophy room and automatic saves](arcade/Menu-review.md). Check [Roadmap](docs/Roadmap.md) before editing.
+GitHub **main** includes all 36 stages, the [launcher, illustrated maps, trophy room and automatic profile](arcade/Menu-review.md) and the new title portrait. The original session-only collection is tagged `v0.2-collection`. Check [Roadmap](docs/Roadmap.md) before editing.
 
 ## Build and verify
 
