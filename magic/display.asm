@@ -49,6 +49,7 @@ CopyPage:
     ldh [rVBK],a
     ret
 
+IF !DEF(COLLECTION)
 ; Boot only. The two fixed lower pages keep Select responsive during
 ; the banked copy. Send all additional patterns in one LCD-off GDMA.
 ; Outside this routine the room buffer always belongs to LoadStage.
@@ -97,7 +98,29 @@ LoadUpperTiles:
     ret
 .end:
 
+ENDC
+
 InitGraphics:
+IF DEF(COLLECTION)
+    ASSERT Background.end-Background == 128*16
+    BOOT_TILES Background,$8000,128,MAGIC_ART
+    ld a,1
+    ldh [rVBK],a
+    BOOT_TILES Objects,$8000,128,MAGIC_ART
+    DEF TAIL_TILES EQU (Objects.end-Objects)/16-128
+    ASSERT TAIL_TILES <= 84
+    BOOT_TILES Objects+2048,$8800,TAIL_TILES,MAGIC_ART
+    xor a
+    ldh [rVBK],a
+    ld a,$80
+    ldh [rOBPI],a
+    ld hl,ObjColors
+    REPT 64
+        ld a,[hl+]
+        ldh [rOBPD],a
+    ENDR
+    ret
+ELSE
     LOAD_TILES Background
     ld a,1
     ldh [rVBK],a
@@ -113,9 +136,6 @@ InitGraphics:
     ldh [rOBPD],a
     dec b
     jr nz,.obj
-IF DEF(COLLECTION)
-    ret
-ELSE
     ld hl,ResultMap
     ld de,$9c00
     jp CopyPage

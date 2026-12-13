@@ -75,6 +75,33 @@ def menu_press(c, button, frames=21):
         assert c.m[0xff40] & 128 and len(c.p.screen.image.getcolors()) > 1
 
 
+def transitions(image):
+    """A complete logo on every intervening frame, even on a quick return."""
+    crown = None
+    for game, budget in enumerate((6, 5, 8)):
+        with boot(image) as c:
+            c.picker(game)
+            c.map(game)
+            c.step(3, "a")
+            for keys in ((), ("select",)):
+                seen = 0
+                for i in range(16):
+                    c.step(1, *(keys if i == 0 else ()))
+                    assert c.m[0xff40] & 128
+                    frame = c.p.screen.image
+                    colors = len(frame.getcolors())
+                    assert colors > 1, (game, keys, i)
+                    if colors == 4:
+                        if crown is None:
+                            crown = frame.tobytes()
+                            c.shot("transition")
+                        assert frame.tobytes() == crown
+                        seen += 1
+                assert 0 < seen <= budget, (game, keys, seen)
+            assert c["hArcadeReady"] and not c["hArcadeGame"]
+            assert not any(c.ram())
+
+
 def opening(c):
     c.shot("title")
     menu_press(c, "b")
@@ -724,6 +751,7 @@ def victory_exit(image):
 def check(image):
     assert image == ROM.read_bytes(), "rebuild for the exact ROM and link symbols"
     print("SHA-256", sha256(image).hexdigest(), flush=True)
+    transitions(image)
     with boot(image) as c:
         opening(c)
         before, after = magic(c)

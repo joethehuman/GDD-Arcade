@@ -114,6 +114,20 @@ ENDC
 Launch:
     ldh a,[hArcadeChoice]
     ldh [hArcadeGame],a
+IF DEF(COLLECTION)
+    ; BeginLaunch has just sampled neutral input at the start of VBlank.
+    ; The signed page can stay on screen throughout the bank handoff.
+    call CrownPage
+    ld sp,$d000
+    xor a
+    ldh [hCardKind],a
+    ldh [hRibbonTiles+1],a
+    ldh [input_held],a
+    ldh [input_pressed],a
+    ldh [hArcadeReady],a
+    ; Let the launch note decay naturally until the game opens its APU.
+    jp ArcadeReset.registers
+ENDC
 
 ; Nothing returns through this path. Clear both game workspaces with an
 ; empty stack, preserving the profile pages. All games leave SVBK at 1.
@@ -176,8 +190,9 @@ ArcadeReset:
         IF DEF(COLLECTION) && PAGE == 1
             ld b,$400/32
         ELIF PAGE == 2
+            ; Card work area ends before $dc00. Leave the stack above it alone.
             ld hl,$d700
-            ld b,$900/32
+            ld b,$500/32
         ELSE
             ld b,128
         ENDC
@@ -190,7 +205,8 @@ ArcadeReset:
     ENDR
     call CancelLaunch
 IF DEF(COLLECTION)
-    ; A live LCD means ReturnToPicker cleared OAM during VBlank.
+    ; The picker and launch crown both hide objects. The previous
+    ; exit already cleared OAM and the game uploads a full table.
     ldh a,[rLCDC]
     bit 7,a
     jr nz,.clean
@@ -223,11 +239,16 @@ ENDC
     dec b
     jr nz,.wave
 IF DEF(COLLECTION)
-    ; The menu replaces its full map, patterns and palette offscreen.
-    ; The next game still receives the ordinary full two-bank reset.
+    ; Only cold boot clears VRAM. Every destination installs its own
+    ; unsigned tiles and both map planes. Keep signed type resident.
     ldh a,[rLCDC]
     bit 7,a
-    jp nz,Menu
+    jr z,.cold
+    ldh a,[hArcadeGame]
+    and a
+    jp z,Menu
+    jp .start
+.cold:
 ENDC
     ld a,$80
     ldh [$ff68],a
@@ -266,12 +287,9 @@ IF DEF(SOLO)
         jp CrossingBoot
     ENDC
 ELSE
-    and a
-    jp z,Menu
     call LoadCardTiles
-    ldh a,[hArcadeGame]
-    and a
-    jp z,Menu
+    jp Menu
+.start:
     ld [$2000],a
     cp MAGIC_BANK
     jp z,MagicBoot

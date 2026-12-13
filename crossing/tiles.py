@@ -594,7 +594,7 @@ def main(editor):
     output = [f"DEF T{name} EQU {n}" for name, n in ids.items()]
     output += [f'CHARMAP "{ch}", {n}' for ch, n in glyphs.items()]
     output += [f"DEF BOARD_COUNT EQU {len(STAGES)}", "DEF FIRST_BOARD EQU 16",
-               'SECTION "Crossing tiles", ROMX, BANK[CROSSING_ART]',
+               'SECTION "Crossing tiles", ROMX, BANK[CROSSING_ART], ALIGN[4]',
                'Covers:', db(b"".join(TILE)), 'CoversEnd:',
                'SECTION "Crossing colors", ROMX, BANK[CROSSING_BANK]',
                'Palettes:', db(b"".join(rgb555(c) for colors in INKS for c in colors)),

@@ -195,10 +195,25 @@ initRamps:
     ld hl,ObjRamps
     ld a,$80
     ldh [rOBPI],a
+IF DEF(COLLECTION)
+    ; OAM is hidden. Wait out mode 3 for each byte of the initial
+    ; object ramps. Interrupts stay off throughout the handoff.
+    ld b,64
+.ink:
+    ldh a,[$ff41]
+    and 2
+    jr nz,.ink
+    ld a,[hl+]
+    ldh [rOBPD],a
+    dec b
+    jr nz,.ink
+    ret
+ELSE
     REPT 64
         ld a,[hl+]
         ldh [rOBPD],a
     ENDR
+ENDC
 arenaRamps:
     ld a,[wave]
     ld l,a

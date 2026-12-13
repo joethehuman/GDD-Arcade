@@ -111,9 +111,10 @@ def measure():
     common_magic = addr["Background.end"] - addr["Background"]
     prefix_bytes = addr["wRoomBufferEnd"] - addr["wRoomBuffer"]
     assert prefix_bytes == 2 * map_bytes + 64 and common_magic == 2048
-    # Magic borrows its room buffer during boot. Court needs its bank
-    # switch routine to survive every card, right after the attribute plane.
-    assert 0 < addr["LoadUpperTiles.end"] - addr["LoadUpperTiles.start"] <= prefix_bytes
+    # Boot GDMA sources must be aligned. The Court call stub stays
+    # immediately above the attribute plane, also during a launch.
+    assert all(addr[label] % 16 == 0 for label in
+               ("CrownMap", "CrownAttrs", "Background", "Objects", "tiles", "actors", "Covers"))
     assert addr["courtArt"] == addr["cardColors"] + map_bytes == 0xd240
     assert 0 < addr["courtStubEnd"] - addr["courtStub"] <= 16
     assert addr["courtArt"] + 16 <= addr["allVars"]
@@ -157,7 +158,7 @@ def measure():
     assert card_letters == 128*16 and card_strips <= 108*16
     assert card_strips % 16 == 0
     assert addr["sCard"] == 0xd700 and addr["sCardInk"] == addr["sCard"]+map_bytes
-    assert addr["sCard"]+areas["WRAMX"]["Result display"] <= 0xdf00
+    assert addr["sCard"]+areas["WRAMX"]["Result display"] <= 0xdc00
     for name, patterns, maps in (
         ("menu", (max(openings.values())*16,)*2, 2),
         ("magic", (max(rooms.values())*16, addr["Objects.end"]-addr["Objects"]), 2),
@@ -165,10 +166,8 @@ def measure():
         ("crossing", crossing, 2),
     ):
         assert all(n % 16 == 0 and n <= 4096 for n in patterns)
-        signed = 0
-        if name != "menu":
-            modules[name]["card_tiles"] = [128, card_strips//16+20]
-            signed = 128*16  # reserve the gap before the rotating title
+        modules[name]["card_tiles"] = [128, card_strips//16+20]
+        signed = 128*16  # resident from cold boot, including menu pages
         span = [n + signed + maps*map_bytes for n in patterns]
         assert max(span) <= 8192
         modules[name].update(tiles=[n//16 for n in patterns], vram=span,

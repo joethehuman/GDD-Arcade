@@ -7,7 +7,7 @@ sCardInk:: ds 18*32
 sGain: ds 3                  ; before then delta, packed BCD in tens
 sLivePoints:: ds 3           ; Puddle HUD score, including this climb
 sRamp: ds 4                  ; cream, gold, cool, accent in this game
-ASSERT @ < $df00
+ASSERT @ <= $dc00  ; end of the launch reset in ArcadeReset
 
 SECTION "Result state", HRAM
 hCardKind:: ds 1             ; 0 ordinary game, 1 clear, 2 pause/loss
