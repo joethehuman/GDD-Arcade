@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 from PIL import Image
+from scenery import decorate, lantern, lighting, molding
 from stages import HOP, JIKININKI, STAGES, compile_stage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -281,7 +282,10 @@ def stage_art(i, stage, trims):
     screen = Page()
     put = screen.put
     painted(screen, stage)
-    edge, span, rivet, base, next_base, mark = trims[3 if i == 1 else i//3]
+    decorate(screen, stage["set"], BG)
+    theme = 3 if i == 1 else i//3
+    edge, span, rivet, base, next_base = molding(theme)
+    mark = trims[theme][-1]  # original gold glyph over the dropper's landing
     clues = {(x//8, y//8) for x, y, _lo, _hi, _dir, kind, *_ in stage["foes"]
              if kind == JIKININKI}
     for y, lo, hi in stage["ledges"]:
@@ -300,7 +304,7 @@ def stage_art(i, stage, trims):
         put(x, 0, 32, pal)
         put(x, 17, 32, 0)
     screen.write(f"stage{i}")
-    (BUILD / f"stage{i}.pal").write_bytes(pack_palettes(HUD + stage["colors"]))
+    (BUILD / f"stage{i}.pal").write_bytes(pack_palettes(HUD + lighting(stage)))
     (BUILD / f"stage{i}.dat").write_bytes(compile_stage(stage))
 
 
@@ -331,6 +335,9 @@ def results():
 
 def compile_all():
     INC.append(f"DEF ROOM_COUNT EQU {len(STAGES)}")
+    lamps = [c for stage in STAGES for c in lantern(stage)]
+    (BUILD / "lamps.pal").write_bytes(pack_palettes(
+        [lamps[i:i+4] for i in range(0, len(lamps), 4)]))
     interface()
     sprites()
     results()

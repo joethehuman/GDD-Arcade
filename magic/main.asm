@@ -69,6 +69,7 @@ ENDC
 .frame:
     call WaitBlank
     call input_update
+    call LightRoom
     call Present
     ; Keep the OAM and HUD writes at the original VBlank offset.
     ld a,[input_held]
@@ -523,5 +524,6 @@ INCLUDE "src/sound.asm"
 INCLUDE "magic/donut.asm"
 INCLUDE "magic/foes.asm"
 INCLUDE "magic/display.asm"
+INCLUDE "magic/lighting.asm"
 INCLUDE "magic/audio.asm"
 INCLUDE "magic/waltz.asm"
