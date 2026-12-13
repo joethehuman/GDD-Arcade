@@ -81,9 +81,13 @@ InitGraphics:
     ldh [rOBPD],a
     dec b
     jr nz,.obj
+IF DEF(COLLECTION)
+    ret
+ELSE
     ld hl,ResultMap
     ld de,$9c00
     jp CopyPage
+ENDC
 
 Tint:
     ld hl,wPalette
@@ -105,10 +109,19 @@ MACRO ROW
 ENDM
 
 Present:
+IF DEF(COLLECTION)
+    ld a,[wMode]
+    cp DEAD
+    jp z,SendScorecard
+    cp RESULTS
+    jp nc,SendScorecard
+    call hTransfer
+ELSE
     call hTransfer
     ld a,[wMode]
     cp RESULTS
     jp z,.card
+ENDC
     ld hl,wHUD
     ROW $9800,20
     ROW $9800+17*32,20
@@ -120,56 +133,36 @@ Present:
     ld a,$93
     ldh [rLCDC],a
     ret
+IF !DEF(COLLECTION)
 .card:
     ld hl,wHeader
     ROW $9c00+4*32,20
     ROW $9c00+7*32+15,3
     ROW $9c00+8*32+2,16
     ROW $9c00+9*32+17,1
-IF DEF(COLLECTION)
-    ROW $9c00+10*32+11,SCORE_WIDTH
-    ROW $9c00+11*32+11,SCORE_WIDTH
-ELSE
     ROW $9c00+11*32+11,SCORE_WIDTH
     ROW $9c00+12*32+11,SCORE_WIDTH
-ENDC
     ROW $9c00+16*32,20
     ASSERT wRoomName == wActionText + 20
-IF DEF(COLLECTION)
-    ROW $9c00+6*32,20
-    ld hl,wHUD
-    ROW $9c00+14*32+1,18
-    ROW $9c00+12*32+11,SCORE_WIDTH
-    ROW $9c00+17*32+5,9
-ELSE
     ROW $9c00+14*32,20
-ENDC
     ld a,$9b
     ldh [rLCDC],a
     ret
 
+ENDC
+
 FormatCard:
 IF DEF(COLLECTION)
-    ; The HUD is idle on the results map.
-    CARD_NOTICE ClearNotices
-    ld de,wHUD
-    ld b,18
-    call Copy
-    CARD_SCORE sMagic+P_TOTAL,wHUD+18,'0',' '
-    ld a,[wStage]
-    cp ROOM_COUNT-1
-    ld hl,.map
-    jr nz,.controls
-    ld hl,EmptyRow
-.controls:
-    ld de,wHUD+25
-    ld b,9
-    call Copy
-    jr .headerText
-.map:
-    db "START MAP"
-.headerText:
-ENDC
+    ld a,[wSeconds]
+    call Decimal
+    ld c,a
+    ld a,[wLongest]
+    ld b,a
+    ld a,[wPounces]
+    ld d,a
+    ld hl,wScore
+    jp MagicClear
+ELSE
     ld hl,Header
     ld a,[wStage]
     cp ROOM_COUNT-1
@@ -226,9 +219,6 @@ ENDC
     ld de,wSweepText
     ld b,16
     call Copy
-IF DEF(COLLECTION)
-    ld a,[wLongest]
-ELSE
     ; Room cards describe this clear. ALL CLEAR celebrates the best
     ; chain of the whole run, even after a cautious finish or a retry.
     ld a,[wLongest]
@@ -243,14 +233,8 @@ ELSE
     jr z,.show
     ld a,[wLongest]
 .show:
-ENDC
     add '0'
     ld [wTopText],a
-IF DEF(COLLECTION)
-    CARD_SCORE wScore,wScoreText,'0',' '
-    CARD_SCORE wBest,wBestText,'0',' '
-    ret
-ELSE
     ld de,wScoreText
     ld hl,wScore+SCORE_BYTES-1
     call Number
@@ -459,13 +443,7 @@ MACRO PROMPT
 ENDM
     PROMPT Header,      "*  ROOM 01 CLEAR  * "
     PROMPT FinalHeader, " *   ALL CLEAR!   * "
-IF DEF(COLLECTION)
-ClearNotices:
-    CARD_NOTICES
-    ASSERT @ - ClearNotices == 5*18
-    PROMPT Advance,     "  a NEXT   b RETRY  "
-    PROMPT Replay,      "  a MAP    b RETRY  "
-ELSE
+IF !DEF(COLLECTION)
     PROMPT Advance,     "    a NEXT ROOM     "
     PROMPT Replay,      "    a PLAY AGAIN    "
 ENDC
@@ -523,7 +501,20 @@ Draw:
     ENDR
     ld a,[wMode]
     cp RESULTS
+IF DEF(COLLECTION)
+    ret z
+    cp DEAD
+    jr z,.break
+    cp PAUSED
+    jr nz,.hud
+.break:
+    ld a,[wHp]
+    ld hl,wScore
+    jp MagicBreak
+.hud:
+ELSE
     jr z,.card
+ENDC
     call HUD
     call DrawCat
     call DrawActors

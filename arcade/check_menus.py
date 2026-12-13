@@ -34,9 +34,10 @@ def result(c, game, attempt, best, total, improved=True):
     assert c["sRecord"] == improved
     assert sum(c.records(game)) == total
     base = 0x9c00 if c.m[0xff40] & 8 else 0x9800
-    digit, blank = (27, 0) if game == 2 else (48, 32)
+    assert c.m[0xff40] == 0x89, "expected the signed scorecard page"
+    digit, blank = 48, 32
     for j, value in enumerate((attempt, best, total)):
-        addr = base+32*((10, 4, 8)[game]+j)+11
+        addr = base+32*(3+j)+11
         shown = c.m[0, addr:addr+7]
         expected = [blank if x == " " else digit+int(x) for x in f"{value:7d}"]
         assert shown == expected, (game, j, shown, expected)

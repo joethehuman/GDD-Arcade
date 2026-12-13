@@ -2,6 +2,11 @@
 ; Both maps are prepared in WRAM. Two 576-byte GDMA transfers fit in one
 ; double-speed blank for a scene swap. No LCD-off flashes during play.
 present:
+IF DEF(COLLECTION)
+    ldh a,[hCardKind]
+    and a
+    jp nz,SendScorecard
+ENDC
     ld a,[swapScene]
     and a
     jr z,.normal
@@ -526,6 +531,44 @@ MACRO GLYPH
 ENDM
 
 makeCard:
+IF DEF(COLLECTION)
+    ; Shared result layouts. Pending powers still use the rank picker.
+    ld a,[mode]
+    cp DEAD
+    jr nz,.checkClear
+    ld hl,score
+    jp CourtLoss
+.checkClear:
+    cp WON
+    jr z,.cleared
+    cp NEXT
+    jr z,.cleared
+    cp CHOOSE
+    jr nz,.composeCard
+    ld a,[sEdit]
+    and a
+    jr nz,.composeCard
+.cleared:
+    ld a,[heart]
+    ld b,a
+    ld a,[bossPrize]
+    ld c,a
+    ld a,[mode]
+    cp CHOOSE
+    ld d,0
+    jr nz,.render
+    inc d
+.render:
+    ld hl,score
+    call CourtClear
+    ld a,[mode]
+    cp CHOOSE
+    ret nz
+    ld hl,upgrades
+    ld a,[cursor]
+    jp CourtPick
+.composeCard:
+ENDC
     ld hl,cardMap
     ld bc,MAPLEN
     call clear

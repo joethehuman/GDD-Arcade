@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from compile_art import CARD_PALETTES, encode_card, encode_tile, plate_footer, rgb
 from lettering import Canvas, Page, strip, width
 from routes import map_page
+from scorecards import scorecard_tiles
 from trophies import inscriptions, trophy_pages, trophy_words
 
 BUILD = Path("build/arcade")
@@ -340,7 +341,9 @@ def compile_menu(editor):
     with StringIO() as f:
         for name in ("Dedication", "Title"):
             emit(f, opening(editor, name), 7)
-        emit(f, picker(badge_sheet(editor)), 7)
+        badges = badge_sheet(editor)
+        emit(f, picker(badges), 7)
+        scorecard_tiles(f, badges)
         print('SECTION "Map numerals", ROM0\nMapDigits:', file=f)
         for digit in "0123456789 ":
             print("    db " + ",".join(map(str, strip(digit, 1, top=1))), file=f)

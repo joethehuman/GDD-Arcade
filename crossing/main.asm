@@ -245,6 +245,18 @@ Upload:
     call SendPage
     jp hTransfer
 .map:
+IF DEF(COLLECTION)
+    ld a,[wMode]
+    cp CLEAR
+    jp z,SendScorecard
+    ; Switch back from the signed result page only on a live LCD.
+    ldh a,[rLCDC]
+    bit 7,a
+    jr z,.cold
+    ld a,$93
+    ldh [rLCDC],a
+.cold:
+ENDC
     xor a
     ldh [rVBK], a
     ld a, HIGH(wMap)

@@ -512,6 +512,9 @@ GetStageBest::
     ld d,h
     ld e,l
     xor a
+    ldh [hCardKind],a
+    ldh [hRibbonIndex],a
+    ldh [hRibbonClock],a
     ldh [sRecord],a
     ldh [hResult],a
     call ActiveProfile
@@ -533,6 +536,13 @@ CompleteStage::
     push de
     push hl
     call ActiveProfile
+    ; Compare actual totals so a capped record only announces the
+    ; credited points. Never change the profile to obtain a display value.
+    ld l,P_TOTAL
+    ld de,sGain
+    ld b,3
+    call CopyLine
+    ld l,P_CLEARS
     ldh a,[sCursor]
     ld b,a
     ld a,[hl]
@@ -589,6 +599,18 @@ CompleteStage::
     ld b,3
     call CopyLine
     call TotalBests
+    ld l,P_TOTAL
+    ld de,sGain
+    and a
+    REPT 3
+        ld a,[de]
+        ld b,a
+        ld a,[hl+]
+        sbc b
+        daa
+        ld [de],a
+        inc de
+    ENDR
 .save:
     call CountAwards
     jp CommitProfile
