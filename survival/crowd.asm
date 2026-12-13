@@ -611,6 +611,21 @@ spawn:
     ld b,31
     jr .cadence
 .normal:
+    ; Late Feeding Time. Separate the two bats by moving the short
+    ; beat after the second one. Same roster and total admission time.
+    ld a,[wave]
+    cp FEEDING
+    jr nz,.packet
+    ld a,[seconds]
+    cp 11
+    jr nc,.packet
+    ld a,[typeIndex]
+    and 15
+    cp 9
+    jr z,.cadence
+    cp 10
+    jr z,.pack
+.packet:
     ; Short packets break up the steady trickle. The initial four enter
     ; together, then come in pairs in wave one and wider fans thereafter.
     ld a,[typeIndex]
