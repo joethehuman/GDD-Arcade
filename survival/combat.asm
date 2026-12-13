@@ -747,7 +747,7 @@ pickup:
     ld [novaWait],a
     ld [fireWait],a
     ld a,[wave]
-    cp PEN
+    cp LAST_CALL
     ld a,HASTE
     jr c,.boost
     ld a,FINAL_HASTE

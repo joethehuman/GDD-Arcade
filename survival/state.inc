@@ -51,7 +51,7 @@ DEF MAPLEN = 32*18
 DEF CROWD_CAP = 5  ; two objects each for Donut and Dozer, one aim marker
 DEF NOVA_STEPS = 10
 DEF HASTE = 156
-DEF FINAL_HASTE = 96 ; shorter bursts once all four ranks are available
+DEF FINAL_HASTE = 96 ; shorter bursts in the two waves with crystal trails
 ; Each actor uses 8 bytes, each shot, drop or animation uses 4.
 DEF MOB_SIZE = 8   ; HP, X, Y, type, step accumulator, hit flash, bite timer, burst stamp
 DEF BOSS_HP = 32
