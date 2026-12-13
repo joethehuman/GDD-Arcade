@@ -157,6 +157,15 @@ wNote: ds 1
 wNoteTime: ds 1
 wMelody: ds 2
 wMelodyTime: ds 1
+; Sound state is outside the actor and scoring records.
+wTimbre: ds 1
+wGraceNote: ds 1
+wGraceTime: ds 1
+wVoiceHold: ds 1
+wChimeHold: ds 1
+wLastPop: ds 1
+wPopGap: ds 1
+wGlassStep: ds 1
 wAttemptEnd:
 ASSERT wAttemptEnd - wSession < 256
 

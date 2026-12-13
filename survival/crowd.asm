@@ -567,6 +567,22 @@ spawn:
     ld [hl+],a
     ld [hl+],a
     ld [hl],a
+    ; A fresh silhouette even when an occupied slot is recycled.
+    ; The runner already has a timed crouch and warning.
+    ld a,[entity]
+    REPT 3
+        rrca
+    ENDR
+    add LOW(entryTicks)
+    ld l,a
+    ld h,HIGH(entryTicks)
+    ld a,c
+    cp RUNNER
+    ld a,0
+    jr z,.posture
+    ld a,5
+.posture:
+    ld [hl],a
     ld a,[wave]
     add a
     ld e,a
@@ -1107,7 +1123,7 @@ runLane:
     ret nz
     xor a
     ld [cueCount],a
-    call dashSound
+    call rushSound
 .move:
     ld hl,enemies+1
     ld a,[runnerDir]
@@ -1424,7 +1440,7 @@ dozer:
     ld a,2
     ld [bossState],a
     ld [hl],20
-    call dashSound
+    call rushSound
 .rush:
     ; Three separate Bresenham steps, even against a nearby wall. Keep the
     ; exact direction beyond the old target, with no homing during the rush.
@@ -1508,7 +1524,7 @@ dozer:
     ld a,b
 .delay:
     ld [bossDelay],a
-    jp sfx_hit
+    jp crashSound
 
 ; Project once, on the lock frame. D/E count pixels left to the two
 ; walls. H/L match the half-step errors in .segment, including X before

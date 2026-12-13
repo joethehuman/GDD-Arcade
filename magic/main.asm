@@ -2,7 +2,7 @@
 INCLUDE "magic/defs.inc"
 INCLUDE "build/magic/art.inc"
 
-SECTION "Magic tiles", ROMX, BANK[MAGIC_ART]
+SECTION "Magic tiles", ROMX, BANK[MAGIC_ART], ALIGN[4]
 Background: INCBIN "build/magic/bg.2bpp"
 .end:
 Objects: INCBIN "build/magic/objects.2bpp"
@@ -69,6 +69,7 @@ ENDC
 .frame:
     call WaitBlank
     call input_update
+    call LightRoom
     call Present
     ; Keep the OAM and HUD writes at the original VBlank offset.
     ld a,[input_held]
@@ -515,13 +516,13 @@ Clear:
     jr nz,.loop
     ret
 
-; Retain the campaign's debounced pad and effect drivers.
+; Retain the campaign's debounced pad.
 INCLUDE "src/input.asm"
 DirVec:
     db 0,-1, 0,1, -1,0, 1,0, -1,-1, 1,-1, -1,1, 1,1
-INCLUDE "src/sound.asm"
 INCLUDE "magic/donut.asm"
 INCLUDE "magic/foes.asm"
 INCLUDE "magic/display.asm"
+INCLUDE "magic/lighting.asm"
 INCLUDE "magic/audio.asm"
 INCLUDE "magic/waltz.asm"

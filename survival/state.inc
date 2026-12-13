@@ -89,6 +89,9 @@ floorColors: ds MAPLEN
 cardMap: ds MAPLEN
 SECTION "Card colors", WRAMX[$d000], BANK[1]
 cardColors: ds MAPLEN
+; Stays resident while the game runs. Separate from both card planes.
+courtArt: ds 16
+ASSERT @ <= $d300
 
 SECTION "Runtime", WRAMX[$d300], BANK[1]
 allVars:
@@ -223,6 +226,16 @@ ASSERT LOW(storedCues + 3*4) > LOW(storedCues)
 
 bossBite: ds 1
 bossPrize: ds 1     ; post-bell clear award in steps of 500
+bellHold: ds 1
+noiseHold: ds 1
+pendingSurge: ds 1
+duelMusic: ds 1
+chainNote: ds 1
+takenX: ds 1
+takenY: ds 1
+takenTicks: ds 1
+entryTicks: ds MOBS
+ASSERT HIGH(entryTicks) == HIGH(entryTicks + MOBS - 1)
 endVars:
 ASSERT endVars <= $d400 ; collection profiles start here
 

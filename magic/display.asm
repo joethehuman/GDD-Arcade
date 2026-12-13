@@ -49,21 +49,53 @@ CopyPage:
     ldh [rVBK],a
     ret
 
-; Boot only, with LCD off. Split the initial banked transfer to poll
-; Select between chunks, including when the object sheet is full.
+; Boot only. The two fixed lower pages keep Select responsive during
+; the banked copy. Send all additional patterns in one LCD-off GDMA.
+; Outside this routine the room buffer always belongs to LoadStage.
 MACRO LOAD_TILES
-    ASSERT (\1.end - \1) <= 4096
-    FOR OFFSET, 0, (\1.end - \1), 1536
-        ld hl,\1 + OFFSET
-        ld de,$8000 + OFFSET
-        IF (\1.end - \1 - OFFSET) > 1536
-            BANK_COPY \1, 1536
-        ELSE
-            BANK_COPY \1, \1.end - \1 - OFFSET
-        ENDC
+    ASSERT \1.end - \1 >= 2048 && \1.end - \1 <= 4096
+    ASSERT (\1.end - \1) % 16 == 0
+    ld hl,\1
+    ld de,$8000
+    REPT 2
+        BANK_COPY \1,1024
         CHECK_EXIT wBest
     ENDR
+    IF \1.end - \1 > 2048
+        ASSERT (LOW(\1) & 15) == 0
+        call LoadUpperTiles
+        CHECK_EXIT wBest
+    ENDC
 ENDM
+
+; HL already points at pattern 128. The CGB must see the art bank
+; while it reads the source. Switch back before fetching the next
+; instruction from the home bank, with interrupts still disabled.
+ASSERT Background.end - Background == 2048
+ASSERT Objects.end - Objects > 2048
+LoadUpperTiles:
+    ld a,h
+    ldh [rHDMA1],a
+    ld a,l
+    ldh [rHDMA2],a
+    ld a,8
+    ldh [rHDMA3],a
+    xor a
+    ldh [rHDMA4],a
+    ld hl,.start
+    ld de,wRoomBuffer
+    ld b,.end-.start
+    call Copy
+    jp wRoomBuffer
+.start:
+    ld a,MAGIC_ART
+    ld [$2000],a
+    ld a,(Objects.end-Objects-2048)/16-1
+    ldh [rHDMA5],a
+    ld a,MAGIC_BANK
+    ld [$2000],a
+    ret
+.end:
 
 InitGraphics:
     LOAD_TILES Background
@@ -517,11 +549,21 @@ ELSE
 ENDC
     call HUD
     call DrawCat
+    ; Reserve the next OAM entry for the bright core. Fill it after
+    ; counting actors, so a shot crossing ice stays in front of it.
+    ld a,[wBoltTime]
+    and a
+    jr z,.cast
+    ld a,5*4
+    ld [wCursor],a
+.cast:
     call DrawActors
     ld a,[wBoltTime]
     and a
-    jp nz,DrawBolt
-    jp DrawDust
+    call nz,DrawBolt
+    call DrawDust
+    call ChainLights
+    jp Ovation
 .card:
     ld b,72
     ld c,26
@@ -569,6 +611,8 @@ DrawCat:
     ld a,e
     add 3
     ld e,a
+    ld d,CatKick
+    jp Portrait
 .normal:
     ld a,[wGround]
     and a
@@ -577,15 +621,44 @@ DrawCat:
     ld a,[wSoftLanding]
     and a
     jp nz,Portrait
+    ld a,[wMode]
+    cp CELEBRATE
+    jr nz,.playing
+    ld a,[wCombo]
+    cp 4
+    jr c,.playing
+    ld a,[wCountdown]
+    cp 22
+    jr nc,.playing
+    ld e,1
+    ld d,CatBow
+    cp 16
+    jp nc,Portrait
+    ld d,CatSalute
+    jp Portrait
+.playing:
+    ld d,CatCast
+    ld a,[wCastWait]
+    cp 12
+    jp nc,Portrait
     ld d,CatStep
     ld a,[wVX]
     and a
-    jr z,Portrait
+    jp z,Portrait
     ld a,[wSteps]
-    bit 2,a
-    jr z,Portrait
-    ld d,CatStep+4
-    jr Portrait
+    and 6
+    rrca
+    ld l,a
+    ld h,0
+    push de
+    ld de,.gait
+    add hl,de
+    ld a,[hl]
+    pop de
+    ld d,a
+    jp Portrait
+.gait:
+    db CatStep, CatStride, CatStep+4, CatStride+4
 .air:
     ld a,[wVY]
     add 12
@@ -605,20 +678,29 @@ DrawDust:
     ld a,[wSoftLanding]
     and a
     ret z
-    ld d,Dust
+    ld d,a
+    ld a,Dust+3
+    sub d
+    ld d,a
     ld e,7
+    ld a,[wSoftLanding]
+    ld b,a
     ld a,[wX]
-    sub 6
+    add b
+    sub 10
     ld b,a
     ld a,[wY]
-    add 9
+    add 8
     ld c,a
     ld a,8
     call HasSpace
     ret c
     call Place
-    ld a,b
-    add 20
+    ld a,[wSoftLanding]
+    ld b,a
+    ld a,[wX]
+    sub b
+    add 18
     ld b,a
     ld e,7|FLIP_X
     jp Place
@@ -729,7 +811,13 @@ DrawActors:
     call DrawBurst
     jr .drawn
 .lit:
-    ld d,Seal+4
+    FIELD 10
+    ld a,[hl]
+    cp 4
+    ld d,Seal+12
+    jr nc,.firing
+    ld d,Seal+8
+.firing:
     ld e,7
     call SealFace
 .drawn:
@@ -918,9 +1006,20 @@ DrawBurst:
     ld a,[hli]
     ld d,Burst
     ld e,7
-    cp 24
+    cp 27
+    jr c,.open
+    ld a,[wFreeze]
+    cp 2
     jp nc,Quad
+    ld a,26
+.open:
     ld d,Burst+4
+    cp 25
+    jp nc,Quad
+    ld d,Burst+8
+    cp 22
+    jp nc,Quad
+    ld d,Burst+12
     cp 20
     jp nc,Quad
     ; Each record gives the maximum lift of a label. A high bat or
@@ -946,6 +1045,10 @@ DrawBurst:
     add Numeral
     push af
     ld d,Times
+    cp Numeral+4
+    jr c,.plain
+    ld d,Royal
+.plain:
     call Place
     ld a,b
     add 8
@@ -970,6 +1073,11 @@ DrawBolt:
     add 12
     ld c,a
     ld e,6
+    ld a,[wBoltDir]
+    and a
+    jr z,.face
+    set 5,e
+.face:
     ld a,9
     call HasSpace
     jr nc,.visible
@@ -977,7 +1085,13 @@ DrawBolt:
     ld [wMissedShot],a
     ret
 .visible:
+    ld a,[wCursor]
+    push af
+    ld a,4*4
+    ld [wCursor],a
     call Place
+    pop af
+    ld [wCursor],a
     ld a,9
     call HasSpace
     ret c
@@ -992,4 +1106,139 @@ DrawBolt:
 .tail:
     ld b,a
     ld d,Spark
+    ld a,[wBoltTime]
+    bit 1,a
+    jp z,Place
+    inc d
+    jp Place
+
+; Only the newest big burst can shed extra light. Test both flecks
+; after the live shot and its tail, accounting for every covered row.
+; 4 hero + 28 actors + 2 shot + 2 landing + 2 lights <= 40.
+ChainLights:
+    ld a,[wCombo]
+    cp 4
+    ret c
+    ld d,a
+    ld hl,wActors
+.find:
+    ld a,[hl]
+    cp BURSTING
+    jr nz,.next
+    FIELD 11
+    ld a,[hld]
+    cp d
+    jr z,.found
+    FIELD 0
+.next:
+    ld a,l
+    add ACTOR_SIZE
+    ld l,a
+    cp ACTOR_END
+    jr c,.find
+    ret
+.found:
+    ld a,[hl]
+    cp 26
+    ret nc
+    cp 12
+    ret c
+    sub 12
+    srl a
+    ld d,a
+    FIELD 2
+    ld a,[hld]
+    add d
+    sub 5
+    cp 24                     ; clear the HUD on high bat bursts
+    ret c
+    ld c,a
+    ld a,[hl]
+    ld b,a
+    ld a,8
+    call HasSpace
+    ret c
+    ld a,17
+    sub d
+    ld h,a
+    ld a,b
+    ld d,Glory
+    bit 2,h
+    jr z,.small
+    inc d
+.small:
+    ld e,7
+    sub h
+    jr c,.other
+    push bc
+    push hl
+    add 4
+    ld b,a
+    call Place
+    pop hl
+    pop bc
+.other:
+    ld a,b
+    add h
+    cp 160
+    ret nc
+    add 4
+    ld b,a
+    jp Place
+
+; On a large clear, let two lights lift from the paws after the last
+; number has appeared. Use the existing pause before the room card.
+Ovation:
+    ld a,[wMode]
+    cp CELEBRATE
+    ret nz
+    ld a,[wCombo]
+    cp 4
+    ret c
+    ld a,[wGround]
+    and a
+    ret z
+    ld a,[wCountdown]
+    dec a
+    cp 15
+    ret nc
+    ld d,a
+    ld a,[wY]
+    add d
+    sub 5
+    cp 24
+    ret c
+    ld c,a
+    ld a,8
+    call HasSpace
+    ret c
+    ld a,d
+    srl a
+    ld h,a
+    ld a,18
+    sub h
+    ld h,a
+    ld a,d
+    ld d,Glory
+    sub 4
+    cp 7
+    jr nc,.small
+    inc d
+.small:
+    ld e,7
+    ld a,[wX]
+    sub h
+    jr c,.right
+    add 4
+    ld b,a
+    push hl
+    call Place
+    pop hl
+.right:
+    ld a,[wX]
+    add h
+    cp 160
+    ret nc
+    add 4
+    ld b,a
     jp Place

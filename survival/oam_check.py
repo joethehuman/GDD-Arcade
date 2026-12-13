@@ -105,7 +105,7 @@ def inspect(g):
     assert g.mem[0xff40] == 0x93
     start, end = SYMS["enemies"], SYMS["boss"]
     foes = g.mem[start:end]
-    poses = ((11, 18), (12, 19), (14, 15), (20, 25, 26, 27))
+    poses = ((11, 18, 252), (12, 19, 76, 253), (14, 15, 77, 254), (22, 25, 26, 27))
     expected = [(foes[i+1]+4, foes[i+2]+12, poses[foes[i+3]])
                 for i in range(0, end-start, 8) if foes[i]]
     raw = g.mem[0xfe00:0xfea0]
@@ -119,6 +119,8 @@ def inspect(g):
             assert 44 <= first < 60
             icon = [37, 34, 34, 247, 34][g("bossState")]
             assert g.mem[0x9804] == icon, (g.frame, g("bossState"), g.mem[0x9804])
+            if g("bossState"):
+                assert first == (56 if g("bossState") == 3 else 52)
         else:
             assert g("wave") == 5 and (60 <= first < 76 or 104 <= first < 136)
         slot = 4*(4+4+len(expected))
@@ -127,7 +129,8 @@ def inspect(g):
             assert raw[slot+2] == (17 if g("wave") == 8 else 16) and raw[slot+6] == 8
             assert g("cueCount") == 3 and g("cueTile") == 240
         if g("bossState") == 3:
-            assert raw[slot+2] == 21 and raw[slot+3] == 12, (g.frame, x, y, g("guardFace"))
+            assert raw[slot+2] == 23 and raw[slot+3] == 12 + bool(g("time") & 8), (
+                g.frame, x, y, g("guardFace"))
         flip = bool(raw[19] & 32)
         expected[:0] = [(x+dx, y+dy, (first+(j^flip),)) for j, (dx, dy)
                         in enumerate(((0, 0), (8, 0), (0, 8), (8, 8)))]
@@ -140,7 +143,40 @@ def inspect(g):
     wave = g("wave")+1
     report = g.observed.setdefault(wave, dict(ticks=0, enemies=0, objects=0, line=0,
                                              locks=0, runners=0, flank=0, chains=0, last_gem=0))
+    if not report["ticks"]:
+        # A drop can replace a cell in either bank without an attribute
+        # update. Verify the copies in actual VRAM and the first floor.
+        assert g.mem[1, 0x8140:0x8160] == g.mem[0, 0x8140:0x8160]
+        for row in range(4):
+            p = 0x9800 + (row+7)*32+8
+            base = 144 + (wave-1)*8 + row*2
+            assert g.mem[1, p:p+4] == [8, 8, 40, 40]
+            assert g.mem[p:p+4] == [base, base+1, base+1, base]
     inspect_cues(g, report)
+    # A fresh enemy has four more held frames after the first display.
+    # The designated runner keeps its existing crouch and sprint.
+    slot = 32 if g("boss") else 16
+    for i in range(0, len(foes), 8):
+        if foes[i]:
+            left = g.mem[SYMS["entryTicks"] + i//8]
+            assert left <= 4
+            if left:
+                assert foes[i+3] < 3 and raw[slot+2] == 252 + foes[i+3]
+                g.arrivals.add(foes[i+3])
+            slot += 4
+    for n in range(0, 160, 4):
+        if raw[n] and raw[n+2] == 255:
+            assert 6 <= g("takenTicks") <= 8 and raw[n+1] == g("takenX")+4
+            assert 24 <= raw[n] <= 143 and raw[n+3] == 13
+            g.glints += 1
+    # Bolts are drawn ahead of optional flourishes. Validate their
+    # orientation tiles and positions on both crowded routes.
+    base = SYMS["rockets"]
+    live = sorted((g.mem[n+1]+4, g.mem[n+2]+12)
+                  for n in range(base, base+12, 4) if g.mem[n])
+    visible = sorted((raw[i+1], raw[i]) for i in range(0, 160, 4)
+                     if raw[i] and raw[i+2] in (0, 1, 13))
+    assert live == visible, (g.frame, wave, live, visible)
     report["ticks"] += 1
     report["enemies"] = max(report["enemies"], len(expected)-3*bool(g("boss")))
     report["objects"] = max(report["objects"], count)
@@ -150,6 +186,7 @@ def inspect(g):
 def observe(twins):
     with Game(ROM) as g:
         g.observed = {}
+        g.arrivals, g.glints = set(), 0
         g.previous_cues = set()
         # PyBoy can swallow exceptions raised inside Cython hooks. Reraise
         # outside the hook so even a single bad update fails the check.
@@ -181,6 +218,7 @@ def observe(twins):
         if failures:
             raise failures[0]
         assert g("mode") == WON and g("mongo") == 2
+        assert g.arrivals == {0, 1, 2} and g.glints
         assert g.observed[4]["ticks"] == 1320
         assert all(report["objects"] <= 40 and report["line"] <= 10
                    for report in g.observed.values())

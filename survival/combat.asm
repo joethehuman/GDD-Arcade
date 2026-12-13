@@ -333,7 +333,9 @@ missiles:
     cp BOSS_SLOT
     jr nz,.pierce
     call boltGuard
-    jr nz,.retire
+    jr z,.pierce
+    call clangSound
+    jr .retire
 .pierce:
     ld a,1
     call damage
@@ -434,7 +436,7 @@ damage:
     call points
     dec b
     jr nz,.prize
-    jp sfx_orb
+    ret                     ; the defeat sequence owns the four voices
 .small:
     jr rewardFoe
 
@@ -666,7 +668,15 @@ collect:
     jr z,.age
     ld a,[hl]
     ld [tally],a
-    ld [hl],0
+    ; One light at the most recent cell. Stacks still pay out in full.
+    ld a,b
+    ld [takenX],a
+    ld a,c
+    ld [takenY],a
+    ld a,9
+    ld [takenTicks],a
+    xor a
+    ld [hl],a
     push hl
     xor a
     call tileEdit

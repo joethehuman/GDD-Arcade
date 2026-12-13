@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 from PIL import Image
+from scenery import decorate, lantern, lighting
 from stages import HOP, JIKININKI, STAGES, compile_stage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +31,15 @@ OBJ = [
     ("000000", "653288", "c47def", "ffefff"),
     ("000000", "a4514a", "ffb73e", "fff9b6"),
 ]
+
+# Keep the masters' source swatches, shade the sprite interiors more
+# deeply than the rims in the display palettes. Preserve coat and Mongo.
+LIT = list(OBJ)
+LIT[2] = ("000000", "10252a", "67cf65", "e1ff97")
+LIT[4] = ("000000", "49132c", "fb5541", "ffea98")
+LIT[5] = ("000000", "15588c", "41ddea", "e7ffff")
+LIT[6] = ("000000", "4b2473", "c077ff", "fff2ff")
+LIT[7] = ("000000", "592043", "ff9e36", "fff5ac")
 
 
 def pack_palettes(palettes):
@@ -121,74 +131,169 @@ def sprites():
     side = [source_tile(i) for i in range(80, 88)]
     define("CatStep", *side)
     body = tuple(a+b for i in (0, 2) for a, b in zip(side[i], side[i+1]))
-    # Keep the upper body intact. Lift and tuck the back feet, reach
-    # forward in the air and compress against the same floor on landing.
+    # Keep the coat and eye line. Legs open on the way up, gather at
+    # the apex and stretch forward before the two-pixel landing squash.
     define("CatRise", body[:11] + (
         "0001222221133310",
-        "0013322222233100",
-        "0133101111133000",
-        "0011000000011000",
+        "0013322222233310",
+        "0133111111133110",
+        "0111000000011000",
         "0000000000000000"))
     define("CatFloat", body[:11] + (
-        "0001222221133310",
-        "0000122222233310",
-        "0000013311111100",
+        "0001222221133331",
+        "0000122222333110",
+        "0000013311111000",
         "0000001100000000",
         "0000000000000000"))
-    define("CatFall", body[:12] + (
-        "0000122222233100",
-        "0000122111133100",
-        "0000133100133100",
-        "0000111000111000"))
+    define("CatFall", body[:11] + (
+        "0001222221133310",
+        "0000122222233310",
+        "0000122111123310",
+        "0000133100013310",
+        "0000111000011100"))
     define("CatLand", ("0"*16, "0"*16) + body[:11] + (
         "0001222221133310",
-        "0001331222233310",
-        "0001110000011100"))
+        "0013331222233331",
+        "0011111111111110"))
+    # Two passing poses between the original points of contact.
+    define("CatStride", body[:12] + (
+        "0001222222233100",
+        "0001331111133100",
+        "0000111000013310",
+        "0000000000000000"), body[:12] + (
+        "0000122222233100",
+        "0000012211331000",
+        "0000133100133100",
+        "0000000000000000"))
+    define("CatCast", body[:10] + (
+        "0012222211133310",
+        "0001222221133331",
+        "0000122222231110",
+        "0001221111331000",
+        "0013310000133100",
+        "0000000000000000"))
+    define("CatKick", body[:10] + (
+        "0012222211133310",
+        "0012222211133331",
+        "0133222222331110",
+        "0011113311100000",
+        "0000011100000000",
+        "0000000000000000"))
     define("CatFront", *(source_tile(i) for i in range(96, 100)))
+    # The same face, a brief bow and a raised paw. These two finishes
+    # are reserved for the visible celebration on the playfield.
+    front = tuple(a + b for i in (96, 98) for a, b in zip(source_tile(i), source_tile(i+1)))
+    define("CatBow", ("0"*16, "0"*16) + front[:11] + (
+        "0000122333321000",
+        "0001333111333100",
+        "0000111000111000"))
+    define("CatSalute", front[:8] + (
+        "0012223333322210",
+        "0122233311332221",
+        "0011233333332110",
+        "0133113333331100",
+        "0133222333321000",
+        "0011122233221000",
+        "0000133101331000",
+        "0000133101331000"))
     define("Mongo", source_tile(142), source_tile(143))
     actors()
+    # Right-facing comet, tapering wake, two stages of displaced dust.
     define("Bolt",
-           "00030000 00131000 01232100 23333332 01232100 00131000 00030000 00000000",
-           "00000000 03000300 01232100 00333000 01232100 03000300 00000000 00000000")
+           "00001200 00012320 01123331 22333332 01123331 00012320 00001200 00000000",
+           "00000000 00111200 01223320 23333331 01223320 00111200 00000000 00000000")
     define("Spark",
-           "00000000 00000000 00030000 00232000 00030000 00000000 00000000 00000000")
+           "00000000 00000000 00000012 02112233 00000012 00000000 00000000 00000000",
+           "00000000 00000000 00000000 00212322 00000000 00000000 00000000 00000000")
     define("Dust",
-           "00000000 00000000 00000000 00002100 02102000 02000000 00000000 00000000")
+           "00000000 00000000 00000000 00000000 00002200 00233220 02222211 00000000",
+           "00000000 00000000 00220000 02332000 01222002 00210020 00000000 00000000",
+           "00000000 00200000 00220000 00000020 00000100 00000000 00000000 00000000")
+    # The flash expands during hit stop, then breaks away in large shards.
     define("Burst", """
-        0000000330000000
-        0002000330002000
-        0003300330033000
-        0000332332330000
-        0002333333332000
-        0003333223333000
-        0003332002333000
-        2333320000233332
-        2333320000233332
-        0003332002333000
-        0003333223333000
-        0002333333332000
-        0000332332330000
-        0003300330033000
-        0002000330002000
-        0000000330000000""", """
-        0000000330000000
-        0300000330000030
-        0032000220002300
-        0022000000002200
         0000000000000000
+        0000000220000000
+        0000000230000000
+        0002202332002200
+        0002333333332000
+        0000233333320000
+        0022333333332200
+        0233333333333320
+        0233333333333320
+        0022333333332200
+        0000233333320000
+        0002333333332000
+        0002202332002200
+        0000000230000000
+        0000000220000000
+        0000000000000000""", """
+        0000000220000000
+        0200000230000020
+        0022002332002200
+        0023322332233200
+        0002333333332000
+        0002332222332000
+        0023320000233200
+        2333320000233332
+        2333320000233332
+        0023320000233200
+        0002332222332000
+        0002333333332000
+        0023322332233200
+        0022002332002200
+        0200000230000020
+        0000000220000000""", """
+        0000000320000000
+        0020000320000300
+        0233000220003320
+        0023200000023200
+        0002000000002000
         0000000000000000
         0000000000000000
         3320000000000233
-        3320000000000233
+        2320000000000232
+        0000000000000000
+        0000000000000000
+        0002000000002000
+        0023200000023200
+        0233000220003320
+        0030000230000200
+        0000000230000000""", """
+        0030000000000000
+        0232000000000200
+        0030000000000000
         0000000000000000
         0000000000000000
         0000000000000000
-        0022000000002200
-        0032000220002300
-        0300000330000030
-        0000000330000000""")
-    define("Times", "00000000 00000000 03300330 00333300 00033000 00333300 03300330 00000000")
-    define("Numeral", *(source_tile(i) for i in range(57, 67)))
+        2000000000000030
+        0000000000000232
+        0000000000000030
+        0000000000000000
+        0000000000000000
+        0000000000000000
+        0000000000000000
+        0200000000000300
+        0000000000002320
+        0000000000000300""")
+    define("Times", "00000000 01101100 12313210 01333100 01333100 12313210 01101100 00000000")
+    define("Royal", "00131000 31333130 32232231 23333321 12222210 13333310 01111100 00000000")
+    define("Glory",
+           "00000000 00002000 00003000 00233320 00003000 00002000 00000000 00000000",
+           "00020000 00030000 00232000 23333332 00232000 00030000 00020000 00000000")
+    # A one-pixel keyline keeps the ascending chain legible even
+    # when the top of a digit crosses a lit platform edge.
+    def keyline(tile):
+        def ink(x, y):
+            if tile[y][x] != "0":
+                return "3"
+            if any(tile[v][u] != "0" for u, v in
+                   ((x-1, y), (x+1, y), (x, y-1), (x, y+1))
+                   if 0 <= u < 8 and 0 <= v < 8):
+                return "1"
+            return "0"
+        return tuple("".join(ink(x, y) for x in range(8)) for y in range(8))
+
+    define("Numeral", *(keyline(source_tile(i)) for i in range(57, 65)))
 
 
 def interface():
@@ -281,7 +386,9 @@ def stage_art(i, stage, trims):
     screen = Page()
     put = screen.put
     painted(screen, stage)
-    edge, span, rivet, base, next_base, mark = trims[3 if i == 1 else i//3]
+    decorate(screen, stage["set"], BG)
+    theme = 3 if i == 1 else i//3
+    edge, span, rivet, base, next_base, mark = trims[theme]
     clues = {(x//8, y//8) for x, y, _lo, _hi, _dir, kind, *_ in stage["foes"]
              if kind == JIKININKI}
     for y, lo, hi in stage["ledges"]:
@@ -300,7 +407,7 @@ def stage_art(i, stage, trims):
         put(x, 0, 32, pal)
         put(x, 17, 32, 0)
     screen.write(f"stage{i}")
-    (BUILD / f"stage{i}.pal").write_bytes(pack_palettes(HUD + stage["colors"]))
+    (BUILD / f"stage{i}.pal").write_bytes(pack_palettes(HUD + lighting(stage)))
     (BUILD / f"stage{i}.dat").write_bytes(compile_stage(stage))
 
 
@@ -331,6 +438,9 @@ def results():
 
 def compile_all():
     INC.append(f"DEF ROOM_COUNT EQU {len(STAGES)}")
+    lamps = [c for stage in STAGES for c in lantern(stage)]
+    (BUILD / "lamps.pal").write_bytes(pack_palettes(
+        [lamps[i:i+4] for i in range(0, len(lamps), 4)]))
     interface()
     sprites()
     results()
@@ -351,7 +461,7 @@ def compile_all():
     assert len(OBJECTS) <= 256
     for name, tiles in (("bg", BG), ("objects", OBJECTS)):
         (BUILD / f"{name}.2bpp").write_bytes(b"".join(map(pack_tile, tiles)))
-    (BUILD / "objects.pal").write_bytes(pack_palettes(OBJ))
+    (BUILD / "objects.pal").write_bytes(pack_palettes(LIT))
     titles = [f'* {stage["name"].upper()} *' for stage in STAGES]
     assert all(len(t) <= 20 for t in titles)
     (BUILD / "stages.inc").write_text("".join(

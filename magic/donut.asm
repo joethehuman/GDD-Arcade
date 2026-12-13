@@ -169,6 +169,7 @@ Fall:
     jr c,.stay
     ld a,3
     ld [wSoftLanding],a
+    call LandSound
 .stay:
     xor a
     ld [wSubY],a

@@ -81,38 +81,67 @@ INKS = [
     ("000000", "101028", "ff4347", "ffec94"),
     ("000000", "102040", "43aeff", "cdffff"),
     ("000000", "101028", "40dfbe", "bfffe6"),
-    ("000000", "fff5af", "fb678b", "fffdf0"),
+    ("000000", "ffe573", "160e30", "fffdf0"),
 ]
 
-TRACK = ("11111111", "01000010") + ("00000000",) * 11 + ("01000010", "01000010", "11111111")
+TRACK = ("11111111", "01000010") + ("00000000",) * 11 + ("00000000", "01000010", "11111111")
 PATH = ("00000000",) * 15 + ("11111111",)
-WATER = (
-    "00000000", "00000000", "11000001", "00111000",
-    "00000000", "00000000", "00000110", "00011000",
-    "00000000", "00000000", "00000000", "10000001",
-    "01110000", "00000000", "00000000", "00000000",
-)
+# A few strokes of reflected light, with both paw lines left clear.
+# The moving background repeats every eight pixels under a dipping deck.
+RIPPLES = {
+    "Freight": {5: "01110000", 13: "00000011"},
+    "Pens": {4: "00011000", 5: "00100000", 13: "10000001", 14: "01000000"},
+    "Harbor": {5: "00001110", 6: "00010000", 14: "11000001"},
+    "Akula": {2: "00001000", 7: "11000000", 12: "00000100"},
+    "Regatta": {5: "00000100", 6: "00001110", 7: "00000100", 14: "11000000"},
+}
 
+# The bright band reaches the full gate width. The arch goes dim and
+# picks up a cool sill when Mongo occupies the opening.
 ARCH = (
-    "0000023333200000", "0002332222332000",
-    "0023200000023200", "0232000000002320",
-    "0230000330000320", "0320003333000230",
-    "0320033333300230", "0320330330330230",
-    "0220000330000220", "0320000330000230",
-    "0320000330000230", "0320000330000230",
-    "0320000000000230", "0220000000000220",
+    "0000123333210000", "0002332222332000",
+    "0023211111123200", "0232000000002320",
+    "1320000330000231", "2310003333000132",
+    "2310033333300132", "1310330330330131",
+    "1210300330030121", "2310000330000132",
+    "2310000330000132", "2310000330000132",
+    "2321000000001232", "1322111111112231",
     "2333333333333332", "1222222222222221",
 )
 CLAIM = (
-    "0000023333200000", "0002332222332000",
-    "0023200000023200", "0232000000002320",
-    "0230000000000320", "0320000000000230",
-    "0320000000000230", "0320000000000230",
-    "0220000000000220", "0320000000000230",
-    "0320000000000230", "0320000000000230",
-    "0320000000000230", "0220222222220220",
-    "2333333333333332", "1222222222222221",
+    "0000122222210000", "0002211111122000",
+    "0021100330011200", "0211000000001120",
+    "1210000000000121", "1210000000000121",
+    "1210000000000121", "1320000000000231",
+    "1210000000000121", "1210000000000121",
+    "1210000000000121", "1210000000000121",
+    "1221000000001221", "1122222222222211",
+    "2222333333332222", "1111222222221111",
 )
+
+# The heads in the source atlas repeat. Keep the original shoulders and
+# landing feet, substituting only a new lower pair at the apex of the hop.
+TUCK = (
+    ("0121012222233331", "0121122211233311", "0012222221133310", "0001222222333100",
+     "0000122111331000", "0001331001331000", "0000000000000000", "0000000000000000"),
+    ("0012222221111011", "0011222211110121", "0001122211111121", "0000122233112210",
+     "0001331122222100", "0001331001133100", "0000000000000000", "0000000000000000"),
+    ("0012223333322210", "0122233311332221", "0011233333332110", "0000113333331100",
+     "0001222333222100", "0001331001331000", "0000000000000000", "0000000000000000"),
+)
+
+# A fixed prefix in each board's local patterns. This leaves the shared
+# 96-tile interface intact, including the patterns shown during prefetch.
+EFFECTS = {
+    "Shade": ("00000000",) * 4 + ("00111100", "01111110", "00000000", "00000000"),
+    "Scuff": ("00000000", "00000000", "00000000", "00200000",
+              "00022000", "00013220", "00000110", "00000000"),
+    "Drop": ("00000000", "03200000", "00200000", "00020300",
+             "00023200", "00012220", "00001111", "00000000"),
+    "Mote": ("00000000", "00003000", "00002000", "00323230",
+             "00002000", "00003000", "00000000", "00000000"),
+}
+
 # Stamps are columns in the corresponding Aseprite master. Row 0 is the
 # wall behind the arches. Mark the exit columns in each intervening bank.
 SCENES = (
@@ -126,6 +155,16 @@ SCENES = (
     ("Akula",    {0: "3102010103", 4: "7654546457", 7: "7456544657"}),
     ("Regatta",  {0: "3010200130", 4: "6544454456", 7: "6544454456"}),
 )
+
+# The solid edge always stays mint. Change the water and the middle
+# tones with the light on the adjoining bank, away from the paw sight.
+REFLECTIONS = {
+    "Freight": ("12213c", "214566", "35aaa8", "b0ffe1"),
+    "Pens": ("0a2035", "174060", "329d9b", "adffd4"),
+    "Harbor": ("0b2537", "1b4965", "36b6b2", "c7ffdc"),
+    "Akula": ("081832", "173960", "289cad", "94ffe1"),
+    "Regatta": ("171634", "32305e", "3db0ac", "b6ffd0"),
+}
 
 # Gates and six lanes from the top. Positive speeds move right in sixteenths
 # of a pixel per tick. A blank row always represents a safe bank.
@@ -221,32 +260,38 @@ def static_tiles(editor):
     }
     glyphs.update({c: add(rows.split("/")) for c, rows in marks.items()})
     ids = {"Digit": glyphs["0"], "DonutSide": len(TILE)}
-    for t in base[80:104]:
-        add(t)
+    for side, paws in enumerate(TUCK):
+        start = 80 + side * 8
+        pose = base[start:start + 8]
+        assert pose[:2] == pose[4:6]
+        pose[4:6] = [tuple(r[x:x + 8] for r in paws) for x in (0, 8)]
+        for tile in pose:
+            add(tile)
     ids.update(DonutUp=ids["DonutSide"] + 8, DonutDown=ids["DonutSide"] + 16)
     ids["Mongo"] = add(base[142])
     add(base[143])
-    # Slot four is a dark shadow in the air and a narrow pale sight
-    # under the next ride when stationary. Its tip spans the paw samples.
-    ids["Shadow"] = add(("00000000",) * 4 + ("00011000", "00111100", "00000000", "00000000"))
+    # Keep the sight clear of the bright secondary rail at local y = 11.
+    # Its two-pixel tip meets that rail on the next scanline.
+    ids["Shadow"] = add(("00000000",) * 4 + ("00233200", "02111120", "00222200", "00000000"))
     ids["Spark"] = add(("00030000", "00030000", "00232000", "33232330",
                          "00232000", "00030000", "00030000", "00000000"))
-    ids["Burst"] = add(("22003002", "22233022", "02333320", "23333332",
-                         "23333332", "02333320", "22233022", "22003002"))
-    ids["Wake"] = add(("00200000", "03300002", "02002303", "00003202",
-                        "23002320", "03200232", "02232023", "00022222"))
-    ids["Alert"] = add(("00022000", "00233200", "02300320", "23033032",
-                         "23033032", "02300320", "00233200", "00022000"))
-    ids["Lamp"] = add(("00111100", "01222210", "12233221", "12333321",
-                       "12233221", "01222210", "00133100", "00122100"))
-    add(("00111100", "01222210", "12111121", "12122121",
-         "12111121", "01222210", "00133100", "00122100"))
+    ids["Burst"] = add(("02000020", "02203220", "00233210", "12233321",
+                         "22333322", "01233210", "02201220", "02000020"))
+    ids["Wake"] = add(("03200000", "00200300", "03200320", "01200220",
+                        "00223220", "00023322", "00222233", "00011122"))
+    ids["Alert"] = add(("11111100", "12223210", "12223221", "12223221",
+                         "12222221", "12223221", "12222210", "11111100"))
+    ids["Lamp"] = add(("00111100", "01222210", "12333321", "12333321",
+                       "12333321", "01222210", "00133100", "00122100"))
+    add(("00111100", "01222210", "12111121", "12133121",
+         "12133121", "01222210", "00122100", "00111100"))
     for title, art in (("Gate", ARCH), ("Taken", CLAIM)):
         ids[title] = block(art)[0]
     ids["Cap"] = add(("22222222", "03333330", "00222200", "00000000") + ("00000000",) * 4)
     ids["Sill"] = add(("00000000",) * 4 + ("00000000", "00222200", "03333330", "22222222"))
     ids["Spawn"] = block(ART["Landing"][0])[0]
     ids["Dip"] = block([row.replace(".", "0") for row in ART["Dive"][0]])[0]
+    ids.update((name, SHARED_SLOTS + i) for i, name in enumerate(EFFECTS))
     return glyphs, ids
 
 
@@ -277,26 +322,44 @@ def profile(name, shift):
                 joint[7:11] = ("11......11", "2211111122", "3322332233", "1222112221")
             else:
                 joint[8:12] = ("..23...23.", ".233212332", "2322233222", "2212222122")
-        return tuple(row[:-1] + link + row[1:] for row, link in zip(body, joint))
+        halves = [row[:-1] + link + row[1:] for row, link in zip(body, joint)]
+        # A raised tail or a lifted foot used to open a one-pixel seam.
+        # Let the inner crest meet the haunch or the toe in every stride.
+        x = width - ACTORS[actor] + 1
+        for y in {"Herd": (7, 8), "Claws": (10, 11)}.get(name, ()):
+            halves[y] = halves[y][:x] + "2" + halves[y][x + 1:]
+        return tuple(halves)
     poses = ART[name]
     return poses[(shift % 8) * len(poses) // 8]
 
 
-def crate_lip(rows, width):
-    """Put the same edge at the lid and directly over the aiming mark."""
-    lo, hi = CRATE_INSET, width - CRATE_INSET
-    for y in (3, 11):
-        rows[y][:width] = "0" * lo + "3" * (hi - lo) + "0" * lo
-    for x in (lo, hi - 1):
-        for y in (2, 4, 5, 6, 7, 8, 9, 10, 12, 13):
-            rows[y][x] = "3"
-    for y in range(12, 16):
-        rows[y][0] = rows[y][width - 1] = "0"
-    # Foam on this scanline would look like another piece of the rail.
-    rows[11][width:] = ["1" if ink in "23" else ink for ink in rows[11][width:]]
+def check_span(name, body, inset):
+    """Catch a stray cap or a missing collision edge in any compiled pose."""
+    width = len(body[0])
+    if name in RIDES:
+        cap = "." * inset
+        assert body[3] == cap + "3" * (width - inset * 2) + cap, name
+        # Each deck marks both tips again just over the two-pixel paw sight.
+        assert body[11][inset] == body[11][-inset - 1] == "3", name
+        assert all(ink == "." for y in (3, 11) for ink in body[y][:inset] + body[y][-inset:]), name
+        return
+    occupied = [x for x, col in enumerate(zip(*body)) if set(col) & set("123")]
+    assert occupied == list(range(1, width - 1)), name
+    if name in PAIRS:
+        # A single contact interval must read as a single silhouette.
+        pending = {(x, y) for y, row in enumerate(body) for x, c in enumerate(row) if c in "123"}
+        stack = [pending.pop()]
+        while stack:
+            x, y = stack.pop()
+            for u in range(x - 1, x + 2):
+                for v in range(y - 1, y + 2):
+                    if (u, v) in pending:
+                        pending.remove((u, v))
+                        stack.append((u, v))
+        assert not pending, (name, "disconnected pair")
 
 
-def scrolling(name, period, mirror):
+def scrolling(name, period, mirror, source):
     """Compile two phase pages of patterns and a contact page.
 
     A full stride is eight pixels of motion. A vertical pair of BG tiles
@@ -307,9 +370,11 @@ def scrolling(name, period, mirror):
     boat = name in RIDES
     inset = CRATE_INSET if name == "Crates" else 2
     width = hulls(name)[0][1]
-    ground = WATER if boat else TRACK if name in TRAINS or base_actor(name) == "Handcar" else PATH
+    ground = TRACK if name in TRAINS or base_actor(name) == "Handcar" else PATH
     if name == "Gondola":
         ground = ("11111111",) + ("00000000",) * 15
+    elif boat:
+        ground = tuple(RIPPLES[source].get(y, "00000000") for y in range(16))
     elif base_actor(name) in ("Crab", "Submarine", "Fin"):
         ground = ("00000000",) * 15 + ("11000111",)
     pages = []
@@ -321,14 +386,6 @@ def scrolling(name, period, mirror):
             for dx, value in enumerate(row[::-1] if mirror else row):
                 if value != ".":
                     rows[y][dx] = value
-        if name == "Submarine":
-            # Break the long glint into two diagonal warning stripes. The
-            # flat, uninterrupted light stripe belongs only to boarding lips.
-            for y in (6, 7):
-                at = 9 + 7 - y
-                xs = range(at, at + 7)
-                for x, ink in zip(xs, "3312331"):
-                    rows[y][width - 1 - x if mirror else x] = ink
         if boat and name != "Gondola":
             leftward = name == "Plank" or mirror
             wake = profile("Wake", phase if leftward else -phase)
@@ -337,8 +394,7 @@ def scrolling(name, period, mirror):
                 for dx, value in enumerate(row if leftward else row[::-1]):
                     if value != ".":
                         rows[y][offset + dx] = value
-        if name == "Crates":
-            crate_lip(rows, width)
+        check_span(name, body, inset)
         pages.append(rows)
     halves = []
     for y in (0, 8):
@@ -399,6 +455,9 @@ def pack(profiles):
 
 
 def stage(stops, lanes, number, glyphs, ids, streams):
+    for name, effect in EFFECTS.items():
+        slot = SHARED_SLOTS + add(effect, SET)
+        assert ids[name] == slot
     grid, attrs = bytearray(576), bytearray(576)
     grid[:20] = bytes(glyphs[ch] for ch in f"{number}/{len(STAGES)}*0000000HI0000000")
     attrs[:20] = bytes([1] * 4 + [0] * 7 + [2] * 9)
@@ -417,9 +476,20 @@ def stage(stops, lanes, number, glyphs, ids, streams):
         for dy in (0, 8):
             for dx in (0, 8):
                 run = [r[offset + dx:offset + dx + 8] for r in rows[dy:dy + 8]]
-                slot = SHARED_SLOTS + add(run, SET)
-                assert slot <= 255
+                # End posts, arch halves and pennants can share a tile.
+                # These bits are safe only on the fixed banks. Moving lanes
+                # change the tile number every tick under a constant attribute.
                 attr = 3 + CHUNKS[source][which] + (32 if mirror else 0)
+                for flag, part in ((0, run), (32, [r[::-1] for r in run]),
+                                   (64, run[::-1]), (96, [r[::-1] for r in run[::-1]])):
+                    tile = pattern(part)
+                    if tile in SET:
+                        slot = SHARED_SLOTS + SET.index(tile)
+                        attr ^= flag
+                        break
+                else:
+                    slot = SHARED_SLOTS + add(run, SET)
+                assert slot <= 255
                 put(x + (1 - dx // 8 if mirror else dx // 8), y + dy // 8, slot, attr)
 
     for r, row in stamps.items():
@@ -444,7 +514,7 @@ def stage(stops, lanes, number, glyphs, ids, streams):
             label = f"Strip{number}_{name}_{period}_{int(mirror)}"
             labels[r] = label, mirror
             if label not in profiles:
-                profiles[label] = scrolling(name, period, mirror)
+                profiles[label] = scrolling(name, period, mirror, source)
     banks = {}
     for label, stream, halves in pack(profiles):
         streams[label], banks[label] = stream, halves
@@ -466,6 +536,15 @@ def stage(stops, lanes, number, glyphs, ids, streams):
         lines.append(f"    db {kind}, {phase}, 0, {speed}, {period}, HIGH({label}), 0, HIGH(wContacts) + {page}")
     lines.append(db(bytes(8)))  # The spawn row is always safe.
     assert len(colors) <= 5, (source, colors)
+    if source in REFLECTIONS:
+        colors[colors.index(COLORS["Crates"][0])] = REFLECTIONS[source]
+    if source == "Freight":
+        # Shared by the porter's headlamp and the stationary gantries.
+        colors[1] = ("151529", "543245", "c56b39", "ffd989")
+    if source == "Tangle":
+        colors[colors.index(COLORS["Train"][1])] = ("0e1422", "3b4550", "e7484b", "ffd07e")
+        colors[colors.index(COLORS["Train"][0])] = ("0e1422", "85294b", "f54750", "fff3b4")
+        colors[colors.index(COLORS["Express"][0])] = ("0e1422", "68403a", "ee852f", "ffdb85")
     colors.extend([colors[0]] * (5 - len(colors)))
     return "\n".join(lines + [db(grid), db(attrs)]), colors
 

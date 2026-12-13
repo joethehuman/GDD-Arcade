@@ -1,5 +1,5 @@
-; Arcade Survival. This game shares the campaign's art, pad and sound
-; routines. Build with `make survival` independently from the adventure.
+; Arcade Survival. This game shares the campaign's art and pad routines.
+; Build with `make survival` independently from the adventure.
 INCLUDE "survival/state.inc"
 
 SECTION "Survival", ROMX, BANK[SURVIVAL_BANK]
@@ -37,6 +37,10 @@ boot:
     ld de,transfer
     ld bc,dmaEnd-dmaCode
     call copy
+    ld hl,courtStub
+    ld de,courtArt
+    ld bc,courtStubEnd-courtStub
+    call copy
     ld hl,tiles
     ld de,$8000
     xor a
@@ -47,7 +51,11 @@ boot:
     ldh [rVBK],a
     ld hl,actors
     ld de,$8000
-    BANK_COPY actors, actorsEnd-actors
+    BANK_COPY actors, 128*16
+    ; The LCD is off. Load the upper half in one CGB General DMA
+    ; instead of adding another frame of latency to a map retry.
+    ld hl,upperPatterns
+    call courtArt
     CHECK_EXIT best
     xor a
     ldh [rVBK],a
@@ -95,6 +103,22 @@ dmaCode:
     jr nz,.loop
     ret
 dmaEnd:
+
+; A private call through HL to bank 5. Like the DMA loop this runs
+; from RAM, so neither the switch nor the return can page out its own
+; instructions. Both entry points keep interrupts disabled. No nested
+; calls to the collection while this bank is active.
+courtStub:
+    ld a,SURVIVAL_ART
+    ld [$2000],a
+    call courtArt + (.enter - courtStub)
+    ld a,SURVIVAL_BANK
+    ld [$2000],a
+    ret
+.enter:
+    jp hl
+courtStubEnd:
+ASSERT courtStubEnd - courtStub <= 16
 
 ; HL source, DE destination, BC length. Composition happens outside VBlank.
 copy:
@@ -481,7 +505,7 @@ ENDC
     ld a,1
     ld [blastStep],a
     call silence
-    call blastSound
+    call shatterSound
     jp draw
 bossFinish:
     ld hl,curtain
@@ -560,7 +584,6 @@ ENDC
 DirVec:
     db 0,-1, 0,1, -1,0, 1,0, -1,-1, 1,-1, -1,1, 1,1
 INCLUDE "src/input.asm"
-INCLUDE "src/sound.asm"
 INCLUDE "survival/player.asm"
 INCLUDE "survival/crowd.asm"
 INCLUDE "survival/combat.asm"
@@ -572,15 +595,30 @@ INCLUDE "survival/signals.asm"
 INCLUDE "survival/sprites.asm"
 INCLUDE "survival/audio.asm"
 
-SECTION "Survival tiles", ROMX, BANK[SURVIVAL_ART]
+SECTION "Survival tiles", ROMX, BANK[SURVIVAL_ART], ALIGN[4]
 tiles: INCBIN "build/survival/tiles.bin"
 tilesEnd:
 actors: INCBIN "build/survival/sprites.bin"
 actorsEnd:
+ASSERT (actors & 15) == 0
+ASSERT actorsEnd - actors > 2048 && actorsEnd - actors <= 4096
+upperPatterns:
+    ld a,HIGH(actors + 2048)
+    ldh [$ff51],a
+    ld a,LOW(actors + 2048)
+    ldh [$ff52],a
+    ld a,8
+    ldh [$ff53],a
+    xor a
+    ldh [$ff54],a
+    ld a,(actorsEnd - actors - 2048) / 16 - 1
+    ldh [$ff55],a
+    ret
 SECTION "Survival boards", ROMX, BANK[12]
 boards: INCBIN "build/survival/boards.bin"
 ASSERT @ - boards == 2*MAPLEN*(1+LAST_WAVE)
-SECTION "Survival data", ROMX, BANK[SURVIVAL_BANK], ALIGN[4]
+SECTION "Court shutters", ROMX, BANK[SURVIVAL_ART], ALIGN[4]
 DockFrames: INCBIN "build/survival/hatches.bin"
 ASSERT @ - DockFrames == 6*160
+SECTION "Survival data", ROMX, BANK[SURVIVAL_BANK]
 INCLUDE "build/survival/assets.inc"

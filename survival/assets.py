@@ -7,6 +7,9 @@ import sys
 
 from PIL import Image
 
+from arrangements import score
+from inlays import quarters
+
 build = Path("build/survival")
 src = build / "dungeon.png"
 subprocess.run([sys.argv[1], "-b", "art/Dungeon-Tiles.aseprite", "--save-as", str(src)], check=True)
@@ -34,32 +37,31 @@ def master(i, source=sheet):
 
 
 # ASCII letters and digits are the campaign's 5x7 lettering.
-bg = [bytes(16)] * 248
+bg = [bytes(16)] * 253
 bg[48:58] = [master(i) for i in range(57, 67)]
 bg[65:91] = [master(i) for i in range(31, 57)]
 bg[26:28] = [master(26), master(27)]
-bg[1] = cell("00000000/00000000/00000000/00000000/00000000/00000000/00000000/00000000")
-bg[2] = cell("00000000/00000000/00000000/00000000/00000100/00000000/00000000/00000000")
-bg[3] = cell("00000000/00000000/00100000/01000000/00000000/00000000/00000000/00000000")
-bg[4] = cell("11111111/00000000/00000000/00000000/00000000/00000000/00000000/10000000")
-bg[5] = cell("11111111/10000000/10000000/10000000/10000000/10000000/10000000/10000000")
-bg[6] = cell("11111111/10000001/10000010/10000100/10001010/10000001/10000000/10000000")
-bg[7] = cell("00010000/00010000/00000000/10010001/00000000/00000000/00010000/00010000")
-# Border studs and inlaid lane markers. Ink 3 of all floor ramps marks XP.
-bg[8] = cell("11111111/21222212/11011011/00000000/00000000/00000000/00000000/00000000")
-bg[9] = cell("11111111/11122111/21122112/01211210/00122100/00011000/00000000/00000000")
-bg[10] = cell("11100000/12100000/11000000/12000000/12000000/11000000/12100000/11100000")
-bg[11] = cell("11111111/12222211/12211110/12100000/12100000/12100000/11000000/11000000")
-bg[12] = cell("11111111/12121212/11212121/01010101/00000000/00000000/00000000/00000000")
-bg[13] = cell("00000000/01111111/10000000/10111111/10000000/10000000/10000000/10000000")
-bg[14] = cell("00000000/11111111/00000000/11111111/00000000/00000000/00000000/00000000")
-bg[15] = cell("00010000/00101000/01000100/10000010/01000100/00101000/00010000/00000000")
+# Inlays use 0–2 only. The fourth floor ink belongs to live pickups.
+bg[2] = cell("00000000/00000000/00000000/00001110/00001000/00001000/00000000/00000000")
+bg[3] = cell("00000000/00000000/00000110/00011000/00000000/00110000/00000000/00000000")
+# Sleeper, bevel, top drape and a four-pointed fleck.
+bg[4] = cell("00000000/11111111/01000001/01000001/01000001/01000001/11111111/00000000")
+bg[6] = cell("11111111/22222222/11111111/21111112/12211221/01122110/00011000/00000000")
+bg[7] = cell("00000000/00010000/00010000/01121100/00010000/00010000/00000000/00000000")
+bg[8] = cell("11111111/22222222/11111111/00000000/00000000/00000000/00000000/00000000")
+bg[9] = cell("11111111/22111122/11222211/01211210/00122100/00011000/00000000/00000000")
+bg[10] = cell("12100000/12100000/12100000/11110000/11210000/12100000/12100000/12100000")
+bg[11] = cell("11111111/12222222/12111111/12110000/12110000/12100000/12100000/12100000")
+bg[12] = cell("11111111/22211222/21112221/11122211/11111111/00000000/00000000/00000000")
+bg[13] = cell("00000000/00011111/00100000/01000000/01001111/01001000/01001000/01001000")
+bg[14] = cell("00000000/11111111/00000000/00000000/11111111/00000000/00000000/00000000")
+bg[15] = cell("00000000/00001000/00010100/00100010/01000001/00100010/00010100/00001000")
 bg[16] = cell("10000000/01000000/00100000/00010000/00001000/00000100/00000010/00000001")
-bg[17] = cell("00001000/00001000/00001000/11112111/00001000/00001000/00001000/00001000")
-bg[18] = cell("00000000/00000000/00000000/11111111/00000000/00000000/00000000/00000000")
+bg[17] = cell("00001000/00001000/00001000/00011100/11110111/00011100/00001000/00001000")
+bg[18] = cell("00000000/00000000/00000000/00000000/11111111/00000000/00000000/00000000")
 bg[19] = cell("00001000/00001000/00001000/00001000/00001000/00001000/00001000/00001000")
-bg[20] = cell("00000000/00030000/00333000/03303300/00333000/00030000/00000000/00000000")
-bg[21] = cell("00030000/00333000/03313300/33131330/03313300/00333000/00030000/00000000")
+bg[20] = cell("00033000/00333300/03300330/33033033/33033033/03300330/00333300/00033000")
+bg[21] = cell("00033000/00333300/03333330/03311330/03311330/03333330/00333300/00033000")
 bg[22] = cell("00333000/00333000/33333330/33303330/33333330/00333000/00333000/00000000")
 bg[23] = cell("00000000/00000000/00000000/11111111/11111111/00000000/00000000/00000000")
 bg[24] = cell("00000000/00333000/00030000/00030000/00030000/00030000/00030000/00000000")
@@ -102,7 +104,7 @@ bg[98] = cell("00000000/00000000/00000000/00030000/00000000/00000000/00000000/00
 bg[99] = cell("00000000/33211233/33322333/02333320/00233200/00022000/00000000/00000000")
 bg[100] = cell("00000000/00022000/00233200/02333320/33322333/33211233/00000000/00000000")
 bg[101] = cell("00000000/00000000/00333300/03222230/03222230/00333300/00000000/00000000")
-bg[102] = cell("00000000/00020000/00202000/02000200/00202000/00020000/00000000/00000000")
+bg[102] = cell("00022000/00200200/02000020/02000020/02000020/02000020/00200200/00022000")
 bg[103] = cell("00000000/00000000/00000000/22222222/33333333/00000000/00000000/00000000")
 bg[104] = master(142)
 bg[105] = master(16)
@@ -147,35 +149,63 @@ bg[138:144] = [master(i, shutters) for i in range(12, 18)]
 fixtures = artwork("Venue-Fixtures", (96, 64))
 for index in range(24):
     bg[144+4*index:148+4*index] = square(fixtures, index)
-bg[240] = cell("00000000/03000030/00300300/00033000/00033000/00300300/03000030/00000000")
-bg[241] = cell("00000000/00000000/00200200/00022000/00022000/00200200/00000000/00000000")
-bg[242] = cell("00000000/00330000/00033000/00003300/00003300/00033000/00330000/00000000")
-bg[243] = cell("00000000/00020000/00002000/00000200/00000200/00002000/00020000/00000000")
-bg[244] = cell("00000000/00003300/00033000/00330000/00330000/00033000/00003300/00000000")
-bg[245] = cell("00000000/00002000/00020000/00200000/00200000/00020000/00002000/00000000")
+# Paired chevrons contract rather than blinking out. Keep a strong
+# lower plane to show the direction even in the dim interval.
+bg[240] = cell("32000023/23200232/02322320/00233200/00233200/02322320/23200232/32000023")
+bg[241] = cell("00000000/02000020/00200200/00033000/00033000/00200200/02000020/00000000")
+arrow = ["00330000", "00033000", "00003300", "00000330",
+         "00000330", "00003300", "00033000", "00330000"]
+dim_arrow = ["00000000", "00220000", "00022000", "00003300",
+             "00003300", "00022000", "00220000", "00000000"]
+bg[242], bg[243] = cell(arrow), cell(dim_arrow)
+bg[244], bg[245] = (cell([r[::-1] for r in a]) for a in (arrow, dim_arrow))
 bg[246] = cell("33300000/00303030/33300300/30003030/33300000/00000000/33333330/00000000")
 bg[247] = cell("33300000/00303030/33300300/00303030/33300000/00000000/33333330/00000000")
+# Velvet cord, footlights, checker, rivet, parapet and ring hairline.
+bg[248] = cell("12100000/12100000/11110000/11211000/11121000/11121000/11110000/12100000")
+bg[249] = cell("11111111/12211111/12211111/11111111/00000000/00000000/00000000/00000000")
+bg[250] = cell(["11111111"]*8)
+bg[252] = cell("00000000/00111100/01000010/01011010/01011010/01000010/00111100/00000000")
+bg[5] = cell("11111111/12221122/12221122/11111111/11112111/11211111/00000000/00000000")
+bg[251] = cell("11111111/00000000/11111111/00000000/00000000/00000000/00000000/00000000")
 (build / "hatches.bin").write_bytes(b"".join(b"".join(pose) for pose in poses))
 (build / "tiles.bin").write_bytes(b"".join(bg))
 obj = [master(i) for i in range(144)]
-obj[0] = cell("00000000/00020000/00232000/02333200/00232000/00020000/00000000/00000000")
-obj[1] = cell("00000000/00200200/00033000/02333320/02333320/00033000/00200200/00000000")
-obj[2] = cell("00000000/00033000/00333300/03322330/03322330/00333300/00033000/00000000")
-obj[3] = cell("00000000/00030000/00333000/03333300/00333000/00030000/00000000/00000000")
-obj[4] = cell("00000000/00000000/00033000/00322300/00322300/00033000/00000000/00000000")
-obj[5] = cell("00000000/00000000/00000000/00022000/00022000/00000000/00000000/00000000")
-obj[6] = cell("00000000/02300320/03200230/00000000/00000000/03200230/02300320/00000000")
-obj[7] = cell("03000030/30000003/00000000/00000000/00000000/00000000/30000003/03000030")
-obj[8] = cell("33300333/31000013/30022003/00233200/00233200/30022003/31000013/33300333")
+# Fast, asymmetric bolt heads. Orient the long axis along the shot.
+dart = ["00000000", "00000200", "00002320", "01223332",
+        "00023332", "00002320", "00000200", "00000000"]
+obj[0] = cell(dart)
+obj[1] = cell(list(zip(*dart)))
+obj[13] = cell("10000000/02000000/00200000/00002320/00023332/00033332/00023332/00002220")
+# Three curved Nova segments and their reflections. A center notch
+# and a pale leading edge read together, even as the rays separate.
+edge = ["00012000", "00023200", "00002310", "00023310",
+        "00023310", "00002310", "00023200", "00012000"]
+obj[2] = cell(edge)
+obj[3] = cell("00000000/00000120/00001230/00002331/00123310/01233100/02331000/00100000")
+obj[24] = cell(list(zip(*edge)))
+# The dash leaves a tapered streak. Impacts widen, then fragment.
+obj[4] = cell("00000000/00000000/00000000/01223332/00233320/00000000/00000000/00000000")
+obj[5] = cell("00000000/00000000/00000000/00022200/00002000/00000000/00000000/00000000")
+obj[6] = cell("00000000/00200200/02333320/00322300/00322300/02333320/00200200/00000000")
+obj[7] = cell("02000020/23200232/02000020/00000000/00000000/02000020/23200232/02000020")
+obj[8] = cell("33300333/31100113/31000013/00033000/00033000/31000013/31100113/33300333")
 obj[9] = cell("00000000/00000000/00022000/00233200/00233200/00022000/00000000/00000000")
 obj[10] = cell("00000000/00000000/00000000/00033000/00033000/00000000/00000000/00000000")
-# A large, outlined gold star, distinct from the two small bolt poses.
-obj[21] = cell("00011000/00133100/11133111/13333331/01233210/01333310/13211231/11000011")
 obj[16] = cell("00111100/00133100/00133100/00133100/00122100/00111100/00133100/00111100")
-# A shield around the same warning mark indicates deflected bolts.
-obj[17] = cell("00333300/33211233/32211223/32211223/03222230/03211230/00333300/00033000")
-for i, tile in enumerate((18, 11, 19, 12, 14, 15, 20, 25, 26, 27)):
+obj[17] = cell("33333333/32133123/32133123/32122123/03211230/03233230/00322300/00033000")
+obj[23] = cell("00011000/00133100/11133111/13333331/01233210/01333310/13211231/11000011")
+for i, tile in enumerate((18, 11, 19, 12, 14, 15, 22, 25, 26, 27, 76, 77)):
     obj[tile] = master(i, cast)
+obj[78] = cell("20000002/03000030/00000000/00000000/00000000/00000000/03000030/20000002")
+obj[79] = cell("00000000/00033000/00033000/03333330/03333330/00033000/00033000/00000000")
+# A wheel, a tooth and a hot fragment from the broken machine.
+obj[136] = cell("00111100/01233210/12311221/13100121/13100121/12211221/01222210/00111100")
+obj[137] = cell("00000000/00011100/01133210/01232100/01221000/00110000/00000000/00000000")
+obj[138] = cell("00000000/00000000/00032000/00233000/00022000/00000000/00000000/00000000")
+obj[139] = cell("00000000/00200000/00020000/00032000/00033200/00002200/00000000/00000000")
+obj[140] = cell("00022000/00022000/00033000/00033000/00033000/00033000/00022000/00000000")
+obj[141] = cell("00000000/01333310/01211210/01233210/00122100/00011000/00000000/00000000")
 # Four poses per boss view. Leave player tiles 80–103 and Mongo 142–143 intact.
 for view, start in enumerate((28, 44, 60, 104, 120)):
     for pose in range(4):
@@ -183,6 +213,58 @@ for view, start in enumerate((28, 44, 60, 104, 120)):
         obj[at:at+4] = square(champions, 4*view + pose)
 assert obj[80:104] == [master(i) for i in range(80, 104)]
 assert obj[142:144] == [master(i) for i in (142, 143)]
+# Reuse the unused part of VRAM bank one for the nine floor seals.
+# tileEdit only replaces a tile ID, so pickups MUST agree in both
+# banks. Reflection is safe because the cuts are symmetric.
+obj[20:22] = bg[20:22]
+INLAY = len(obj)
+obj.extend(cell(tile) for tile in quarters())
+assert INLAY == 144 and len(obj) == 216
+
+
+def stride(start, feet):
+    """Keep the approved head, crown and coat. Redraw just the moving paws."""
+    def texel(x, y):
+        tile = obj[start + (y//8)*2 + x//8]
+        bit = 7 - (x % 8)
+        return str(sum(((tile[(y%8)*2+n] >> bit) & 1) << n for n in (0, 1)))
+    rows = ["".join(texel(x, y) for x in range(16)) for y in range(16-len(feet))]
+    rows += feet
+    for y in (0, 8):
+        for x in (0, 8):
+            obj.append(cell([r[x:x+8] for r in rows[y:y+8]]))
+
+
+# 216–239, two passing positions for each approved facing.
+stride(80, ["0001222222233100", "0001331111133100", "0000111000013310", "0000000000000000"])
+stride(80, ["0000122222233100", "0000012211331000", "0000133100133100", "0000000000000000"])
+stride(88, ["0000122233112221", "0000133112222210", "0000133101133100", "0000000000000000"])
+stride(88, ["0000122233112221", "0000123112222110", "0000133101133100", "0000011000000000"])
+stride(96, ["0000122333321000", "0000122332211000", "0000013301331000", "0000011100111000"])
+stride(96, ["0000122333321000", "0000122332211000", "0000133100131000", "0000111000111000"])
+# 240–251, stretched follow-through at dash speed.
+stride(80, ["0012222211133310", "0012222211133331", "0133222222331110",
+            "0011113311100000", "0000011100000000", "0000000000000000"])
+stride(88, ["0000122233311121", "0000122233112221", "0001221112222210",
+            "0001331001133100", "0000110000111000"])
+stride(96, ["0000113333331100", "0001222333322100", "0013222332223100",
+            "0013311111133100", "0001100000011000"])
+# The first five ticks borrow the familiar faces from the cast sheet.
+# Goblins land sack first, bats untuck their wings and armor settles
+# into its knees. The bounding box and the live object stay put.
+assert len(obj) == 252
+
+def crouch(standing, feet):
+    body = (7 - len(feet))*2
+    return bytes(2) + obj[standing][:body] + cell(feet + ["00000000"]*(8 - len(feet)))[:len(feet)*2]
+
+
+obj.append(crouch(18, ["23213131", "32312222", "22222321", "12211221"]))
+obj.append(cell("00000000/02000020/23200232/32322323/22333322/12122121/02111120/00000000"))
+obj.append(crouch(14, ["32222223", "03122130"]))
+# Fleck above a collected crystal, followed by the two shrinking lights.
+obj.append(cell("00002000/00002000/00033000/02333320/00033000/00020000/00020000/00000000"))
+assert len(obj) == 256 and all(len(t) == 16 for t in obj)
 (build / "sprites.bin").write_bytes(b"".join(obj))
 
 
@@ -204,7 +286,7 @@ def landmarks(stage, cells, attr):
     if stage == 0:
         pair(0, 0, 1)
         pair(1, 4, 1, 2)
-        pair(2, 0, 14)
+        pair(2, 0, 15)
     elif stage == 1:
         pair(3, 0, 1)
         pair(3, 0, 15, up=True)
@@ -244,6 +326,8 @@ def landmarks(stage, cells, attr):
         pair(22, 0, 1)
         mount(21, 9, 1, 2)
         pair(23, 0, 13)
+        pair(22, 0, 15, up=True)
+        pair(23, 0, 3, up=True)
         pair(7, 4, 15, 2, True)
 
 
@@ -256,65 +340,96 @@ def arena(stage):
     for y in range(1, 17):
         for x in range(20):
             u, v = min(x, 19-x), min(y-1, 16-y)
-            tile = [1,1,1,2,1,3,1,1,1,1,2][(x*11 + y*17 + x*y*7 + stage*19) % 11]
+            tile, palette = 1, 0
+            flips = (32 if x >= 10 else 0) + (64 if y > 8 else 0)
             if stage == 0:
-                if (u, v) in ((2,2),(2,5),(5,2),(5,5)):
+                if (u, v) in ((2,3), (6,2), (5,6)):
                     tile = 7
-                if u == 8 and v == 6:
+                if u+v == 11 and 4 <= u <= 7:
                     tile = 16
-                if u == 9 and v == 7:
+                if u == 8 and v == 4:
                     tile = 15
             elif stage == 1:
                 if v in (3,5):
                     tile = 18 if u % 4 else 17
                 elif v == 4 and u % 4 == 0:
                     tile = 19
-                elif (u,v) in ((4,1),(4,7)):
-                    tile = 15
+                if (u, v) in ((2, 2), (6, 6)):
+                    tile = 252
+                if v <= 1 and u >= 2:
+                    tile = 250 if (u+v)%2 else 1
             elif stage == 2:
-                if u in (3,7):
-                    tile = 19 if v != 4 else 17
-                elif v == 4:
-                    tile = 18
-                if u+v == 14:
-                    tile = 16
-                if (u,v) in ((1,1),(5,6)):
-                    tile = 7
+                if u in (2, 3):
+                    tile = 19
+                elif v in (2, 5):
+                    tile = 18 if u != 6 else 17
+                elif v in (3,4) and u == 6:
+                    tile = 19
+                elif (u, v) in ((5, 6), (8, 4)):
+                    tile = 252
             elif stage == 4:
-                tile = 18 if v == 3 and 2 <= u <= 5 else 1
-                if (u,v) in ((3, 2), (7, 6)):
-                    tile = 3
-            elif stage == 5:
-                tile = 19 if u == 4 and 3 <= v <= 7 else 1
-                if (u,v) == (4, 3):
-                    tile = 17
-                if u + v == 9 and 4 < u < 9:
-                    tile = 16
-            elif stage == 6:
-                if v == 1 and u in (2, 3, 6, 7):
-                    tile = 18
-            elif stage == 7:
-                tile = 1
-                if (u, v) in ((2, 6), (3, 4), (5, 3), (7, 2)):
+                if (u, v) in ((3, 2), (7, 5), (5, 6)):
                     tile = 7
-            elif stage == 8:
-                tile = 1
-                if u+v in (6, 8) and 1 <= v <= 5:
+                if (u, v) in ((5, 3), (7, 1), (3, 5)):
+                    tile = 3
+                if u >= 8 and v == 2:
+                    tile = 14
+                if (u, v) == (7, 2):
+                    tile = 13
+            elif stage == 5:
+                if u == 4:
+                    tile = 19 if v != 4 else 17
+                if u+v == 10 and 4 < u < 9:
                     tile = 16
-                elif (u,v) in ((8, 6), (9, 7)):
+                if u in (2,3) and (u+v)%2:
+                    tile = 250
+                if v == 1 and 5 <= u <= 7:
+                    tile = 14
+                if (u, v) in ((7, 7), (9, 4)):
                     tile = 15
-            if u == 0:
-                tile = 10
-            if v == 0:
-                tile = 9 if u in (3,9) else (12 if stage else 8)
+            elif stage == 6:
+                if v == 1 and u >= 2:
+                    tile = 4
+                if (u, v) in ((3, 2), (6, 3), (8, 5), (2, 6)):
+                    tile = 3
+                if (u, v) in ((4, 4), (7, 6), (9, 2)):
+                    tile = 2
+            elif stage == 7:
+                if (u,v) in ((2,6), (3,4), (5,3), (7,2)):
+                    tile = 7
+                if u >= 6 and 3 <= v <= 5 and (u+v)%2:
+                    tile = 250
+                if v >= 6 and u in (5,6,7) and (u+v)%2:
+                    tile = 250
+            elif stage == 8:
+                if u+v in (8, 10) and 2 <= v <= 6:
+                    tile = 16
+                if (u, v) in ((6, 6), (9, 4)):
+                    tile = 15
+                if v == 1 and 2 <= u <= 6:
+                    tile = 251
+                if u == 1 and 4 <= v <= 7:
+                    tile = 19
+            if not u:
+                tile, palette = (248 if stage in (0,1,7) else 10), 1
+            if not v:
+                tile, palette = (6, 8, 12, 8, 8, 5, 5, 249, 8)[stage], 1
+                if u in (3,9) and stage not in (2,7,8):
+                    tile, palette = 9, 2
+                elif stage == 7:
+                    palette = 2
+                elif stage == 8 and 3 <= u <= 6:
+                    tile, palette = 12, 2
             if not u and not v:
-                tile = 11
-            palette = 2 if tile == 9 else 1 if 8 <= tile <= 12 else 0
-            flips = (32 if x >= 10 else 0) + (64 if y > 8 else 0)
+                tile, palette = 11, 1
             if stage == 3:
                 # Plank joints, freight bumpers, amber stripes and three
                 # matching hatch pairs. A broad empty lane crosses the room.
                 tile, palette = 1, 0
+                if v == 6 and 2 <= u <= 6:
+                    tile = 251
+                if v in (2,5) and u in (3,7):
+                    tile = 252
                 if v == 0:
                     tile = 11 if not u else 8
                     palette = 1
@@ -336,7 +451,14 @@ def arena(stage):
                     palette, flips = 2, 32 if x >= 10 else 0
             cells[32*y+x] = tile
             attr[32*y+x] = palette | flips
+    for row in range(4):
+        for col in range(4):
+            i = (row+7)*32 + col+8
+            cells[i] = INLAY + stage*8 + row*2 + min(col, 3-col)
+            attr[i] = 8 | (32 if col >= 2 else 0)
     landmarks(stage, cells, attr)
+    for tile, flags in zip(cells[32:17*32], attr[32:17*32]):
+        assert (flags & 7) <= 2 and tile < len(obj if flags & 8 else bg)
     return bytes(cells + attr)
 
 
@@ -349,15 +471,15 @@ def rgb15(rgb):
 
 
 floors = [
-    ["1c1932 2b2946 405071 67f9f7", "15172d 364066 8378b2 67f9f7", "15172d 5f506d f7bc5a 67f9f7"],
-    ["24192f 392540 75415b 67f9f7", "24162e 6b3250 c95569 67f9f7", "24162e 966064 ffb44c 67f9f7"],
-    ["141c32 20344a 455970 67f9f7", "161b2e 405672 708299 67f9f7", "161b2e 92443c ff854a 67f9f7"],
-    ["131e2d 1a3342 33515d 67f9f7", "10182a 304454 5c8586 67f9f7", "131e2d 544342 ffa948 67f9f7"],
-    ["10142b 192544 303c61 67f9f7", "11142b 423a69 9386c4 67f9f7", "10142b 473f73 f4ae59 67f9f7"],
-    ["281b24 3a2532 6d4754 67f9f7", "251924 724139 a16b48 67f9f7", "251924 8c5335 ffd971 67f9f7"],
-    ["122528 223938 3f5543 67f9f7", "122528 526144 98835a 67f9f7", "122528 6c3a2e ff9357 67f9f7"],
-    ["211633 322347 543467 67f9f7", "1c1631 623d76 9d69bf 67f9f7", "211633 8b4266 f6b563 67f9f7"],
-    ["1d182b 31263d 644762 67f9f7", "1d182b 775234 ba7748 67f9f7", "1d182b 855536 ffcf60 67f9f7"],
+    ["151630 202444 303860 6ffff0", "151630 373565 70669f 6ffff0", "151630 644564 e5af63 6ffff0"],
+    ["1e152a 30203a 4a2d47 6ffff0", "1e152a 623149 9b4c53 6ffff0", "1e152a 885350 ed9f47 6ffff0"],
+    ["111b2a 202c40 304159 6ffff0", "111b2a 394557 657886 6ffff0", "111b2a 733639 de7841 6ffff0"],
+    ["101d28 182f39 254652 6ffff0", "101d28 294554 527883 6ffff0", "101d28 595052 ec9d47 6ffff0"],
+    ["10132d 1d2143 303664 6ffff0", "10132d 34345f 7466a8 6ffff0", "10132d 55487d e9b468 6ffff0"],
+    ["211522 322030 472838 6ffff0", "211522 613134 a16346 6ffff0", "211522 773630 edba55 6ffff0"],
+    ["0c2125 183131 284438 6ffff0", "0c2125 354e3c 777350 6ffff0", "0c2125 583535 d8844c 6ffff0"],
+    ["1b112a 2a1839 472350 6ffff0", "1b112a 483069 8959a2 6ffff0", "1b112a 692d55 dd8961 6ffff0"],
+    ["171328 282038 463047 6ffff0", "171328 624036 a46b45 6ffff0", "171328 77402f ecb552 6ffff0"],
 ]
 interface = [
     "110f25 393956 9c9ebb fff2ce", "110f25 493049 c8415b ff7581",
@@ -366,9 +488,9 @@ interface = [
 ]
 actors = [
     "000000 503030 b86838 ffe0a0", "000000 503030 b86838 ffd048",
-    "000000 24152e 68b161 d3f77a", "000000 581850 d65092 ffa7d0",
-    "000000 561c32 dd5337 ffcc54", "000000 45132e ff8a54 fff3be",
-    "000000 703b91 dca3ee fff6dc", "000000 392257 9975d8 f6d7ff",
+    "000000 19342f 60c052 e4f983", "000000 601644 ec5398 ffd5dd",
+    "000000 601632 e54830 ffd05a", "000000 541530 fd9251 fff3cf",
+    "000000 562675 c982f3 fff5de", "000000 381e6a 907ff3 eedbff",
 ]
 
 
@@ -416,8 +538,20 @@ with (build / "assets.inc").open("w") as asm:
         print(f"{label}:", file=asm)
         for i in range(0, len(values), 16):
             print("    db " + ",".join(map(str, values[i:i+16])), file=asm)
+    print('PUSHS\nSECTION "Court inks", ROMX, BANK[SURVIVAL_ART]', file=asm)
     data("BgRamps", b"".join(ramps(floor + interface) for floor in floors))
     data("ObjRamps", ramps(actors))
+    print("POPS", file=asm)
+    # Two palette writes shared by the inlay and lit wall fittings.
+    # Warm gold during Surge and a two-step lavender wash for Nova.
+    # Never change the pickup or HUD inks.
+    lights = bytearray()
+    for floor, _, trim in floors:
+        base, lamp = (p.split()[2] for p in (floor, trim))
+        for engraving, light in ((base, lamp), ("594351", "ffda72"),
+                                 ("573558", "f8bff2"), ("454463", "efd8e9")):
+            lights += rgb15(engraving) + rgb15(light)
+    data("FloorLights", lights)
     data("Orbit", pairs(64, 20))
     data("BlastVectors", b"".join(pairs(8, r) for r in range(4, 41, 4)))
     data("BlastInlay", b"".join(
@@ -425,12 +559,16 @@ with (build / "assets.inc").open("w") as asm:
               for i in range(8) for f in (math.cos, math.sin))
         for r in range(4, 41, 4)))
     data("HeroRamps", ramps(actors[:2] + [
-        "000000 382456 62cef2 efffff", "000000 382456 88f7ff ffffff",
+        "000000 35204a 559add e5f6ff", "000000 35204a 86d8fc fff7c4",
         "000000 5a172a fc5163 fff1db", "000000 5a172a fc5163 fde2ad",
         "000000 493851 bd8fae f8e4dc", "000000 493851 bd8fae ffdb95",
-        "000000 822c33 ff8e43 fff49f", "000000 822c33 ff9b43 ffffd3",
+        "000000 772036 ec7a30 fff5be", "000000 772036 f7952d ffe149",
     ]))
     data("NovaGauge", bytes((240-t)*32//240 for t in range(241)))
     data("Seconds", bytes((i//10)*16 + i%10 for i in range(100)))
+    print('PUSHS\nSECTION "Court score", ROMX, BANK[SURVIVAL_ART]', file=asm)
     data("BassPitch", b"".join(word.to_bytes(2, "little") for word in wave_words))
-    data("SetList", bytes(notes.index(note) for part in parts for note in part.split()))
+    lead_words = [0] + [round(2048 - 32768 / (440*2**((m-69)/12))) for m in pitch[1:]]
+    data("LeadPitch", b"".join(word.to_bytes(2, "little") for word in lead_words))
+    data("SetList", bytes(score(notes, parts)))
+    print("POPS", file=asm)

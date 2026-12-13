@@ -677,6 +677,9 @@ GateSprites:
         ld a, [wFrame]
         swap a
         and 1
+        jr z, .level{d:n}
+        dec c
+.level{d:n}:
         add TMongo
         ld d, a
         ld e, 2
@@ -721,29 +724,37 @@ Actors:
     jr nz, .pose
     set 5, e
 .pose:
-    ld a, [wHop]
-    and a
-    jr z, .draw
-    ld a, d
-    add 4
-    ld d, a
-.draw:
+    ; Every facing shares its first two tiles across all three poses.
     ld hl, wOAM
     ld a, [wMiss]
     cp MISS_POOL
-    jr nz, .body
+    jr c, .body
     ; A splash used to leave Donut standing over the very edge she
     ; missed. Show the crown in the water and her aim just under the lip.
     ld a, c
     add 8
     ld c, a
     call Pair
+    ld a, [wMiss]
+    cp MISS_POOL
+    jp nz, Sparks
     ld a, [wY]
     add 16
     call AimMark
     jp Sparks
 .body:
     call Pair
+    ld a, [wHop]
+    and a
+    jr z, .feet
+    inc d
+    inc d
+    sub 3
+    cp 3
+    jr c, .feet
+    inc d
+    inc d
+.feet:
     dec e
     ld a, c
     add 8
@@ -778,7 +789,7 @@ Actors:
     ld a, [wY]
     add 24
     ld c, a
-    ld de, (TShadow << 8) | 3
+    ld de, (TShade << 8) | 3
     call Object
 .effect:
     ld a, [wEdge]
@@ -800,27 +811,55 @@ Actors:
     jr z, .drawAlert
     dec e
 .drawAlert:
+    bit 7, b
+    jr nz, .post
+    set 5, e
+.post:
     jp Object
 .normal:
     ld a, [wMode]
     cp DEAD
-    jr z, Sparks
+    jp z, Sparks
     and a
     ret nz
-    ; Reward precise landings for eight ticks at most. Leave the next
-    ; jump and the immersion signals completely clear.
-    ld a, [wFlash]
-    cp 23
-    ret c
-    ld a, [wFeedback]
-    cp EVT_AIM
-    ret nc
+    ld hl, wLanding
+    ld a, [hl]
+    and a
+    jr z, .awards
+    dec [hl]
+.awards:
+    ; Never cover the next hop or the two immersion signals.
     ld a, [wHop]
     ld b, a
     ld a, [wDive]
     or b
     ret nz
-    jr Sparks
+    ld a, [wFlash]
+    cp 23
+    jr c, .feetFall
+    ld a, [wFeedback]
+    cp EVT_AIM
+    jp c, Sparks
+.feetFall:
+    ld a, [wLanding]
+    and a
+    ret z
+    ld a, [wRow]
+    call Lane
+    ld a, [hl]
+    ld de, (TScuff << 8) | 0
+    cp BOAT
+    jr nz, .puff
+    ld de, (TDrop << 8) | 6
+.puff:
+    ld a, [wY]
+    add 24
+    ld c, a
+    ld a, [wLanding]
+    ld b, a
+    ld a, 12
+    sub b
+    jp Fan
 
 ; Hold the aiming point steady beneath the next deck. It follows the
 ; actor, never the correct landing. Leave the timing to the player.
@@ -846,32 +885,109 @@ AimMark:
     jp Object
 
 Sparks:
-    ld hl, wOAM + 32
     ld de, (TSpark << 8) | 3
     ld a, [wMode]
     cp DEAD
-    jr nz, .emit
+    jr z, .miss
+    cp BANKED
+    jr z, .gate
+    ; Eight ticks of gold lift for a close call, mint for the center.
+    ld a, [wFeedback]
+    cp EVT_CENTER
+    jr nz, .lift
+    ld e, 6
+.lift:
+    ld a, [wFlash]
+    sub 23
+    ld b, a
+    ld a, [wY]
+    add 17
+    add b
+    ld c, a
+    ld a, b
+    srl a
+    ld b, a
+    ld a, 13
+    sub b
+    jr Fan
+.gate:
+    ; One arch of light inside the 32-tick claim. Keep it below the HUD.
+    ld a, [wBankTime]
+    dec a
+    srl a
+    ld b, a
+    cp 6
+    jr nc, .large
+    ld d, TMote
+.large:
+    ld hl, .arc
+    ld c, b
+    ld b, 0
+    add hl, bc
+    ld a, 15
+    srl c
+    sub c
+    ld c, [hl]
+    jr Fan
+.arc:
+    db 40, 39, 37, 36, 35, 34, 33, 33, 32, 32, 33, 34, 35, 36, 37, 39
+.miss:
+    ld hl, wLanding
+    ld a, [hl]
+    and a
+    jr z, .rest
+    dec [hl]
+    dec a
+    srl a
+    ld b, a
     ld a, [wMiss]
     ld de, (TBurst << 8) | 4
     cp MISS_CART
-    jr z, .emit
+    jr z, .impact
     ld de, (TWake << 8) | 5
-.emit:
+    ld a, b
+    cp 4
+    jr nc, .impact
+    ld d, TDrop
+.impact:
+    ld a, [wY]
+    add 16
+    add b
+    ld c, a
+    ld a, 15
+    sub b
+    jr Fan
+.rest:
     ld a, [wFrame]
-    and 8
-    srl a
-    srl a
+    and 16
+    swap a
     ld c, a
     ld a, [wY]
     add 19
-    sub c
+    add c
     ld c, a
+    ld d, TMote
+    ld a, [wMiss]
+    cp MISS_CART
+    jr z, .place
+    ld e, 5
+.place:
+    ld a, 10
+
+; Two mirrored accents in the existing reward slots. A = radius, C = Y.
+Fan:
+    ld hl, wOAM + 32
+    ld b, a
     ld a, [wX]
-    sub 7
+    add 4
+    sub b
+    push bc
     ld b, a
     call Object
-    ld a, b
-    add 22
+    pop bc
+    ld a, [wX]
+    add 4
+    add b
     ld b, a
     set 5, e
     jp Object

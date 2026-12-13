@@ -158,6 +158,7 @@ class Audit:
         self.starts, self.cards, self.pops = [], [], []
         self.last_combo = 0
         self.eliminations = 0
+        self.pop_notes = []
         self.showing_card = False
         self.arenas = []
         self.active_frames = 0
@@ -189,13 +190,22 @@ class Audit:
         self.peak_sprites = max(self.peak_sprites, max(rows))
         assert self.peak_sprites <= 10 and self.peak_oam <= 40, frame
         mode, tick = game.read("Mode"), game.read("Frame")
+        if not self.singles and mode in (PLAY, CELEBRATE):
+            stage = game.read("Stage")
+            assert game.read("Timbre") == stage // 3
+            note = game.read("LastPop")
+            if note and (not self.pop_notes or self.pop_notes[-1] != (stage, note)):
+                self.pop_notes.append((stage, note))
         if mode == PLAY:
             self.active_frames += 1
             assert len(ys) >= 4 and game.read("Hp") == 3, frame
             # The first four slots must always be a complete 16×16
             # Donut pose. A fall-through once hid her on the ascent.
             pose = sorted(oam[2:16:4])
-            assert pose[0] in range(0, 24, 4) and pose == list(range(pose[0], pose[0]+4)), frame
+            # Include the two passing poses, paw strike and recoil. The
+            # first non-play pose is still the card's front portrait.
+            assert pose[0] in range(0, self.tiles["CatFront"], 4), frame
+            assert pose == list(range(pose[0], pose[0]+4)), frame
             assert 24 <= oam[0] == oam[4] == oam[8]-8 == oam[12]-8 <= 128, frame
             assert 8 <= oam[1] == oam[5]-8 == oam[9] == oam[13]-8 <= 152, frame
             if self.previous and self.previous[0] == PLAY:
@@ -316,6 +326,12 @@ def tour(rom, singles=False):
             game.play(route, audit)
             assert game.read("Stage") == stage and game.read("Mode") == RESULTS
             assert game.read("Left") == 0 and game.read("Hp") == 3
+            # Both LCD-off copies and the upper DMA must have reached
+            # VRAM. Also guard against a room upload crossing banks.
+            for bank, start, name in ((1, 0x8000, "objects"), (0, 0x8000, "bg"),
+                                      (0, 0x8800, f"stage{stage}")):
+                data = (OUT / f"{name}.2bpp").read_bytes()
+                assert bytes(game.gb.memory[bank, start:start + len(data)]) == data, (stage, name)
             assert game.read("Longest") == (1 if singles else longest)
             assert game.read("RunChain") == (1 if singles else max(LONGEST[:stage+1]))
             shown = game.read("RunChain" if stage == len(routes)-1 else "Longest")
@@ -325,6 +341,9 @@ def tour(rom, singles=False):
             assert game.points() == game.points("Best") == score
         assert audit.eliminations == sum(LONGEST)
         if not singles:
+            # Even simultaneous arrivals must each get a note.
+            assert audit.pop_notes == [(stage, n) for stage, count in enumerate(LONGEST)
+                                       for n in range(1, count+1)]
             assert audit.saw_drop and audit.pounces[3] == 1 and audit.ram_warning == 22, (
                 audit.saw_drop, audit.pounces, audit.ram_warning)
             assert audit.drops[6] and audit.drops[7] == 2

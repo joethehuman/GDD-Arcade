@@ -20,7 +20,7 @@ build/arcade/boot-%.o: $(BOOT_DEPS) | build/arcade
 .PHONY: magic check-magic
 magic: build/magic/Magic\ Platformer.gbc
 
-build/magic/art.inc: magic/art.py magic/stages.py $(wildcard magic/art/*.aseprite) art/Dungeon-Tiles.aseprite
+build/magic/art.inc: magic/art.py magic/stages.py magic/scenery.py $(wildcard magic/art/*.aseprite) art/Dungeon-Tiles.aseprite
 	mkdir -p build/magic
 	"$(PYTHON)" magic/art.py "$(ASEPRITE)"
 
@@ -35,7 +35,7 @@ check-magic: magic
 .PHONY: survival
 survival: build/survival/arcade-survival.gbc
 
-build/survival/assets.inc: survival/assets.py $(wildcard survival/art/*.aseprite) art/Dungeon-Tiles.aseprite
+build/survival/assets.inc: survival/assets.py survival/inlays.py survival/arrangements.py $(wildcard survival/art/*.aseprite) art/Dungeon-Tiles.aseprite
 	mkdir -p build/survival
 	"$(PYTHON)" survival/assets.py "$(ASEPRITE)"
 
