@@ -336,7 +336,7 @@ ChimeTick:
     ld d,0
     ld hl,.notes
     add hl,de
-    ld a,$62
+    ld a,$52
     jr MenuNote
 .done:
     xor a
@@ -353,11 +353,11 @@ Click:
     ld e,a
     ld d,0
     add hl,de
-    ld a,$61
+    ld a,$51
     jr MenuNote
 ConfirmSound:
     ld hl,MenuNotes+6
-    ld a,$72
+    ld a,$62
     jr MenuNote
 BackSound:
     ld hl,MenuNotes+8
@@ -376,8 +376,8 @@ MenuNote:
     ldh [$ff19],a
     ret
 MenuNotes:
-    dw $c000+1798,$c000+1858,$c000+1881
-    dw $c000+1930,$c000+1650,$c000+1253
+    dw $c000+1750,$c000+1812,$c000+1849 ; A4 C#5 E5
+    dw $c000+1899,$c000+1650,$c000+1253 ; A5 E4 E3
 
 INCLUDE "arcade/pages.asm"
 INCLUDE "arcade/awards.asm"

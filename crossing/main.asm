@@ -485,7 +485,7 @@ NextCard:
     xor a
     ld [wAdvance], a
 IF DEF(COLLECTION)
-    call RecordAccent
+    call GateRecord
 ENDC
     jp Results
 

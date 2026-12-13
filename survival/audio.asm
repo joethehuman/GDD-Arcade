@@ -200,7 +200,11 @@ wakeBass:
     ret
 
 victorySound:
+    ld a,[wave]
+    cp FINAL
     ld hl,.notes
+    jp nz,melody
+    ld hl,.encore
     jp melody
 .notes:
     db 6
@@ -214,7 +218,31 @@ victorySound:
     db 8
     dw 1881
     db 15
-    dw 1943
+    dw 1923
+    db 0
+; Answer the first four notes with a syncopated descent, then turn
+; back to the tonic. Only the scorecard uses this voice.
+.encore:
+    db 6
+    dw 1798 ; C5
+    db 6
+    dw 1849 ; E5
+    db 6
+    dw 1881 ; G5
+    db 10
+    dw 1923 ; C6
+    db 4
+    dw 1899 ; A5
+    db 8
+    dw 1860 ; F5
+    db 6
+    dw 1825 ; D5
+    db 6
+    dw 1881 ; G5
+    db 4
+    dw 1915 ; B5
+    db 15
+    dw 1923 ; C6
     db 0
 defeatSound:
     ld hl,.notes

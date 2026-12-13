@@ -13,6 +13,8 @@ Awards:
     xor a
     ldh [hFresh],a
 Shelf:
+    xor a
+    ldh [hChime],a
     OPEN_PAGE Gallery
     ; Global IDs 0..17. sPage is the first ID on the current shelf.
     xor a
@@ -213,8 +215,34 @@ ReadPrize:
 .last:
     ld hl,hUnread
     dec [hl]
-    jp DismissPrize
+    call DismissPrize
+    ; First viewing gets the title's quiet answering chord. For Grand
+    ; Champion, play the whole signature over the personal inscription.
+    ldh a,[sCursor]
+    cp 8
+    ld a,SIGNATURE_ANSWER
+    jr nz,.ready
+    ld a,SIGNATURE_START
+.ready:
+    ldh [hChime],a
+    ret
+PrizeTick:
+    ldh a,[hChime]
+    and a
+    ret z
+    ld c,a
+    call StationID
+    ld a,c
+    dec a
+    cp SIGNATURE_ANSWER-1
+    jr nz,.save
+    xor a
+.save:
+    ldh [hChime],a
+    ret
 LeaveGallery:
+    xor a
+    ldh [hChime],a
     call LatestPrize
     ldh [hFresh],a
     ldh a,[sTarget]
@@ -415,6 +443,8 @@ ShelfWords:
     jp VideoCopy
 
 PrizeCard:
+    xor a
+    ldh [hChime],a
     call ReadPrize
     OPEN_PAGE Prize
     ldh a,[hUnread]
@@ -511,6 +541,7 @@ PrizeCard:
     ld b,a
     and 15
     jr nz,.browse
+    call PrizeTick
     call MedalState
     call nz,SceneTick
     jr .wait

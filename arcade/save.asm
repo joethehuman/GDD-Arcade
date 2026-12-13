@@ -817,25 +817,20 @@ ResultNotice::
     or b
     ret
 
-; All three games already have a clear flourish. On a new best, add a
-; brief, quiet high harmony on the free square channel.
+; A new best puts a low C under the Magic and Court clear melodies.
+; Puddle uses the other voice so the last gate can finish ringing.
 RecordAccent::
-    call ActiveProfile
-    ld l,P_ERROR
-    ld a,[hl]
-    and a
-    ret nz
-    ld a,[sRecord]
-    and a
+    call ResultNotice
+    and 2
     ret z
     xor a
     ldh [$ff10],a
     ld a,$80
     ldh [$ff11],a
-    ld a,$62
+    ld a,$74
     ldh [$ff12],a
-    ld a,LOW(1965)
+    ld a,LOW(1547) ; C4
     ldh [$ff13],a
-    ld a,$87
+    ld a,$86
     ldh [$ff14],a
     ret

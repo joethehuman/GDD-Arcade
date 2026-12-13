@@ -200,7 +200,7 @@ Chime:
     ld hl, wGateNotes
     add hl, bc
     ld a, [hl]
-    ld b, $92
+    ld b, $82
 Bell:
     ldh [rNR13], a
     xor a
@@ -244,6 +244,27 @@ VictoryChime:
     ; Indexed by remaining frames. C5 E5 G5 C6 A5 G5 then resolve C6/C4.
     db 0, 0, 0, 0, 0, 0, 0, 0, 0, $59, 0, 0, 0, $6b, 0, 0
     db 0, $83, 0, 0, 0, 0, $59, 0, 0, 0, 0, $39, 0, 0, 0, 0, $05
+
+IF DEF(COLLECTION)
+; Keep pulse 1 ringing across the card change. Double its resolution
+; two octaves below, except where the final board already does so.
+GateRecord:
+    ld a, [wStage]
+    cp BOARD_COUNT
+    ret z
+    call ResultNotice
+    and 2
+    ret z
+    ld a, $80
+    ldh [$ff16], a
+    ld a, $73
+    ldh [$ff17], a
+    ld a, [wHopNotes]
+    ldh [$ff18], a
+    ld a, $86
+    ldh [$ff19], a
+    ret
+ENDC
 
 MissSound:
     xor a

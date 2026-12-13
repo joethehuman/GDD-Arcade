@@ -479,6 +479,8 @@ def boards(c):
         result(c, 2, value, value, totals[stage-1])
         c.shot(f"board-{stage:02}-clear")
     assert c["sRiver"] == 9 and c["sTotal"] == 36
+    # A new best must leave both voices of the last bell intact.
+    assert (c.m[0xff12], c.m[0xff17]) == (0x82, 0x62)
     ribbon(c, [9, 8])  # Grand Champion and Puddle Queen
     assert c["hUnread"] == c["sAwards"] == 17
     assert c.profile(2)[SKILL:SKILL+3] == bytes([3, 2, 3])
@@ -491,8 +493,10 @@ def boards(c):
     menu_press(c, "a")
     c.shot("jessie")
     assert c["hUnread"] == 16
+    # Leave mid-reprise. No queued notes should leak into the picker.
+    assert c["hChime"] and c.m[0xff26] & 3 == 3
     menu_press(c, "select")
-    assert c["hFresh"] == 8
+    assert c["hFresh"] == 8 and not c["hChime"]
     return gate
 
 
@@ -733,7 +737,10 @@ def simultaneous(image, replay):
             menu_press(c, "a")
             assert c["sCursor"] == trophy-1 and c["hUnread"] == 3-viewed
             c.shot(f"four-read-{3-viewed}")
+            assert c.m[0xff17] == 0x44 and not c["hChime"]  # title answer
         menu_press(c, "b")
+        menu_press(c, "a")
+        assert c.m[0xff17] == 0x62 and not c["hChime"]  # only confirm on a reread
         menu_press(c, "select")
         assert not c["hFresh"] and not c["hUnread"]
         read_all = c.ram()
