@@ -84,13 +84,14 @@ INKS = [
     ("000000", "fff5af", "fb678b", "fffdf0"),
 ]
 
-TRACK = ("11111111", "01000010") + ("00000000",) * 11 + ("01000010", "01000010", "11111111")
+TRACK = ("11111111", "01000010") + ("00000000",) * 11 + ("00000000", "01000010", "11111111")
 PATH = ("00000000",) * 15 + ("11111111",)
+# Keep clear water on both sight lines, including the corners of each wake.
 WATER = (
-    "00000000", "00000000", "11000001", "00111000",
-    "00000000", "00000000", "00000110", "00011000",
-    "00000000", "00000000", "00000000", "10000001",
-    "01110000", "00000000", "00000000", "00000000",
+    "00000000", "00000000", "00000000", "00000000",
+    "00000000", "00110000", "01000000", "00000000",
+    "00000000", "00000000", "00000000", "00000000",
+    "00000000", "00000011", "10000000", "00000000",
 )
 
 ARCH = (
@@ -126,6 +127,16 @@ SCENES = (
     ("Akula",    {0: "3102010103", 4: "7654546457", 7: "7456544657"}),
     ("Regatta",  {0: "3010200130", 4: "6544454456", 7: "6544454456"}),
 )
+
+# The solid edge always stays mint. Change the water and the middle
+# tones with the light on the adjoining bank, away from the paw sight.
+REFLECTIONS = {
+    "Freight": ("12213c", "214566", "35aaa8", "b0ffe1"),
+    "Pens": ("0a2035", "174060", "329d9b", "adffd4"),
+    "Harbor": ("0b2537", "1b4965", "36b6b2", "c7ffdc"),
+    "Akula": ("081832", "173960", "289cad", "94ffe1"),
+    "Regatta": ("171634", "32305e", "3db0ac", "b6ffd0"),
+}
 
 # Gates and six lanes from the top. Positive speeds move right in sixteenths
 # of a pixel per tick. A blank row always represents a safe bank.
@@ -282,18 +293,18 @@ def profile(name, shift):
     return poses[(shift % 8) * len(poses) // 8]
 
 
-def crate_lip(rows, width):
-    """Put the same edge at the lid and directly over the aiming mark."""
-    lo, hi = CRATE_INSET, width - CRATE_INSET
-    for y in (3, 11):
-        rows[y][:width] = "0" * lo + "3" * (hi - lo) + "0" * lo
-    for x in (lo, hi - 1):
-        for y in (2, 4, 5, 6, 7, 8, 9, 10, 12, 13):
-            rows[y][x] = "3"
-    for y in range(12, 16):
-        rows[y][0] = rows[y][width - 1] = "0"
-    # Foam on this scanline would look like another piece of the rail.
-    rows[11][width:] = ["1" if ink in "23" else ink for ink in rows[11][width:]]
+def check_span(name, body, inset):
+    """Catch a stray cap or a missing collision edge in any compiled pose."""
+    width = len(body[0])
+    if name in RIDES:
+        cap = "." * inset
+        assert body[3] == cap + "3" * (width - inset * 2) + cap, name
+        # Each deck marks both tips again just over the two-pixel paw sight.
+        assert body[11][inset] == body[11][-inset - 1] == "3", name
+        assert all(ink == "." for y in (3, 11) for ink in body[y][:inset] + body[y][-inset:]), name
+        return
+    occupied = [x for x, col in enumerate(zip(*body)) if set(col) & set("123")]
+    assert occupied[0] == 1 and occupied[-1] == width - 2, name
 
 
 def scrolling(name, period, mirror):
@@ -337,8 +348,7 @@ def scrolling(name, period, mirror):
                 for dx, value in enumerate(row if leftward else row[::-1]):
                     if value != ".":
                         rows[y][offset + dx] = value
-        if name == "Crates":
-            crate_lip(rows, width)
+        check_span(name, body, inset)
         pages.append(rows)
     halves = []
     for y in (0, 8):
@@ -417,9 +427,20 @@ def stage(stops, lanes, number, glyphs, ids, streams):
         for dy in (0, 8):
             for dx in (0, 8):
                 run = [r[offset + dx:offset + dx + 8] for r in rows[dy:dy + 8]]
-                slot = SHARED_SLOTS + add(run, SET)
-                assert slot <= 255
+                # End posts, arch halves and pennants can share a tile.
+                # These bits are safe only on the fixed banks. Moving lanes
+                # change the tile number every tick under a constant attribute.
                 attr = 3 + CHUNKS[source][which] + (32 if mirror else 0)
+                for flag, part in ((0, run), (32, [r[::-1] for r in run]),
+                                   (64, run[::-1]), (96, [r[::-1] for r in run[::-1]])):
+                    tile = pattern(part)
+                    if tile in SET:
+                        slot = SHARED_SLOTS + SET.index(tile)
+                        attr ^= flag
+                        break
+                else:
+                    slot = SHARED_SLOTS + add(run, SET)
+                assert slot <= 255
                 put(x + (1 - dx // 8 if mirror else dx // 8), y + dy // 8, slot, attr)
 
     for r, row in stamps.items():
@@ -466,6 +487,8 @@ def stage(stops, lanes, number, glyphs, ids, streams):
         lines.append(f"    db {kind}, {phase}, 0, {speed}, {period}, HIGH({label}), 0, HIGH(wContacts) + {page}")
     lines.append(db(bytes(8)))  # The spawn row is always safe.
     assert len(colors) <= 5, (source, colors)
+    if source in REFLECTIONS:
+        colors[colors.index(COLORS["Crates"][0])] = REFLECTIONS[source]
     colors.extend([colors[0]] * (5 - len(colors)))
     return "\n".join(lines + [db(grid), db(attrs)]), colors
 
