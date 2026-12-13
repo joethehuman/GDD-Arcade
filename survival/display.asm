@@ -308,7 +308,18 @@ hud:
     cp 3
     jr nz,.bar
     call vulnerable
-    jr z,.bar
+    jr nz,.multiply
+    ; Front side during a Keeper recovery. Point to the opening until
+    ; Donut reaches it. The target marker itself stays on the shield.
+    ld a,[guardFace]
+    add 39
+    cp 42
+    jr nz,.arrow
+    ld a,44
+.arrow:
+    ld [hl],a
+    jr .bar
+.multiply:
     ld [hl],246
     ld a,[wave]
     cp FINAL
@@ -358,6 +369,24 @@ hud:
     pop hl
     ld b,4
     call gauge
+    ; Name the refill on the full B bar. Restore the charge gauge the
+    ; instant Nova is spent. No extra transfers or covered crystals.
+    ld a,[surge]
+    and a
+    jr z,.chain
+    ld a,[novaWait]
+    and a
+    jr nz,.chain
+    ld hl,floorMap+17*32+6
+    ld [hl],'N'
+    inc hl
+    ld [hl],'O'
+    inc hl
+    ld [hl],'V'
+    inc hl
+    ld [hl],'A'
+    inc hl
+.chain:
     ; Keep the last six cells for the next refill, even mid-chain.
     ; Adjacent buttons leave room for the link count and a live 2x.
     ld a,[chainTime]
@@ -401,9 +430,9 @@ hud:
     ld a,[surge]
     and a
     jr nz,.boost
-    ld [hl],'X'
+    ld [hl],'B'
     inc hl
-    ld a,'P'
+    ld a,'+'
     jr .unit
 .boost:
     ld [hl],'X'
@@ -711,25 +740,26 @@ ENDC
     dw 0
 .help:
 IF DEF(COLLECTION)
-    ROW 1,2,GOLD,"ROYAL COURT CHAOS"
+    ROW 1,1,GOLD,"ROYAL COURT CHAOS"
 ELSE
-    ROW 2,2,GOLD,"ARCADE SURVIVAL"
+    ROW 2,1,GOLD,"ARCADE SURVIVAL"
 ENDC
-    ROW 2,4,SPLIT,"SURVIVE 9 WAVES"
-    GLYPH 1,6,MINT,22
-    ROW 3,6,MINT,"MOVE"
-    ROW 9,6,SPLIT,"AUTO CAST"
-    GLYPH 1,8,MINT,96
-    ROW 3,8,MINT,"DASH"
-    GLYPH 11,8,LILAC,97
-    ROW 13,8,LILAC,"NOVA"
-    GLYPH 3,10,MINT,21
-    ROW 5,10,SPLIT,"6 CRYSTALS"
-    ROW 1,11,GOLD,"2X SURGE + READY"
-    GLYPH 18,11,LILAC,97
-    ROW 4,13,LILAC,"START PAUSES"
-    GLYPH 4,15,GOLD,96
-    ROW 6,15,GOLD,"GREEN ROOM"
+    ROW 2,3,SPLIT,"SURVIVE 9 WAVES"
+    GLYPH 1,5,MINT,22
+    ROW 3,5,MINT,"MOVE"
+    ROW 9,5,SPLIT,"AUTO CAST"
+    GLYPH 1,7,MINT,96
+    ROW 3,7,MINT,"DASH"
+    GLYPH 11,7,LILAC,97
+    ROW 13,7,LILAC,"NOVA"
+    GLYPH 1,9,MINT,21
+    ROW 3,9,MINT,"6 CRYSTALS FILL"
+    GLYPH 18,9,LILAC,97
+    ROW 2,10,GOLD,"+ BRIEF 2X SURGE"
+    ROW 1,12,SPLIT,"RANK UP ON 1 2 4 6"
+    ROW 4,14,LILAC,"START PAUSES"
+    GLYPH 4,16,GOLD,96
+    ROW 6,16,GOLD,"GREEN ROOM"
     dw 0
 IF !DEF(COLLECTION)
 .choices:
@@ -801,7 +831,7 @@ ELSE
 ENDC
     dw 0
 .try:
-    ROW 3,4,MINT,"RUN FOR THE XP"
+    ROW 1,4,MINT,"DASH FOR CRYSTALS"
     dw 0
 .kept:
     ROW 4,4,MINT,"POWERS KEPT"
@@ -809,7 +839,7 @@ ENDC
 .results:
     ROW 3,6,SPLIT,"SCORE"
     ROW 3,8,GOLD,"BEST"
-    ROW 3,10,MINT,"XP TAKEN"
+    ROW 3,10,MINT,"CRYSTALS"
     ROW 3,12,LILAC,"BEST CHAIN"
     dw 0
 IF !DEF(COLLECTION)
@@ -841,12 +871,13 @@ ENDC
 .hintDozer:
     ROW 4,8,MINT,"MURDER DOZER"
     ROW 1,10,SPLIT,"SIDESTEP THE MARK"
-    ROW 2,11,SPLIT,"2X AFTER A CRASH"
+    ROW 2,11,SPLIT,"HIT AFTER A CRASH"
+    ROW 3,12,GOLD,"2X AT THE STAR"
     dw 0
 .hintDock:
     ROW 4,8,MINT,"LOADING DOCK"
     ROW 2,10,SPLIT,"LIT HATCHES OPEN"
-    ROW 2,11,SPLIT,"DASH BACK FOR XP"
+    ROW 1,11,SPLIT,"DASH FOR CRYSTALS"
     dw 0
 .hintNight:
     ROW 4,8,MINT,"NIGHT SHIFT"
@@ -856,7 +887,8 @@ ENDC
 .hintKeeper:
     ROW 5,8,MINT,"THE KEEPER"
     ROW 2,10,SPLIT,"SLIP PAST SHIELD"
-    ROW 2,11,SPLIT,"2X FROM THE REAR"
+    ROW 1,11,SPLIT,"FOLLOW THE ARROW"
+    ROW 2,12,GOLD,"2X FROM THE REAR"
     dw 0
 .hintPens:
     ROW 5,8,MINT,"PEN BREAK"
@@ -865,8 +897,9 @@ ENDC
     dw 0
 .hintLast:
     ROW 5,8,MINT,"LAST CALL"
-    ROW 3,10,SPLIT,"GROUPS CHANGE"
-    ROW 2,11,SPLIT,"EVERY 7 SECONDS"
+    ROW 1,10,SPLIT,"WATCH THE ARROWS"
+    ROW 1,11,SPLIT,"RISK THE TRAIL FOR"
+    ROW 3,12,GOLD,"A FRESH NOVA"
     dw 0
 .hintChampion:
     ROW 4,8,MINT,"CHAMPIONSHIP"

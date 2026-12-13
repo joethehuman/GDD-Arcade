@@ -35,7 +35,7 @@ def inspect_cues(g, report):
     xp = g("xp")
     assert xp < 6 and bar[14:] == [21]*xp + [102]*(6-xp), (xp, bar)
     assert g.mem[1, 0x9a2e:0x9a34] == [6]*6
-    label = b"X2" if g("surge") else b"XP"
+    label = b"X2" if g("surge") else b"B+"
     if g("chainTime"):
         n = g("chainSize")
         assert n >= 2
@@ -82,7 +82,7 @@ def inspect(g):
             assert g("cueCount") == 3 and g("cueTile") == 240
         if g("bossState") == 3:
             slot = 4*(4+4+len(expected))
-            assert raw[slot+2] == 0 and raw[slot+3] == 9, (g.frame, x, y, g("guardFace"))
+            assert raw[slot+2] == 21 and raw[slot+3] == 12, (g.frame, x, y, g("guardFace"))
         flip = bool(raw[19] & 32)
         expected[:0] = [(x+dx, y+dy, (first+(j^flip),)) for j, (dx, dy)
                         in enumerate(((0, 0), (8, 0), (0, 8), (8, 8)))]

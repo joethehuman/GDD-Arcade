@@ -174,7 +174,9 @@ rushDX: ds 1
 rushDY: ds 1
 rushMajor: ds 1
 rushErrors: ds 2
-marks: ds 8          ; locked target, midpoint and quarter points
+marks: ds 8          ; fixed reticle, then midpoint and quarters of the rush
+crashX: ds 1
+crashY: ds 1
 bossDown: ds 1
 ; Transient work variables
 entity: ds 1

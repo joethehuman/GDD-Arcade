@@ -30,29 +30,29 @@ waveSpawn:
     jp nz,spawn
     jp .regular
 .boss:
-    ; Stop infinitely profitable reinforcements. The champion calls one
-    ; small group during recovery below half health.
     ld a,[wave]
     cp FINAL
     jr nz,.budget
+    ; After the lesson, one announced flank on each of the next two
+    ; approaches. Admit only in the gap before the next locked target.
     ld a,[bossState]
-    cp 3
-    ret nz
-    ld a,[lastPack]
     and a
-    jr nz,.budget
-    ld a,[boss]
-    cp 33
+    ret nz
+    ld a,[bossDelay]
+    cp 11
     ret nc
-    ld a,1
-    ld [lastPack],a
+    ld a,[cueCount]
+    and a
+    jr z,.budget
+    xor a
+    ld [cueCount],a
+    ld [spawnWait],a
+    ld a,[lastPack]
+    ld b,a
     ld a,3
+    sub b                   ; a guard and bat, then a lone bat
     ld [bossAdds],a
     ld [cutoff],a
-    ld a,45
-    ld [cutWait],a
-    xor a
-    ld [spawnWait],a
 .budget:
     ld a,[bossAdds]
     and a
@@ -518,8 +518,9 @@ spawn:
     ld a,[wave]
     cp FINAL
     jr nz,.mix
-    xor a
-    ld d,a
+    ld d,0
+    ld a,[cutoff]
+    inc a
     jr .type
 .mix:
     ld a,[wave]
@@ -674,6 +675,9 @@ pincer:
     ret
 
 flankingGate:
+    ld a,[boss]
+    and a
+    jr nz,markedGate
     ld a,[sectionBeat]
     cp 2
     jr nc,markedGate
@@ -1241,8 +1245,24 @@ dozer:
     cp 3
     ret c                   ; even a patient clear gets 1,000
     dec [hl]
-    ret
+    ld a,[wave]
+    cp FINAL
+    ret nz
+    ld hl,lastPack
+    ld a,[hl]
+    cp 2
+    ret nc
+    inc [hl]
+    call laneCues
+    jp dockBell
 .lock:
+    ld a,[wave]
+    cp FINAL
+    jr nz,.aimNow
+    xor a                   ; do not move or retry a blocked entrance
+    ld [bossAdds],a
+    ld [cutoff],a
+.aimNow:
     ld a,1
     ld [bossState],a
     ld [hl],35
@@ -1262,8 +1282,6 @@ dozer:
     ld [rushDX],a
     ld a,d
     ld [rushX],a
-    ld hl,marks+2
-    call .positions
     ld a,[marks+1]
     ld b,a
     ld a,[by]
@@ -1272,8 +1290,6 @@ dozer:
     ld [rushDY],a
     ld a,d
     ld [rushY],a
-    ld hl,marks+3
-    call .positions
     ld a,[rushDX]
     ld b,a
     ld a,[rushDY]
@@ -1291,6 +1307,21 @@ dozer:
     srl a
     ld [rushErrors],a
     ld [rushErrors+1],a
+    ; The reticle stays on the target. Space the floor crosses over
+    ; the actual sweep, even for a lock right on top of the player.
+    call forecast
+    ld a,[crashX]
+    ld b,a
+    ld a,[bx]
+    ld c,a
+    ld hl,marks+2
+    call .positions
+    ld a,[crashY]
+    ld b,a
+    ld a,[by]
+    ld c,a
+    ld hl,marks+3
+    call .positions
     call lockCues
     jp warningSound
 .vector:
@@ -1330,6 +1361,9 @@ dozer:
 .rush:
     ; Three separate Bresenham steps, even against a nearby wall. Keep the
     ; exact direction beyond the old target, with no homing during the rush.
+    ld a,[wave]
+    cp FINAL
+    call z,chargeTrail
     ld a,[wave]
     cp KEEPER
     jr nz,.roll
@@ -1403,10 +1437,105 @@ dozer:
 .crash:
     ld a,3
     ld [bossState],a
+    call starSound
     ld a,b
 .delay:
     ld [bossDelay],a
     jp sfx_hit
+
+; Project once, on the lock frame. D/E count pixels left to the two
+; walls. H/L match the half-step errors in .segment, including X before
+; Y on a corner exit. No change to the live vector or accumulators.
+forecast:
+    ld a,[bx]
+    sub 8
+    ld d,a
+    ld a,[by]
+    sub 16
+    ld e,a
+    call .reflect
+    ld a,[rushMajor]
+    ld b,a
+    srl a
+    ld h,a
+    ld l,a
+    ld a,[wave]
+    cp KEEPER
+    ld c,145
+    jr nz,.step
+    ld c,60                 ; 20 ticks of three steps
+.step:
+    ld a,[rushDX]
+    add h
+    jr c,.x
+    cp b
+    jr c,.yStep
+.x:
+    sub b
+    inc d
+    dec d
+    jr z,.end
+    dec d
+.yStep:
+    ld h,a
+    ld a,[rushDY]
+    add l
+    jr c,.y
+    cp b
+    jr c,.next
+.y:
+    sub b
+    inc e
+    dec e
+    jr z,.end
+    dec e
+.next:
+    ld l,a
+    dec c
+    jr nz,.step
+.end:
+    call .reflect
+    ld a,d
+    add 8
+    ld [crashX],a
+    ld a,e
+    add 16
+    ld [crashY],a
+    ret
+.reflect:
+    ; Inside the 144 x 112 movement box, distance to the left/top
+    ; already equals the local coordinate. Mirror a positive axis.
+    ld a,[rushX]
+    bit 7,a
+    jr nz,.vertical
+    ld a,144
+    sub d
+    ld d,a
+.vertical:
+    ld a,[rushY]
+    bit 7,a
+    ret nz
+    ld a,112
+    sub e
+    ld e,a
+    ret
+
+; The first run scatters up to three real crystals behind the treads.
+; Cut back across that line for Nova, or keep clear of the second mark.
+chargeTrail:
+    ld a,[doubleCharge]
+    and a
+    ret nz
+    ld a,[bossDelay]
+    cp 17
+    ret nc
+    and 7
+    ret nz
+    ld a,[bx]
+    ld b,a
+    ld a,[by]
+    ld c,a
+    jp drop
 
 ; Only the second lock leads a moving player. In open space leave a
 ; diagonal turn open. A cardinal run in the outer tile can be intercepted
