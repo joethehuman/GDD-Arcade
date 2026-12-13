@@ -201,7 +201,7 @@ Music:
     ld h,d
     ld l,e
     add hl,bc
-    ld b,$92
+    ld b,$72
     jr Chime
 
 ; One row per region. Seven links, four glints, four duet pitches.

@@ -140,11 +140,15 @@ CrossingBoot::
 Boot:
     di
     ld sp, $d000
+IF !DEF(COLLECTION)
     ldh a, [rLCDC]
     bit 7, a
     call nz, WaitBlank
     xor a
     ldh [rLCDC], a
+ELSE
+    xor a
+ENDC
     ldh [$ff42], a
     ldh [$ff43], a
     ldh [rVBK], a
@@ -156,6 +160,40 @@ Boot:
     ld de, hTransfer
     ld bc, TransferEnd - Transfer
     call Copy
+IF DEF(COLLECTION)
+    BOOT_TILES Covers,$8000,(CoversEnd-Covers)/16,CROSSING_ART
+    ; Board art lives at identical aligned addresses in all nine banks.
+    ; Read it directly into the unsigned area. Keep the in-game prefetch
+    ; unchanged so the player can still advance during the result card.
+    ld a,[sCursor]
+    ld [wStage],a
+    add FIRST_BOARD-1
+    ld [wNextBank],a
+    BOOT_TILES Board1Patterns,$8600,128
+    ld a,[wNextBank]
+    BOOT_TILES Board1Patterns+2048,$8e00,32
+    ld a,$80
+    ldh [$ff6a],a
+    ld hl,Palettes+24
+    REPT 64
+        ld a,[hl+]
+        ldh [$ff6b],a
+    ENDR
+    ld a,1
+    ldh [rVBK],a
+    ld a,[wNextBank]
+    BOOT_TILES $6000,$8000,128
+    ld a,[wNextBank]
+    BOOT_TILES $6800,$8800,128
+    ld a,8
+    ld [wLoad],a
+    call Preload
+    CHECK_EXIT wBest
+    call WaitBlank
+    call SendPage
+    xor a
+    ld [wTransfer],a
+ELSE
     ld hl, Covers
     ld de, $8000
     BANK_COPY Covers, CoversEnd - Covers
@@ -176,6 +214,7 @@ Boot:
     ldh [$ff6b], a
     dec b
     jr nz, .obj
+ENDC
     xor a
     ldh [$ff26], a
     ld a, $80
@@ -184,14 +223,8 @@ Boot:
     ldh [$ff24], a
     ld a, $ff
     ldh [$ff25], a
-IF DEF(COLLECTION)
-    ld a,[sCursor]
-    ld [wStage],a
-    dec a
-    add FIRST_BOARD
-ELSE
+IF !DEF(COLLECTION)
     ld a, FIRST_BOARD
-ENDC
 .board:
     ld [wNextBank], a
     ld a, 1
@@ -205,17 +238,32 @@ ENDC
     jr nz, .load
     xor a
     ld [wTransfer], a
-IF DEF(COLLECTION)
-    call NewStage
-ELSE
     call NewRun
+ELSE
+    call NewStage
 ENDC
 .ready:
     call Render
+IF DEF(COLLECTION)
+    CHECK_EXIT wBest
+    call WaitBlank
+    ld a,$80
+    ldh [$ff68],a
+    ld hl,Palettes
+    REPT 24
+        ld a,[hl+]
+        ldh [$ff69],a
+    ENDR
+    ; The HUD palette is already restored. Skip the pause recovery.
+    ld a,$93
+    ldh [rLCDC],a
+    call Upload.normal
+ELSE
     call Upload
     CHECK_EXIT wBest
     ld a, $93
     ldh [rLCDC], a
+ENDC
     CHECK_EXIT wBest
 .frame:
     ; Sample the pad while the current picture is on screen, before composing
@@ -437,7 +485,7 @@ NextCard:
     xor a
     ld [wAdvance], a
 IF DEF(COLLECTION)
-    call RecordAccent
+    call GateRecord
 ENDC
     jp Results
 

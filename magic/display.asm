@@ -49,6 +49,7 @@ CopyPage:
     ldh [rVBK],a
     ret
 
+IF !DEF(COLLECTION)
 ; Boot only. The two fixed lower pages keep Select responsive during
 ; the banked copy. Send all additional patterns in one LCD-off GDMA.
 ; Outside this routine the room buffer always belongs to LoadStage.
@@ -97,7 +98,29 @@ LoadUpperTiles:
     ret
 .end:
 
+ENDC
+
 InitGraphics:
+IF DEF(COLLECTION)
+    ASSERT Background.end-Background == 128*16
+    BOOT_TILES Background,$8000,128,MAGIC_ART
+    ld a,1
+    ldh [rVBK],a
+    BOOT_TILES Objects,$8000,128,MAGIC_ART
+    DEF TAIL_TILES EQU (Objects.end-Objects)/16-128
+    ASSERT TAIL_TILES <= 84
+    BOOT_TILES Objects+2048,$8800,TAIL_TILES,MAGIC_ART
+    xor a
+    ldh [rVBK],a
+    ld a,$80
+    ldh [rOBPI],a
+    ld hl,ObjColors
+    REPT 64
+        ld a,[hl+]
+        ldh [rOBPD],a
+    ENDR
+    ret
+ELSE
     LOAD_TILES Background
     ld a,1
     ldh [rVBK],a
@@ -113,9 +136,6 @@ InitGraphics:
     ldh [rOBPD],a
     dec b
     jr nz,.obj
-IF DEF(COLLECTION)
-    ret
-ELSE
     ld hl,ResultMap
     ld de,$9c00
     jp CopyPage
@@ -419,7 +439,7 @@ HUD:
     ld a,e
     and a
     ld hl,DropOn
-    jr nz,.prompt
+    jp nz,.prompt
     ld a,[wPounces]
     and a
     jr nz,.links
@@ -428,7 +448,7 @@ HUD:
     ld a,[wStage]
     and a
     ld hl,LandOn
-    jr z,.prompt
+    jp z,.prompt
     ; Read this once while setting up. The ram itself shows when to
     ; shoot, without requiring a glance away from a short wind-up.
     ld a,[wLure]
@@ -436,12 +456,22 @@ HUD:
     ld hl,Lure
     jr nz,.prompt
 .links:
+    ld a,[wStage]
+    cp 3
+    jr nc,.short
     ld a,[wLinked]
     and a
     ld hl,LandOn
     jr z,.prompt
     ld hl,Linked
     jr .prompt
+.short:
+    ld a,[wLinked]
+    and a
+    ld hl,Sealed
+    jr z,.count
+    ld hl,PairReady
+    jr .count
 .idle:
     ld a,[wClimbTime]
     and a
@@ -458,7 +488,36 @@ HUD:
     cp 48
     jr nc,.prompt
 .learn:
+    ; After the first three rooms let the persistent footer tell you
+    ; what is left. Timed warnings, drop and climb cues still win.
+    ld a,[wStage]
+    cp 3
     ld hl,Learn
+    jr c,.prompt
+    ld hl,ToGo
+    call .count
+    ; The twelve middle cells contain the entire stage name. Remove
+    ; the decorative bookends if a short title brings them inside.
+    ld hl,wRoomName+4
+    ld de,wHUD+28
+    ld b,12
+.label:
+    ld a,[hl+]
+    cp '*'
+    jr nz,.put
+    ld a,' '
+.put:
+    ld [de],a
+    inc de
+    dec b
+    jr nz,.label
+    ret
+.count:
+    call .prompt
+    ld a,[wLeft]
+    add '0'
+    ld [wHUD+20],a
+    ret
 .prompt:
     ld de,wHUD+20
     ld b,40
@@ -497,6 +556,9 @@ MACRO HINT
 ENDM
     HINT Learn,       " b TRAP a JUMP ON o ", 1,0, 1,1, 6,0, 1,1, 9,0, 1,3
     HINT Climb,       "  HOLD a TO CLIMB   ", 7,0, 1,1
+    HINT ToGo,        "0 LEFT              ", 6,1
+    HINT Sealed,      "0 LEFT  LAND ON BLUE", 6,1, 10,0, 4,3
+    HINT PairReady,   "0 LEFT   o LINKED o ", 6,1, 5,3, 6,0, 3,3
     HINT Linked,      "JUMP ON LINKED ORBS!", 8,0, 6,1, 6,3
     HINT LandOn,      " LAND ON BLUE ORBS! ", 9,0, 10,3
     HINT DropOn,      " TAP DOWN TO DROP!  ", 5,0, 4,1

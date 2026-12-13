@@ -27,6 +27,7 @@ Menu:
     ldh [hUnread],a
     ldh [hChime],a
     ldh [hResult],a
+    call RestorePrizes
     jp Opening
 
 PickerBack:
@@ -143,19 +144,26 @@ Highlight:
 .paint{d:N}:
         FOR I,4
             ld b,16
-            IF I == 2
+            ; Keep the progress segments in the detail palette too.
+            ; The title palette turns empty and full into shades of gold.
+            IF I >= 2
                 push bc
                 ld a,c
                 and a
                 ld c,2
-                jr z,.detail{d:N}
+                jr z,.detail{d:N}_{d:I}
                 ld c,4
-.detail{d:N}:
-                ld b,15
-                call Paint
-                pop bc
-                ld b,1
-                call Paint
+.detail{d:N}_{d:I}:
+                IF I == 2
+                    ld b,15
+                    call Paint
+                    pop bc
+                    ld b,1
+                    call Paint
+                ELSE
+                    call Paint
+                    pop bc
+                ENDC
             ELSE
                 call Paint
             ENDC
@@ -223,6 +231,7 @@ Highlight:
 
 ; HL at the high BCD pair, DE destination, B zero tile, C blank tile.
 ; Keep one visible zero but leave the rest of a short score uncluttered.
+; Returns HL at the first visible digit and D = number of digits minus one.
 ScoreDigits::
     push de
     REPT 3
@@ -327,7 +336,7 @@ ChimeTick:
     ld d,0
     ld hl,.notes
     add hl,de
-    ld a,$62
+    ld a,$52
     jr MenuNote
 .done:
     xor a
@@ -344,11 +353,11 @@ Click:
     ld e,a
     ld d,0
     add hl,de
-    ld a,$61
+    ld a,$51
     jr MenuNote
 ConfirmSound:
     ld hl,MenuNotes+6
-    ld a,$72
+    ld a,$62
     jr MenuNote
 BackSound:
     ld hl,MenuNotes+8
@@ -367,8 +376,8 @@ MenuNote:
     ldh [$ff19],a
     ret
 MenuNotes:
-    dw $c000+1798,$c000+1858,$c000+1881
-    dw $c000+1930,$c000+1650,$c000+1253
+    dw $c000+1750,$c000+1812,$c000+1849 ; A4 C#5 E5
+    dw $c000+1899,$c000+1650,$c000+1253 ; A5 E4 E3
 
 INCLUDE "arcade/pages.asm"
 INCLUDE "arcade/awards.asm"

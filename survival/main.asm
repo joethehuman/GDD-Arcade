@@ -9,11 +9,15 @@ boot:
     ld sp,$dfff
     xor a
     ld [$ffff],a
+IF !DEF(COLLECTION)
     ldh a,[rLCDC]
     bit 7,a
     call nz,vblank
     xor a
     ldh [rLCDC],a
+ELSE
+    xor a
+ENDC
     ldh [$ff42],a
     ldh [$ff43],a
     ld a,1
@@ -41,6 +45,19 @@ boot:
     ld de,courtArt
     ld bc,courtStubEnd-courtStub
     call copy
+IF DEF(COLLECTION)
+    xor a
+    ldh [rVBK],a
+    ASSERT tilesEnd-tiles > 2048
+    BOOT_TILES tiles,$8000,128,SURVIVAL_ART
+    BOOT_TILES tiles+2048,$8800,(tilesEnd-tiles)/16-128,SURVIVAL_ART
+    ld a,1
+    ldh [rVBK],a
+    BOOT_TILES actors,$8000,128,SURVIVAL_ART
+    ; Load sprite colors with the display active before the final page.
+    call setRamps
+    BOOT_TILES actors+2048,$8800,(actorsEnd-actors)/16-128,SURVIVAL_ART
+ELSE
     ld hl,tiles
     ld de,$8000
     xor a
@@ -57,13 +74,21 @@ boot:
     ld hl,upperPatterns
     call courtArt
     CHECK_EXIT best
+ENDC
     xor a
     ldh [rVBK],a
     call initAudio
-    call setRamps
 IF DEF(COLLECTION)
     call enterCourt
+    CHECK_EXIT best
+    call vblank
+    ; Stage entry installs its own background. The lesson and rank
+    ; editor use the same HUD inks, but have no game scene to swap.
+    ld a,[mode]
+    cp PLAY
+    call nz,bgRamps
 ELSE
+    call setRamps
     call makeCard
 ENDC
 .ready:
@@ -602,6 +627,7 @@ actors: INCBIN "build/survival/sprites.bin"
 actorsEnd:
 ASSERT (actors & 15) == 0
 ASSERT actorsEnd - actors > 2048 && actorsEnd - actors <= 4096
+IF !DEF(COLLECTION)
 upperPatterns:
     ld a,HIGH(actors + 2048)
     ldh [$ff51],a
@@ -614,6 +640,7 @@ upperPatterns:
     ld a,(actorsEnd - actors - 2048) / 16 - 1
     ldh [$ff55],a
     ret
+ENDC
 SECTION "Survival boards", ROMX, BANK[12]
 boards: INCBIN "build/survival/boards.bin"
 ASSERT @ - boards == 2*MAPLEN*(1+LAST_WAVE)

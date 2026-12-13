@@ -111,9 +111,10 @@ def measure():
     common_magic = addr["Background.end"] - addr["Background"]
     prefix_bytes = addr["wRoomBufferEnd"] - addr["wRoomBuffer"]
     assert prefix_bytes == 2 * map_bytes + 64 and common_magic == 2048
-    # Magic borrows its room buffer during boot. Court needs its bank
-    # switch routine to survive every card, right after the attribute plane.
-    assert 0 < addr["LoadUpperTiles.end"] - addr["LoadUpperTiles.start"] <= prefix_bytes
+    # Boot GDMA sources must be aligned. The Court call stub stays
+    # immediately above the attribute plane, also during a launch.
+    assert all(addr[label] % 16 == 0 for label in
+               ("CrownMap", "CrownAttrs", "Background", "Objects", "tiles", "actors", "Covers"))
     assert addr["courtArt"] == addr["cardColors"] + map_bytes == 0xd240
     assert 0 < addr["courtStubEnd"] - addr["courtStub"] <= 16
     assert addr["courtArt"] + 16 <= addr["allVars"]
@@ -157,7 +158,7 @@ def measure():
     assert card_letters == 128*16 and card_strips <= 108*16
     assert card_strips % 16 == 0
     assert addr["sCard"] == 0xd700 and addr["sCardInk"] == addr["sCard"]+map_bytes
-    assert addr["sCard"]+areas["WRAMX"]["Result display"] <= 0xdf00
+    assert addr["sCard"]+areas["WRAMX"]["Result display"] <= 0xdc00
     for name, patterns, maps in (
         ("menu", (max(openings.values())*16,)*2, 2),
         ("magic", (max(rooms.values())*16, addr["Objects.end"]-addr["Objects"]), 2),
@@ -165,10 +166,8 @@ def measure():
         ("crossing", crossing, 2),
     ):
         assert all(n % 16 == 0 and n <= 4096 for n in patterns)
-        signed = 0
-        if name != "menu":
-            modules[name]["card_tiles"] = [128, card_strips//16+20]
-            signed = 128*16  # reserve the gap before the rotating title
+        modules[name]["card_tiles"] = [128, card_strips//16+20]
+        signed = 128*16  # resident from cold boot, including menu pages
         span = [n + signed + maps*map_bytes for n in patterns]
         assert max(span) <= 8192
         modules[name].update(tiles=[n//16 for n in patterns], vram=span,
@@ -182,7 +181,8 @@ def measure():
     memory["other_wram_banks"] = 6 * 4096
     # Bank 0 only. Preserve both original records per game and their gap.
     memory["battery_ram"] = dict(capacity=8192, legacy=192, gap=64, slots=6, slot_bytes=128,
-                                 payload_bytes=80, crc_and_marker=3, unallocated=8192-1024)
+                                 payload_bytes=80, crc_and_marker=3,
+                                 unread_stars=18*3, unallocated=8192-1024-18*3)
     return dict(sha256=sha256(DATA).hexdigest(), rom_size=len(DATA), linked=linked, fixed=fixed,
                 fixed_free_after_vector_reserve=PAGE-fixed-256,
                 free_on_4MiB=CAP-linked, unlinked_bytes_verified_ff=True,

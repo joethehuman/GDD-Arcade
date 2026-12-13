@@ -425,6 +425,7 @@ CommitProfile::
     ld [hl],a
     xor MIRROR
     call .write
+    call RememberPrizes
 .close:
     xor a
     ld [$0000],a
@@ -486,6 +487,143 @@ CommitProfile::
     ret
 .failed:
     pop bc
+    ret
+
+; Stars are hints, never proof of an unlock. One independent three-byte
+; entry per trophy lives outside the legacy region and all six $d2 slots.
+; The one-based acquisition order is written last. A torn entry can lose
+; a star, never a score, a checkpoint, an award or another unread star.
+DEF STAR_PAGE EQU $a400
+DEF TROPHY_COUNT EQU 18
+ASSERT HIGH(STAR_PAGE) >= SRAM_PAGE + 3 && LOW(STAR_PAGE) == 0
+
+; SRAM is still enabled after a verified profile write. Only visit this
+; attempt's awards. An earlier gate may already have recorded its star.
+RememberPrizes:
+    ldh a,[hResult]
+    and a
+    ret z
+    ld b,a
+    ldh a,[sAwards]
+    ld c,a
+    ldh a,[hUnread]
+    add LOW(hPrizes)-1
+    ld l,a
+    ld h,$ff
+    ld d,HIGH(STAR_PAGE)
+.next:
+    ld a,[hl-]
+    dec a
+    ld e,a
+    ld a,e
+    add TROPHY_COUNT
+    ld e,a
+    ld a,c
+    cpl
+    ld [de],a
+    ld a,e
+    add TROPHY_COUNT
+    ld e,a
+    xor c
+    xor $a5
+    ld [de],a
+    ld a,e
+    sub TROPHY_COUNT*2
+    ld e,a
+    ld a,c
+    ld [de],a
+    dec c
+    dec b
+    jr nz,.next
+    ret
+
+; Rebuild the queue in acquisition order, including holes left by
+; individual reads. Invalid, unearned and out-of-range entries are inert.
+; This is strictly read-only, including when upgrading an older profile.
+RestorePrizes:
+    ld hl,hPrizes
+    ld b,TROPHY_COUNT
+    xor a
+.empty:
+    ld [hl+],a
+    dec b
+    jr nz,.empty
+    ld a,10
+    ld [$0000],a
+    ld de,STAR_PAGE
+.entry:
+    ld a,e
+    add LOW(sMedals)
+    ld l,a
+    ld h,$ff
+    ld a,[hl]
+    and a
+    jr z,.next
+    ld a,[de]
+    and a
+    jr z,.next
+    ld c,a
+    ldh a,[sAwards]
+    cp c
+    jr c,.next
+    ld h,d
+    ld a,e
+    add TROPHY_COUNT
+    ld l,a
+    ld a,[hl]
+    cpl
+    cp c
+    jr nz,.next
+    ld a,l
+    add TROPHY_COUNT
+    ld l,a
+    xor c
+    xor $a5
+    cp [hl]
+    jr nz,.next
+    ld h,$ff
+    ld a,c
+    add LOW(hPrizes)-1
+    ld l,a
+    ld a,e
+    inc a
+    ld [hl],a
+.next:
+    inc e
+    ld a,e
+    cp TROPHY_COUNT
+    jr c,.entry
+    xor a
+    ld [$0000],a
+    ld hl,hPrizes
+    ld d,h
+    ld e,l
+    ld b,TROPHY_COUNT
+.pack:
+    ld a,[hl+]
+    and a
+    jr z,.skip
+    ld [de],a
+    inc e
+    ldh [hFresh],a
+.skip:
+    dec b
+    jr nz,.pack
+    ld a,e
+    sub LOW(hPrizes)
+    ldh [hUnread],a
+    ret
+
+; The selected case has already been found in the unread queue.
+DismissPrize:
+    ldh a,[sCursor]
+    ld l,a
+    ld h,HIGH(STAR_PAGE)
+    ld a,10
+    ld [$0000],a
+    xor a
+    ld [hl],a
+    ld [$0000],a
     ret
 
 ActiveProfile:
@@ -679,25 +817,20 @@ ResultNotice::
     or b
     ret
 
-; All three games already have a clear flourish. On a new best, add a
-; brief, quiet high harmony on the free square channel.
+; A new best puts a low C under the Magic and Court clear melodies.
+; Puddle uses the other voice so the last gate can finish ringing.
 RecordAccent::
-    call ActiveProfile
-    ld l,P_ERROR
-    ld a,[hl]
-    and a
-    ret nz
-    ld a,[sRecord]
-    and a
+    call ResultNotice
+    and 2
     ret z
     xor a
     ldh [$ff10],a
     ld a,$80
     ldh [$ff11],a
-    ld a,$62
+    ld a,$74
     ldh [$ff12],a
-    ld a,LOW(1965)
+    ld a,LOW(1547) ; C4
     ldh [$ff13],a
-    ld a,$87
+    ld a,$86
     ldh [$ff14],a
     ret

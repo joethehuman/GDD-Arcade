@@ -2,7 +2,7 @@
 
 61 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
 
-The [shared atlas](../art/Dungeon-Tiles.aseprite) supplies the approved player art and lettering. Small effect grids and HUD marks are also editable in [the menu](menu.py), [caption font](../art/interface.py), [Magic](../magic/art.py), [Survival](../survival/assets.py) and [Crossing](../crossing/tiles.py).
+The [shared atlas](../art/Dungeon-Tiles.aseprite) supplies the approved player art and lettering. [Shared colors](../art/royal_inks.py) map the indexed coat and crown to the display. Edit the [result numerals](scorecards.py), [menu](menu.py), [caption font](../art/interface.py) and effect grids in [Magic](../magic/art.py), [Survival](../survival/assets.py) and [Crossing](../crossing/tiles.py).
 
 Run `make arcade-inventory` to check the index and write per-file hashes, frame durations and tags to `build/arcade/masters.json`. After an intentional source change, refresh this page with [inventory.py](inventory.py).
 
@@ -66,7 +66,7 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 | [Akula](../crossing/art/Akula.aseprite) | 128×16 | 1 | Foundation / Materials / Highlights |
 | [Boar](../crossing/art/Boar.aseprite) | 24×16 | 4 | Bristles, shoulder and snout / Gallop / Tusks and highlights |
 | [Cargo](../crossing/art/Cargo.aseprite) | 40×16 | 2 | Hoist rail / Container, ribs and keel / Safety lugs |
-| [City](../crossing/art/City.aseprite) | 128×16 | 1 | Foundation / Materials / Highlights |
+| [City](../crossing/art/City.aseprite) | 160×16 | 1 | Foundation / Materials / Highlights |
 | [Coach](../crossing/art/Coach.aseprite) | 32×16 | 2 | Domed cab and lamp / Wheels and steps / Cab trim and spokes |
 | [Courier](../crossing/art/Courier.aseprite) | 24×16 | 4 | Cyclist, satchel and scarf / Pedals and tires / Mail and wheel gleam |
 | [Crab](../crossing/art/Crab.aseprite) | 24×16 | 4 | Pincers and feelers / Sidestepping legs / Eye glints and shell |
@@ -91,6 +91,6 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 | [Spume](../crossing/art/Spume.aseprite) | 16×16 | 2 | Spray / Joined wave / Glint |
 | [Station](../crossing/art/Station.aseprite) | 160×16 | 1 | Foundation / Materials / Highlights |
 | [Submarine](../crossing/art/Submarine.aseprite) | 32×16 | 2 | Conning tower and periscope / Hull and rudder / Portholes |
-| [Tangle](../crossing/art/Tangle.aseprite) | 144×16 | 1 | Foundation / Materials / Highlights |
+| [Tangle](../crossing/art/Tangle.aseprite) | 160×16 | 1 | Foundation / Materials / Highlights |
 | [Train](../crossing/art/Train.aseprite) | 32×16 | 2 | Carriage and cab / Running gear / Lamps and line |
 | [Wake](../crossing/art/Wake.aseprite) | 8×16 | 2 | Water / Foam / Crest |

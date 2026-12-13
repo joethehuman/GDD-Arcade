@@ -65,7 +65,8 @@ def main():
            f"{total} native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.",
            "",
            "The [shared atlas](../art/Dungeon-Tiles.aseprite) supplies the approved player art and lettering. "
-           "Small effect grids and HUD marks are also editable in [the menu](menu.py), [caption font](../art/interface.py), "
+           "[Shared colors](../art/royal_inks.py) map the indexed coat and crown to the display. "
+           "Edit the [result numerals](scorecards.py), [menu](menu.py), [caption font](../art/interface.py) and effect grids in "
            "[Magic](../magic/art.py), [Survival](../survival/assets.py) and [Crossing](../crossing/tiles.py).",
            "",
            "Run `make arcade-inventory` to check the index and write per-file hashes, frame durations and tags to `build/arcade/masters.json`. After an intentional source change, refresh this page with [inventory.py](inventory.py)."]

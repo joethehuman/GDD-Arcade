@@ -1,4 +1,6 @@
 ; The dedication still runs only once per cold boot.
+DEF SIGNATURE_START EQU 156
+DEF SIGNATURE_ANSWER EQU 118
 SECTION "Opening", ROM0
 Opening:
     ld a,1
@@ -16,10 +18,10 @@ Opening:
 .show:
     OPEN_PAGE Title
     call ShowPage
-    ld c,156
+    ld c,SIGNATURE_START
     jr TitleLoop
 
-; Returning to the title keeps the music sting special to cold boot.
+; Returning to the title skips the cold boot signature.
 MenuTitle:
     call BackSound
     OPEN_PAGE Title
@@ -88,7 +90,7 @@ MenuSound:
 ; and pulse 2 the short supporting interval. All pitches are native APU.
 StationID:
     ld a,c
-    cp 156
+    cp SIGNATURE_START
     ld hl,.first
     jr z,.chord
     cp 147
@@ -97,7 +99,7 @@ StationID:
     cp 138
     ld hl,.third
     jr z,.chord
-    cp 118
+    cp SIGNATURE_ANSWER
     ret nz
     ld hl,.answer
 .chord:

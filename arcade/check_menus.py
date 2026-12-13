@@ -13,7 +13,7 @@ import sys
 
 from check import GAMES, ROM, VARS, platform
 from check_profiles import (BESTS, EXTRA, SKILL, SYM, bcd, boot, boundaries,
-                            encode, migrate, points, recover)
+                            encode, migrate, points, recover, STARS, without_stars)
 from check_routes import FAST_CAST, ORDERS
 from crossing.playtest import Driver, cross, run_tracks
 
@@ -35,20 +35,27 @@ def result(c, game, attempt, best, total, improved=True, gain=None):
     assert min(sum(c.records(game)), 9_999_990) == total
     base = 0x9c00 if c.m[0xff40] & 8 else 0x9800
     assert c.m[0xff40] == 0x89, "expected the signed scorecard page"
-    digit, blank = 48, 32
-    for j, value in enumerate((attempt, best, total)):
-        addr = base+32*(3+j)+11
-        shown = c.m[0, addr:addr+7]
-        expected = [blank if x == " " else digit+int(x) for x in f"{value:7d}"]
-        assert shown == expected, (game, j, shown, expected)
+    # The large attempt is split across two rows in tile bank one.
+    # The adjoining value is the increase or the previous record, never
+    # the full attempt credited a second time.
+    for j, offset in enumerate((0, 10)):
+        addr = base+32*(4+j)+2
+        expected = [offset+int(x) for x in str(attempt)]
+        assert c.m[0, addr:addr+len(expected)] == expected
+        assert all(attr & 8 for attr in c.m[1, addr:addr+len(expected)])
+        assert c.m[0, addr+len(expected)] == 32
     row = base+6*32
+    assert bytes(c.m[0, row+11:row+18]) == f"{total:7d}".encode()
+    right = base+4*32+10
     if improved:
+        assert best == attempt and bytes(c.m[0, row+2:row+10]) == b"NEW BEST"
         credit = attempt if gain is None else gain
         assert points(c.m[SYM["sGain"]:SYM["sGain"]+3]) == credit
-        shown = bytes(c.m[0, row+7:row+15])
+        shown = bytes(c.m[0, right:right+8])
         assert shown == f"+{credit}".rjust(8).encode(), (game, shown, credit)
     else:
-        assert bytes(c.m[0, row+2:row+17]) == b"TOTAL UNCHANGED"
+        assert bytes(c.m[0, right:right+8]) == f"{best:8d}".encode()
+        assert bytes(c.m[0, row+2:row+11]) == b"NO CHANGE"
     c.copies(game)
 
 
@@ -75,6 +82,43 @@ def menu_press(c, button, frames=21):
         assert c.m[0xff40] & 128 and len(c.p.screen.image.getcolors()) > 1
 
 
+def transitions(image):
+    """A complete logo on every intervening frame, even on a quick return."""
+    crown = None
+    for game, budget in enumerate((6, 5, 8)):
+        with boot(image) as c:
+            c.picker(game)
+            c.map(game)
+            c.step(3, "a")
+            for keys in ((), ("select",)):
+                seen = 0
+                for i in range(16):
+                    c.step(1, *(keys if i == 0 else ()))
+                    assert c.m[0xff40] & 128
+                    frame = c.p.screen.image
+                    colors = len(frame.getcolors())
+                    assert colors > 1, (game, keys, i)
+                    if colors == 4:
+                        if crown is None:
+                            crown = frame.tobytes()
+                            c.shot("transition")
+                        assert frame.tobytes() == crown
+                        seen += 1
+                assert 0 < seen <= budget, (game, keys, seen)
+            assert c["hArcadeReady"] and not c["hArcadeGame"]
+            assert not any(c.ram())
+
+
+def picker_segments(c, counts):
+    """Every position, including the active row, uses mint only for clears."""
+    for game, stages in enumerate((18, 9, 9)):
+        y = 41 + 32*game
+        step = 108 // stages
+        for i in range(stages):
+            r, g, b = c.p.screen.image.getpixel((36 + i*step, y))[:3]
+            assert (g > 180 and b > 160 and r < g) == (i < counts[game])
+
+
 def opening(c):
     c.shot("title")
     menu_press(c, "b")
@@ -95,6 +139,7 @@ def opening(c):
     menu_press(c, "start")
     assert c["hArcadeReady"]
     c.shot("fresh")
+    picker_segments(c, (0, 0, 0))
     menu_press(c, "a")
     menu_press(c, "right")
     assert c["sCursor"] == c["sLimit"] == 1
@@ -154,6 +199,7 @@ def magic(c):
     assert live(c, 0) == (0, 3450)
     c.exit()
     assert c.picker_score(4) == 5320
+    picker_segments(c, (2, 0, 0))
     c.map(0)
     assert c["sCursor"] == 3
     c.shot("room-map")
@@ -433,6 +479,8 @@ def boards(c):
         result(c, 2, value, value, totals[stage-1])
         c.shot(f"board-{stage:02}-clear")
     assert c["sRiver"] == 9 and c["sTotal"] == 36
+    # A new best must leave both voices of the last bell intact.
+    assert (c.m[0xff12], c.m[0xff17]) == (0x82, 0x62)
     ribbon(c, [9, 8])  # Grand Champion and Puddle Queen
     assert c["hUnread"] == c["sAwards"] == 17
     assert c.profile(2)[SKILL:SKILL+3] == bytes([3, 2, 3])
@@ -445,8 +493,10 @@ def boards(c):
     menu_press(c, "a")
     c.shot("jessie")
     assert c["hUnread"] == 16
+    # Leave mid-reprise. No queued notes should leak into the picker.
+    assert c["hChime"] and c.m[0xff26] & 3 == 3
     menu_press(c, "select")
-    assert c["hFresh"] == 8
+    assert c["hFresh"] == 8 and not c["hChime"]
     return gate
 
 
@@ -593,6 +643,28 @@ def gallery(image, data):
         assert c["sCursor"] == 6 and c.ram() == data
 
 
+def shared_hero(image):
+    """Check separately packed poses and display colors on the actual cartridge."""
+    def data(bank, label, size, offset=0):
+        start = (bank-1)*0x4000 + SYM[label] + offset
+        return image[start:start+size]
+
+    colors = data(1, "ObjColors", 16)
+    assert data(3, "Palettes", 16, 24) == data(2, "HeroRamps", 16) == colors
+    for offset in (16, 32, 48, 64):  # dash, hit, grace and Surge
+        assert data(2, "HeroRamps", 2, offset+14) == colors[14:16]
+
+    atlas = data(5, "actors", 24*16, 80*16)
+    assert data(4, "Objects", 8*16) == atlas[:8*16]
+    assert data(4, "Objects", 4*16, 40*16) == atlas[16*16:20*16]
+    # Puddle reuses the duplicated head cells to tuck the feet in flight.
+    side = next(int(s.split()[-1]) for s in Path("build/crossing.inc").read_text().splitlines()
+                if s.startswith("DEF TDonutSide EQU "))
+    for i in range(24):
+        if i % 8 not in (4, 5):
+            assert data(6, "Covers", 16, (side+i)*16) == atlas[i*16:(i+1)*16]
+
+
 def card_patterns(c, game, image):
     """Check both sides of the unsigned gameplay / signed card boundary."""
     if game in (0, 1):
@@ -639,7 +711,7 @@ def simultaneous(image, replay):
     # Eight Magic rooms and nine Court waves. A clean fast first board
     # can finish two goals and two skills at once. Only the fixture is
     # synthetic. All four unlocks must come from the controller route.
-    d = bytearray(replay)
+    d = bytearray(without_stars(replay))
     magic = d[256:336]
     magic[0] = 8
     magic[1:4] = bcd(platform.SCORES[7])
@@ -654,6 +726,7 @@ def simultaneous(image, replay):
         c.step(35)
         result(c, 2, 1140, 1140, 1140)
         saved = c.copies(2)
+        earned = c["sAwards"]
         ribbon(c, [5, 4, 17, 16])
         c.exit()
         assert c["hUnread"] == 4 and c["hFresh"] == 5
@@ -664,9 +737,44 @@ def simultaneous(image, replay):
             menu_press(c, "a")
             assert c["sCursor"] == trophy-1 and c["hUnread"] == 3-viewed
             c.shot(f"four-read-{3-viewed}")
+            assert c.m[0xff17] == 0x44 and not c["hChime"]  # title answer
         menu_press(c, "b")
+        menu_press(c, "a")
+        assert c.m[0xff17] == 0x62 and not c["hChime"]  # only confirm on a reread
         menu_press(c, "select")
-        assert not c["hFresh"] and not c["hUnread"] and c.ram() == saved
+        assert not c["hFresh"] and not c["hUnread"]
+        read_all = c.ram()
+        assert without_stars(read_all) == without_stars(saved)
+    with boot(image, read_all) as c:
+        assert not c["hFresh"] and not c["hUnread"] and c.ram() == read_all
+    with boot(image, saved) as c:
+        assert c["hFresh"] == 5 and c["hUnread"] == 4 and c.ram() == saved
+        assert c["hResult"] == c["hChime"] == 0
+        c.picker(2)
+        menu_press(c, "select")
+        menu_press(c, "left")
+        menu_press(c, "a")
+        one_read = c.ram()
+        assert [i for i,(a,b) in enumerate(zip(saved, one_read)) if a != b] == [STARS.start+3]
+    with boot(image, one_read) as c:
+        assert c["hFresh"] == 5 and c["hUnread"] == 3
+        c.tap("b")  # title shortcut
+        for trophy in (5, 17, 16):
+            menu_press(c, "a")
+            assert c["sCursor"] == trophy-1
+        assert c.ram() == read_all
+    # A torn, unsigned, or corrupted star cannot affect another ID.
+    for i in (0, 18, 36):
+        bad = bytearray(saved)
+        bad[STARS.start+4+i] ^= 0x80
+        with boot(image, bad) as c:
+            assert c["hUnread"] == 3 and c["hFresh"] == 4
+            assert c["sAwards"] == earned and c.ram() == bad
+    # Stale metadata on an earlier valid save must not unlock anything.
+    d[STARS] = saved[STARS]
+    with boot(image, d) as c:
+        assert not c["hFresh"] and not c["hUnread"] and c.ram() == d
+    d = without_stars(d)
     # Take an ID from the middle of the list before using Next.
     with boot(image, d) as c:
         c.picker(2)
@@ -685,7 +793,7 @@ def simultaneous(image, replay):
         for trophy in (5, 17, 16):
             menu_press(c, "a")
             assert c["sCursor"] == trophy-1
-        assert not c["hUnread"] and c.ram() == saved
+        assert not c["hUnread"] and c.ram() == read_all
 
 
 def capped_gain(image, data):
@@ -724,6 +832,8 @@ def victory_exit(image):
 def check(image):
     assert image == ROM.read_bytes(), "rebuild for the exact ROM and link symbols"
     print("SHA-256", sha256(image).hexdigest(), flush=True)
+    shared_hero(image)
+    transitions(image)
     with boot(image) as c:
         opening(c)
         before, after = magic(c)
@@ -731,7 +841,7 @@ def check(image):
         replay = wave_replay(c)
         gate = boards(c)
         full, two = board_replay(c)
-    gallery(image, full)
+    gallery(image, without_stars(full))
     pause_cards(image, two)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)

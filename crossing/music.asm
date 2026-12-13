@@ -123,7 +123,7 @@ Music:
     ld [wCursor], a
     ld a, h
     ld [wCursor + 1], a
-    ; A two-frame attack followed by two short decay steps. During
+    ; A three-frame attack followed by two short decay steps. During
     ; a hop, flash or urgent cue skip directly to the quieter release.
     ld a, [wHop]
     ld b, a
@@ -138,7 +138,7 @@ Music:
     ld b, $40
     ld a, 4
     jr nz, .noteOn
-    ld a, 6
+    ld a, 7
     ld b, $20
 .noteOn:
     ld [wPluck], a
@@ -148,7 +148,11 @@ Music:
     cp 21
     ld a, 256 - 33
     jr c, .short
+    ld a, c
+    cp 45
     ld a, 256 - 47
+    jr c, .short
+    ld a, 256 - 72 ; give the longest notes a softer, longer tail
 .short:
     ldh [$ff1b], a
     ld a, b
@@ -253,11 +257,11 @@ Scores:
     dw Cup, Gut
 
 Gut:
-    db $57,$89,$98,$77,$67,$88,$76,$55,$43,$21,$00,$11,$21,$11,$22,$34
+    db $79,$bc,$cb,$99,$89,$bb,$98,$77,$54,$31,$00,$11,$31,$11,$33,$45
 Steel:
-    db $57,$99,$75,$45,$67,$87,$64,$34,$54,$21,$23,$43,$21,$01,$24,$55
+    db $79,$cc,$97,$57,$89,$b9,$85,$45,$75,$31,$34,$54,$31,$01,$35,$77
 Glass:
-    db $56,$78,$89,$99,$99,$88,$87,$65,$43,$21,$10,$00,$00,$11,$12,$34
+    db $78,$9b,$bc,$cc,$cc,$bb,$b9,$87,$54,$31,$10,$00,$00,$11,$13,$45
 
 ; Wave pitch = 65536 / (2048 - period). Pulse 2 sounds one octave
 ; above each written note in the Reply tables at the same period.

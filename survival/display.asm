@@ -195,10 +195,25 @@ initRamps:
     ld hl,ObjRamps
     ld a,$80
     ldh [rOBPI],a
+IF DEF(COLLECTION)
+    ; OAM is hidden. Wait out mode 3 for each byte of the initial
+    ; object ramps. Interrupts stay off throughout the handoff.
+    ld b,64
+.ink:
+    ldh a,[$ff41]
+    and 2
+    jr nz,.ink
+    ld a,[hl+]
+    ldh [rOBPD],a
+    dec b
+    jr nz,.ink
+    ret
+ELSE
     REPT 64
         ld a,[hl+]
         ldh [rOBPD],a
     ENDR
+ENDC
 arenaRamps:
     ld a,[wave]
     ld l,a
@@ -899,19 +914,11 @@ ENDC
     ROW 3,7,MINT,"DASH"
     GLYPH 11,7,LILAC,97
     ROW 13,7,LILAC,"NOVA"
-IF DEF(COLLECTION)
     GLYPH 1,9,MINT,21
-    ROW 2,9,MINT,"6 CRYSTALS FILL"
+    ROW 3,9,MINT,"6 CRYSTALS FOR"
     GLYPH 18,9,LILAC,97
-    ROW 1,10,GOLD,"SURGE DOUBLES PTS"
-    ROW 2,12,SPLIT,"RANKS ON 1 2 4 6"
-ELSE
-    GLYPH 1,9,MINT,21
-    ROW 2,9,MINT,"6 CRYSTALS FILL"
-    GLYPH 18,9,LILAC,97
-    ROW 1,10,GOLD,"+ SURGE FOR 2X PTS"
+    ROW 1,10,GOLD,"+ SURGE  2X POINTS"
     ROW 1,12,SPLIT,"RANK UP ON 1 2 4 6"
-ENDC
     ROW 4,14,LILAC,"START PAUSES"
     GLYPH 4,16,GOLD,96
 IF DEF(COLLECTION)

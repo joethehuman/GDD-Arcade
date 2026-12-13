@@ -10,8 +10,8 @@ Jessie has one automatic profile. Every unlocked room, wave and board stays open
 | Launch | A plays. Start opens powers on waves 2–9 and otherwise plays. Release to launch. B or Select returns to the picker. Select also cancels a held launch. |
 | Playing | Start pauses and resumes. The pause card shows this attempt, the stage best and the game total. Select returns to the same game in the picker. A retries a loss. A missed crossing keeps banked gates. |
 | Restart Board | Pause Princess Puddle Jumper with Start. Press Down, release and tap A to see the gates and points at risk. The choice starts on Cancel. Press Down again, release and tap A alone to restart. B backs out. Start resumes. |
-| Clear | SCORE is this attempt. BEST is the highest clear of this stage. A new best shows exactly how much it adds to TOTAL. Cups and laurels mark the finish of a game. A advances or returns to the map after the last stage. B retries. Start goes to the map at this stage. A new record adds a short high note to the clear cue. |
-| Trophy room | Use the D-pad to select, Start to switch between Goals and Skills, A to open a case, and Left or Right to browse cards. B steps back. Select returns to the title or picker. A new trophy notice leads to the latest prize. Stars mark every unopened case this session. A on a card jumps to the next new trophy until all have been viewed. |
+| Clear | The large **SCORE** is this attempt. **NEW BEST** shows the points **ADDED** to **GAME TOTAL**. A tie or lower score shows the standing **STAGE BEST** and **NO CHANGE**. Cups and laurels mark each finale. A advances or returns to the map after the last stage. B retries. Start goes to the map at this stage. |
+| Trophy room | Use the D-pad to select, Start to switch between Goals and Skills, A to open a case, and Left or Right to browse cards. B steps back. Select returns to the title or picker. A new trophy notice leads to the latest prize. Stars mark unopened cases, including after a power cycle. A on a card jumps to the next new trophy until all have been viewed. |
 
 ## Scores and replays
 
@@ -26,7 +26,7 @@ Only completed stage scores count. With 740 in Moon Court and 3,450 in room 2, M
 
 ## All 18 trophies
 
-Goals count unique stages. Skills can be earned on any attempt that meets the condition, including a replay. A locked case shows the best progress so far. When one clear earns several prizes, their names cycle on the result card. You can leave immediately and still find them all in the trophy room. Powering off clears the new indicators. Earned trophies stay unlocked. Clearing all 36 still reveals Jessie's original message, independent of skill trophies.
+Goals count unique stages. Skills can be earned on any attempt that meets the condition, including a replay. A locked case shows the best progress so far. When one clear earns several prizes, their names cycle on the result card. You can leave immediately and still find them all in the trophy room. Opening one card clears just its star. A power cycle restores the remaining stars without repeating the unlock chime. Clearing all 36 still reveals Jessie's original message, independent of skill trophies.
 
 | Shelf | Trophy | Unlock |
 | --- | --- | --- |
@@ -51,11 +51,17 @@ Goals count unique stages. Skills can be earned on any attempt that meets the co
 
 ## One automatic save
 
-[Save code](save.asm) keeps separate copies for each game inside one 8 KiB battery RAM bank. It reserves the original 192 bytes for import and leaves a 64-byte gap. The three 256-byte pages at `$a100–$a3ff` each contain two 128-byte slots. The rest of the bank, 7,168 bytes, remains free.
+[Save code](save.asm) keeps separate copies for each game inside one 8 KiB battery RAM bank. It reserves the original 192 bytes for import and leaves a 64-byte gap. The three 256-byte pages at `$a100–$a3ff` each contain two 128-byte slots. Batch 4 uses 54 bytes at `$a400–$a435` for optional unread markers. The remaining 7,114 bytes are free.
 
-Each slot holds an 80-byte payload, CRC-16/CCITT-FALSE and a final commit marker. The [layout](api.inc) includes a contiguous clear count, recomputed total, archived high, three skill records, per-stage bests, game-specific fields, format, game ID and wrapping generation. Court packs three ranks and a pending or chosen flag per wave. Puddle keeps the score, gate mask, miss count and number of fast gates per unfinished board. [Unlock rules](pages.asm) derive both shelves from these fields. Only the notification is temporary.
+Each slot holds an 80-byte payload, CRC-16/CCITT-FALSE and a final commit marker. The [layout](api.inc) includes a contiguous clear count, recomputed total, archived high, three skill records, per-stage bests, game-specific fields, format, game ID and wrapping generation. Court packs three ranks and a pending or chosen flag per wave. Puddle keeps the score, gate mask, miss count and number of fast gates per unfinished board. [Unlock rules](pages.asm) derive both shelves from these fields. The current ribbon is temporary. An unread star never grants a trophy.
 
-The inactive copy is invalidated, written, read back and marked valid last. Only then is the other copy refreshed. An interrupted update leaves the prior or new complete record. Loading checks marker, format, game, bounds and CRC and chooses the newer valid generation. If a write cannot be verified the game warns **SAVE FAILED!**. The last verified save is still the safe point. Neither copy can protect against total loss of battery RAM.
+The inactive copy is invalidated, written, read back and marked valid last. Only then is the other copy refreshed. An interrupted update leaves the prior or new complete record. Loading checks marker, format, game, bounds and CRC and chooses the newer valid generation. On a failed write, the result says **NOT SAVED** or the checkpoint screen warns **SAVE FAILED!**. The last verified save is still the safe point. Neither copy can protect against total loss of battery RAM.
+
+### Unread trophies
+
+[Save code](save.asm) records each newly earned trophy only after a profile write verifies. Three 18-byte arrays hold the one-based award order, its complement and a check byte tied to the trophy ID. The order goes last. Opening a card zeroes only its order byte. The two score copies, CRCs and generations stay untouched. Cold boot reads and validates existing stars only for earned trophies, then rebuilds the list in order. Earlier saves need no conversion and get no new stars for old awards.
+
+A power loss during this optional write can lose a star. A failed dismissal can leave a star visible after reboot. All earned cases remain available from either shelf. The [recovery checks](check_menus.py) cover out-of-order reads, stale and damaged markers and several prizes from one clear.
 
 ### Older cartridges
 

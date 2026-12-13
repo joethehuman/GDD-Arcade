@@ -10,6 +10,9 @@ import sys
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
+from royal_inks import DONUT
+
 BUILD = Path("build")
 TILE, STRIP, SET = [], [], []
 ART, COLORS = {}, {}
@@ -23,7 +26,7 @@ ACTORS = {
     "Crates": 40, "Plank": 32, "Wake": 8, "Dust": 24, "Handcar": 24, "Train": 32,
 }
 SCENERY = {"Hatchery": 192, "Freight": 160, "Pens": 160, "Station": 160,
-           "City": 128, "Tangle": 144, "Harbor": 144, "Akula": 128, "Regatta": 112}
+           "City": 160, "Tangle": 160, "Harbor": 144, "Akula": 128, "Regatta": 112}
 ASSETS = ACTORS | SCENERY
 RIDES = {"Crates", "Plank", "Gondola", "Pontoon", "Cargo"}
 CRATE_INSET = 1  # the square corner lugs support a paw at either end
@@ -73,9 +76,8 @@ INKS = [
     ("180f24", "733750", "f39b3c", "fff3a0"),
     ("0b182b", "234453", "3aa988", "95fad4"),
 
-    # OBJ: identical to the campaign coat, crown and feathers ramps
-    ("000000", "503030", "b86838", "f8e0a0"),
-    ("000000", "503030", "b86838", "f8d048"),
+    # OBJ: keep the shared coat, crown and Mongo's own crest ramp.
+    *DONUT,
     ("000000", "582050", "c85088", "f8a8c8"),
     ("000000", "101028", "ffd357", "ffffd8"),
     ("000000", "101028", "ff4347", "ffec94"),
@@ -148,9 +150,9 @@ SCENES = (
     ("Hatchery", {0: "600110B106", 2: "543A472A48", 4: "84724A3945", 7: "549A427345"}),
     ("Freight",  {0: "0312101203", 2: "7458656457", 5: "7656458457", 7: "7458656459"}),
     ("Pens",     {0: "0302101300", 3: "7546956457", 7: "7568459457"}),
-    ("City",     {0: "0122010201", 2: "7546354567", 4: "3564756533", 7: "7546354573"}),
-    ("Station",  {0: "1100197001", 1: "5423488245", 4: "5488432345", 7: "5432482845"}),
-    ("Tangle",   {0: "0103200102", 4: "7654856457", 7: "7456456857"}),
+    ("City",     {0: "1120918101", 2: "7546354567", 4: "3564756533", 7: "7546354573"}),
+    ("Station",  {0: "1100197001", 1: "5423688245", 4: "5488432345", 7: "5432482845"}),
+    ("Tangle",   {0: "0103900102", 4: "7654856457", 7: "7456456857"}),
     ("Harbor",   {0: "3012201023", 3: "7546584587", 5: "7584568547", 7: "7546584587"}),
     ("Akula",    {0: "3102010103", 4: "7654546457", 7: "7456544657"}),
     ("Regatta",  {0: "3010200130", 4: "6544454456", 7: "6544454456"}),
@@ -594,7 +596,7 @@ def main(editor):
     output = [f"DEF T{name} EQU {n}" for name, n in ids.items()]
     output += [f'CHARMAP "{ch}", {n}' for ch, n in glyphs.items()]
     output += [f"DEF BOARD_COUNT EQU {len(STAGES)}", "DEF FIRST_BOARD EQU 16",
-               'SECTION "Crossing tiles", ROMX, BANK[CROSSING_ART]',
+               'SECTION "Crossing tiles", ROMX, BANK[CROSSING_ART], ALIGN[4]',
                'Covers:', db(b"".join(TILE)), 'CoversEnd:',
                'SECTION "Crossing colors", ROMX, BANK[CROSSING_BANK]',
                'Palettes:', db(b"".join(rgb555(c) for colors in INKS for c in colors)),

@@ -37,11 +37,15 @@ MagicBoot::
 Boot:
     di
     ld sp,$d000
+IF !DEF(COLLECTION)
     ldh a,[rLCDC]
     bit 7,a
     call nz,WaitBlank
     xor a
     ldh [rLCDC],a
+ELSE
+    xor a
+ENDC
     ldh [rSCX],a
     ldh [rSCY],a
     ldh [rVBK],a
@@ -64,6 +68,10 @@ ENDC
     call LoadStage
     call Draw
     CHECK_EXIT wBest
+IF DEF(COLLECTION)
+    call WaitBlank
+    call Tint
+ENDC
     call Present
     CHECK_EXIT wBest
 .frame:
@@ -133,7 +141,14 @@ LoadStage:
     jr nz,.tiles
     ; At most 64 GDMA blocks × 32 dots and 64 palette pairs × 20
     ; dots here, with the remaining 1232 dots for setup and polling.
+IF DEF(COLLECTION)
+    ; The first map stays behind the crown until its HUD is ready.
+    ld a,[wMode]
+    and a
+    call nz,Tint
+ELSE
     call Tint
+ENDC
     CHECK_EXIT wBest
     jr ResetStage
 .stage:

@@ -10,16 +10,87 @@ SECTION "Menu display", HRAM
 hPage: ds 1              ; 0 = $9800 / bank 0, 8 = $9c00 / bank 1
 hPageClock: ds 1
 hFresh: ds 1             ; one-based trophy for the next visit to the shelf
-hChime: ds 1             ; nonblocking picker melody
+hChime: ds 1             ; nonblocking picker or trophy melody
 hResult:: ds 1           ; number earned during this attempt, including gates
-hUnread: ds 1            ; session-only, no changes to either battery copy
+hUnread: ds 1            ; stars are independent of the verified game slots
 hPrizes: ds 18           ; one-based IDs in award order, newest at the end
 hRepeat: ds 1            ; D-pad delay, never used for action buttons
 
 SECTION "Menu video", ROM0
-; An active game can hand back the LCD at VBlank. Mask both banks of
-; in-use game art with the menu ground color before reusing either one.
-; Early exits with an already disabled LCD take the ordinary boot path.
+; Use the crown and cut rules from the signed card font. A single
+; palette and map pair replace either unsigned page in one VBlank.
+; The launcher and the games never put unsigned tiles above $8fff.
+CrownPage:
+    ld a,BANK(CrownMap)
+    ld [$2000],a
+    xor a
+    ldh [rVBK],a
+    ld hl,CrownMap
+    ld de,$9c00
+    ld b,35
+    call VideoCopy
+    ld a,1
+    ldh [rVBK],a
+    ld hl,CrownAttrs
+    ld b,35
+    call VideoCopy
+    ld a,$80
+    ldh [$ff68],a
+    ld hl,CrownGold
+    REPT 8
+        ld a,[hl+]
+        ldh [$ff69],a
+    ENDR
+    ld a,$89
+    ldh [rLCDC],a
+    xor a
+    ldh [rVBK],a
+    ret
+
+PUSHS
+SECTION "Arcade curtain", ROMX, BANK[13], ALIGN[4]
+CrownMap:
+    ds 7*32+5,0
+    db 1,0,0,0,24,25,0,0,0,1
+    ds 32-15+2,0
+    db 2,94,91,91,95,1,0,26,27,0,1,94,91,91,95,2
+    ds 32-18+5,0
+    db 1,0,0,0,28,29,0,0,0,1
+    ds 32-15+8*32,0
+CrownAttrs:
+    ASSERT @ - CrownMap == 576
+    ds 576,0
+CrownGold:
+    dw $1042,$2d11,$2aff,$5fbf
+    ds 8,0 ; keep the following trophy title DMA-aligned
+POPS
+
+; Prepare GDMA before waiting. A full 128 blocks take 4096 dots.
+; After WaitBlank only the start register must be written. Never
+; change either bank while a transfer is running.
+BootTiles::
+    ld [$2000],a
+    ld a,h
+    ldh [$ff51],a
+    ld a,l
+    ldh [$ff52],a
+    ld a,d
+    ldh [$ff53],a
+    ld a,e
+    ldh [$ff54],a
+    call ArcadeSelect
+    jp z,ArcadeExit
+    call WaitBlank
+    ld a,b
+    ldh [$ff55],a
+    ldh a,[hArcadeGame]
+    ld [$2000],a
+    call ArcadeSelect
+    jp z,ArcadeExit
+    ret
+
+; A game may leave in the middle of a transfer sequence. The signed
+; crown stays independent of the outgoing map, palette and sprite banks.
 ReturnToPicker:
     xor a
     ldh [$ff26],a
@@ -28,37 +99,12 @@ ReturnToPicker:
     ldh [input_pressed],a
     ld a,$30
     ldh [rP1],a
-    ld a,BANK(MenuColors)
-    ld [$2000],a
-    ld hl,MenuColors
-    ld a,[hl+]
-    ld b,a
-    ld c,[hl]
     call WaitBlank
-    ld a,$91
-    ldh [rLCDC],a
-    ld a,$80
-    ldh [$ff68],a
-    ldh [$ff6a],a
-    ; 32 colors at 32 dots each. Leave time for OAM at normal speed.
-    REPT 32
-        ld a,b
-        ldh [$ff69],a
-        ld a,c
-        ldh [$ff69],a
-    ENDR
-    xor a
-    REPT 64
-        ldh [$ff6b],a
-    ENDR
+    call CrownPage
     ld hl,$fe00
-    ld b,10
-.clear:
-    REPT 16
+    REPT 160
         ld [hl+],a
     ENDR
-    dec b
-    jr nz,.clear
     jp ArcadeReset.registers
 
 MACRO OPEN_PAGE

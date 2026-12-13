@@ -7,6 +7,9 @@ import sys
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
+from royal_inks import DONUT, GOLD
+
 from arrangements import score
 from inlays import quarters
 
@@ -177,12 +180,12 @@ dart = ["00000000", "00000200", "00002320", "01223332",
 obj[0] = cell(dart)
 obj[1] = cell(list(zip(*dart)))
 obj[13] = cell("10000000/02000000/00200000/00002320/00023332/00033332/00023332/00002220")
-# Three curved Nova segments and their reflections. A center notch
-# and a pale leading edge read together, even as the rays separate.
-edge = ["00012000", "00023200", "00002310", "00023310",
-        "00023310", "00002310", "00023200", "00012000"]
+# Keep the eight Nova arcs, but put the glint only on the outer edge.
+# Solid white clusters compete with the crown and shots at close range.
+edge = ["00012000", "00012200", "00002210", "00002310",
+        "00002310", "00002210", "00012200", "00012000"]
 obj[2] = cell(edge)
-obj[3] = cell("00000000/00000120/00001230/00002331/00123310/01233100/02331000/00100000")
+obj[3] = cell("00000000/00000120/00001220/00002231/00122310/01222100/02211000/00100000")
 obj[24] = cell(list(zip(*edge)))
 # The dash leaves a tapered streak. Impacts widen, then fragment.
 obj[4] = cell("00000000/00000000/00000000/01223332/00233320/00000000/00000000/00000000")
@@ -190,7 +193,7 @@ obj[5] = cell("00000000/00000000/00000000/00022200/00002000/00000000/00000000/00
 obj[6] = cell("00000000/00200200/02333320/00322300/00322300/02333320/00200200/00000000")
 obj[7] = cell("02000020/23200232/02000020/00000000/00000000/02000020/23200232/02000020")
 obj[8] = cell("33300333/31100113/31000013/00033000/00033000/31000013/31100113/33300333")
-obj[9] = cell("00000000/00000000/00022000/00233200/00233200/00022000/00000000/00000000")
+obj[9] = cell("00000000/00000000/00022000/00232200/00223200/00022000/00000000/00000000")
 obj[10] = cell("00000000/00000000/00000000/00033000/00033000/00000000/00000000/00000000")
 obj[16] = cell("00111100/00133100/00133100/00133100/00122100/00111100/00133100/00111100")
 obj[17] = cell("33333333/32133123/32133123/32122123/03211230/03233230/00322300/00033000")
@@ -487,7 +490,7 @@ interface = [
     "110f25 392c56 9768c9 dfa5ff"
 ]
 actors = [
-    "000000 503030 b86838 ffe0a0", "000000 503030 b86838 ffd048",
+    *(" ".join(row) for row in DONUT),
     "000000 19342f 60c052 e4f983", "000000 601644 ec5398 ffd5dd",
     "000000 601632 e54830 ffd05a", "000000 541530 fd9251 fff3cf",
     "000000 562675 c982f3 fff5de", "000000 381e6a 907ff3 eedbff",
@@ -558,11 +561,14 @@ with (build / "assets.inc").open("w") as asm:
         bytes((int(round(f(2*math.pi*(i+.5)/8)*(r-1))) & 255)
               for i in range(8) for f in (math.cos, math.sin))
         for r in range(4, 41, 4)))
+    # Same five palette pairs and 16-byte palette load. The crown
+    # stays gold and the eyes dark across every pose. The state changes
+    # read in the coat, with the muzzle left pale against busy floors.
     data("HeroRamps", ramps(actors[:2] + [
-        "000000 35204a 559add e5f6ff", "000000 35204a 86d8fc fff7c4",
-        "000000 5a172a fc5163 fff1db", "000000 5a172a fc5163 fde2ad",
-        "000000 493851 bd8fae f8e4dc", "000000 493851 bd8fae ffdb95",
-        "000000 772036 ec7a30 fff5be", "000000 772036 f7952d ffe149",
+        "000000 231947 71b4df fff1cf", f"000000 231947 71b4df {GOLD}",  # dash
+        "000000 500e2f ff5069 fff6e0", f"000000 500e2f ff5069 {GOLD}",  # hit
+        "000000 371c48 cc91a0 ffe7cb", f"000000 371c48 cc91a0 {GOLD}",  # grace
+        "000000 491744 e59753 fff9d4", f"000000 491744 e59753 {GOLD}",  # Surge
     ]))
     data("NovaGauge", bytes((240-t)*32//240 for t in range(241)))
     data("Seconds", bytes((i//10)*16 + i%10 for i in range(100)))

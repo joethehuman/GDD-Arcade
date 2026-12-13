@@ -50,6 +50,22 @@ MACRO BANK_COPY
 ENDM
 
 IF DEF(COLLECTION)
+; Cold game entry from an active map. Advance at most 128 aligned
+; patterns per VBlank. The home bank is always back before returning.
+; A = ROM bank on entry, or supply the bank as argument 4.
+MACRO BOOT_TILES
+    ASSERT (\1) % 16 == 0 && (\2) % 16 == 0
+    ASSERT (\2) >= $8000 && (\2) + (\3)*16 <= $9000
+    ASSERT (\3) > 0 && (\3) <= 128
+    ld hl,\1
+    ld de,\2
+    ld b,(\3)-1
+    IF _NARG == 4
+        ld a,\4
+    ENDC
+    call BootTiles
+ENDM
+
 ; The three profile pages share a prefix. Scores are packed BCD in tens.
 DEF P_CLEARS  EQU 0
 DEF P_TOTAL   EQU 1
