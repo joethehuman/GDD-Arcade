@@ -639,6 +639,28 @@ def gallery(image, data):
         assert c["sCursor"] == 6 and c.ram() == data
 
 
+def shared_hero(image):
+    """Check separately packed poses and display colors on the actual cartridge."""
+    def data(bank, label, size, offset=0):
+        start = (bank-1)*0x4000 + SYM[label] + offset
+        return image[start:start+size]
+
+    colors = data(1, "ObjColors", 16)
+    assert data(3, "Palettes", 16, 24) == data(2, "HeroRamps", 16) == colors
+    for offset in (16, 32, 48, 64):  # dash, hit, grace and Surge
+        assert data(2, "HeroRamps", 2, offset+14) == colors[14:16]
+
+    atlas = data(5, "actors", 24*16, 80*16)
+    assert data(4, "Objects", 8*16) == atlas[:8*16]
+    assert data(4, "Objects", 4*16, 40*16) == atlas[16*16:20*16]
+    # Puddle reuses the duplicated head cells to tuck the feet in flight.
+    side = next(int(s.split()[-1]) for s in Path("build/crossing.inc").read_text().splitlines()
+                if s.startswith("DEF TDonutSide EQU "))
+    for i in range(24):
+        if i % 8 not in (4, 5):
+            assert data(6, "Covers", 16, (side+i)*16) == atlas[i*16:(i+1)*16]
+
+
 def card_patterns(c, game, image):
     """Check both sides of the unsigned gameplay / signed card boundary."""
     if game in (0, 1):
@@ -803,6 +825,7 @@ def victory_exit(image):
 def check(image):
     assert image == ROM.read_bytes(), "rebuild for the exact ROM and link symbols"
     print("SHA-256", sha256(image).hexdigest(), flush=True)
+    shared_hero(image)
     transitions(image)
     with boot(image) as c:
         opening(c)

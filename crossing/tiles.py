@@ -10,6 +10,9 @@ import sys
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
+from royal_inks import DONUT
+
 BUILD = Path("build")
 TILE, STRIP, SET = [], [], []
 ART, COLORS = {}, {}
@@ -73,9 +76,8 @@ INKS = [
     ("180f24", "733750", "f39b3c", "fff3a0"),
     ("0b182b", "234453", "3aa988", "95fad4"),
 
-    # OBJ: identical to the campaign coat, crown and feathers ramps
-    ("000000", "503030", "b86838", "f8e0a0"),
-    ("000000", "503030", "b86838", "f8d048"),
+    # OBJ: keep the shared coat, crown and Mongo's own crest ramp.
+    *DONUT,
     ("000000", "582050", "c85088", "f8a8c8"),
     ("000000", "101028", "ffd357", "ffffd8"),
     ("000000", "101028", "ff4347", "ffec94"),

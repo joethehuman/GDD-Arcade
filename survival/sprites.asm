@@ -755,7 +755,9 @@ showMissiles:
     ld a,[surge]
     and a
     jr z,.angle
-    ld e,9
+    ; A Surge bolt stays amber through a dash, hit or grace period.
+    ; Use the pickup glint ramp instead of borrowing Donut's coat.
+    ld e,13
 .angle:
     ld a,[hl+]
     sub b

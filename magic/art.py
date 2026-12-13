@@ -8,6 +8,9 @@ import subprocess
 import sys
 
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
+from royal_inks import DONUT
 from scenery import decorate, lantern, lighting
 from stages import HOP, JIKININKI, STAGES, compile_stage
 
@@ -32,12 +35,14 @@ OBJ = [
     ("000000", "a4514a", "ffb73e", "fff9b6"),
 ]
 
-# Keep the masters' source swatches, shade the sprite interiors more
-# deeply than the rims in the display palettes. Preserve coat and Mongo.
+# Keep the source swatches for importing the supplied masters. Only
+# the display ramps change. Cool the cluster of seals while keeping
+# the linked glints and violet escape warning distinct.
 LIT = list(OBJ)
+LIT[:2] = DONUT
 LIT[2] = ("000000", "10252a", "67cf65", "e1ff97")
 LIT[4] = ("000000", "49132c", "fb5541", "ffea98")
-LIT[5] = ("000000", "15588c", "41ddea", "e7ffff")
+LIT[5] = ("000000", "1b426c", "40beda", "b6f5ff")
 LIT[6] = ("000000", "4b2473", "c077ff", "fff2ff")
 LIT[7] = ("000000", "592043", "ff9e36", "fff5ac")
 
