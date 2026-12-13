@@ -31,25 +31,26 @@ ROUTES = (
     "18:lab 18:l 18:rab 18:db 18:d 18:rdb 18:a 36:ra 150",
     "12:b 24 12:rab 12:lb 12:rab 12:r 12:ra 12:rb 12 48:d 12:lb 12:ldb 12:la 12:r 48:db 150",
     "36:rb 18 18:lab 18 36:rd 18:ra 18 18:lab 54:rd 150",
-    "18:lb 18:rb 18:r 18:lab 18:l 18:rd 18:d 18:ab 18:rab 18:rb 18:lab 18:d 150",
+    "6:lb 14:rb 14 26:b 2:lb 23:b 4:la 12:l 56 9:a 11:rb 22 12:a 150",
     "18:r 18:rab 18:r 18:lb 18:a 18:rdb 18:d 18:la 18:rb 18:la 150",
     "36:l 18:rb 36:ra 18:a 36:lb 18:rb 18:a 18:d 150",
-    "18:a 18:rb 18:la 18:b 18:lab 18:b 36:rab 18 18:d 150",
+    "18:a 18:rb 18:la 18:b 8:lab 10:la 11 9:rb 5 6:ra 10:rab 10:r 13:rd 5 8:d 6 8:d 150",
     "12:ab 12:ld 36:rab 12:d 12:ab 12:rb 12:lab 36 150",
     "18:rb 36:ab 36:d 18:a 18:ra 18:db 150",
-    "18:ab 18:r 18:a 18:r 18:lb 18:la 18:lb 36:r 18:rd 18:l 18:ld 18:lab 18:d 150",
+    "10:b 7 3:lb 16 4:la 8:l 8 24:r 40:b 6 2:b 4 8:a 7:rb 14 28:lb 17 11:la 6:lb 6:d 3:a "
+    "12:d 150",
     "36:rb 18:ra 18 18:ldb 18:rab 18:lb 18:rab 18:db 36:lab 150",
     "18:r 18:rb 18:lb 18:ra 18:r 18:ld 18:ra 18:lb 18:rab 18:ld 18:rab 18:ld 150",
-    "18:a 18:rb 18:lab 18:ldb 18:rdb 18:b 18:lab 18 18:ra 36:rab 150",
+    "18:a 18:rb 18:lab 18:ldb 18:rdb 18:b 18:lab 18 10:a 6:ra 6:rab 12 14:a 150",
     "12:ab 12:d 24:rab 12:rd 12:ab 12:rb 24:la 12:db 12:a 12:r 36:ldb 150",
 )
 
 # One seal at a time. Each score meter runs out before the next pounce.
 SINGLES = (
     "205 16:ab 16:r 16:rd 16:d 16:b 64 16:a 16:rdb 16:r 96:a 16:d 16:l 32:lb 32 32:a 150",
-    "16:rab 32:r 32:la 16 16:ab 48 16:a 16:l 16:rdb 80:a 16:rd 16:rdb 16:ra 80 32:ld 32:r "
-    "16:l 16:rb 32:a 150",
-    "16:rab 16:rd 16:d 16:b 64 16:a 16:rd 16:rdb 16:r 16:la 64 16:ld 16:lb 16:l 80:a 16:rd "
+    "12:rab 4:ra 32:r 32:la 16 16:ab 48 16:a 16:l 16:rdb 80:a 16:rd 16:rdb 16:ra 80 32:ld 14:r "
+    "8:d 12:rb 46 3:a 150",
+    "16:rab 16:rd 16:d 16:b 64 16:a 16:rd 3:rdb 8 31:r 16:la 54 16:ld 16:lb 16:l 80:a 16:rd "
     "16:rb 48 16:r 16:la 16:b 96:la 64:r 16:la 16:rb 48 16:a 150",
     "16:ab 16:r 16:ld 32:r 16:db 64:a 16:d 16:l 16:ld 16:rab 64 16:rd 16 32:d 32:r 32:rab "
     "150",
@@ -59,26 +60,26 @@ SINGLES = (
     "32:l 16:r 32:a 80:ra 32:lb 16:ra 150",
     "16:b 16:a 16:r 32:ra 16:rdb 16:r 32:la 32:r 16:l 16:a 16:b 48 16:a 32:ld 16 16:ld 16:r "
     "48:ab 16:d 150",
-    "16:l 16:ab 16:l 16:rd 16 16:rd 16:lb 48:a 16:r 16:l 16:rd 16:b 80:ra 16:ldb 32:r 16:l "
-    "32 32:a 16:ab 32:l 48 16:la 16:rd 150",
+    "16:l 16:ab 16:l 16:rd 16 5:ld 5:d 8:rb 72 4:a 20 20:r 39 12:rb 30 4:a 76 7:a 12:lb 37 "
+    "4:a 34 16:r 9:d 6 12:d 12:rb 38 3:a 150",
     "32:rab 32:rd 64 32:a 32:d 16:lab 80 32:ld 16:l 16:rab 64 32:ld 16:r 16:b 16:ra 48 16:d "
     "16:l 16:ra 80:b 16:a 150",
     "16:rb 32:ra 32:lab 16:r 32:ra 16:l 32:la 32:d 16:b 48 16:a 16:ld 16:r 16:b 16:r 48 "
     "16:a 32:d 16:rab 80 16:d 150",
-    "16:lb 16:a 16:l 16:rd 16:lb 16 16:ra 64 16:d 32:r 16:rb 32 16:a 16:r 16:l 16:la 16:ab "
-    "32 32:d 16:a 32:rd 48:l 16:rb 32:a 150",
+    "16:lb 16:a 16:l 16:rd 16:lb 16 16:ra 64 16:d 20:r 14:rb 64 15:a 10 10:lb 102 10:a 35 "
+    "14:d 12 9:rb 44 3:a 150",
     "16:b 16:a 16:r 16:d 16:r 16:b 32 16:ra 32 16:db 16:r 64 32:a 16:ld 16:la 16:b 80 32:la "
     "16:db 64 16:la 16:rd 16:ld 16:rab 16 64:a 16:rd 32:r 16 16:lb 16 32:a 150",
     "16:ab 16:r 64:rd 16:lab 32:l 16:r 16:ldb 16:rdb 64 16:d 32:a 16:lb 80:d 16:a 32:ld 16 "
     "16:rb 16:l 16 32:a 150",
-    "16:ab 32:r 32:a 16:ld 16:lab 32 16:l 16 16:r 16:rab 64 16:a 16:ld 16:rd 16:rb 80:a "
-    "32:ld 16:lb 64 48:a 80:b 16:la 150",
+    "16:ab 32:r 32:a 16:ld 16:lab 32 16:l 16 16:r 16:rab 50 10:a 13:rb 46 15:a 13 7:d 37:l "
+    "9:lb 57 5:a 40 13:d 13:lb 56 3:a 23 11:l 12:d 3 14:d 8:rb 50 3:a 150",
     "16:rab 16 16:rd 16:ld 16:rb 16:ra 64 16:d 16:rdb 96:ra 16:ldb 16:r 48:l 16:ra 32 16:db "
     "80 16:a 16:r 16:lab 96 16:a 32:l 16:r 16:lb 16:a 16:rd 16:la 16 150",
     "16:rab 16:r 16:rd 16:db 16:r 64 16:a 16:d 16:lb 32:l 16:la 16:r 16 48:a 16:rb 64 16:ra "
     "16:l 16:rb 96 32:ra 32:l 16:r 32:d 16:ab 16:d 150",
     "16:lab 16:l 16:rdb 32 16:r 16:a 16:l 32 32:rd 16:rb 48:r 48:a 16:l 16:db 80:a 32:ld "
-    "16:rab 64 16:r 32:ldb 16:l 64 16:la 16:rd 32:a 16:b 16:rd 16:ra 16:rd 16:la 150",
+    "16:rab 64 16:r 32:ldb 16:l 64 16:la 16:rd 30:a 10 2:a 16:b 8:r 44 18:a 150",
     "16:rab 48:rd 16:lb 32 32:a 16:db 16 32:l 48 16:a 16:rb 32:r 64:a 16:l 16:rdb 96 16:r "
     "32:l 16:lab 16 32:ld 16:ra 16 32:rdb 80 16:a 150",
 )
@@ -90,7 +91,7 @@ SCORES = (
 )
 SINGLE_SCORES = (
     740, 1560, 2540, 3280, 4090, 4990, 5730, 6540, 7430,
-    8250, 9060, 10030, 10850, 11750, 12730, 13620, 14590, 15570,
+    8250, 9060, 10030, 10850, 11740, 12720, 13610, 14580, 15560,
 )
 LONGEST = (4, 5, 7, 4, 5, 6, 4, 5, 6, 5, 5, 7, 5, 6, 7, 6, 7, 7)
 FAST_MOON = "180 32:b 24:ra 12 21:rb 7:b 13:a 7:ab 10:b 8:d 119"
@@ -414,6 +415,33 @@ def warning(rom):
             assert game.points() == 100 and game.read("Hp") == 3
 
 
+def guidance(rom):
+    """The first pair stays readable. Only repeated low misses suggest a climb."""
+    def footer():
+        return bytes(g.gb.memory[0x9800+17*32:0x9800+17*32+20]).strip()
+
+    with Session(rom) as g:
+        g.play("205 100:b")
+        assert g.read("Linked") and footer() == b"LAND ON BLUE ORBS!"
+        g.play("58")
+        assert footer() == b"ORBS BREAK SOON!"
+
+    with Session(rom) as g:
+        g.play(" ".join(x+" "+NEXT for x in ROUTES[:8]))
+        sweep = "4:rab 22:rb " * 3 + "4:lab 22:lb " * 3
+        g.play(sweep + "4:rab 22:rb " * 3 + "4:lab 22:lb " * 2)
+        assert g.read("Left") == g.read("ClimbMisses") == 1
+        assert not g.read("ClimbTime")
+        g.play("4:lab 22:lb 4:rab 22:rb 4:rab 18:rb")
+        assert footer() == b"HOLD a TO CLIMB"
+        g.play("16:la 28")
+        assert g.read("Y") == 72 and g.read("Ground") and not g.read("ClimbTime")
+        g.play("10:a 10:rb 20 16:a 90")
+        assert g.read("Mode") == RESULTS and g.read("Hp") == 3
+        g.play(NEXT)
+        assert not g.read("ClimbMisses")
+
+
 def recovery(rom):
     with Session(rom) as game:
         game.play(MOON)
@@ -493,8 +521,9 @@ def firing_lanes(rom):
         assert g.read("Pounces") == 1
     with Session(rom) as g:
         g.play(" ".join(x+" "+NEXT for x in ROUTES[:13]))
-        g.play("10:ra 10:rdb 10:lab 20:ld 10:l 10:la 20:rb 10:l "
-               "10:ldb 10:ra 10:d 16:lab 7:rb")
+        # Catch the right dropper mid-fall, the left one on its deck,
+        # then send a bolt below the remaining bat's spread wings.
+        g.play("10:b 7 4:lb 7 13:r 10 10:a 27 2:a 12:ab 28:lb 23:l 16:r 12:lb 10 17:rb")
         assert g.read("Hp") == 3 and g.read("BoltTime") and not g.read("MissedShot")
         tiles = Audit().tiles
         oam = g.gb.memory[0xfe00:0xfea0]
@@ -560,6 +589,7 @@ def main(rom):
     single_inputs, single_stats = tour(rom, singles=True)
     heights = controls(rom)
     warning(rom)
+    guidance(rom)
     recovery(rom)
     firing_lanes(rom)
     dropper(rom)

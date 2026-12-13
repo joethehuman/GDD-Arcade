@@ -14,7 +14,7 @@ Trap a moving enemy with B, jump with A and land on top of the blue seal. A litt
 | Results | A advances or returns to the map after room 18. B retries. Start opens the map. |
 | Select | Return to the arcade selector. The direct development ROM reopens Moon Court after button release. |
 
-Take a moment to read each room. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. A horned ram plants its feet before charging. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.
+Take a moment to read each room. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. If the last enemy is high above you, two short hops that miss the climb can bring up a brief reminder to hold A. A horned ram plants its feet before charging. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.
 
 Clear all enemies to advance. Each room gives three hearts. A hit or an empty gold meter breaks the combo. The first pop pays 100, then 200, 400 and so on through 6,400 for the seventh. Separate quick landings can earn the same rising combo. Bursting the entire room in one pounce pays another 500. Each second left is worth 10. Play continues at zero. Each room keeps its [best clear](../arcade/Menu-review.md). The game total adds those 18 records. The direct build keeps its cumulative session score, restores the entry score on retry and starts another run after the last card.
 

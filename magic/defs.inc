@@ -139,6 +139,9 @@ wBuffered: ds 1
 wCastBuffer: ds 1
 wLiftFrom: ds 1
 wJumpKind: ds 1
+wLowHop: ds 1       ; ordinary jump cut within five steps
+wClimbMisses: ds 1  ; two failed hops give one cue per attempt
+wClimbTime: ds 1
 wSoftLanding: ds 1
 wSteps: ds 1
 wGuard: ds 1

@@ -1,6 +1,6 @@
 # Magic Platformer · The eighteen rooms
 
-The eighteen built rooms use [a shared set of records](stages.py) for every visible ledge, landing and patrol. The first three inherit the reviewed layouts from `f295db6`. The [art inventory](Art.md) covers the source masters. The [verification report](Verification.md) compares full score chains, deliberate solo catches and alternate routes.
+The eighteen built rooms use [a shared set of records](stages.py) for every visible ledge, landing and patrol. The first three keep the reviewed ledges from `f295db6`. The [art inventory](Art.md) covers the source masters. The [verification report](Verification.md) compares full score chains, deliberate solo catches and alternate routes.
 
 ## What makes another run interesting
 
@@ -8,7 +8,7 @@ Watching a group bunch up is half the fun. The decision comes when one more care
 
 Fukio Mitsuji describes varying stress and the relief of a burst across a whole game in [his BEEP! interview](https://shmuplations.com/bubblebobble/). That is why a crowded room leads into a compact setup puzzle. [Code the Classics, pp. 50–54](https://magazines-static.raspberrypi.org/books/full_pdfs/000/000/034/original/Code_the_Classics-book.pdf#page=52) describes how Bubble Bobble combines platform placement, drifting traps and limited capture duration. Its [advanced jump techniques](https://strategywiki.org/wiki/Bubble_Bobble/Gameplay) let a familiar button acquire a second use. Here **stationary** seals let the player choose a launch point and trust it. A short rebound puts Donut back on the same lane. A held rebound climbs. We can make height choice valuable while still providing ordinary steps to every required target. Keep the bonus timer gentle. A nervous player deserves time to try a route before being punished for standing still.
 
-The rhythm is six sets of three. Teach alignment, then timing, then luring, then reuse those skills on wider and stranger routes. A first-time player can afford to take every target alone. The high count in High Keep makes it a deliberate early test. If first-time players repeatedly stall there, try exchanging it intact with Hatchery. The first two sets would still alternate crowded climbs with short setups.
+The rhythm is six sets of three. Teach alignment, then timing, then luring, then reuse those skills on wider and stranger routes. A first-time player can afford to take every target alone. High Keep introduces seven targets, but its middle ram walks away from the landing first. Feed Run immediately offers a short, spectacular payoff.
 
 ## Rules shared by all rooms
 
@@ -34,21 +34,21 @@ The rhythm is six sets of three. Teach alignment, then timing, then luring, then
 Lavender moonlight, recessed columns, broad pink stone floor. **Entry 21.** Shelves `96[0–48,96–160] 64[32–128]`.
 **4G · 400–1,500.** `G70<@128[8–76] G112<@128/32[92–152] G130<@96/6[102–150] G72>@64/16[43–117]`.
 
-Stand in the open lane and cast twice, then tap A and drift onto the pair. Take the right shelf to learn the difference between a tap and a climb. For the longer chain, freeze both low targets and start the climb before popping them. The broad central gap leaves room for a mistimed hop.
+The first two casts keep the same landing prompt until a more urgent cue or the first pounce. Stand in the open lane and cast twice, then tap A and drift onto the pair. Take the right shelf to learn the difference between a tap and a climb. For the longer chain, freeze both low targets and start the climb before popping them. The broad central gap leaves room for a mistimed hop.
 
 ### 02 · Furnace
 
 Copper vents and dark wall girders. **Entry 24.** Shelves `96[0–56,104–160] 72[32–128] 40[0–64,104–160]`.
-**3G 2R · 500–3,100.** `R105<@128/102[8–152] G126>@96/22[110–152] G50>@72/6[38–73] R113<@72/29[89–122] G27>@40/16[7–57]`.
+**3G 2R · 500–3,100.** `R105<@128/102[8–152] G116>@96/22[110–152] G50>@72/6[38–73] R113<@72/29[89–122] G27>@40/16[7–57]`.
 
-A floor rush is already underway at a generous distance. Cast to slow the opening down. Use the 24 px step into the middle, or climb left first and drop onto the first charger. The second ram shares the middle lane with a slower target. Learn to hold fire through a seal.
+A floor rush is already underway at a generous distance. Catch it from the entry. The scavenger on the right starts near the inner edge and walks away. Turn back from that catch and cast left through the two middle patrols. Use the 24 px step into the middle, or climb left first and drop onto the first charger. The second ram shares the middle lane with a slower target. Learn to hold fire through a seal.
 
 ### 03 · High Keep
 
 Deep turquoise skyline with hanging chains. **Entry 20.** Shelves `104[88–152] 96[0–56] 72[80–120] 64[40–80] 40[0–40,112–160]`.
-**2G 3R 2B · 700–12,700.** `G67<@128/5[8–74] R135<@128/82[90–151] B27>@96[7–48] R111<@104/59[95–144] G58<@64/40[46–74] B105>@72/35[90–114] R124>@40/33[118–153]`.
+**2G 3R 2B · 700–12,700.** `G67<@128/5[8–74] R135<@128/82[90–151] B27>@96[7–48] R96>@104[92–148] G58<@64/40[46–74] B105>@72/35[90–114] R124>@40/33[118–153]`.
 
-The lower bat begins on its perch while the high bat is already 6 px above its own. A defensive run removes the floor pair first and approaches the center from below. For all seven, keep the early bursts alive by casting mid-drop through the staggered center. The upper ram and the lower bat are the two natural endpoints.
+The lower bat begins on its perch while the high bat is already 6 px above its own. The middle ram walks outward for 80 steps and signals for another 22 before rushing. A defensive run removes the floor pair first and approaches the center from below. For all seven, keep the early bursts alive by casting mid-drop through the staggered center. The upper ram and the lower bat are the two natural endpoints.
 
 ## 04–06 · Hatchery
 
@@ -85,16 +85,16 @@ Remove a floor sentry, step under the balcony and retreat while the pale silhoue
 ### 08 · Sky Market
 
 Two striped awnings and hanging lanterns. **Entry 80.** Shelves `96[0–64,96–160] 72[48–112] 48[0–48,112–160]`.
-**2G 2J 1B · 500–3,100.** `G25>@128[8–27] G132<@128/8[132–152] J49<@96→128[43–58] J109>@96→128[102–116] B76>@72/23[54–106]`.
+**2G 2J 1B · 500–3,100.** `G25>@128[8–27] G132<@128/8[132–152] J57<@96→128[48–57] J107<@96→128[103–116] B76>@72/23[54–106]`.
 
-Walk out under one awning, then retreat to the center. A safe route isolates the two falling enemies. A bold route pulls both to the floor to line up four targets. The bat overhead rewards choosing the correct flank for the last rebound.
+The center starts clear of both drop zones. Feint left, then cut right early enough to lock the two droppers within link range. A safe route isolates the two falling enemies. A bold route pulls both to the floor to line up four targets. The bat overhead rewards choosing the correct flank for the last rebound.
 
 ### 09 · Rooftops
 
 Maroon roof ridges and a thin gold skyline. **Entry 16.** Shelves `96[0–64,96–160] 72[48–112] 40[64–96]`.
 **2G 2R 2J · 600–6,300.** `R98<@128/22[8–152] G39>@96/6[8–39] R134<@96/55[124–152] J58>@72→96[55–60] J104<@72→96[100–108] G76>@40/18[69–91]`.
 
-Choose the approach before crossing the ridge. The falling enemies land at the inner ends of the two roofs, changing which side is safe. Cast under a crouching dropper, carry the rebound above the ridge or clear each roof from the edge.
+Choose the approach before crossing the ridge. Here and in the other rooms, two unsuccessful short hops with one live enemy at least 24 px overhead can bring up a two-second climb tip. It clears on a higher landing and appears at most once per attempt. The falling enemies land at the inner ends of the two roofs, changing which side is safe. Cast under a crouching dropper, carry the rebound above the ridge or clear each roof from the edge.
 
 ## 10–12 · Iron Tangle
 
@@ -107,10 +107,10 @@ Decide which end stair to take while the ram closes. Walk through the first two 
 
 ### 11 · Transfer
 
-Two lit signal housings around a narrow dark shaft. **Entry 78.** Shelves `96[8–64,96–152] 64[24–64,96–136] 40[56–104]`.
-**1G 2R 2B · 500–3,100.** `R28>@128/15[8–70] R133<@128/67[90–152] B36>@96/18[15–57] B123<@96/50[103–145] G80<@40/7[62–98]`.
+Two lit signal housings around a narrow dark shaft. **Entry 78.** Shelves `96[8–64,96–152] 72[96–136] 64[24–64] 40[56–104]`.
+**1G 2R 2B · 500–3,100.** `R28>@128/15[8–70] R133<@128/67[90–152] B36>@96/18[15–57] B125<@72/50[101–131] G80<@40/7[62–98]`.
 
-Short rebounds let the player keep a flank. Hold one to reach the high cut across the two inner shelves. A full running jump also clears the gap. The two floor rushes arrive at different times. The x78 start lies just beyond both patrols and lets a player stop for a second look.
+The low right step is clear of bats. Climb it for a quiet approach, or rebound from the left and fire across the gap. Trapping the right bat near its inner post can link it to the walker above. Drop through the steps to the last ram. A full running jump also clears the gap. The two floor rushes arrive at different times. The x78 start lies just beyond both patrols and lets a player stop for a second look.
 
 ### 12 · Iron Tangle
 
@@ -130,10 +130,10 @@ Approach from the outside to use each quiet step. For a faster climb, line up a 
 
 ### 14 · Watchtower
 
-Twin red watch posts with inward brass steps. **Entry 80.** Shelves `104[48–112] 80[8–72,88–152] 48[8–56,104–152]`.
-**2R 2B 2J · 600–6,300.** `R32>@128/37[8–72] R130<@128/3[88–152] B57<@80/14[48–66] B104>@80/46[94–111] J31>@48→80[15–32] J133<@48→80[127–145]`.
+Twin red watch posts with inward brass steps. **Entry 80.** Shelves `104[48–120] 80[8–72,120–160] 48[8–56,104–152]`.
+**2R 2B 2J · 600–6,300.** `R32>@128/37[8–72] R130<@128/3[88–152] B57<@80/14[48–68] B135>@80/46[130–153] J31>@48→80[15–32] J112<@48→104[107–114]`.
 
-The center first step is safe but exposed to approaches from both sides. Trigger one high landing, then use the remaining bat as a bridge. For safety, approach each tower separately, catch the bat low and step away from the drop before firing.
+The left dropper stays up on the bat’s deck. The right one can fall through the gap onto the middle step. Catch it there between the low ram and the bat to send a burst up the tower. For safety, approach each tower separately, catch the bat low and step away from the drop before firing.
 
 ### 15 · Hump Town
 
@@ -154,9 +154,9 @@ A descending zigzag leads each dropper toward an existing anchor. Remove them se
 ### 17 · Backstage
 
 Dark curtains behind split footlights and a high bridge. **Entry 80.** Shelves `104[0–64,96–160] 72[16–64,96–144] 48[40–120]`.
-**2G 2R 2J 1B · 700–12,700.** `G34>@128[8–70] R131<@128/27[90–152] R43>@104/70[43–59] G129<@104/15[129–154] J27>@72→104[20–27] J113<@72→104[100–113] B85<@48/37[47–113]`.
+**2G 2R 2J 1B · 700–12,700.** `G34>@128[8–70] R131<@128/27[90–152] R43>@104/70[43–59] G129<@104/15[129–154] J27>@72→104[20–27] J113<@72→104[100–113] B93>@48/37[47–113]`.
 
-Choose a flank before leaving the center. Catch a dropper high to establish a crossing or let it fall to build a lower detonation. The player can return to the catch floor and start the other side calmly, or use the high bat and rapid turns to keep the rising chord alive. At y40 the frozen bat still allows a landing at y26, two pixels below Donut’s ceiling.
+Choose a flank before leaving the center. The bridge bat flies right at the start. Climb promptly to seal it with the high right dropper, or let the dropper fall to build a lower detonation. The player can return to the catch floor and start the other side calmly, or use the high bat and rapid turns to keep the rising chord alive. At y40 the frozen bat still allows a landing at y26, two pixels below Donut’s ceiling.
 
 ### 18 · Best in Show
 

@@ -413,6 +413,8 @@ ELSE
 ENDC
 
 Clock:
+    ld hl,wClimbTime
+    call CountDown
     ld hl,wTicks
     inc [hl]
     ld hl,wComboTime
