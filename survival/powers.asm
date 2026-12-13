@@ -268,6 +268,22 @@ buildCard:
         add '0'
         ld [cardMap+(5+3*I)*32+15],a
     ENDR
+    ; Show the effect of the split on this very card, before committing.
+    ld hl,.rates
+    ld a,[rapid]
+    ld e,a
+    ld d,0
+    add hl,de
+    ld a,[hl]
+    ld [cardMap+6*32+4],a
+    ld a,[mongo]
+    cp 2
+    ld hl,.pair
+    call z,writeCard
+    ld a,[impact]
+    cp 2
+    ld hl,.wide
+    call z,writeCard
     ld hl,cardMap+5*32+1
     ld de,3*32
     call highlightPower
@@ -279,7 +295,7 @@ buildCard:
     GLYPH 2,5,LILAC,105
     ROW 4,5,MINT,"FAST CAST"
     ROW 15,5,MINT,"0/2"
-    ROW 4,6,SPLIT,"FIRE FASTER"
+    ROW 4,6,SPLIT,"3 CASTS / SEC"
     GLYPH 2,8,ROSE,104
     ROW 4,8,MINT,"MONGO"
     ROW 15,8,MINT,"0/2"
@@ -298,6 +314,13 @@ buildCard:
 .play:
     GLYPH 2,16,GOLD,96
     ROW 4,16,GOLD,"PLAY"
+    dw 0
+.rates: db "346"
+.pair:
+    ROW 4,9,SPLIT,"2 RAPTORS BITE"
+    dw 0
+.wide:
+    ROW 4,12,SPLIT,"WIDE 2X BLAST"
     dw 0
 .spend:
     ROW 1,16,ROSE,"USE ALL"

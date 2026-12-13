@@ -417,6 +417,10 @@ hud:
     ld a,[surge]
     and a
     jr z,.unit
+    ld a,[bossPrize]
+    and a
+    ld a,'>'
+    jr nz,.unit
     ld a,246
     jr .unit
 .plain:
@@ -435,6 +439,16 @@ hud:
     ld a,'+'
     jr .unit
 .boost:
+    ; In a duel the six gems still accelerate casting and refill B,
+    ; but the score multiplier stops. Reserve 2x/3x for actual damage.
+    ld a,[bossPrize]
+    and a
+    jr z,.doubleScore
+    ld [hl],'>'
+    inc hl
+    ld a,'>'
+    jr .unit
+.doubleScore:
     ld [hl],'X'
     inc hl
     ld a,'2'
@@ -753,7 +767,7 @@ ENDC
     GLYPH 11,7,LILAC,97
     ROW 13,7,LILAC,"NOVA"
     GLYPH 1,9,MINT,21
-    ROW 3,9,MINT,"6 CRYSTALS FILL"
+    ROW 2,9,MINT,"6 CRYSTALS FILL"
     GLYPH 18,9,LILAC,97
     ROW 2,10,GOLD,"+ BRIEF 2X SURGE"
     ROW 1,12,SPLIT,"RANK UP ON 1 2 4 6"
@@ -853,8 +867,8 @@ ENDC
 .pauseTitle:
     ROW 7,2,GOLD,"PAUSE"
     ROW 7,4,LILAC,"WAVE 1"
-    GLYPH 6,14,GOLD,96
-    ROW 8,14,GOLD,"RESUME"
+    GLYPH 6,16,GOLD,96
+    ROW 8,16,GOLD,"RESUME"
     dw 0
 .briefs:
     dw .hintGreen,.hintFeeding,.hintDozer,.hintDock,.hintNight,.hintKeeper,.hintPens,.hintLast,.hintChampion
@@ -930,7 +944,7 @@ pausedPrize:
     dw 0
 .rules:
     ROW 5,5,GOLD,"BOSS +0000"
-    ROW 1,13,LILAC,"CRYSTALS FUEL NOVA"
+    ROW 3,14,LILAC,"NO KILL POINTS"
     dw 0
 
 prizeDigits:
