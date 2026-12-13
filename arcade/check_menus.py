@@ -35,20 +35,27 @@ def result(c, game, attempt, best, total, improved=True, gain=None):
     assert min(sum(c.records(game)), 9_999_990) == total
     base = 0x9c00 if c.m[0xff40] & 8 else 0x9800
     assert c.m[0xff40] == 0x89, "expected the signed scorecard page"
-    digit, blank = 48, 32
-    for j, value in enumerate((attempt, best, total)):
-        addr = base+32*(3+j)+11
-        shown = c.m[0, addr:addr+7]
-        expected = [blank if x == " " else digit+int(x) for x in f"{value:7d}"]
-        assert shown == expected, (game, j, shown, expected)
+    # The large attempt is split across two rows in tile bank one.
+    # The adjoining value is the increase or the previous record, never
+    # the full attempt credited a second time.
+    for j, offset in enumerate((0, 10)):
+        addr = base+32*(4+j)+2
+        expected = [offset+int(x) for x in str(attempt)]
+        assert c.m[0, addr:addr+len(expected)] == expected
+        assert all(attr & 8 for attr in c.m[1, addr:addr+len(expected)])
+        assert c.m[0, addr+len(expected)] == 32
     row = base+6*32
+    assert bytes(c.m[0, row+11:row+18]) == f"{total:7d}".encode()
+    right = base+4*32+10
     if improved:
+        assert best == attempt and bytes(c.m[0, row+2:row+10]) == b"NEW BEST"
         credit = attempt if gain is None else gain
         assert points(c.m[SYM["sGain"]:SYM["sGain"]+3]) == credit
-        shown = bytes(c.m[0, row+7:row+15])
+        shown = bytes(c.m[0, right:right+8])
         assert shown == f"+{credit}".rjust(8).encode(), (game, shown, credit)
     else:
-        assert bytes(c.m[0, row+2:row+17]) == b"TOTAL UNCHANGED"
+        assert bytes(c.m[0, right:right+8]) == f"{best:8d}".encode()
+        assert bytes(c.m[0, row+2:row+11]) == b"NO CHANGE"
     c.copies(game)
 
 
@@ -102,6 +109,16 @@ def transitions(image):
             assert not any(c.ram())
 
 
+def picker_segments(c, counts):
+    """Every position, including the active row, uses mint only for clears."""
+    for game, stages in enumerate((18, 9, 9)):
+        y = 41 + 32*game
+        step = 108 // stages
+        for i in range(stages):
+            r, g, b = c.p.screen.image.getpixel((36 + i*step, y))[:3]
+            assert (g > 180 and b > 160 and r < g) == (i < counts[game])
+
+
 def opening(c):
     c.shot("title")
     menu_press(c, "b")
@@ -122,6 +139,7 @@ def opening(c):
     menu_press(c, "start")
     assert c["hArcadeReady"]
     c.shot("fresh")
+    picker_segments(c, (0, 0, 0))
     menu_press(c, "a")
     menu_press(c, "right")
     assert c["sCursor"] == c["sLimit"] == 1
@@ -181,6 +199,7 @@ def magic(c):
     assert live(c, 0) == (0, 3450)
     c.exit()
     assert c.picker_score(4) == 5320
+    picker_segments(c, (2, 0, 0))
     c.map(0)
     assert c["sCursor"] == 3
     c.shot("room-map")

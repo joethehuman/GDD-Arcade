@@ -92,8 +92,8 @@ SendScorecard::
     jr nc,.shine
     inc a
 .shine:
-    ld [sCard+4*32+1],a
-    ld [sCard+4*32+18],a
+    ld [sCard+6*32+1],a
+    ld [sCard+6*32+10],a
 .rotate:
     ld a,[hl]
     cp 110
@@ -296,21 +296,8 @@ CardFrame:
 CardBase:
     push hl
     call CardFrame
-    ld hl,SetScore
-    ld de,sCard+3*32+2
-    ld b,7
-    ld a,PAPER
-    call PartialStrip
-    ld hl,SetBest
-    ld de,sCard+4*32+2
-    ld b,7
-    ld a,HONEY
-    call PartialStrip
-    ld hl,SetTotal
-    ld de,sCard+5*32+2
-    ld b,7
-    ld a,ICE
-    call PartialStrip
+    ld hl,.labels
+    call CardLines
     pop hl
     inc hl
     inc hl
@@ -334,6 +321,12 @@ CardBase:
     call CardPaint
     ld bc,'0'*256+' '
     jp ScoreDigits
+.labels:
+    LINE 3,2,PAPER,"SCORE"
+    LINE 4,2,HONEY,"BEST"
+    LINE 5,2,ICE,"TOTAL"
+    db $ff
+
 ; Use a pair of hand-cut emblems for the active game. The final stop
 ; trades these for two gold cups and a laurel wreath.
 CardHeader:
@@ -383,7 +376,7 @@ StageHeading:
     call CardPaint
     call StageNoun
     pop af
-    ld hl,sCard+32+10
+    ld hl,sCard+32+11
     REPT 5
         ld [hl+],a
         inc a
@@ -394,9 +387,50 @@ StageDigits:
     ldh a,[sCursor]
     jp TileNumber
 
+; Give the attempt the prominent face, with the actual increase opposite.
+; A lower score leaves the old best visible. A new best is the attempt
+; itself. In both cases the total is the sum after applying the cap.
 ClearCard:
+    push hl
     ld a,1
-    call CardBase
+    call CardFrame
+    pop hl
+    inc hl
+    inc hl
+    ld de,sCard+4*32+21      ; offscreen scratch in the map's 12-cell gutter
+    ld bc,'0'*256+' '
+    call ScoreDigits         ; HL first significant digit, D digits minus one
+    inc d
+    ld b,d
+    ld de,sCard+4*32+2
+    push bc
+    ld a,PAPER+8
+    call CardPaint
+    pop bc
+    push bc
+    ld de,sCard+5*32+2
+    ld a,PAPER+8
+    call CardPaint
+    pop bc
+    ld de,sCard+4*32+2
+.large:
+    ld a,[hl+]
+    sub '0'
+    ld [de],a
+    add 10
+    set 5,e
+    ld [de],a
+    res 5,e
+    inc de
+    dec b
+    jr nz,.large
+    ld hl,.scores
+    call CardLines
+    call ActiveProfile
+    ld l,P_TOTAL+2
+    ld de,sCard+6*32+11
+    ld a,ICE
+    call CardBase.number
     call CardHeader
     ld hl,KeysAdvance
     ld de,sCard+16*32
@@ -408,47 +442,41 @@ ClearCard:
     ldh a,[sRecord]
     and a
     jr z,.retained
-    ld hl,SetRecord
-    ld de,sCard+6*32+1
-    ld b,6
+    ld hl,.record
+    call CardLines
+    ld hl,SetGain
+    ld de,sCard+3*32+13
+    ld b,5
     ld a,HONEY
     call PartialStrip
-    ld de,sCard+4*32+1
+    ld de,sCard+4*32+10
     ld a,HONEY
-    ld b,1
+    ld b,8
     call CardPaint
-    ld de,sCard+4*32+18
-    ld b,1
-    call CardPaint
-    ld de,sCard+6*32+7
-    ld a,ICE
-    ld b,13
-    call CardPaint
-    ld hl,sCard+6*32+15
-    ld a,119
-    REPT 5
-        ld [hl+],a
-        inc a
-    ENDR
+    inc de
     ld hl,sGain+2
-    ld de,sCard+6*32+8
     ld bc,'0'*256+' '
     call ScoreDigits
     ; Place the plus against the first significant digit, even at the cap.
-    ld hl,sCard+6*32+8
-    ld a,' '
-.skip:
-    cp [hl]
-    jr nz,.plus
-    inc hl
-    jr .skip
-.plus:
     dec hl
     ld [hl],'+'
     jr .award
 .retained:
     ld hl,.held
     call CardLines
+    ld hl,SetHeld
+    ld de,sCard+3*32+13
+    ld b,5
+    ld a,HONEY
+    call PartialStrip
+    call ActiveProfile
+    ldh a,[sCursor]
+    call BestAddress
+    inc hl
+    inc hl
+    ld de,sCard+4*32+11
+    ld a,HONEY
+    call CardBase.number
 .award:
     ldh a,[hResult]
     and a
@@ -491,7 +519,14 @@ ClearCard:
     ld hl,.warning
     jp CardLines
 .held:
-    CENTER 6,PAPER,"TOTAL UNCHANGED"
+    LINE 6,2,PAPER,"NO CHANGE"
+    db $ff
+.record:
+    LINE 6,1,HONEY," NEW BEST "
+    db $ff
+.scores:
+    LINE 3,2,PAPER,"SCORE"
+    db 5*32+13, ICE << 2, 5, 119,120,121,122,123  ; GAME TOTAL
     db $ff
 .trophies:
     LINE 13,1,HONEY,"  NEW TROPHY 1/2"
@@ -500,7 +535,7 @@ ClearCard:
     LINE 13,4,HONEY,"  NEW TROPHY"
     db $ff
 .warning:
-    CENTER 6,BLUSH,"SAVE FAILED!"
+    LINE 6,1,BLUSH,"NOT SAVED"
     CENTER 14,PAPER,"CHECK CARTRIDGE"
     db $ff
 
@@ -628,7 +663,7 @@ MagicClear::
     ld hl,.swept
     jp CardLines
 .final:
-    CENTER 1,HONEY,"ALL 18 ROOMS!"
+    CENTER 1,HONEY,"ALL 18 ROOMS"
     db $ff
 .bonus:
     LINE 8,1,ICE,"CHAIN 0"
@@ -763,7 +798,7 @@ PuddleClear::
     CENTER 11,PAPER,"CENTER LANDING +20"
     db $ff
 .lights:
-    CENTER 1,HONEY,"27 GATES LIT!"
+    CENTER 1,HONEY,"27 GATES LIT"
     db $ff
 .three:
     LINE 8,3,ICE,"3 GATES   +300"
@@ -867,17 +902,12 @@ CourtClear::
     jp CardLines
 .choose:
     ; Wave six grants both a boss prize and a rank. Keep the payout
-    ; alongside the choice even if there is also a new trophy.
+    ; clear of both the total explanation and the trophy ribbon.
     ld a,c
     and a
     jr z,.options
     push bc
-    ld de,sCard+14*32
-    ldh a,[hResult]
-    and a
-    jr z,.payout
     ld de,sCard+12*32
-.payout:
     ld b,20
     ld a,HONEY
     call CardPaint
@@ -953,7 +983,7 @@ CourtPending::
     ld b,14
     jp CopyLine
 .earned:
-    CENTER 1,HONEY,"POWER EARNED!"
+    CENTER 1,HONEY,"NEW POWER!"
     LINE 4,6,ICE,"WAVE 00"
     CENTER 5,PAPER,"PICK A POWER"
     CENTER 13,PAPER,"2 RANKS PER POWER"

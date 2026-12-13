@@ -8,6 +8,35 @@ from lettering import Canvas, FACE, strip
 from trophies import LAUREL, masters
 
 
+# Seven-pixel figures on an eight-pixel pitch. Rows are written from the
+# left, one byte per row, with the foot picked out in the second ink.
+# The long diagonal through zero matches the small face above the maps.
+FIGURES = (
+    "7c fe c6 c6 ce d6 e6 c6 c6 c6 fe 7c",
+    "18 38 78 18 18 18 18 18 18 18 7e 7e",
+    "7c fe c6 06 06 0c 18 30 60 c0 fe fe",
+    "fc fe 06 06 0c 78 7c 06 06 06 fe fc",
+    "0c 1c 3c 6c cc cc fe fe 0c 0c 0c 0c",
+    "fe fe c0 c0 fc fe 06 06 06 06 fe fc",
+    "3c 7c c0 c0 fc fe c6 c6 c6 c6 fe 7c",
+    "fe fe 06 06 0c 0c 18 18 30 30 30 30",
+    "7c fe c6 c6 c6 7c fe c6 c6 c6 fe 7c",
+    "7c fe c6 c6 c6 c6 fe 7e 06 06 7c 78",
+)
+
+
+def figures():
+    c = Canvas(80, 16)
+    for i, mask in enumerate(FIGURES):
+        rows = bytes.fromhex(mask)
+        assert len(rows) == 12
+        for y, row in enumerate(rows):
+            for x in range(8):
+                if row & (128 >> x):
+                    c.point(i*8+x, y+2, 3 if y < 11 else 2)
+    return c.patterns()
+
+
 def scorecard_tiles(f, badges):
     def emit(label, data):
         print(label + ":", file=f)
@@ -43,7 +72,7 @@ def scorecard_tiles(f, badges):
         cap.button(0, 0, key, 3)
         store(40+i, cap.patterns())
     # A five-tile title fits between the stage number and crown.
-    store(34, strip("PAUSED", 5))
+    store(34, strip("PAUSED", 5, center=False))
     icon(42, ".22..22. 23322332 23222222 22222222 .222222. ..2222.. ...22... ........")
     icon(30, "....222. ...33232 ...21222 ..222... 222221.. ..2.2... .21.21.. ........")
     icon(31, "...3.... .2.2.2.. ..212... 3213123. ..212... .2.2.2.. ...3.... ........")
@@ -69,32 +98,34 @@ def scorecard_tiles(f, badges):
     emblem(96, prizes[8].patterns())
     for j, word in enumerate(("ROOM", "WAVE", "BOARD")):
         store(102 + 4*j, strip(word, 4))
-    store(114, strip("CLEAR!", 5))
-    store(119, strip("TO TOTAL", 5, small=True))
+    store(114, strip("CLEAR!", 5, center=False))
+    store(119, strip("GAME TOTAL", 5, small=True))
     store(124, strip("CHAIN", 4))
     print('SECTION "Card lettering", ROMX, BANK[13], ALIGN[4]', file=f)
     emit("CardLetters", b"".join(tiles))
 
     # IDs of the pre-set strips. Allocate by unique pattern across all
     # variants so switching actions never touches an active sprite bank.
+    numerals = figures()
+    assert len(numerals) == 20 * 16
     book = {}
     print('SECTION "Card strips", ROMX, BANK[14], ALIGN[4]', file=f)
     rows = {}
 
     def save(name, c):
-        ids = bytes(book.setdefault(c.tile(i, 0), len(book)) for i in range(c.w//8))
+        ids = bytes(book.setdefault(c.tile(i, 0), 20 + len(book)) for i in range(c.w//8))
         rows[name] = ids
 
-    for name, text in (("Score", "SCORE"), ("Best", "BEST"), ("Total", "TOTAL"),
-                       ("Record", "NEW BEST")):
-        c = Canvas(56, 8)
-        c.text(0, 0, text, 3)
+    for name, text in (("Gain", "ADDED"), ("Held", "STAGE BEST")):
+        c = Canvas(40, 8)
+        c.text(40 - 4*len(text), 2, text, small=True)
         save("Set" + name, c)
+    # Align repeated button groups with the same tile boundaries.
     for name, items in (
         ("Advance", [(7, "A", "NEXT"), (52, "B", "RETRY"), (107, "START", "MAP")]),
         ("Pick", [(7, "A", "PICK"), (52, "B", "RETRY"), (107, "START", "MAP")]),
-        ("Finish", [(27, "A", "MAP"), (91, "B", "RETRY")]),
-        ("Retry", [(22, "A", "RETRY"), (81, "START", "MAP")]),
+        ("Finish", [(27, "A", "MAP"), (92, "B", "RETRY")]),
+        ("Retry", [(20, "A", "RETRY"), (83, "START", "MAP")]),
         ("Resume", [(8, "START", "RESUME"), (89, "SELECT", "GAMES")]),
     ):
         c = Canvas(160, 8)
@@ -112,11 +143,12 @@ def scorecard_tiles(f, badges):
     wreath.stamp(16, 0, LAUREL)
     for y in range(4):
         rows["Bough" + str(y)] = bytes(
-            book.setdefault(wreath.tile(x, y), len(book)) for x in range(4))
+            book.setdefault(wreath.tile(x, y), 20 + len(book)) for x in range(4))
     # The final twenty patterns stream the actual title from the shelf.
-    assert len(book) <= 108, len(book)
-    print(f"Card pages: 128 + {len(book)} signed tiles")
-    emit("CardStrips", b"".join(book))
+    count = 20 + len(book)
+    assert count <= 108, count
+    print(f"Card pages: 128 + {count} signed tiles")
+    emit("CardStrips", numerals + b"".join(book))
     print("CardStripsEnd:", file=f)
     print('SECTION "Card labels", ROM0', file=f)
     for name, row in rows.items():

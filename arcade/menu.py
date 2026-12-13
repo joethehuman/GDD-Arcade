@@ -238,7 +238,7 @@ def picker(badges):
             CREAM,
             GOLD,
             MINT,
-            ("433065", "e7a450", "ffbd5c", "fff6cb"),
+            ("433065", "665289", "ffbd5c", "fff6cb"),
             ("433065", "665289", "ded1f9", "8affdf"),
             *BADGES,
         ],
@@ -259,14 +259,14 @@ def picker(badges):
         p.stamp(153, y + 24, ".....1. .....1. .....1. .....1. ....11. ...21.. .211...")
         p.bar(158, y + 8, 1, 16, 1)
         p.text(36, y + 8, title, 3, narrow=True)
-        p.text(49, y + 17, f"/{LENGTHS[i]:02}")
-        p.text(73, y + 18, "TOTAL", 2, small=True)
+        p.text(51, y + 17, f"/{LENGTHS[i]:02}")
+        p.text(72, y + 18, "TOTAL", 2, small=True)
         p.palette(4, y // 8 + 2, 15, 1, 2)
     p.palette(0, 14, 20, 1, 0)
     p.palette(15, 14, 5, 1, 2)
     p.palette(14, 14, 1, 1, 1)
     p.stamp(112, 113, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
-    p.text(137, 113, "/18")
+    p.text(139, 113, "/18")
     p.bar(4, 124, 152, 1, 1)
     p.palette(0, 16, 20, 2, 1)
     p.button(4, 131, "A")
@@ -279,7 +279,7 @@ def picker(badges):
     p.constants["MenuDigits"] = len(p.slots)
     for d in range(10):
         cell = Canvas(8, 8)
-        cell.text(1, 1, str(d))
+        cell.text(3, 1, str(d))
         p.add(cell.patterns())
     p.constants["BadgeStart"] = len(p.slots)
     for i in range(3):
@@ -287,7 +287,7 @@ def picker(badges):
         for j in range(4):
             p.slots[-4 + j] = badges[i][0][16 * j : 16 * j + 16]
     cursor = Canvas(8, 16)
-    cursor.bar(6, 0, 1, 16, 1)
+    cursor.bar(6, 0, 1, 16, 2)
     cursor.stamp(0, 3, "....3 ...33 ..332 .3322 33222 .3322 ..332 ...32 ....2")
     p.constants["EdgeTile"] = p.ids[3][19]
     p.constants["CursorTop"] = p.add(cursor.tile(0, 0), cursor.tile(0, 1))
@@ -312,7 +312,7 @@ def picker(badges):
     p.extras["SaveFailedLabel"] = ids(error)
 
     # Put one readable total on every row. Each segment below it is one
-    # clear. Reuse the existing frame's thin gold lower rim.
+    # clear. Match the violet frame above the selection.
     for g, n in enumerate(LENGTHS):
         data = bytearray()
         for cleared in range(n + 1):
@@ -320,7 +320,7 @@ def picker(badges):
             c.bar(0, 5, 120, 1, 1)
             step = 108 // n
             for i in range(n):
-                c.bar(4 + i * step, 1, step - 1, 2, 2 if i < cleared else 1)
+                c.bar(4 + i * step, 1, step - 1, 2, 3 if i < cleared else 1)
             data.extend(ids(c))
             data.append(0)
         p.extras[f"Status{g}"] = data

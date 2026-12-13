@@ -144,19 +144,26 @@ Highlight:
 .paint{d:N}:
         FOR I,4
             ld b,16
-            IF I == 2
+            ; Keep the progress segments in the detail palette too.
+            ; The title palette turns empty and full into shades of gold.
+            IF I >= 2
                 push bc
                 ld a,c
                 and a
                 ld c,2
-                jr z,.detail{d:N}
+                jr z,.detail{d:N}_{d:I}
                 ld c,4
-.detail{d:N}:
-                ld b,15
-                call Paint
-                pop bc
-                ld b,1
-                call Paint
+.detail{d:N}_{d:I}:
+                IF I == 2
+                    ld b,15
+                    call Paint
+                    pop bc
+                    ld b,1
+                    call Paint
+                ELSE
+                    call Paint
+                    pop bc
+                ENDC
             ELSE
                 call Paint
             ENDC
@@ -224,6 +231,7 @@ Highlight:
 
 ; HL at the high BCD pair, DE destination, B zero tile, C blank tile.
 ; Keep one visible zero but leave the rest of a short score uncluttered.
+; Returns HL at the first visible digit and D = number of digits minus one.
 ScoreDigits::
     push de
     REPT 3
