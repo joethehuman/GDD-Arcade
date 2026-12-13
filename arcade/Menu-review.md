@@ -9,6 +9,7 @@ Jessie has one automatic profile. Every unlocked room, wave and board stays open
 | Map | Follow the winding path with the D-pad. The crown starts on the next open stop, or the final stop once all are clear. Checks mark completed stages. The diamond marks the next one. Locked stops flash when approached. Highlight a check to see its best. |
 | Launch | A plays. Start opens powers on waves 2–9 and otherwise plays. Release to launch. B or Select returns to the picker. Select also cancels a held launch. |
 | Playing | Start pauses. Select returns to the same game in the picker. A retries a loss. A missed crossing keeps banked gates. |
+| Restart Board | Pause Princess Puddle Jumper with Start. Press Down, release and tap A to see the gates and points at risk. The choice starts on Cancel. Press Down again, release and tap A alone to restart. B backs out. Start resumes. |
 | Clear | Compare SCORE with BEST and the updated TOTAL. A advances or returns to the map after the last stage. B retries. Start goes to the map at this stage. A new record adds a short high note to the clear cue. |
 | Trophy room | Use the D-pad to select, Start to switch between Goals and Skills, A to open a case, and Left or Right to browse cards. B steps back. Select returns to the title or picker. A new trophy notice leads to the latest prize. |
 
@@ -17,8 +18,11 @@ Jessie has one automatic profile. Every unlocked room, wave and board stays open
 Only completed stage scores count. With 740 in Moon Court and 3,450 in room 2, Magic's total is 4,190. Improve Moon Court to 1,870 and the total becomes 5,320. A later 740, a tie or a loss leaves it at 5,320. A lower score can still earn a new trophy.
 
 - **Magic Missile Mayhem** starts every room at zero with three hearts. Keep the original rising chain, 500 for one pounce and 10 per second left. The record commits on a surviving clear before the celebration.
-- **Royal Court Chaos** starts each wave with four hearts, fresh score, crystal meter, chain and cooldowns. Six crystals refill Nova and start a temporary Surge. Only clears unlock ranks, after waves 1, 2, 4 and 6. On the map, A replays the remembered setup or reopens a pending pick. Start opens the editor on waves 2–9. Up and Down select a power, Left refunds and Right invests. Spend all points to play with A. B cancels. Each power caps at two. Waves 1–9 allow **0, 1, 2, 2, 3, 3, 4, 4, 4** ranks. Earlier clears preserve later setups. Advancing directly carries the chosen powers forward.
+- **Royal Court Chaos** starts each wave with four hearts, fresh score, crystal meter, chain and cooldowns. Six crystals refill Nova and start a temporary Surge. Only clears unlock ranks, after waves 1, 2, 4 and 6.
+  - On the map, A replays the remembered setup or reopens a pending pick. Start opens the editor on waves 2–9. Up and Down select a power, Left refunds and Right invests. Spend all points to play with A. B cancels. Each power caps at two. Waves 1–9 allow **0, 1, 2, 2, 3, 3, 4, 4, 4** ranks. Earlier clears preserve later setups. Advancing directly carries the chosen powers forward.
+  - During a boss fight, crystals still fuel attacks. Reinforcements and pickups stop awarding points. Finish quickly for up to 4,500 points. Each time a star fades, the bonus drops by 500 to a minimum of 1,000. Pause to see the current bonus.
 - **Princess Puddle Jumper** banks each distinct gate and its actual points. Each board can have its own unfinished attempt, including on replay. A miss discards only the climb and forfeits the clean bonus. Once a gate is banked, misses also persist. A lit gate cannot pay twice. The third gate replaces the checkpoint with a completed attempt in the same save. Only then can it change the board record.
+  - Restart Board clears just this attempt, including gates, points, misses and quick rescues. All bests, trophies, unlocks and other boards’ checkpoints survive. A failed save keeps you paused with your attempt intact.
 
 ## All 18 trophies
 
@@ -61,4 +65,4 @@ An unfinished first board has a known gate subtotal. On later old boards the pri
 
 ## Verification
 
-Use the [build instructions](../README.md#build-and-verify). `make check-menus` runs the integrated controller routes and [isolated recovery cases](check_profiles.py). To check a review copy after building, run `"$PYTHON" arcade/check_menus.py "path/to/copy.gbc"`. It checks byte identity before using the linked symbols. Captures go to `build/arcade/selector/`. Never supply a player's save. Emulator checks do not establish physical cartridge persistence.
+Use the [build instructions](../README.md#build-and-verify). `make check-menus` runs the integrated controller routes, [isolated recovery cases](check_profiles.py) and [Restart Board checks](../crossing/check_restart.py). To check a review copy after building, run `"$PYTHON" arcade/check_menus.py "path/to/copy.gbc"`. It checks byte identity before using the linked symbols. Captures go to `build/arcade/selector/`. Never supply a player's save. Emulator checks do not establish physical cartridge persistence.

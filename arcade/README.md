@@ -2,7 +2,7 @@
 
 [Player guide and automatic saves](Menu-review.md) · [Design decisions](Design.md) · [Art direction](Art%20direction.md) · [Editable artwork](Masters.md)
 
-GitHub main includes the illustrated launcher. A advances from dedication to title, picker, map and game. Start on a later wave opens its power setup. Select returns from a game to the same picker row. Start pauses during play.
+A advances from dedication to title, picker, map and game. On the Court map, Start edits ranks for waves 2–9. Start during play pauses the game and offers Restart Board in Puddle. Select returns from a game to the same picker row.
 
 - [Magic Missile Mayhem](../magic/README.md) · [18 rooms](../magic/Rooms.md)
 - [Royal Court Chaos](../survival/README.md) · [9 waves](../survival/Waves.md)
@@ -10,7 +10,7 @@ GitHub main includes the illustrated launcher. A advances from dedication to tit
 
 ## Build and verify
 
-Use the [project environment](../README.md#build-and-verify) and run `make arcade arcade-report` and `make check-menus`. The integrated build assembles each game with `COLLECTION` defined. The direct development ROMs build from the same sources with a standalone shell and session scoring. Their recordings supply controller inputs for the integrated menu checks.
+Use the [project environment](../README.md#build-and-verify) and run `make arcade arcade-report` and `make check-menus`. The [Makefile](../Makefile) assembles each game twice. The collection links `menu-*.o` with `COLLECTION` defined against one ROM0 dispatcher. Each direct ROM links its own `boot-*.o` and a single game with session scoring. [Menu checks](check_menus.py) reuse direct game routes and symbols, then [restart checks](../crossing/check_restart.py) exercise the collection and standalone board reset paths.
 
 [Resource accounting](resources.py) verifies cartridge flags, checksums, bank ownership, tile limits and unused ROM fill in `build/arcade/resources.json`. Use `make arcade-inventory` when editable masters change. The older `check-arcade*` scripts describe `v0.2-collection` and assume the former selector and session scoring.
 
@@ -20,15 +20,17 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 
 | Banks | Responsibility |
 | --- | --- |
-| 0 | Header, [boot and dispatcher](main.asm), input, [selector](menu.asm), [cold opening](opening.asm), copy and transfer helpers |
+| 0 | Header, [boot and dispatcher](main.asm), input, [selector](menu.asm), [cold opening](opening.asm), [records](save.asm), [map logic](pages.asm), [trophies](awards.asm) and transfer helpers |
 | 7 | Dedication and title plates, tile lettering, palettes, badge animation and selector maps |
 | 1, 4, 8–11 | Magic home, common art and room-local maps, colors and patterns |
-| 2, 5, 12, 15 | Survival home, actor sheet and wave assets |
-| 3, 6, 16–27 | Crossing home, common tiles and per-board data |
+| 2, 5, 12 | Court home, actor sheet and wave maps. Bank 15 is reserved for Court. |
+| 3, 6, 16–24 | Puddle home, common tiles and nine board banks. Banks 25–27 are reserved for Puddle. |
 | 13–14 | Trophy labels, progress text and inscriptions |
 | 28–31 | Illustrated maps and trophy room art |
 
-The ranges are planning boundaries. Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
+Batch 2 links 262,705 bytes into a 512 KiB ROM. The home banks have 4,872 bytes free in Magic, 885 in Court and 8,210 in Puddle. Bank 30 shares the Regatta map and prize card with 794 bytes left. Court has eight free background tile slots in VRAM bank 0. Flooded Pens has two in VRAM bank 1. Check `build/arcade/resources.json` after changes.
+
+Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
 [The assembler interface](api.inc) defines game IDs and bank IDs. A game keeps its home bank at `$4000–$7fff`. The `BANK_COPY` macro passes the source bank, HL source, DE destination and up to 8,191 bytes to fixed ROM. `ArcadeCopy` switches banks only from ROM0 and restores the home bank before returning. HL and DE advance to the end. There is no interrupt-driven bank switching. All games poll the display and keep interrupts disabled. Any future interrupt-driven audio will need to preserve this contract.
 
@@ -38,7 +40,10 @@ The dispatcher resets the stack, sound and display state before handing control 
 
 Three little-endian packed decimal bytes store six digits in tens with an implied final zero. The maximum display is 9,999,990. See [the profile guide](Menu-review.md) for save boundaries. Never test against a player's save. Hardware writes, erases and save tests require Joe's authorization.
 
-The [profile](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. [Court](../survival/powers.asm) validates each saved combination against the stage budget. [Puddle](../crossing/play.asm) commits each distinct gate and retires the checkpoint on the third. The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
+The [profile](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. Batch 2 retains the Batch 1 format (`$d2`). The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
+
+- [Court](../survival/powers.asm) validates a byte per wave against its budget. The three ranks take two bits each. Bits 6 and 7 mark a pending or confirmed choice. The editor changes the selected wave only when the player confirms a complete allocation.
+- [Puddle](../crossing/play.asm) commits each distinct gate and retires the checkpoint on the third. [Restart Board](../crossing/pause.asm) backs up the current four-byte checkpoint, clears it and verifies the save before reloading the board. A failed write restores the checkpoint and leaves the attempt paused. A board with no stored progress can restart without a save.
 
 ### Score capacity
 
