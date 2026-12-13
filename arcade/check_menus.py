@@ -123,6 +123,7 @@ def magic(c):
     assert live(c, 0) == (0, 0)
     room(c, platform.ROUTES[1])
     result(c, 0, 3450, 3450, 4190)
+    c.shot("second-clear")
     older = c.ram()
     c.step(38, "start")
     assert c["sCursor"] == 2 and not c["hArcadeGame"]
@@ -592,6 +593,19 @@ def gallery(image, data):
         assert c["sCursor"] == 6 and c.ram() == data
 
 
+def card_patterns(c, game, image):
+    """Check both sides of the unsigned gameplay / signed card boundary."""
+    if game in (0, 1):
+        # Court uses every unsigned slot, including the last one at $8ff0.
+        sheet = Path("build", ("magic/objects.2bpp", "survival/sprites.bin")[game]).read_bytes()
+        assert bytes(c.m[1, 0x8000:0x8000+len(sheet)]) == sheet
+    for bank, source, label, size in (
+            (0, 13, "CardLetters", 128*16),
+            (1, 14, "CardStrips", SYM["CardStripsEnd"] - SYM["CardStrips"])):
+        offset = (source-1)*0x4000 + SYM[label]
+        assert bytes(c.m[bank, 0x9000:0x9000+size]) == image[offset:offset+size], (game, label)
+
+
 def pause_cards(image, two):
     # Use the last unlocked stage of each game with the test run's records.
     for game, stage in enumerate((18, 9, 9)):
@@ -601,6 +615,8 @@ def pause_cards(image, two):
             c.launch()
             if game == 0:
                 c.tap("right", 4)
+            card_patterns(c, game, image)
+            patterns = [bytes(c.m[bank, 0x8000:0x9800]) for bank in (0, 1)]
             c.tap("start", 8)
             assert field(c, game, GAMES[game].mode) == (5, 5, 4)[game]
             assert c.m[0xff40] == 0x89
@@ -613,6 +629,8 @@ def pause_cards(image, two):
             c.tap(("start", "a", "b")[game], 4)
             assert field(c, game, GAMES[game].mode) == GAMES[game].play
             assert c.m[0xff40] == 0x93
+            for bank in (0, 1):
+                assert bytes(c.m[bank, 0x8000:0x9800]) == patterns[bank], (game, bank)
             c.exit()
             assert c.ram() == two
 

@@ -90,9 +90,12 @@ def measure():
     modules["survival"].update(ram(addr, [
         ("shadow", 160), ("enemies", "boss"), ("boss", 8), ("traffic", 160), ("lines", 160),
         ("drops", 128), ("edits", 192), ("floorMap", 576), ("floorColors", 576), ("cardMap", 576)]))
+    # Landing and music state follow the quick-gate count. Only the gap
+    # after the four gate notes is padding before the aligned lane page.
     modules["crossing"].update(ram(addr, [
-        (0xc000, "wAliveEnd"), ("wQuick", 1), ("wGates", "wLanes"), ("wLanes", 64), ("wMap", "wAttrs"),
-        ("wAttrs", 576), ("wContacts", "wContactsEnd")]))
+        (0xc000, "wAliveEnd"), ("wQuick", "wGateNotes"), ("wGateNotes", 4),
+        ("wGates", "wLanes"), ("wLanes", 64), ("wMap", "wAttrs"), ("wAttrs", 576),
+        ("wContacts", "wContactsEnd")]))
     modules["survival"]["wramx1_data"] = areas["WRAMX"]["Card colors"] + areas["WRAMX"]["Runtime"]
     assert max(m.get("wram0_span", 0) for m in modules.values()) == areas["WRAM0"]["Game work"]
     map_bytes = addr["MenuAttrs"] - addr["MenuMap"]
@@ -108,6 +111,12 @@ def measure():
     common_magic = addr["Background.end"] - addr["Background"]
     prefix_bytes = addr["wRoomBufferEnd"] - addr["wRoomBuffer"]
     assert prefix_bytes == 2 * map_bytes + 64 and common_magic == 2048
+    # Magic borrows its room buffer during boot. Court needs its bank
+    # switch routine to survive every card, right after the attribute plane.
+    assert 0 < addr["LoadUpperTiles.end"] - addr["LoadUpperTiles.start"] <= prefix_bytes
+    assert addr["courtArt"] == addr["cardColors"] + map_bytes == 0xd240
+    assert 0 < addr["courtStubEnd"] - addr["courtStub"] <= 16
+    assert addr["courtArt"] + 16 <= addr["allVars"]
     rooms = {}
     for n in range(20):
         key = f"Map{n}"
