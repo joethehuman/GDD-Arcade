@@ -6,6 +6,15 @@ IF DEF(COLLECTION)
     ldh a,[hCardKind]
     and a
     jr z,.game
+    ld a,[mode]
+    cp PAUSED
+    jp z,SendScorecard
+    cp PLAY
+    jr nz,.prepare
+    xor a
+    ldh [hCardKind],a
+    jr .game
+.prepare:
     ; The signed page replaces .card, including its retry preparation.
     xor a
     ld [dockPose],a
@@ -553,7 +562,9 @@ IF DEF(COLLECTION)
     jr nz,.composeCard
     ld a,[sEdit]
     and a
-    jr nz,.composeCard
+    jr z,.cleared
+    call CourtPending
+    jr .pick
 .cleared:
     ld a,[heart]
     ld b,a
@@ -570,6 +581,7 @@ IF DEF(COLLECTION)
     ld a,[mode]
     cp CHOOSE
     ret nz
+.pick:
     ld hl,upgrades
     ld a,[cursor]
     jp CourtPick
@@ -674,6 +686,7 @@ IF !DEF(COLLECTION)
     jr .lesson
 ENDC
 .pause:
+IF !DEF(COLLECTION)
     ld a,[bossPrize]
     and a
     call nz,pausedPrize
@@ -682,6 +695,7 @@ ENDC
     ld a,[wave]
     add '1'
     ld [cardMap+4*32+12],a
+ENDC
     ld a,[wave]
 .lesson:
     add a
@@ -698,6 +712,16 @@ ENDC
 .compose:
     call writeCard
 .finish:
+IF DEF(COLLECTION)
+    ld a,[mode]
+    cp PAUSED
+    jr nz,.swap
+    ld a,[bossPrize]
+    ld de,cardMap+8*32
+    ld hl,score
+    jp CourtPause
+.swap:
+ENDC
     ld a,1
     ld [swapScene],a
     ret
@@ -830,7 +854,11 @@ ELSE
 ENDC
     ROW 4,14,LILAC,"START PAUSES"
     GLYPH 4,16,GOLD,96
+IF DEF(COLLECTION)
+    ROW 6,16,GOLD,"PLAY WAVE 1"
+ELSE
     ROW 6,16,GOLD,"GREEN ROOM"
+ENDC
     dw 0
 IF !DEF(COLLECTION)
 .choices:
@@ -921,19 +949,14 @@ IF !DEF(COLLECTION)
     ROW 7,14,GOLD,"CONTINUE"
     dw 0
 ENDC
+IF !DEF(COLLECTION)
 .pauseTitle:
-IF DEF(COLLECTION)
-    ROW 4,2,GOLD,"GAME PAUSED"
-    ROW 7,4,LILAC,"WAVE 1"
-    GLYPH 2,16,GOLD,96
-    ROW 4,16,GOLD,"OR START RESUME"
-ELSE
     ROW 7,2,GOLD,"PAUSE"
     ROW 7,4,LILAC,"WAVE 1"
     GLYPH 6,16,GOLD,96
     ROW 8,16,GOLD,"RESUME"
-ENDC
     dw 0
+ENDC
 .briefs:
     dw .hintGreen,.hintFeeding,.hintDozer,.hintDock,.hintNight,.hintKeeper,.hintPens,.hintLast,.hintChampion
 .hintGreen:

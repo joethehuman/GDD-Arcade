@@ -247,8 +247,11 @@ Upload:
 .map:
 IF DEF(COLLECTION)
     ld a,[wMode]
+    cp PAUSE
+    jr z,.interface
     cp CLEAR
     jr nz,.board
+.interface:
     ; The three board palettes have different paper colors. Only while
     ; the card is up, match the two accent backgrounds to the HUD.
     ldh a,[rLCDC]

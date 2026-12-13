@@ -592,6 +592,31 @@ def gallery(image, data):
         assert c["sCursor"] == 6 and c.ram() == data
 
 
+def pause_cards(image, two):
+    # Use the last unlocked stage of each game with the test run's records.
+    for game, stage in enumerate((18, 9, 9)):
+        with boot(image, two) as c:
+            c.picker(game)
+            c.map(game)
+            c.launch()
+            if game == 0:
+                c.tap("right", 4)
+            c.tap("start", 8)
+            assert field(c, game, GAMES[game].mode) == (5, 5, 4)[game]
+            assert c.m[0xff40] == 0x89
+            assert bytes(c.m[0, 0x9c28:0x9c2a]) == f"{stage:02}".encode()
+            numbers = (*live(c, game), sum(c.records(game)))
+            for j, value in enumerate(numbers):
+                addr = 0x9c00+32*(3+j)+11
+                assert bytes(c.m[0, addr:addr+7]) == f"{value:7d}".encode()
+            c.shot(f"{GAMES[game].name}-last-pause")
+            c.tap(("start", "a", "b")[game], 4)
+            assert field(c, game, GAMES[game].mode) == GAMES[game].play
+            assert c.m[0xff40] == 0x93
+            c.exit()
+            assert c.ram() == two
+
+
 def simultaneous(image, replay):
     # Eight Magic rooms and nine Court waves. A clean fast first board
     # can finish two goals and two skills at once. Only the fixture is
@@ -689,13 +714,14 @@ def check(image):
         gate = boards(c)
         full, two = board_replay(c)
     gallery(image, full)
+    pause_cards(image, two)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
     print("36 stages, 27 gates and 18 earned trophies. Totals 120470 / 87990 / 10300.", flush=True)
     configurations(image, pending, boss, replay)
     unfinished(image, gate, two)
     victory_exit(image)
-    print("Replays, losses, rank combinations, input release and unfinished boards passed.", flush=True)
+    print("Pauses, replays, losses, rank combinations, input release and unfinished boards passed.", flush=True)
     migrate(image)
     recover(image, before, after)
     boundaries(image, full)

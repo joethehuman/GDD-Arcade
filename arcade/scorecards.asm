@@ -5,6 +5,7 @@ SECTION "Result display", WRAMX[$d700], BANK[1]
 sCard:: ds 18*32
 sCardInk:: ds 18*32
 sGain: ds 3                  ; before then delta, packed BCD in tens
+sLivePoints:: ds 3           ; Puddle HUD score, including this climb
 sRamp: ds 4                  ; cream, gold, cool, accent in this game
 ASSERT @ < $df00
 
@@ -244,10 +245,9 @@ PartialStrip:
     pop bc
     jp CopyLine
 
-; HL points to the current attempt, A = 1 clear or 2 pause/loss.
-CardBase:
+; A = 1 clear or 2 pause/loss. Build the frame before the score rows.
+CardFrame:
     ldh [hCardKind],a
-    push hl
     ldh a,[hArcadeGame]
     dec a
     add a
@@ -271,7 +271,31 @@ CardBase:
     ld de,sCard+7*32
     call .rail
     ld de,sCard+15*32
-    call .rail
+    jr .rail
+.fill:
+    REPT 32
+        ld [hl+],a
+    ENDR
+    dec b
+    jr nz,.fill
+    ret
+.rail:
+    ld hl,.rule
+    ld b,20
+    jp CopyLine
+.rule:
+    db 92,94
+    ds 16,91
+    db 95,93
+.ramps:
+    db 0,1,3,2
+    db 3,5,6,4
+    db 0,1,2,1
+
+; HL points to the current attempt.
+CardBase:
+    push hl
+    call CardFrame
     ld hl,SetScore
     ld de,sCard+3*32+2
     ld b,7
@@ -310,26 +334,6 @@ CardBase:
     call CardPaint
     ld bc,'0'*256+' '
     jp ScoreDigits
-.fill:
-    REPT 32
-        ld [hl+],a
-    ENDR
-    dec b
-    jr nz,.fill
-    ret
-.rail:
-    ld hl,.rule
-    ld b,20
-    jp CopyLine
-.rule:
-    db 92,94
-    ds 16,91
-    db 95,93
-.ramps:
-    db 0,1,3,2
-    db 3,5,6,4
-    db 0,1,2,1
-
 ; Use a pair of hand-cut emblems for the active game. The final stop
 ; trades these for two gold cups and a laurel wreath.
 CardHeader:
@@ -357,11 +361,7 @@ FinalHeader:
     jp TallBadge
 
 ; Set the game noun, stage and clear as a single compact headline.
-ClearHeading:
-    ld de,sCard+32+4
-    ld a,HONEY
-    ld b,12
-    call CardPaint
+StageNoun:
     ldh a,[hArcadeGame]
     dec a
     add a
@@ -372,7 +372,17 @@ ClearHeading:
         inc a
         inc de
     ENDR
+    ret
+ClearHeading:
     ld a,114
+StageHeading:
+    push af
+    ld de,sCard+32+4
+    ld a,HONEY
+    ld b,12
+    call CardPaint
+    call StageNoun
+    pop af
     ld hl,sCard+32+10
     REPT 5
         ld [hl+],a
@@ -673,11 +683,7 @@ MagicBreak::
     pop af
     and a
     jr z,.lost
-    call CardHeader
-    ld hl,KeysResume
-    ld de,sCard+16*32
-    ld a,HONEY
-    call CardStrip
+    call PauseHeading
     ld hl,.pause
     jp CardLines
 .lost:
@@ -685,7 +691,6 @@ MagicBreak::
     ld hl,.loss
     jp CardLines
 .pause:
-    CENTER 1,HONEY,"GAME PAUSED"
     CENTER 8,ICE,"TRAP NEARBY FOES"
     CENTER 9,PAPER,"LAND ON ONE ORB"
     CENTER 10,PAPER,"TO POP THE REST"
@@ -902,7 +907,7 @@ CourtClear::
     ld a,HONEY
     jp CardStrip
 .both:
-    db "  BOSS +0000 ",38,"+000  "
+    db "  BOSS +0000 ",42,"+000  "
     ASSERT @ - .both == 20
 .all:
     CENTER 1,HONEY,"ALL 9 WAVES!"
@@ -927,6 +932,35 @@ CourtClear::
     LINE 9,4,PAPER,"MONGO"
     LINE 10,4,PAPER,"DASH BLAST"
     db $ff
+
+; An unspent rank survives a cold boot. Give it the same selector as
+; the clear that earned it, without showing a previous attempt as live.
+CourtPending::
+    ld a,2
+    call CardFrame
+    call CardHeader
+    ld hl,.earned
+    call CardLines
+    ld de,sCard+4*32+12
+    call StageDigits
+    ld hl,CourtClear.ranks
+    call CardLines
+    ld de,sCard+16*32+3
+    ld a,HONEY
+    ld b,14
+    call CardPaint
+    ld hl,.buttons
+    ld b,14
+    jp CopyLine
+.earned:
+    CENTER 1,HONEY,"POWER EARNED!"
+    LINE 4,6,ICE,"WAVE 00"
+    CENTER 5,PAPER,"PICK A POWER"
+    CENTER 13,PAPER,"2 RANKS PER POWER"
+    db $ff
+.buttons:
+    db 40," PLAY   ",41," MAP"
+    ASSERT @ - .buttons == 14
 
 ; A selects the next rank. HL is the three current power levels.
 CourtPick::
@@ -1018,3 +1052,207 @@ CourtPick::
     db "   BLAST ON STOP    "
     db "  WIDER 2X BLAST    "
     ASSERT @ - .descriptions == 6*20
+
+; Pause uses the same score columns and a stage-specific heading. A
+; resume never writes any of the three values to the profile.
+PauseHeading:
+    call CardHeader
+    ld a,34
+    call StageHeading
+    ld hl,KeysResume
+    ld de,sCard+16*32
+    ld a,HONEY
+    jp CardStrip
+
+CourtPause::
+    ; HL score, DE points to the original wave tips, A boss stars.
+    push af
+    push de
+    ld a,2
+    call CardBase
+    call PauseHeading
+    pop hl
+    ; Court text is ASCII. ID zero is also empty on the signed page.
+    ld de,sCard+8*32
+    ld b,7*32
+    call CopyLine
+    ld de,sCard+8*32
+    ld a,ICE
+    ld b,20
+    call CardPaint
+    ld de,sCard+12*32
+    ld a,HONEY
+    ld b,20
+    call CardPaint
+    ld de,sCard+14*32
+    ld a,ICE
+    ld b,20
+    call CardPaint
+    pop af
+    and a
+    jr nz,.duel
+    ldh a,[sCursor]
+    cp 1
+    ret z
+    ld hl,.hearts
+    jp CardLines
+.duel:
+    push af
+    ld hl,.bonus
+    call CardLines
+    pop af
+    cp 2
+    jr nz,.decays
+    push af
+    ld hl,.cap
+    call CardLines
+    pop af
+.decays:
+    srl a
+    ld b,a
+    jr nc,.write
+    ld a,'5'
+    ld [sCard+6*32+14],a
+.write:
+    ld a,b
+    add '0'
+    ld [sCard+6*32+13],a
+    ret
+.bonus:
+    LINE 6,3,HONEY,"BOSS NOW +0000"
+    CENTER 14,ICE,"-500 PER LOST STAR"
+    db $ff
+.cap:
+    LINE 14,1,ICE,"  MINIMUM BONUS   "
+    db $ff
+.hearts:
+    CENTER 14,ICE,"+100 PER HEART"
+    db $ff
+
+; A = pause page, B = gates, C = choice, D = misses. HL points to
+; the 16 already centered letters of this board in its own character set.
+PuddlePause::
+    push af
+    push bc
+    push de
+    push hl
+    cp 1
+    jr z,.confirm
+    ld hl,sLivePoints
+    ld a,2
+    call CardBase
+    call PauseHeading
+    ld hl,.normal
+    call CardLines
+    ld de,sCard+14*32+2
+    call PickKeys
+    jr .name
+.confirm:
+    ld a,2
+    call CardFrame
+    call CardHeader
+    ld hl,sLivePoints+2
+    ld de,sCard+4*32+11
+    ld bc,'0'*256+' '
+    call ScoreDigits
+    ; A single board fits four digits, leaving space for the full label.
+    ld hl,.confirmText
+    call CardLines
+    ld de,sCard+16*32+2
+    call PickKeys
+.name:
+    pop hl
+    ld de,sCard+8*32+2
+    ld b,16
+    ld a,ICE
+    call CardPaint
+.letter:
+    ld a,[hl+]
+    cp $ff
+    jr z,.details
+    push hl
+    ld hl,.letters
+    ld c,a
+    ld b,0
+    add hl,bc
+    ld a,[hl]
+    ld [de],a
+    inc de
+    pop hl
+    jr .letter
+.details:
+    pop de
+    pop bc
+    pop af
+    cp 1
+    jr z,.risk
+    push bc
+    push af
+    ld a,b
+    add '0'
+    ld [sCard+9*32+7],a
+    ld a,d
+    ld de,sCard+9*32+18
+    ld c,'0'
+    call TileNumber
+    pop af
+    cp 2
+    jr nz,.picked
+    ld hl,.failed
+    call CardLines
+    jr .picked
+.risk:
+    ld a,b
+    add '0'
+    ld [sCard+3*32+17],a
+    push bc
+    ld a,c
+    and a
+    jr z,.picked
+    ld hl,.release
+    call CardLines
+.picked:
+    pop bc
+    ld de,sCard+11*32+2
+    ld a,c
+    and a
+    jr z,.arrow
+    ld de,sCard+12*32+2
+.arrow:
+    ld a,4
+    ld [de],a
+    ld a,HONEY
+    ld b,16
+    jp CardPaint
+.letters:
+    db " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'=/+!"
+.normal:
+    LINE 9,1,PAPER,"GATES 0/3  MISS 00"
+    LINE 11,4,PAPER,"RESUME"
+    LINE 12,4,PAPER,"RESTART BOARD"
+    db $ff
+.confirmText:
+    CENTER 1,HONEY,"RESTART?"
+    LINE 3,2,PAPER,"GATES LOST     0"
+    LINE 4,2,PAPER,"POINTS LOST"
+    CENTER 6,ICE,"BESTS ARE SAFE"
+    LINE 11,4,PAPER,"CANCEL"
+    LINE 12,4,PAPER,"RESTART BOARD"
+    db $ff
+.release:
+    CENTER 14,HONEY,"LET GO, TAP A ONLY"
+    db $ff
+.failed:
+    CENTER 6,HONEY,"SAVE FAILED!"
+    db $ff
+
+PickKeys:
+    ld b,16
+    ld a,HONEY
+    call CardPaint
+    ld hl,.keys
+    ld b,16
+    jp CopyLine
+.keys:
+    db 40," CHOOSE  ",41," BACK"
+    ASSERT @ - .keys == 16

@@ -38,8 +38,13 @@ def scorecard_tiles(f, badges):
     icon(3, "13333331 32333323 32333323 .122221. ...32... ...32... .233332. ........")
     icon(4, ".2...... .32..... .332.... .3332... .332.... .32..... .2...... ........")
     icon(5, "........ ....32.. ...32... .223333. ..1123.. ...32... ..32.... ........")
-    # Use an otherwise unused ampersand position on the card face.
-    icon(38, ".22..22. 23322332 23222222 22222222 .222222. ..2222.. ...22... ........")
+    for i, key in enumerate(("A", "B")):
+        cap = Canvas(8, 8)
+        cap.button(0, 0, key, 3)
+        store(40+i, cap.patterns())
+    # A five-tile title fits between the stage number and crown.
+    store(34, strip("PAUSED", 5))
+    icon(42, ".22..22. 23322332 23222222 22222222 .222222. ..2222.. ...22... ........")
     icon(30, "....222. ...33232 ...21222 ..222... 222221.. ..2.2... .21.21.. ........")
     icon(31, "...3.... .2.2.2.. ..212... 3213123. ..212... .2.2.2.. ...3.... ........")
     # Give even the tallest tiara four pixels of air at the top. The
