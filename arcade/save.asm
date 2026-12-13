@@ -649,6 +649,10 @@ ResultNotice::
     add a
     ld b,a
     ldh a,[hResult]
+    and a
+    jr z,.flag
+    ld a,1
+.flag:
     or b
     ret
 

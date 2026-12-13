@@ -87,7 +87,7 @@ MapScreen:
     and a
     jr nz,.release
 .wait:
-    call PageKey
+    call NavKey
     bit 5,a
     jp nz,PickerBack
     bit 6,a
@@ -190,6 +190,10 @@ MapScreen:
     ldh a,[sLength]
     cp b
     jp c,.wait
+    ; Do not buzz repeatedly at the same lock on a held direction.
+    ldh a,[input_pressed]
+    and 15
+    jp z,.wait
     ; Light the actual lock for twelve frames. Do not move, stall the
     ; selector or change the saved route. The next tap still wins.
     ld a,b
@@ -457,6 +461,30 @@ CaptionText:
     call Blocks
     pop bc
     push bc
+    ; An open stage plays, a checked stop replays, a saved crossing
+    ; resumes. A pending Court rank opens the pick before the wave.
+    ld a,b
+    dec a
+    cp 2
+    jr nc,.pending
+    ldh a,[hArcadeChoice]
+    cp 1
+    jr nz,.replay
+    ld c,1
+    jr .action
+.replay:
+    inc c
+    inc c
+    jr .action
+.pending:
+    ldh a,[hArcadeChoice]
+    cp 2
+    jr nz,.action
+    ld a,b
+    cp 3
+    jr nz,.action
+    ld c,4
+.action:
     ld hl,MapActions
     call Indirect
     ld a,c
@@ -629,9 +657,19 @@ Medal:
     ld a,l
     sub LOW(sMedals)-1
     ldh [hFresh],a
+    push hl
+    ld hl,hUnread
+    ld a,[hl]
+    inc [hl]
+    add LOW(hPrizes)
+    ld l,a
+    ldh a,[hFresh]
+    ld [hl],a
+    ld hl,hResult
+    inc [hl]
+    pop hl
     ld a,1
     ldh [hChime],a
-    ldh [hResult],a
 .earned:
     ld a,1
 .store:

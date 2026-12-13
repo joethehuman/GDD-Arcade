@@ -54,12 +54,45 @@ Shelf:
     ld de,Plane+2*32+11
     ld c,GalleryDigits
     call TileNumber
+    ; Unread stars persist until the corresponding case is opened.
+    ld hl,hPrizes
+    ldh a,[hUnread]
+    ld b,a
+.star:
+    ld a,b
+    and a
+    jr z,.arrange
+    ld a,[hl+]
+    dec b
+    dec a
+    ld c,a
+    ldh a,[sPage]
+    ld d,a
+    ld a,c
+    sub d
+    cp 9
+    jr nc,.star
+    push hl
+    ld d,0
+    add a
+    ld e,a
+    ld hl,.sockets
+    add hl,de
+    call Indirect
+    ld [hl],NewStar
+    pop hl
+    jr .star
+.sockets:
+    FOR I,9
+        dw Plane+(3+(I/3)*3)*32+6+(I%3)*6
+    ENDR
+.arrange:
     call ArrangeCases
     call DisplayBlank
     call ShelfWords
     call ShowPage
 .wait:
-    call PageKey
+    call NavKey
     ld b,a
     and $60
     jp nz,LeaveGallery
@@ -136,7 +169,54 @@ Shelf:
 .view:
     call ConfirmSound
     jp PrizeCard
+; Return the latest one-based unread ID in A or zero.
+LatestPrize:
+    ldh a,[hUnread]
+    and a
+    ret z
+    add LOW(hPrizes)-1
+    ld l,a
+    ld h,$ff
+    ld a,[hl]
+    ret
+
+; Carry if already read. Otherwise HL addresses this ID, B is the
+; number of later entries. Viewing a card removes only that one ID.
+FindPrize:
+    ldh a,[sCursor]
+    inc a
+    ld c,a
+    ldh a,[hUnread]
+    ld b,a
+    ld hl,hPrizes
+.find:
+    ld a,b
+    and a
+    scf
+    ret z
+    dec b
+    ld a,[hl+]
+    cp c
+    jr nz,.find
+    dec hl
+    ret
+ReadPrize:
+    call FindPrize
+    ret c
+    ld a,b
+    and a
+    jr z,.last
+    ld d,h
+    ld e,l
+    inc hl
+    call CopyLine
+.last:
+    ld hl,hUnread
+    dec [hl]
+    ret
 LeaveGallery:
+    call LatestPrize
+    ldh [hFresh],a
     ldh a,[sTarget]
     and a
     jp z,PickerBack
@@ -220,6 +300,21 @@ ArrangeCases:
 .dim:
     pop hl
     push hl
+    push bc
+    ld bc,5+Plane-Ink
+    add hl,bc
+    ld a,[hl]
+    cp NewStar
+    jr nz,.placed
+    ld bc,Ink-Plane
+    add hl,bc
+    ldh a,[hPage]
+    inc a
+    ld [hl],a
+.placed:
+    pop bc
+    pop hl
+    push hl
     inc hl
     inc hl
     ld b,2
@@ -246,22 +341,39 @@ ArrangeCases:
     ld bc,3*32-12
 .next:
     add hl,bc
-    jr .case
+    jp .case
 .caption:
     call MedalState
+    jr z,.locked
+    call FindPrize
+    ld hl,GalleryStates+12
+    ld c,2
+    jr c,.label
+    ld hl,GalleryStates+24
+    ld c,1
+    jr .label
+.locked:
     ld hl,GalleryStates
     ld c,0
-    jr z,.label
-    ld bc,10
-    add hl,bc
-    ld c,2
 .label:
-    ld de,Plane+15*32+5
-    ld b,10
+    ld de,Plane+15*32+4
+    ld b,12
     call CopyLine
-    ld hl,Ink+15*32+5
-    ld b,10
+    ld hl,Ink+15*32+4
+    ld b,12
     call Paint
+    call MedalState
+    jr nz,AwardWords
+    call ProgressValues
+    push af
+    ld a,b
+    ld de,Plane+15*32+14
+    ld c,GalleryDigits
+    call TileNumber
+    pop af
+    ld de,Plane+15*32+11
+    ld c,GalleryDigits
+    call TileNumber
 AwardWords:
     ld a,BANK(TrophyWords)
     ld [$2000],a
@@ -303,7 +415,20 @@ ShelfWords:
     jp VideoCopy
 
 PrizeCard:
+    call ReadPrize
     OPEN_PAGE Prize
+    ldh a,[hUnread]
+    and a
+    jr z,.regular
+    ld hl,NextPrize
+    ld de,Plane+16*32
+    ld b,20
+    call CopyLine
+    ldh a,[hUnread]
+    ld de,Plane+16*32+9
+    ld c,PrizeDigits
+    call TileNumber
+.regular:
     call MedalState
     ld hl,PrizeHeaders
     jr z,.title
@@ -375,6 +500,14 @@ PrizeCard:
     jp nz,LeaveGallery
     bit 5,a
     jr nz,.back
+    bit 4,a
+    jr z,.pad
+    call LatestPrize
+    and a
+    jr z,.wait
+    dec a
+    jr .change
+.pad:
     ld b,a
     and 15
     jr nz,.browse
@@ -412,6 +545,53 @@ ProgressText:
     ld de,Plane+12*32
     ld b,20
     call CopyLine
+    call ProgressValues
+    push af
+    push bc
+    ld a,b
+    ld de,Plane+12*32+14
+    ld c,PrizeDigits
+    call TileNumber
+    pop bc
+    pop af
+    push af
+    ; Draw twelve segments using the same exact fraction as the label.
+    ld c,a
+    ld hl,Plane+13*32+4
+    ld d,12
+    ; Start with 12 * progress, subtract one target per lit segment.
+    add a
+    add c
+    add a
+    add a
+    ld c,0
+    rl c
+    ; Maximum product is 35*12. HL and DE hold the destination and count.
+.bar:
+    sub b
+    jr nc,.lit
+    dec c
+    bit 7,c
+    jr nz,.empty
+.lit:
+    ld [hl],MeterFull
+    inc hl
+    dec d
+    jr nz,.bar
+    jr .digits
+.empty:
+    ld [hl],MeterEmpty
+    inc hl
+    dec d
+    jr nz,.empty
+.digits:
+    pop af
+    ld de,Plane+12*32+11
+    ld c,PrizeDigits
+    jp TileNumber
+
+; Return current progress in A and target in B for either view.
+ProgressValues:
     ldh a,[sCursor]
     ld e,a
     ld d,0
@@ -421,10 +601,7 @@ ProgressText:
     ld hl,SkillTargets-9
 .target:
     add hl,de
-    ld a,[hl]
-    ld de,Plane+12*32+14
-    ld c,PrizeDigits
-    call TileNumber
+    ld b,[hl]
     ldh a,[sCursor]
     cp 9
     jr c,.progress
@@ -447,21 +624,19 @@ ProgressText:
     ld a,[hl]
     jr .show
 .triple:
-    ld b,0
+    ld c,0
     FOR I,3
         ldh a,[sScores+I]
         and a
         jr z,:+
-        inc b
+        inc c
 :
     ENDR
-    ld a,b
+    ld a,c
     jr .show
 .total:
     ldh a,[sTotal]
 .show:
-    ld de,Plane+12*32+11
-    ld c,PrizeDigits
-    jp TileNumber
+    ret
 .targets:
     db 3,3,3,3,18,18,9,9,36

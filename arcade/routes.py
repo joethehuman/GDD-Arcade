@@ -575,13 +575,18 @@ def map_page(g, title, unit, base):
     p.ids[13][:] = bytes(range(20, 40))
     p.ids[15][:] = bytes(range(40, 60))
     prompts = []
-    for action in (("PLAY",) if g == 0 else ("PLAY", "POWERS" if g == 1 else "RESUME")):
+    # CaptionText uses indices 0/1 for normal or special entry, followed
+    # by the replay variants and a pending power on Court only.
+    actions = (("PLAY", "REPLAY"),
+               ("PLAY", "PLAY", "REPLAY", "REPLAY", "PICK"),
+               ("PLAY", "RESUME", "REPLAY"))[g]
+    for index, action in enumerate(actions):
         row = Canvas(160, 8)
-        row.button(7, 0, "A")
-        row.text(18, 0, "RESUME" if action == "RESUME" else "PLAY")
-        if action == "POWERS":
-            row.button(49, 0, "START")
-            row.text(76, 0, "POWERS", narrow=True)
+        row.button(5, 0, "A")
+        row.text(16, 0, action, narrow=True)
+        if g == 1 and index in (1, 3, 4):
+            row.button(51, 0, "START")
+            row.text(78, 0, "POWERS", narrow=True)
         row.button(120, 0, "B")
         row.text(131, 0, "BACK")
         prompts.append(row.patterns())
@@ -590,7 +595,10 @@ def map_page(g, title, unit, base):
         row = Canvas(160, 8)
         if gates:
             row.text(3, 1, f"{gates}/3 SAVED", 2, narrow=True)
-        row.text(72, 1, "BEST", 2)
+        else:
+            row.text(3, 1, ("ROOM", "WAVE", "BOARD")[g] + " BEST", 2)
+        if gates:
+            row.text(65, 1, "BEST", 2)
         return row.patterns()
 
     notes = [
@@ -600,7 +608,7 @@ def map_page(g, title, unit, base):
         record(),
     ]
     if g == 1:
-        notes.append(strip("PICK A POWER FIRST", ink=2, top=1))
+        notes.append(strip("POWER READY TO PICK", ink=2, top=1))
     if g == 2:
         notes.extend(strip(f"{i}/3 GATES SAVED", ink=2, top=1) for i in (1, 2))
         notes.extend(record(i) for i in (1, 2))
