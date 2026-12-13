@@ -1,8 +1,14 @@
 # Arcade handoff
 
-## Current review
+## Release candidate
 
-**[Batch 4 · final presentation](Batch-4.md)** starts at integrated main `8d8a5ad`. The local candidate keeps all 36 stages and the existing automatic save format. Review the new score explanation, transitions, saved stars, character contrast, waterfronts and sound on this branch. Joe decides acceptance, merging, publishing and cartridge writes.
+**December 13, 2026 · [v1.0-rc1](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0-rc1)** is frozen for physical cartridge testing. Joe approved [Batch 4](Batch-4.md) at `2e8bd24` on top of `8d8a5ad`. The last change to game bytes was `9101469`. No gameplay, art, sound or save-format changes were needed for RC1.
+
+- **Complete.** Clean regeneration of all 61 masters, four matching builds, full controller progression, record updates, power editing, concurrent crossings, unread trophy recovery and compatibility checks passed. The release ROM matches the approved 512 KiB image.
+- **Next.** Use the [hardware checklist](Hardware-checklist.md) with disposable progress and explicit authorization for any cartridge write. Record real screen, control, speaker and battery results against this tag.
+- **Release decision.** Joe decides final acceptance after the hardware pass. Keep this tag and its assets fixed. Give a confirmed blocker a new candidate and repeat the affected checks.
+
+[Release notes and ROM hash](Release-v1.0-rc1.md) · [Rebuild](../README.md#reproduce-from-committed-sources) · [Profile and replay rules](../arcade/Menu-review.md)
 
 ## Integrated starting point
 
@@ -23,7 +29,7 @@ The 512 KiB CGB collection has SHA-256 `062831399663a91759afabd6166c370bab0c28f1
 
 - **Progress.** PyBoy and Binjgb finished 18 rooms, nine waves and nine boards, rescued all 27 gates and earned all 18 trophies. Totals after the scripted replays were 120,470, 87,990 and 10,300. Both emulators agreed on all six save slots after reboot.
 - **Presentation.** Each pause, clear and trophy inscription matched 3A. The 36 recorded gameplay intervals matched all 27,334 frames of 3B. A separate trace matched the order and values of 36,063 game audio register writes. Some writes crossed adjacent emulator frame boundaries, so the raw sound samples differ.
-- **Persistence.** The profile format stays at `$d2`. Checks covered import from `90b5613`, Batch 1 and 2 records, allocation and cancellation of ranks, concurrent unfinished boards, record improvement, failed verification and interrupted record and restart writes. Powering off clears the unread markers. Earned trophies persist.
+- **Persistence.** The profile format stays at `$d2`. Checks covered import from `90b5613`, Batch 1 and 2 records, allocation and cancellation of ranks, concurrent unfinished boards, record improvement, failed verification and interrupted record and restart writes. In Batch 3, powering off cleared unread markers. Batch 4 added independent persistence for these stars. Earned trophies persist in both versions.
 - **Limits.** The monitored route had no active gameplay stalls. Peak objects per frame and per line were 34/10, 40/10 and 11/7. Court fills the second unsigned pattern bank exactly. The [resource and pause checks](../arcade/README.md#quiet-screens) guard the adjacent card pages.
 
 ## Handheld review
@@ -44,7 +50,7 @@ The two approved branches descend from `0eae431`. Their combined gameplay tree i
 
 - PyBoy and Binjgb cleared 18 rooms, nine waves and 27 gates across nine boards. Both earned all 18 trophies and agreed on all six save slots after a cold boot. The integrated replay finished with totals of 120,470, 87,990 and 10,300.
 - Batch 1 records, pending ranks and simultaneous unfinished boards carried over. The `90b5613` import kept the older highs separate. `make check-menus` covers progression, rank editing, score retention, restart cancellation and recovery from incomplete writes.
-- The existing brief blank during a cold game load remains. Physical controls, speaker balance and cartridge persistence still need a handheld check.
+- Batch 2 still showed a brief blank during a cold game load. Batch 4 replaced it with the crown. Physical controls, speaker balance and cartridge persistence still need a handheld check.
 
 ## Checkpoints
 
