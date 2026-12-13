@@ -288,7 +288,13 @@ def profile(name, shift):
                 joint[7:11] = ("11......11", "2211111122", "3322332233", "1222112221")
             else:
                 joint[8:12] = ("..23...23.", ".233212332", "2322233222", "2212222122")
-        return tuple(row[:-1] + link + row[1:] for row, link in zip(body, joint))
+        halves = [row[:-1] + link + row[1:] for row, link in zip(body, joint)]
+        # A raised tail or a lifted foot used to open a one-pixel seam.
+        # Let the inner crest meet the haunch or the toe in every stride.
+        x = width - ACTORS[actor] + 1
+        for y in {"Herd": (7, 8), "Claws": (10, 11)}.get(name, ()):
+            halves[y] = halves[y][:x] + "2" + halves[y][x + 1:]
+        return tuple(halves)
     poses = ART[name]
     return poses[(shift % 8) * len(poses) // 8]
 
@@ -304,7 +310,19 @@ def check_span(name, body, inset):
         assert all(ink == "." for y in (3, 11) for ink in body[y][:inset] + body[y][-inset:]), name
         return
     occupied = [x for x, col in enumerate(zip(*body)) if set(col) & set("123")]
-    assert occupied[0] == 1 and occupied[-1] == width - 2, name
+    assert occupied == list(range(1, width - 1)), name
+    if name in PAIRS:
+        # A single contact interval must read as a single silhouette.
+        pending = {(x, y) for y, row in enumerate(body) for x, c in enumerate(row) if c in "123"}
+        stack = [pending.pop()]
+        while stack:
+            x, y = stack.pop()
+            for u in range(x - 1, x + 2):
+                for v in range(y - 1, y + 2):
+                    if (u, v) in pending:
+                        pending.remove((u, v))
+                        stack.append((u, v))
+        assert not pending, (name, "disconnected pair")
 
 
 def scrolling(name, period, mirror):
@@ -332,14 +350,6 @@ def scrolling(name, period, mirror):
             for dx, value in enumerate(row[::-1] if mirror else row):
                 if value != ".":
                     rows[y][dx] = value
-        if name == "Submarine":
-            # Break the long glint into two diagonal warning stripes. The
-            # flat, uninterrupted light stripe belongs only to boarding lips.
-            for y in (6, 7):
-                at = 9 + 7 - y
-                xs = range(at, at + 7)
-                for x, ink in zip(xs, "3312331"):
-                    rows[y][width - 1 - x if mirror else x] = ink
         if boat and name != "Gondola":
             leftward = name == "Plank" or mirror
             wake = profile("Wake", phase if leftward else -phase)
@@ -489,6 +499,9 @@ def stage(stops, lanes, number, glyphs, ids, streams):
     assert len(colors) <= 5, (source, colors)
     if source in REFLECTIONS:
         colors[colors.index(COLORS["Crates"][0])] = REFLECTIONS[source]
+    if source == "Freight":
+        # Shared by the porter's headlamp and the stationary gantries.
+        colors[1] = ("151529", "543245", "c56b39", "ffd989")
     colors.extend([colors[0]] * (5 - len(colors)))
     return "\n".join(lines + [db(grid), db(attrs)]), colors
 
