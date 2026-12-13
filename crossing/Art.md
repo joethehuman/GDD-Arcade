@@ -28,7 +28,7 @@ All 31 native masters in [crossing/art](art/) are layered indexed Aseprite docum
 | [Coach](art/Coach.aseprite) | 32 | 2 | 4 | Domed cart roof, lamp, step, turning spokes. |
 | [Handcar](art/Handcar.aseprite) | 24 | 4 | 5, 6 | Bent pumper, alternating lever, bogies and tail light. |
 | [Train](art/Train.aseprite) | 32 | 2 | 5, 6 | Red body, cab lights, window stripe, unbroken curved roof. |
-| [Express](art/Express.aseprite) | 40 | 2 | 6 | Longer amber body, raked cab, lightning stripe and bright nose. |
+| [Express](art/Express.aseprite) | 40 | 2 | 6 | Low amber roof, sloping windshield, paired windows and moving wheel pins. |
 | [Crab](art/Crab.aseprite) | 24 | 4 | 7, 9 | Giant pincers alternating over the scuttling legs, eye stalks and broad shell. |
 | [Fin](art/Fin.aseprite) | 24 | 2 | 8 | Teeth, eye, raised dorsal, low bow wave and trailing tail. |
 | [Submarine](art/Submarine.aseprite) | 32 | 2 | 8, 9 | Tall periscope above the long hull, warm portholes and moving rudder. |
@@ -58,16 +58,16 @@ All are one frame with foundation, materials and highlights layers. A 16×16 sta
 | [Hatchery](art/Hatchery.aseprite) | 192 | 0 `600110B106` · 2 `543A472A48` · 4 `84724A3945` · 7 `549A427345` | Eggs, straw, timber rails, amber arrows |
 | [Freight](art/Freight.aseprite) | 160 | 0 `0312101203` · 2 `7458656457` · 5 `7656458457` · 7 `7458656459` | Crane frames, stacked freight and striped edges |
 | [Pens](art/Pens.aseprite) | 160 | 0 `0302101300` · 3 `7546956457` · 7 `7568459457` | Flooded stalls, broken slats, mooring rings |
-| [City](art/City.aseprite) | 128 | 0 `0122010201` · 2 `7546354567` · 4 `3564756533` · 7 `7546354573` | Towers, awnings, slate eaves |
-| [Station](art/Station.aseprite) | 160 | 0 `1100197001` · 1 `5423488245` · 4 `5488432345` · 7 `5432482845` | Red number plate, steel truss and crossing signals |
-| [Tangle](art/Tangle.aseprite) | 144 | 0 `0103200102` · 4 `7654856457` · 7 `7456456857` | Arched girders, numbered markers and amber service ends |
+| [City](art/City.aseprite) | 160 | 0 `1120918101` · 2 `7546354567` · 4 `3564756533` · 7 `7546354573` | Crescent moon, tower, lanterns and awnings |
+| [Station](art/Station.aseprite) | 160 | 0 `1100197001` · 1 `5423688245` · 4 `5488432345` · 7 `5432482845` | Station clock, 83 plate, truss and roundel |
+| [Tangle](art/Tangle.aseprite) | 160 | 0 `0103900102` · 4 `7654856457` · 7 `7456456857` | Tunnel mouths, brass wheels, crossed rails and bridge |
 | [Harbor](art/Harbor.aseprite) | 144 | 0 `3012201023` · 3 `7546584587` · 5 `7584568547` · 7 `7546584587` | Gnome Fortress skyline, moorings and chain links |
-| [Akula](art/Akula.aseprite) | 128 | 0 `3102010103` · 4 `7654546457` · 7 `7456544657` | Portholes and riveted bulkhead |
+| [Akula](art/Akula.aseprite) | 128 | 0 `3102010103` · 4 `7654546457` · 7 `7456544657` | Fish in an amber porthole and a riveted bulkhead |
 | [Regatta](art/Regatta.aseprite) | 112 | 0 `3010200130` · 4 `6544454456` · 7 `6544454456` | Trophy, harbor lights and crown brackets |
 
 ### Shared tiles and review
 
-[Dungeon Tiles](../art/Dungeon-Tiles.aseprite) is the only legacy source read by the current compiler. The other legacy masters above informed the drawings. Donut's six poses, their two ramps, the two-frame Mongo marker and the shared alphabet retain their original source. [tiles.py](tiles.py) holds the pixel grids for punctuation, clock, star, A button, both gate states, result rails, ground textures, aim, spark, burst, splash, edge alert, two lamp states and the paired handcar link. The aiming mark has a dark outline and a two-pixel tip. Six duplicate head tiles were recovered for three new pairs of tucked paws at the apex. The original takeoff, landing, crown and facial anchors stay fixed. Four small effects occupy a constant position at the start of each board’s local patterns. The 96 shared slots still fit.
+[Dungeon Tiles](../art/Dungeon-Tiles.aseprite) is the only legacy source read by the current compiler. The other legacy masters above informed the drawings. Donut’s six poses, the two-frame Mongo marker and the alphabet retain their original source. [Royal inks](../art/royal_inks.py) supplies the two display palettes for the coat and crown. [tiles.py](tiles.py) holds the pixel grids for punctuation, clock, star, A button, both gate states, result rails, ground textures, aim, spark, burst, splash, edge alert, two lamp states and the paired handcar link. The aiming mark has a dark outline and a two-pixel tip. Six duplicate head tiles were recovered for three new pairs of tucked paws at the apex. The original takeoff, landing, crown and facial anchors stay fixed. Four small effects occupy a constant position at the start of each board’s local patterns. The 96 shared slots still fit.
 
 The new artwork repeats slats and crossbars on the long floating decks. Fixed stamps can reuse horizontal and vertical flips. Never deduplicate across flips in a moving lane with a stationary attribute map. Flooded Pens uses 219 and 231 tile slots in the two banks, down from 242 and 254. All nine bank and skyline sets have individual material ramps, and the water now follows the local light.
 
