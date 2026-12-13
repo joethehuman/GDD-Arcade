@@ -1,41 +1,77 @@
-; Pulse 2 is a soft, short hop. Landing on a landing pad uses a lower
-; knock than a floating launch. Keep pulse 1 free for rewards and cadences.
+; Let the pulse follow the paws through the lift. Jump up the chord
+; when advancing, down when retreating, and use a shorter neighboring
+; tone to sidestep. Never bend a bubble already sounding in this slot.
 HopSound:
-    ; Let the pulse follow the paw through the first five frames.
-    ld a, $6a
+    ld a, [wBubbleTime]
+    ld [wHopMute], a
+    and a
+    ret nz
+    ld [wReplyLive], a
+    ld a, [wDir]
+    cp UP
+    ld b, $65
+    ld a, [wHopNotes]
+    jr z, .start
+    ld a, [wDir]
+    cp DOWN
+    ld a, [wHopNotes + 2]
+    jr z, .start
+    ld b, $ac
+    ld a, [wHopNotes + 1]
+.start:
+    ld c, a
+    ld a, b
     ldh [$ff16], a
-    ld a, $71
+    ld a, $61
     ldh [$ff17], a
-    ld a, $42
+    ld a, c
     ldh [$ff18], a
     ld a, $c6
     ldh [$ff19], a
     ret
 
 HopPitch:
+    ld a, [wHopMute]
+    and a
+    ret nz
+    ld a, [wDir]
+    cp UP
+    jr c, .side
+    ld b, a
     ld a, [wHop]
     cp 6
-    jr z, .rise
+    ld a, [wHopNotes + 1]
+    jr z, .bend
+    ld a, [wHop]
     cp 4
     ret nz
-    ld a, $f7
-    jr .bend
-.rise:
-    ld a, $b2
+    ld a, b
+    cp UP
+    jr .outer
+.side:
+    ld a, [wHop]
+    cp 6
+    ret nz
+    ld a, [wDir]
+    cp RIGHT
+.outer:
+    ld a, [wHopNotes + 2]
+    jr z, .bend
+    ld a, [wHopNotes]
 .bend:
     ldh [$ff18], a
     ret
 
 LandSound:
-    ld a, $3b
+    ld a, $38
     ldh [rNR41], a
-    ld a, $51
+    ld a, $41
     ldh [rNR42], a
     ld a, b
     cp BOAT
-    ld a, $53
+    ld a, $54
     jr nz, .play
-    ld a, $26
+    ld a, $34
 .play:
     ldh [rNR43], a
     ld a, $c0
@@ -43,9 +79,13 @@ LandSound:
     ret
 
 BumpSound:
-    ld a, $bf
+    ld a, [wBubbleTime]
+    and a
+    ret nz
+    ld [wReplyLive], a
+    ld a, $af
     ldh [$ff16], a
-    ld a, $91
+    ld a, $72
     ldh [$ff17], a
     ld a, $66
     ldh [$ff18], a
@@ -56,15 +96,19 @@ BumpSound:
 ; Two descending water drops. Only sound them near the dipping board
 ; when pulse 2 is free of a hop.
 BubbleSound:
-    ld a, $39
+    xor a
+    ld [wReplyLive], a
+    ld a, 8
+    ld [wBubbleTime], a
+    ld a, $a2
     ldh [$ff16], a
-    ld a, $61
+    ld a, $82
     ldh [$ff17], a
     ld a, [wDive]
     cp DIVE_LATE
     ld a, $9d
     jr nz, .tone
-    ld a, $54
+    ld a, $49
 .tone:
     ldh [$ff18], a
     ld a, $c7
@@ -72,9 +116,9 @@ BubbleSound:
     ret
 
 EdgeSound:
-    ld a, $4d
+    ld a, $a2
     ldh [rNR13], a
-    ld a, $1b
+    ld a, $2b
     ldh [rNR10], a
     ld a, $40
     ldh [rNR11], a
@@ -85,8 +129,37 @@ EdgeSound:
     ret
 
 BonusSound:
-    ld a, $6b
+    ld a, [wBubbleTime]
+    and a
+    ret nz
+    ld a, [wFeedback]
+    cp EVT_CENTER
+    ld a, [wGateNotes + 1]
+    jr z, .hit
+    ld a, [wGateNotes + 2]
+.hit:
     ld b, $81
+    jr Bell
+
+; A second, lighter note only if Donut is still enjoying the landing.
+CenterAnswer:
+    ld a, [wFlash]
+    cp 26
+    ret nz
+    ld a, [wFeedback]
+    cp EVT_CENTER
+    ret nz
+    ld a, [wHop]
+    and a
+    ret nz
+    ld a, [wEdge]
+    and a
+    ret nz
+    ld a, [wDive]
+    and a
+    ret nz
+    ld a, [wGateNotes + 2]
+    ld b, $61
     jr Bell
 
 Chime:
@@ -95,27 +168,39 @@ Chime:
     jr nz, .gate
     ld a, [wCount]
     cp 3
-    jr z, VictoryChime
+    jp z, VictoryChime
 .gate:
+    ; Three rings in the board's key. The second is an inversion.
+    ; Completing the set adds a fourth note and a longer resolution.
     ld a, [wBankTime]
     cp 32
-    ld b, $05
-    jr z, .note
+    ld c, 0
+    jr z, .ring
     cp 26
-    ld b, $39
-    jr z, .note
+    ld c, 1
+    jr z, .ring
     cp 20
-    ld b, $59
-    jr z, .note
+    ld c, 2
+    jr z, .ring
     cp 12
     ret nz
     ld a, [wCount]
     cp 3
     ret nz
+    ld a, [wGateNotes + 3]
     ld b, $83
-.note:
-    ld a, b
-    ld b, $a2
+    jr Bell
+.ring:
+    ld a, [wCount]
+    cp 2
+    jr nz, .first
+    inc c
+.first:
+    ld b, 0
+    ld hl, wGateNotes
+    add hl, bc
+    ld a, [hl]
+    ld b, $92
 Bell:
     ldh [rNR13], a
     xor a
@@ -161,6 +246,10 @@ VictoryChime:
     db 0, $83, 0, 0, 0, 0, $59, 0, 0, 0, 0, $39, 0, 0, 0, 0, $05
 
 MissSound:
+    xor a
+    ld [wBubbleTime], a
+    ld [wReplyLive], a
+    ldh [$ff17], a
     ld a, [wMiss]
     cp MISS_CART
     jr nz, .water
@@ -168,9 +257,9 @@ MissSound:
     ld a, $67
     jr .down
 .water:
-    ld a, $c2
+    ld a, $a2
     ldh [rNR42], a
-    ld a, $23
+    ld a, $34
     ldh [rNR43], a
     ld a, $80
     ldh [rNR44], a
@@ -181,7 +270,7 @@ MissSound:
     ldh [rNR10], a
     ld a, $80
     ldh [rNR11], a
-    ld a, $b3
+    ld a, $93
     ldh [rNR12], a
     ld a, $86
     ldh [rNR14], a

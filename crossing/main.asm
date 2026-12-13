@@ -108,6 +108,15 @@ wCenters:   ds 1 ; centered landings on new rows of this crossing
 wAliveEnd:
 wQuick:     ds 1 ; gates under three seconds on this board
 wLanding:   ds 1 ; visual timer for footfalls and impacts
+wResponse:  ds 2 ; pulse accompaniment, two slots per bar
+wHalfBar:   ds 1
+wReplyBeat: ds 1
+wReplyPos:  ds 1
+wReplyLive: ds 1
+wBubbleTime: ds 1
+wHopMute:   ds 1
+wHopNotes:  ds 3 ; pulse 2 in octave four
+wGateNotes: ds 4 ; pulse 1 an octave higher
 
     ds $c0fd - @
 wGates:     ds 3

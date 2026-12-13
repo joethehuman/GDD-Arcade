@@ -25,12 +25,19 @@ def check_track(stage):
             assert 1000 <= period < 2048
             offset += 3
         assert len(delays) > 24 and sum(delays) > 1100
+        assert sum(delays) == 24 * d["HalfBar"]
+        response = pair(d, "Response") + 2 * 0x4000
+        key = d.names["wHopNotes"]
+        assert bytes(d.p.memory[key:key + 7]) == score[response - 7:response]
+        notes = [int.from_bytes(score[a:a + 2], "little") for a in range(response, response + 48, 2)]
+        assert 0 in notes and all(p == 0 or 1000 <= p < 2048 for p in notes)
         cue = d["Beat"]
         # Observe a whole cycle, including the transition back to bar one.
         d.tick(cue)
         first = pair(d, "Cursor")
         peak = 0
-        silent = active = 0
+        silent = active = answered = 0
+        phase = d["ReplyPos"], d["ReplyBeat"]
         for _ in range(sum(delays)):
             assert d["Mode"] == PLAY and d["Row"] == 7 and d["Bonus"] == 15
             assert d.word("Score") <= d.word("Best")
@@ -38,17 +45,22 @@ def check_track(stage):
             assert d["Beat"] > 0
             if d.p.memory[0xff26] & 4:
                 active += 1
+            if d.p.memory[0xff26] & 2:
+                answered += 1
             pcm = d.p.sound.ndarray
             peak = max(peak, int(abs(pcm).max()))
             silent += int(not pcm.any())
             d.tick(1)
         assert pair(d, "Cursor") == first and d.p.memory[0xff26] & 4
         assert 1 <= peak <= 12 and 0 < active < sum(delays) // 2 and silent > sum(delays) // 2
+        assert phase == (d["ReplyPos"], d["ReplyBeat"])
+        assert 0 < answered < active
         frozen = d["Beat"], pair(d, "Cursor")
         d.tick(1, "start")
         assert d["Mode"] == PAUSE and d.p.memory[0xff26] & 4 == 0
         d.tick(24)
         assert frozen == (d["Beat"], pair(d, "Cursor"))
+        assert phase == (d["ReplyPos"], d["ReplyBeat"])
         assert not d.p.sound.ndarray.any()
         d.tick(1, "start")
         d.tick(120)
@@ -67,7 +79,7 @@ def check_track(stage):
         d.tick(d["Beat"])
         assert d["Mode"] == PLAY and d.p.memory[0xff26] & 4
         print(stage, len(delays), "events,", sum(delays), "active ticks/loop,",
-              active, "sounding,", silent, "silent buffers, peak", peak, "latest", d.line)
+              active, "lead,", answered, "response,", silent, "silent buffers, peak", peak, "latest", d.line)
     finally:
         d.stop()
 
