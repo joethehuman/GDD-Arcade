@@ -407,6 +407,12 @@ HUD:
     ld a,[wPounces]
     and a
     jr nz,.links
+    ; Keep Moon Court's first instruction through a second cast.
+    ; A safe drop, imminent escape or successful pounce still takes over.
+    ld a,[wStage]
+    and a
+    ld hl,LandOn
+    jr z,.prompt
     ; Read this once while setting up. The ram itself shows when to
     ; shoot, without requiring a glance away from a short wind-up.
     ld a,[wLure]
@@ -421,6 +427,13 @@ HUD:
     ld hl,Linked
     jr .prompt
 .idle:
+    ld a,[wClimbTime]
+    and a
+    ld hl,Climb
+    jr nz,.prompt
+    ld a,[wLeft]
+    cp 2
+    jr c,.learn
     ld a,[wCombo]
     cp 2
     jr c,.learn
@@ -473,6 +486,7 @@ MACRO HINT
     ds 20 - (@ - .tints\@),0
 ENDM
     HINT Learn,       " b TRAP a JUMP ON o ", 1,0, 1,1, 6,0, 1,1, 9,0, 1,3
+    HINT Climb,       "  HOLD a TO CLIMB   ", 7,0, 1,1
     HINT Linked,      "JUMP ON LINKED ORBS!", 8,0, 6,1, 6,3
     HINT LandOn,      " LAND ON BLUE ORBS! ", 9,0, 10,3
     HINT DropOn,      " TAP DOWN TO DROP!  ", 5,0, 4,1
