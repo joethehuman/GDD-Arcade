@@ -463,7 +463,7 @@ def compile_all():
         (BUILD / f"{name}.2bpp").write_bytes(b"".join(map(pack_tile, tiles)))
     (BUILD / "objects.pal").write_bytes(pack_palettes(LIT))
     titles = [f'* {stage["name"].upper()} *' for stage in STAGES]
-    assert all(len(t) <= 20 for t in titles)
+    assert all(len(t) <= 16 for t in titles)  # middle 12 cells hold the bare name
     (BUILD / "stages.inc").write_text("".join(
         f'    dw Map{i}\n    db BANK(Map{i}), {counts[i]//2}\n'
         f'    dw Actors{i}\n    db {stage["start"]}, {len(stage["foes"])}\n'

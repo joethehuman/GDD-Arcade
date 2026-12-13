@@ -627,8 +627,14 @@ MagicClear::
     jr z,.show
     ld a,d
     cp 1
+    jr nz,.lesson
     ld hl,.one
-    jp z,CardLines
+    ld a,b
+    cp 7
+    jp c,CardLines
+    ld hl,.perfect
+    jp CardLines
+.lesson:
     ldh a,[sCursor]
     cp 2
     ld hl,.bounce
@@ -636,7 +642,18 @@ MagicClear::
     cp 3
     ld hl,.drop
     jp z,CardLines
+    ; The first three rooms teach a move. After that, recognize
+    ; the longest actual chain, even if it took several landings.
     ld a,b
+    cp 7
+    ld hl,.seven
+    jp nc,CardLines
+    cp 6
+    ld hl,.six
+    jp z,CardLines
+    cp 5
+    ld hl,.five
+    jp z,CardLines
     cp 4
     ld hl,.learn
     jp c,CardLines
@@ -672,8 +689,20 @@ MagicClear::
 .lastBonus:
     LINE 8,3,ICE,"    0 TIME+000"
     db $ff
+.perfect:
+    CENTER 11,ICE,"TAKE A BOW, JESSIE"
 .one:
     CENTER 10,HONEY,"ONE POUNCE +500"
+    db $ff
+.seven:
+    CENTER 10,HONEY,"12700 IN ONE CHAIN"
+    CENTER 11,PAPER,"APPLAUSE, CARL!"
+    db $ff
+.six:
+    CENTER 10,HONEY,"CHAIN WORTH 6300"
+    db $ff
+.five:
+    CENTER 10,HONEY,"CHAIN WORTH 3100"
     db $ff
 .hop:
     CENTER 10,PAPER,"TAP A TO HOP LOW"
@@ -733,7 +762,7 @@ MagicBreak::
     CENTER 13,ICE,"EACH SECOND +10"
     db $ff
 .loss:
-    CENTER 1,BLUSH,"OUT OF HEARTS"
+    CENTER 1,BLUSH,"HEARTS GONE!"
     CENTER 6,PAPER,"CLEAR TO RECORD"
     CENTER 9,ICE,"HOLD A TO CLIMB"
     CENTER 11,PAPER,"LAND ON BLUE ORBS"
@@ -774,6 +803,14 @@ PuddleClear::
     ld hl,.clock
     jp c,CardLines
     ld hl,.center
+    jp z,CardLines
+    cp 6
+    ld hl,.traffic
+    jp c,CardLines
+    cp 7
+    ld hl,.center
+    jp z,CardLines
+    ld hl,.dry
     jp CardLines
 .miss:
     push af
@@ -796,6 +833,12 @@ PuddleClear::
     db $ff
 .center:
     CENTER 11,PAPER,"CENTER LANDING +20"
+    db $ff
+.traffic:
+    CENTER 11,PAPER,"CLOSE TAKEOFF +20"
+    db $ff
+.dry:
+    CENTER 11,HONEY,"NOT ONE WET PAW!"
     db $ff
 .lights:
     CENTER 1,HONEY,"27 GATES LIT"
@@ -894,7 +937,16 @@ CourtClear::
     jr z,.champion
     ld a,c
     and a
-    ret z
+    jr nz,.boss
+    ld a,b
+    cp 4
+    ret nz
+    ld hl,.flawless
+    jp CardLines
+.boss:
+    cp 9
+    ld hl,.maximum
+    jp z,CardLines
     ld hl,.swift
     jp CardLines
 .champion:
@@ -943,7 +995,14 @@ CourtClear::
     CENTER 1,HONEY,"ALL 9 WAVES!"
     db $ff
 .won:
-    CENTER 11,HONEY,"COURT CHAMP!"
+    CENTER 10,PAPER,"OUR PUBLIC"
+    CENTER 11,HONEY,"ADORES US!"
+    db $ff
+.flawless:
+    CENTER 11,HONEY,"COAT STILL PERFECT"
+    db $ff
+.maximum:
+    CENTER 11,HONEY,"MAX BOSS BONUS!"
     db $ff
 .swift:
     CENTER 11,PAPER,"-500 PER LOST STAR"
@@ -989,7 +1048,7 @@ CourtPending::
     CENTER 13,PAPER,"2 RANKS PER POWER"
     db $ff
 .buttons:
-    db 40," PLAY   ",41," MAP"
+    db 40," PICK   ",41," MAP"
     ASSERT @ - .buttons == 14
 
 ; A selects the next rank. HL is the three current power levels.
