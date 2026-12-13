@@ -121,9 +121,15 @@ advance:
     and a
     jr z,.ready
     dec [hl]
-    ; Keep a last-second turn or dash from moving a new card's cursor.
-    ; Select was polled first and retry has no delay.
+    ; Keep a trailing turn or dash off the new upgrade card. A fresh
+    ; retry or map press works immediately. input_update excludes held
+    ; buttons and Select was already polled above.
+IF DEF(COLLECTION)
+    ld a,[input_pressed]
+    and B_PRESS | $80
+ELSE
     xor a
+ENDC
     ld [input_pressed],a
 .ready:
     ld a,[mode]
@@ -437,7 +443,7 @@ ENDC
     ld a,CHOOSE
 .done:
     ld [mode],a
-    ld a,16
+    ld a,6
     ld [confirmGuard],a
     call silence
 IF DEF(COLLECTION)

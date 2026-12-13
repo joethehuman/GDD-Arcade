@@ -1,13 +1,10 @@
-; Packed ranks from low to high: Fast Cast, Mongo, Dash Blast. The cycle
-; contains every legal split, not just recommended combinations. Starting
-; a wave always validates the saved ranks against the wave's own budget.
-powerLists:
-    dw .zero,.one,.two,.two,.three,.three,.four,.four,.four
-.zero:  db $00,$ff
-.one:   db $01,$04,$10,$ff
-.two:   db $05,$02,$11,$20,$14,$08,$ff
-.three: db $15,$06,$09,$18,$24,$21,$12,$ff
-.four:  db $19,$0a,$16,$22,$25,$28,$ff
+; Fast Cast, Mongo and Dash Blast occupy two bits each, low to high.
+; Keep the Batch 1 defaults for absent or invalid entries. A pending rank
+; still has the previous wave's legal split until the player confirms.
+rankBudgets: db 0,1,2,2,3,3,4,4,4
+rankDefaults: db $00,$01,$05,$05,$15,$15,$19,$19,$19
+ASSERT rankDefaults - rankBudgets == LAST_WAVE+1
+ASSERT @ - rankDefaults == LAST_WAVE+1
 
 waveSlot:
     ld a,[wave]
@@ -41,31 +38,33 @@ unpackRanks:
     ENDR
     ret
 
-; Select the legal list for wave A. Find packed ranks C, default to the
-; first entry on an absent or impossible loadout. Return HL and start DE.
-findRanks:
-    add a
+; Validate the saved split C against zero-based wave A. No SRAM writes
+; while choosing. Even an imported single-checkpoint profile may have
+; uninitialized slots on earlier waves.
+loadRanks:
     ld e,a
     ld d,0
-    ld hl,powerLists
+    ld a,c
+    call unpackRanks
+    ld hl,rapid
+    ld b,0
+    REPT 3
+        ld a,[hl+]
+        cp 3
+        jr nc,.fallback
+        add b
+        ld b,a
+    ENDR
+    ld hl,rankBudgets
     add hl,de
-    ld a,[hl+]
-    ld h,[hl]
-    ld l,a
-    ld d,h
-    ld e,l
-.find:
     ld a,[hl]
-    cp c
+    cp b
     ret z
-    inc a
-    jr z,.first
-    inc hl
-    jr .find
-.first:
-    ld h,d
-    ld l,e
-    ret
+.fallback:
+    ld hl,rankDefaults
+    add hl,de
+    ld a,[hl]
+    jp unpackRanks
 
 enterCourt:
     ld a,[sCursor]
@@ -81,9 +80,6 @@ enterCourt:
     ld a,[hl]
     and $3f
     ld c,a
-    ld a,[sEdit]
-    and a
-    jr nz,.full
     bit 6,[hl]
     jr z,.full
     ld a,[wave]
@@ -95,14 +91,17 @@ enterCourt:
     ld a,[hl]
     cp CHOOSE
     jr nz,.full
-    ; A power was earned but not yet chosen. Recreate the original
-    ; three-way choice, without replaying the wave or awarding any XP.
-    ld a,[wave]
-    dec a
-    ld [wave],a
-    call findRanks
-    ld a,[hl]
-    call unpackRanks
+    ld a,e
+    call loadRanks
+    ld a,[sEdit]
+    and a
+    jr z,.due
+    ; Start opens the entire budget, with the new point still free.
+    ld [editLeft],a
+    jr .edit
+.due:
+    ld hl,wave
+    dec [hl]
     ld a,2
     ld [sEdit],a
     ld [cursor],a
@@ -112,53 +111,71 @@ enterCourt:
     jp makeCard
 .full:
     ld a,[wave]
-    call findRanks
-    ld a,[hl]
-    call unpackRanks
+    call loadRanks
     ld a,[sEdit]
     and a
     jp z,startWave
+.edit:
     ld a,POWERS
     ld [mode],a
     jp makeCard
 
+; A plays only a fully spent split. Use edges, one operation per press.
+; B and Select leave before rememberPowers can touch the profile.
 editPowers:
     ld a,[input_pressed]
     bit 5,a
     jp nz,ArcadeMap
-    and CONFIRM
-    jp nz,startWave
-    ld a,[input_pressed]
-    and 15
+    bit 4,a
+    jr z,.pad
+    ld a,[editLeft]
+    and a
+    jp z,startWave
+    ret
+.pad:
+    ld hl,cursor
+    bit 3,a
+    jr nz,.down
+    bit 2,a
+    jr z,.trade
+    ld a,[hl]
+    and a
+    jr nz,.up
+    ld [hl],3
+.up:
+    dec [hl]
+    jr .update
+.down:
+    inc [hl]
+    ld a,[hl]
+    cp 3
+    jr c,.update
+    ld [hl],0
+    jr .update
+.trade:
+    and 3
     ret z
-    call packRanks
-    ld c,a
-    ld a,[wave]
-    call findRanks
-    ld a,[input_pressed]
-    and 9
-    jr z,.prev
-    inc hl
+    ld b,a
+    call upgradeSlot
     ld a,[hl]
-    inc a
-    jr nz,.apply
-    ld h,d
-    ld l,e
-    jr .apply
-.prev:
-    ld a,l
-    cp e
-    jr nz,.back
-.last:
-    ld a,[hl+]
-    inc a
-    jr nz,.last
-    dec hl
-.back:
-    dec hl
-.apply:
-    ld a,[hl]
-    call unpackRanks
+    bit 1,b
+    jr z,.invest
+    and a
+    ret z
+    dec [hl]
+    ld hl,editLeft
+    inc [hl]
+    jr .update
+.invest:
+    cp 2
+    ret nc
+    ld a,[editLeft]
+    and a
+    ret z
+    inc [hl]
+    ld hl,editLeft
+    dec [hl]
+.update:
     call click
     jp makeCard
 
@@ -223,41 +240,89 @@ finishWave:
     ld de,best
     jp CompleteStage
 
-; One tap cycles a whole valid combination. No points to spend, no empty
-; slots, no way to bring more upgrades to an earlier wave.
+; Keep rank counters fixed as the cursor, hints and enabled action change.
 buildCard:
     ld hl,.body
     call writeCard
     ld a,[wave]
+    ld e,a
+    ld d,0
     add '1'
-    ld [cardMap+2*32+8],a
+    ld [cardMap+1*32+8],a
+    ld hl,rankBudgets
+    add hl,de
+    ld a,[hl]
+    add '0'
+    ld [cardMap+3*32+17],a
+    ld a,[editLeft]
+    add '0'
+    ld [cardMap+3*32+15],a
+    cp '0'
+    ld hl,.play
+    jr z,.buttons
+    ld hl,.spend
+.buttons:
+    call writeCard
     FOR I,3
         ld a,[upgrades+I]
         add '0'
         ld [cardMap+(5+3*I)*32+15],a
     ENDR
+    ld hl,cardMap+5*32+1
+    ld de,3*32
+    call highlightPower
     jp makeCard.finish
 .body:
-    ROW 3,2,GOLD,"WAVE 1 POWERS"
+    ROW 3,1,GOLD,"WAVE 1 POWERS"
+    ROW 2,3,SPLIT,"POINTS LEFT"
+    ROW 15,3,GOLD,"0/0"
     GLYPH 2,5,LILAC,105
     ROW 4,5,MINT,"FAST CAST"
-    ROW 15,5,GOLD,"0/2"
+    ROW 15,5,MINT,"0/2"
     ROW 4,6,SPLIT,"FIRE FASTER"
     GLYPH 2,8,ROSE,104
     ROW 4,8,MINT,"MONGO"
-    ROW 15,8,GOLD,"0/2"
+    ROW 15,8,MINT,"0/2"
     ROW 4,9,SPLIT,"ORBIT AND BITE"
     GLYPH 2,11,GOLD,106
     ROW 4,11,MINT,"DASH BLAST"
-    ROW 15,11,GOLD,"0/2"
+    ROW 15,11,MINT,"0/2"
     ROW 4,12,SPLIT,"BLAST ON STOP"
-    GLYPH 6,14,LILAC,22
-    ROW 8,14,LILAC,"CHANGE"
+    GLYPH 1,14,LILAC,59
+    ROW 2,14,LILAC,"PICK"
+    ROW 7,14,LILAC,"<REFUND"
+    ROW 15,14,LILAC,">ADD"
+    GLYPH 10,16,GOLD,97
+    ROW 12,16,GOLD,"CANCEL"
+    dw 0
+.play:
     GLYPH 2,16,GOLD,96
     ROW 4,16,GOLD,"PLAY"
-    GLYPH 12,16,GOLD,97
-    ROW 14,16,GOLD,"MAP"
     dw 0
+.spend:
+    ROW 1,16,ROSE,"USE ALL"
+    dw 0
+
+highlightPower:
+    ld a,[cursor]
+    and a
+    jr z,.point
+.move:
+    add hl,de
+    dec a
+    jr nz,.move
+.point:
+    ld [hl],62
+    ld a,h
+    add HIGH(cardColors)-HIGH(cardMap)
+    ld h,a
+    ld b,18
+.glow:
+    ld [hl],GOLD
+    inc hl
+    dec b
+    jr nz,.glow
+    ret
 
 waveCard:
     ld a,[sEdit]
@@ -317,26 +382,9 @@ waveCard:
         ld [cardMap+(9+I)*32+17],a
 .ok{d:I}:
     ENDR
-    ld a,[cursor]
     ld hl,cardMap+9*32+1
     ld de,32
-    and a
-    jr z,.point
-.move:
-    add hl,de
-    dec a
-    jr nz,.move
-.point:
-    ld [hl],62
-    ld a,h
-    add HIGH(cardColors)-HIGH(cardMap)
-    ld h,a
-    ld b,18
-.glow:
-    ld [hl],GOLD
-    inc hl
-    dec b
-    jr nz,.glow
+    call highlightPower
     call upgradeSlot
     ld a,[cursor]
     add a

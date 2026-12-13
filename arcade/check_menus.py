@@ -201,6 +201,25 @@ def court(c):
     return pending, boss
 
 
+def allocate(c, target):
+    """Edit one rank at a time, checking the unspent count after each tap."""
+    budget = (0, 1, 2, 2, 3, 3, 4, 4, 4)[field(c, 1, "wave")]
+    assert sum(target) == budget and field(c, 1, "mode") == 8
+    for sign, button in ((1, "left"), (-1, "right")):
+        for i, rank in enumerate(target):
+            n = sign * (powers(c)[i] - rank)
+            if n <= 0:
+                continue
+            delta = (i - field(c, 1, "cursor")) % 3
+            if delta:
+                c.tap("down" if delta == 1 else "up", 4)
+            assert field(c, 1, "cursor") == i
+            for _ in range(n):
+                c.tap(button, 4)
+                assert sum(powers(c)) + field(c, 1, "editLeft") == budget
+    assert powers(c) == target and field(c, 1, "editLeft") == 0
+
+
 def wave_replay(c):
     c.map(1)
     c.shot("court-map")
@@ -209,9 +228,7 @@ def wave_replay(c):
     assert c["sCursor"] == 3
     c.launch("start")
     assert powers(c) == (2, 0, 0)
-    for _ in range(3):
-        c.tap("right")
-    assert powers(c) == (0, 1, 1)
+    allocate(c, (0, 1, 1))
     c.shot("powers")
     # Play the hand-steered Dozer segment with Mongo and Dash Blast.
     # A single press commits the build and starts at the same tick.
@@ -241,6 +258,13 @@ def configurations(image, pending, boss, replay):
         c.picker(1)
         c.map(1)
         c.shot("power-due-map")
+        c.launch("start")
+        assert powers(c) == (0, 0, 0) and field(c, 1, "editLeft") == 1
+        c.tap("a")
+        assert field(c, 1, "mode") == 8
+        allocate(c, (0, 0, 1))
+        c.tap("b", 46)
+        assert c.ram() == pending
         c.launch()
         assert field(c, 1, "mode") == 2 and powers(c) == (0, 0, 0)
         c.shot("power-due")
@@ -257,8 +281,7 @@ def configurations(image, pending, boss, replay):
         due = c.profile(1)[EXTRA+2]
         c.tap("start", 40)
         c.launch("start")
-        c.tap("left")
-        assert powers(c) == (1, 0, 0)
+        allocate(c, (1, 0, 0))
         for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[80:230]:
             c.step(n, *keys)
         result(c, 1, 9050, 9050, 13400)
@@ -276,11 +299,19 @@ def configurations(image, pending, boss, replay):
                 assert powers(c) == (0, 1, 1)
             legal = {r for r in product(range(3), repeat=3) if sum(r) == budget}
             start = powers(c)
-            for _ in range(len(legal)):
-                legal.remove(powers(c))
-                c.tap("right", 10)
-            assert not legal and powers(c) == start
-            c.tap("left")
+            c.tap("right", 4)  # nothing left to spend
+            assert powers(c) == start
+            for split in sorted(legal):
+                allocate(c, split)
+            # The last split has at least one Fast Cast rank.
+            old = powers(c)[0]
+            if field(c, 1, "cursor"):
+                c.tap("down" if field(c, 1, "cursor") == 2 else "up", 4)
+            c.step(20, "left")
+            c.step(3)
+            c.tap("a")
+            assert powers(c)[0] == old - 1 and field(c, 1, "editLeft") == 1
+            assert field(c, 1, "mode") == 8
             c.tap("b", 46)
             assert c.ram() == replay  # cancelling the edit changes nothing
             c.tap("right" if 4 <= stage <= 6 else "left")
