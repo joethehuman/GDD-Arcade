@@ -29,6 +29,7 @@ DEF PAUSED = 5
 DEF NEXT = 6
 DEF VICTORY = 7
 DEF POWERS = 8
+DEF FEEDING = 1
 DEF DOZER = 2
 DEF DOCK = 3
 DEF NIGHT = 4
@@ -50,6 +51,7 @@ DEF MAPLEN = 32*18
 DEF CROWD_CAP = 5  ; two objects each for Donut and Dozer, one aim marker
 DEF NOVA_STEPS = 10
 DEF HASTE = 156
+DEF FINAL_HASTE = 96 ; shorter bursts in the two waves with crystal trails
 ; Each actor uses 8 bytes, each shot, drop or animation uses 4.
 DEF MOB_SIZE = 8   ; HP, X, Y, type, step accumulator, hit flash, bite timer, burst stamp
 DEF BOSS_HP = 32
@@ -119,6 +121,7 @@ bestChain: ds 1
 DEF SCORE_SNAPSHOT = @ - score
 ASSERT SCORE_SNAPSHOT == upgrades - banked
 cursor: ds 1
+editLeft: ds 1      ; unspent ranks in the map editor, never serialized
 heart: ds 1
 px: ds 1
 py: ds 1
@@ -172,7 +175,9 @@ rushDX: ds 1
 rushDY: ds 1
 rushMajor: ds 1
 rushErrors: ds 2
-marks: ds 8          ; locked target, midpoint and quarter points
+marks: ds 8          ; fixed reticle, then midpoint and quarters of the rush
+crashX: ds 1
+crashY: ds 1
 bossDown: ds 1
 ; Transient work variables
 entity: ds 1
@@ -192,12 +197,14 @@ ringIndex: ds 1
 tally: ds 1
 runnerDue: ds 1     ; first slot is reserved for an announced straight run
 runnerDir: ds 1
+runnerGate: ds 1    ; fixed Y of an announced Night Shift entrance
 runnerWind: ds 1
 cutoff: ds 1
 cutWait: ds 1
 sectionBeat: ds 1
 flankLeft: ds 1
 flankX: ds 1
+flankY: ds 1        ; midpoint of the announced gate pair
 bossAdds: ds 1
 lastPack: ds 1
 doubleCharge: ds 1
@@ -215,6 +222,7 @@ ASSERT LOW(storedCues) > 0
 ASSERT LOW(storedCues + 3*4) > LOW(storedCues)
 
 bossBite: ds 1
+bossPrize: ds 1     ; post-bell clear award in steps of 500
 endVars:
 ASSERT endVars <= $d400 ; collection profiles start here
 

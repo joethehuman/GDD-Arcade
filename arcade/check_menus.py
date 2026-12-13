@@ -193,12 +193,31 @@ def court(c):
                 pending = c.ram()
         previous = mode
     assert len(shown) == 9 and c["sArena"] == 9
-    result(c, 1, 6780, 6780, 83540)
+    result(c, 1, 9850, 9850, FAST_CAST[-1])
     c.shot("wave-09-clear")
     assert c.profile(1)[SKILL:SKILL+3] == bytes([6, 4, 0])
     c.exit()
-    assert c.picker_score(8) == 83540
+    assert c.picker_score(8) == FAST_CAST[-1]
     return pending, boss
+
+
+def allocate(c, target):
+    """Edit one rank at a time, checking the unspent count after each tap."""
+    budget = (0, 1, 2, 2, 3, 3, 4, 4, 4)[field(c, 1, "wave")]
+    assert sum(target) == budget and field(c, 1, "mode") == 8
+    for sign, button in ((1, "left"), (-1, "right")):
+        for i, rank in enumerate(target):
+            n = sign * (powers(c)[i] - rank)
+            if n <= 0:
+                continue
+            delta = (i - field(c, 1, "cursor")) % 3
+            if delta:
+                c.tap("down" if delta == 1 else "up", 4)
+            assert field(c, 1, "cursor") == i
+            for _ in range(n):
+                c.tap(button, 4)
+                assert sum(powers(c)) + field(c, 1, "editLeft") == budget
+    assert powers(c) == target and field(c, 1, "editLeft") == 0
 
 
 def wave_replay(c):
@@ -209,9 +228,7 @@ def wave_replay(c):
     assert c["sCursor"] == 3
     c.launch("start")
     assert powers(c) == (2, 0, 0)
-    for _ in range(3):
-        c.tap("right")
-    assert powers(c) == (0, 1, 1)
+    allocate(c, (0, 1, 1))
     c.shot("powers")
     # Play the hand-steered Dozer segment with Mongo and Dash Blast.
     # A single press commits the build and starts at the same tick.
@@ -219,14 +236,14 @@ def wave_replay(c):
         c.step(n, *keys)
         if i == 0:
             wave_start(c)
-    result(c, 1, 7040, 9230, 83540, False)
+    result(c, 1, 9560, 9560, 87990)
     assert c.profile(1)[SKILL+2] == 1 and c["hFresh"] == 15
     c.shot("bite-club-replay")
     c.tap("b", 4)
     wave_start(c)
     c.step(1600)
     assert field(c, 1, "mode") == 3
-    assert live(c, 1)[1] == 9230 and sum(c.records(1)) == 83540
+    assert live(c, 1)[1] == 9560 and sum(c.records(1)) == 87990
     c.shot("wave-loss")
     c.tap("start", 45)
     assert c["sCursor"] == 3
@@ -236,11 +253,49 @@ def wave_replay(c):
     return c.copies(1)
 
 
+def court_retry(image):
+    """Exercise both sides of the input boundary on the first earned card."""
+    route = json.loads(Path("survival/clear.json").read_text())
+    for held in ((), ("a", "b", "down")):
+        with boot(image) as c:
+            c.picker(1)
+            c.map(1)
+            c.launch()
+            # Leave three ticks on the timer before the final turn.
+            remaining = sum(n for n, _ in route[:2]) + 20*60 - 3
+            for n, keys in route:
+                c.step(min(n, remaining), *keys)
+                remaining -= min(n, remaining)
+                if not remaining:
+                    break
+            assert field(c, 1, "seconds") == 1 and field(c, 1, "subsecond") == 3
+            c.step(3, *held)
+            assert field(c, 1, "mode") == 2 and field(c, 1, "confirmGuard")
+            if held:
+                c.step(20, *held)
+                assert field(c, 1, "mode") == 2 and not field(c, 1, "cursor")
+                c.step(2)
+            # A fresh B works on the first card, yet holding it through
+            # the restart spends neither Nova nor the pending rank.
+            c.step(2, "b")
+            assert field(c, 1, "mode") == 1 and not field(c, 1, "wave")
+            c.step(16, "b")
+            assert not field(c, 1, "novaWait") and c.profile(1)[EXTRA+1] == 0x40
+
+
 def configurations(image, pending, boss, replay):
+    court_retry(image)
     with boot(image, pending) as c:
         c.picker(1)
         c.map(1)
         c.shot("power-due-map")
+        c.launch("start")
+        assert powers(c) == (0, 0, 0) and field(c, 1, "editLeft") == 1
+        c.tap("a")
+        assert field(c, 1, "mode") == 8
+        allocate(c, (0, 0, 1))
+        c.tap("b", 46)
+        assert c.ram() == pending
         c.launch()
         assert field(c, 1, "mode") == 2 and powers(c) == (0, 0, 0)
         c.shot("power-due")
@@ -253,18 +308,33 @@ def configurations(image, pending, boss, replay):
                 wave_start(c)
                 assert field(c, 1, "wave") == 1 and powers(c) == (0, 1, 0)
                 assert c.records(1)[:2] == [4350, 0]
-        result(c, 1, 8370, 8370, 12720)
+        result(c, 1, 8360, 8360, 12710)
         due = c.profile(1)[EXTRA+2]
         c.tap("start", 40)
         c.launch("start")
-        c.tap("left")
-        assert powers(c) == (1, 0, 0)
+        allocate(c, (1, 0, 0))
         for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[80:230]:
             c.step(n, *keys)
-        result(c, 1, 9050, 9050, 13400)
+        result(c, 1, 8930, 8930, 13280)
         assert c.profile(1)[EXTRA+2] == due
     with boot(image, boss) as c:
-        assert c["sArena"] == 3 and c.records(1)[2] == 9230
+        assert c["sArena"] == 3 and c.records(1)[2] == 8510
+    with boot(image, replay) as c:
+        # The Fast Cast II replay is lower scoring. Save the
+        # chosen ranks, keep the record and leave every other slot alone.
+        c.picker(1)
+        c.map(1)
+        c.tap("up")
+        c.tap("up")
+        assert c["sCursor"] == 3
+        before = c.profile(1)[EXTRA:EXTRA+9]
+        c.launch("start")
+        allocate(c, (2, 0, 0))
+        for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[230:363]:
+            c.step(n, *keys)
+        result(c, 1, 8510, 9560, 87990, False)
+        after = c.profile(1)[EXTRA:EXTRA+9]
+        assert after == before[:2] + bytes([0x82]) + before[3:]
     with boot(image, replay) as c:
         c.picker(1)
         c.map(1)
@@ -276,11 +346,19 @@ def configurations(image, pending, boss, replay):
                 assert powers(c) == (0, 1, 1)
             legal = {r for r in product(range(3), repeat=3) if sum(r) == budget}
             start = powers(c)
-            for _ in range(len(legal)):
-                legal.remove(powers(c))
-                c.tap("right", 10)
-            assert not legal and powers(c) == start
-            c.tap("left")
+            c.tap("right", 4)  # nothing left to spend
+            assert powers(c) == start
+            for split in sorted(legal):
+                allocate(c, split)
+            # The last split has at least one Fast Cast rank.
+            old = powers(c)[0]
+            if field(c, 1, "cursor"):
+                c.tap("down" if field(c, 1, "cursor") == 2 else "up", 4)
+            c.step(20, "left")
+            c.step(3)
+            c.tap("a")
+            assert powers(c)[0] == old - 1 and field(c, 1, "editLeft") == 1
+            assert field(c, 1, "mode") == 8
             c.tap("b", 46)
             assert c.ram() == replay  # cancelling the edit changes nothing
             c.tap("right" if 4 <= stage <= 6 else "left")
@@ -449,7 +527,7 @@ def gallery(image, data):
         assert c["sTotal"] == 36 and c["sAwards"] == 18 and not c["hFresh"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
-        for game, total in enumerate((120470, 83540, 10300)):
+        for game, total in enumerate((120470, 87990, 10300)):
             assert sum(c.records(game)) == total == c.picker_score(4+game*4)
         c.shot("picker")
         menu_press(c, "select")
@@ -492,7 +570,7 @@ def check(image):
         gate = boards(c)
         full, two = board_replay(c)
     gallery(image, full)
-    print("36 stages, 27 gates and 18 earned trophies. Totals 120470 / 83540 / 10300.", flush=True)
+    print("36 stages, 27 gates and 18 earned trophies. Totals 120470 / 87990 / 10300.", flush=True)
     configurations(image, pending, boss, replay)
     unfinished(image, gate, two)
     victory_exit(image)

@@ -157,25 +157,25 @@ def clear_run(path):
                     peak_count, peak_line = max(peak_count, objects), max(peak_line, line)
                     assert g.gb.screen.image.size == (160, 144)
         assert events == [(223, PLAY, 1, 0), (1423, CHOOSE, 1, 4350),
-                          (1578, PLAY, 2, 4350), (3018, CHOOSE, 2, 12720),
-                          (3205, PLAY, 3, 12720), (4096, VICTORY, 3, 19560),
-                          (4123, NEXT, 3, 19760), (4255, PLAY, 4, 19760),
-                          (5575, CHOOSE, 4, 29700), (5715, PLAY, 5, 29700),
-                          (7155, NEXT, 5, 40140), (7328, PLAY, 6, 40140),
-                          (8501, VICTORY, 6, 47730), (8528, CHOOSE, 6, 47830),
-                          (8704, PLAY, 7, 47830), (10264, NEXT, 7, 58370),
-                          (10429, PLAY, 8, 58370), (12109, NEXT, 8, 70260),
-                          (12302, PLAY, 9, 70260), (13496, VICTORY, 9, 76380),
-                          (13523, WON, 9, 76580)], events
-        assert dozer and sound and hits == 20 and g("heart") == 2
-        assert g.decimal("stars") == 685 and g("bestChain") == 7
+                          (1578, PLAY, 2, 4350), (3018, CHOOSE, 2, 12710),
+                          (3205, PLAY, 3, 12710), (4096, VICTORY, 3, 22070),
+                          (4123, NEXT, 3, 22270), (4255, PLAY, 4, 22270),
+                          (5575, CHOOSE, 4, 32210), (5715, PLAY, 5, 32210),
+                          (7155, NEXT, 5, 42230), (7328, PLAY, 6, 42230),
+                          (8501, VICTORY, 6, 51260), (8528, CHOOSE, 6, 51360),
+                          (8704, PLAY, 7, 51360), (10264, NEXT, 7, 61900),
+                          (10429, PLAY, 8, 61900), (12109, NEXT, 8, 74050),
+                          (12262, PLAY, 9, 74050), (13461, VICTORY, 9, 82670),
+                          (13488, WON, 9, 82770)], events
+        assert dozer and sound and hits == 18 and g("heart") == 1
+        assert g.decimal("stars") == 706 and g("bestChain") == 4
         assert (g("rapid"), g("mongo"), g("impact")) == (1, 2, 1)
         print(f"{g.frame} frames, {events}")
         print(f"OAM {peak_count}/40, scanline {peak_line}/10, latest active LY {latest}, {hits} contacts")
         g.step(3, "a")
         g.step(3)
         assert g("mode") == PLAY and g("wave") == 0 and g.decimal("score") == 0
-        assert g.decimal("best") == 7658 and not any(g(n) for n in ("rapid", "mongo", "impact"))
+        assert g.decimal("best") == 8277 and not any(g(n) for n in ("rapid", "mongo", "impact"))
 
 
 def controls(path):
@@ -254,7 +254,7 @@ def controls(path):
 
 
 def sweep(g, step):
-    # Optional variant checks. A simple collector follows visible XP and
+    # Optional variant checks. A simple collector follows visible crystals and
     # uses each ability when ready. No memory writes or scene loads.
     elapsed = 0
     addr = SYMS["drops"]
@@ -319,11 +319,11 @@ def no_final_xp(path):
             assert g("mode") != DEAD
             # The wave index changes before the checkpoint copy completes.
             if g("wave") == 2 and g("mode") in (PLAY, NEXT):
-                assert g.decimal("stars") == 110 and not g("surge")
+                assert g.decimal("stars") == 109 and not g("surge")
         g.step(38)
-        assert g("mode") == NEXT and g.decimal("score") == 1750
+        assert g("mode") == NEXT and g.decimal("score") == 1872
         assert g("heart") == 2 and g("rapid") == g("mongo") == 1
-    print("Dozer defeated without collecting any XP in wave three")
+    print("Dozer defeated without collecting any crystals in wave three")
 
 
 def fast_cast(path):
@@ -345,13 +345,13 @@ def fast_cast(path):
                     mode = g("mode")
                     if mode in (CHOOSE, NEXT, WON):
                         settled.append((g.frame, g("wave")+1, g.decimal("score")*10))
-        assert settled == [(1423, 1, 4350), (3127, 2, 13400), (4675, 3, 22630),
-                           (6160, 4, 32900), (7984, 5, 43720), (9340, 6, 51670),
-                           (11288, 7, 63810), (13130, 8, 76760), (14525, 9, 83540)], settled
-        assert bosses == {3, 6, 9} and mode == WON and g("heart") == 2
+        assert settled == [(1423, 1, 4350), (3127, 2, 13280), (4675, 3, 21790),
+                           (6160, 4, 32060), (7984, 5, 42500), (9340, 6, 51570),
+                           (11288, 7, 63710), (13130, 8, 77090), (14508, 9, 86940)], settled
+        assert bosses == {3, 6, 9} and mode == WON and g("heart") == 4
         assert (g("rapid"), g("mongo"), g("impact")) == (2, 0, 2)
-        assert g.decimal("stars") == 785 and g("bestChain") == 6
-        assert g.decimal("best") == 8354
+        assert g.decimal("stars") == 800 and g("bestChain") == 6
+        assert g.decimal("best") == 8694
         print(f"Fast Cast II and Dash Blast II in {g.frame} frames, {settled}")
 
 

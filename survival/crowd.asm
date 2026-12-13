@@ -30,29 +30,29 @@ waveSpawn:
     jp nz,spawn
     jp .regular
 .boss:
-    ; Stop infinitely profitable reinforcements. The champion calls one
-    ; small group during recovery below half health.
     ld a,[wave]
     cp FINAL
     jr nz,.budget
+    ; After the lesson, one announced flank on each of the next two
+    ; approaches. Admit only in the gap before the next locked target.
     ld a,[bossState]
-    cp 3
-    ret nz
-    ld a,[lastPack]
     and a
-    jr nz,.budget
-    ld a,[boss]
-    cp 33
+    ret nz
+    ld a,[bossDelay]
+    cp 11
     ret nc
-    ld a,1
-    ld [lastPack],a
+    ld a,[cueCount]
+    and a
+    jr z,.budget
+    xor a
+    ld [cueCount],a
+    ld [spawnWait],a
+    ld a,[lastPack]
+    ld b,a
     ld a,3
+    sub b                   ; a guard and bat, then a lone bat
     ld [bossAdds],a
     ld [cutoff],a
-    ld a,45
-    ld [cutWait],a
-    xor a
-    ld [spawnWait],a
 .budget:
     ld a,[bossAdds]
     and a
@@ -65,28 +65,32 @@ waveSpawn:
     cp 14
     jr z,.cue
     cp 8
-    jr z,.cue
+    jp z,.late
     cp 5
-    jr z,.cue
+    jp z,.late
     jr .waiting
 .last:
     ld a,[seconds]
     cp 22
-    jr z,.quiet
+    jp z,.quiet
     cp 15
-    jr z,.quiet
+    jr z,.preview
+    cp 12
+    jr z,.preview
     cp 8
-    jr z,.quiet
+    jr z,.preview
+    cp 5
+    jr z,.preview
     cp 21
-    jr z,.change
+    jp z,.change
     cp 14
-    jr z,.change
+    jp z,.change
     cp 7
-    jr z,.change
+    jp z,.change
     cp 11
-    jr z,.cut
+    jp z,.repeat
     cp 4
-    jr z,.cut
+    jp z,.repeat
     cp 18
     jr z,.cue
     cp 16
@@ -95,7 +99,13 @@ waveSpawn:
     ld a,[subsecond]
     cp 60
     jr nz,.waiting
+    ; The final crouch must end before the next gate warning.
+    ld a,[wave]
+    cp LAST_CALL
     ld a,60
+    jr nz,.reserve
+    ld a,46
+.reserve:
     ld [runnerDue],a
 .waiting:
     ld hl,runnerDue
@@ -104,7 +114,64 @@ waveSpawn:
     jp z,.regular
     dec [hl]
     jp nz,spawn
-    jr .regular
+    xor a                   ; a blocked, announced runner skips its turn
+    ld [runnerGate],a
+    ld [cueCount],a
+    jp .regular
+.late:
+    ; Split the tell. The late runner waits offstage for 24 ticks, then
+    ; crouches in view for 18. It is vulnerable as soon as it appears.
+    ld a,[subsecond]
+    cp 60
+    jr z,.warn
+    cp 36
+    jr c,.waiting
+    ret nz
+    ld a,12
+    jr .reserve
+.warn:
+    call runnerTarget.far
+    ld [runnerGate],a
+    ld [tempY],a
+    call runnerCues
+    jp warningSound
+.preview:
+    ld a,[subsecond]
+    cp 36
+    jr z,.signal
+    jr nc,.waiting
+    ; One crystal per tick at most. Three double drops form a visible
+    ; return lane behind the two guards or bats. Leave the far end free.
+    cp 16
+    ret c
+.plant:
+    and 3
+    ret nz
+    ; Remaining 36,32 -> center. 28,24 -> middle. 20,16 -> gate.
+    ld a,[subsecond]
+    ld b,76
+    cp 32
+    jr nc,.mirror
+    ld b,52
+    cp 24
+    jr nc,.mirror
+    ld b,28
+.mirror:
+    ld a,[flankX]
+    cp 80
+    jr c,.gem
+    ld a,160
+    sub b
+    ld b,a
+.gem:
+    ld a,[flankY]
+    ld c,a
+    jp drop
+.signal:
+    call laneCues
+    call dockBell
+    ld a,36
+    jr .plant
 .quiet:
     ld a,[subsecond]
     cp 37
@@ -122,8 +189,19 @@ waveSpawn:
     call dockBell
     ld a,[sectionBeat]
     cp 1
-    jr z,.cue
+    jp z,.cue
+    jr .send
+.repeat:
+    ld a,[subsecond]
+    cp 60
+    jp nz,.regular
+.send:
+    xor a
+    ld [cueCount],a
+    ld [spawnWait],a
     call pincer
+    ld a,28
+    ld [cutWait],a
     jr .regular
 .arena:
     ld a,[seconds]
@@ -249,55 +327,22 @@ spawn:
     and a
     ret nz
     ld [entity],a
-    ; Take the forward entrance if safe. Read a vertical move one beat
-    ; ahead and pin that lane for the entire crouch and run.
-    ld a,[px]
-    cp 52
-    jr c,.fromRight
-    cp 108
-    jr nc,.fromLeft
-    ld a,[moveDir]
-    bit 0,a
-    jr nz,.fromRight
-    bit 1,a
-    jr nz,.fromLeft
+    ld a,[runnerGate]
+    and a
+    jr nz,.announced
+    call runnerTarget
+    jp .place
+.announced:
     ld a,[runnerDir]
-    cp 2
-    jr z,.fromRight
-.fromLeft:
+    bit 7,a
     ld b,4
-    ld a,2
-    jr .lockY
-.fromRight:
+    jr z,.origin
     ld b,155
-    ld a,-2
-.lockY:
-    ld [runnerDir],a
+.origin:
     ld a,b
     ld [tempX],a
-    ld a,[moveDir]
-    ld c,a
-    ld a,[py]
-    bit 3,c
-    jr z,.up
-    add 36
-    jr .snap
-.up:
-    bit 2,c
-    jr z,.snap
-    sub 36
-    jr c,.top
-    cp 16
-    jr nc,.snap
-.top:
-    ld a,16
-.snap:
-    and $f8
-    add 4
-    cp 132
-    jr c,.place
-    ld a,124
-    jr .place
+    ld a,[runnerGate]
+    jp .place
 .circuit:
     ld hl,spawnIndex
     ld a,[hl]
@@ -393,11 +438,20 @@ spawn:
     jr z,.guard
     xor a
     ld [runnerDue],a
-    ld a,37
-    ld [runnerWind],a
     call pincer
+    ld a,[runnerGate]
+    and a
+    jr nz,.short
     call runnerCues
     call warningSound
+    ld a,37
+    jr .wind
+.short:
+    xor a
+    ld [runnerGate],a
+    ld a,19
+.wind:
+    ld [runnerWind],a
     ld d,0
     ld a,RUNNER
     jp .type
@@ -460,8 +514,9 @@ spawn:
     ld a,[wave]
     cp FINAL
     jr nz,.mix
-    xor a
-    ld d,a
+    ld d,0
+    ld a,[cutoff]
+    inc a
     jr .type
 .mix:
     ld a,[wave]
@@ -526,7 +581,13 @@ spawn:
     ld b,[hl]
     ld a,[cutoff]
     and a
-    jr nz,.pack
+    jr z,.later
+    ld a,[sectionBeat]
+    cp 2
+    jr c,.pack
+    ld b,12
+    jr .cadence
+.later:
     ld a,[flankLeft]
     and a
     jr nz,.quick
@@ -550,6 +611,21 @@ spawn:
     ld b,31
     jr .cadence
 .normal:
+    ; Late Feeding Time. Separate the two bats by moving the short
+    ; beat after the second one. Same roster and total admission time.
+    ld a,[wave]
+    cp FEEDING
+    jr nz,.packet
+    ld a,[seconds]
+    cp 11
+    jr nc,.packet
+    ld a,[typeIndex]
+    and 15
+    cp 9
+    jr z,.cadence
+    cp 10
+    jr z,.pack
+.packet:
     ; Short packets break up the steady trickle. The initial four enter
     ; together, then come in pairs in wave one and wider fans thereafter.
     ld a,[typeIndex]
@@ -580,7 +656,7 @@ spawn:
     db 2,1,0,0, 0,2,1,0, 1,0,2,0, 0,1,0,2
     db 2,0,2,0, 0,2,1,2, 2,0,2,0, 0,2,1,2
     db 2,0,2,0, 0,2,2,0, 2,0,2,0, 2,2,0,0
-    db 0,0,0,0, 0,1,2,0, 2,2,0,2, 1,2,1,1
+    db 0,0,0,0, 0,1,2,2, 2,2,0,2, 1,2,1,2
     db 2,1,0,0, 1,0,2,1, 0,1,2,0, 1,2,0,2
 .pens:
     db 12,12, 147,131, 4,28, 155,115, 12,131, 147,12, 4,115, 155,28
@@ -610,6 +686,13 @@ pincer:
     ret
 
 flankingGate:
+    ld a,[boss]
+    and a
+    jr nz,markedGate
+    ld a,[sectionBeat]
+    cp 2
+    jr nc,markedGate
+    ld a,[cutoff]
     and 1
     jr nz,.side
     ld a,[px]
@@ -658,6 +741,22 @@ flankingGate:
     ret
 .south:
     add 52
+    ret
+
+; The warning fixes both coordinates. A blocked gate may wait or expire,
+; never slide after a player has committed to the other half.
+markedGate:
+    ld a,[flankX]
+    ld [tempX],a
+    ld b,a
+    ld a,[cutoff]
+    and 1
+    ld a,[flankY]
+    jr z,.upper
+    add 16
+    ret
+.upper:
+    sub 16
     ret
 
 ; Change sides on a fixed six-second schedule, regardless of pack size.
@@ -938,6 +1037,62 @@ herd:
     db 148,212,100,0, 145,212,106,0, 146,218,104,0
     db 150,216,106,0, 148,215,104,0
 
+runnerTarget:
+    ; Take the forward entrance if safe. Read a vertical move one beat
+    ; ahead and pin that lane for the entire crouch and run.
+    ld a,[px]
+    cp 52
+    jr c,.fromRight
+    cp 108
+    jr nc,.fromLeft
+    ld a,[moveDir]
+    bit 0,a
+    jr nz,.fromRight
+    bit 1,a
+    jr nz,.fromLeft
+    ld a,[runnerDir]
+    cp 2
+    jr z,.fromRight
+    jr .fromLeft
+.far:
+    ld a,[px]
+    cp 80
+    jr c,.fromRight
+.fromLeft:
+    ld b,4
+    ld a,2
+    jr .lockY
+.fromRight:
+    ld b,155
+    ld a,-2
+.lockY:
+    ld [runnerDir],a
+    ld a,b
+    ld [tempX],a
+    ld a,[moveDir]
+    ld c,a
+    ld a,[py]
+    bit 3,c
+    jr z,.up
+    add 36
+    jr .snap
+.up:
+    bit 2,c
+    jr z,.snap
+    sub 36
+    jr c,.top
+    cp 16
+    jr nc,.snap
+.top:
+    ld a,16
+.snap:
+    and $f8
+    add 4
+    cp 132
+    ret c
+    ld a,124
+    ret
+
 ; A runner owns slot zero and its original eight rows until it is hit or
 ; runs out of room. It can pass through the pack. Its silhouette gets
 ; priority over the other foes so the committed line stays visible.
@@ -1031,6 +1186,10 @@ fade:
     ret
 
 bossEnter:
+    ; Win by the end of the first star for the full 4,500. The same
+    ; prize covers the whole duel, independent of reinforcement kills.
+    ld a,9
+    ld [bossPrize],a
     ld a,[wave]
     cp DOZER
     ld b,25
@@ -1148,8 +1307,29 @@ dozer:
     ld [hl],45
     xor a
     ld [bossState],a
-    ret
+    ld hl,bossPrize
+    ld a,[hl]
+    cp 3
+    ret c                   ; even a patient clear gets 1,000
+    dec [hl]
+    ld a,[wave]
+    cp FINAL
+    ret nz
+    ld hl,lastPack
+    ld a,[hl]
+    cp 2
+    ret nc
+    inc [hl]
+    call laneCues
+    jp dockBell
 .lock:
+    ld a,[wave]
+    cp FINAL
+    jr nz,.aimNow
+    xor a                   ; do not move or retry a blocked entrance
+    ld [bossAdds],a
+    ld [cutoff],a
+.aimNow:
     ld a,1
     ld [bossState],a
     ld [hl],35
@@ -1169,8 +1349,6 @@ dozer:
     ld [rushDX],a
     ld a,d
     ld [rushX],a
-    ld hl,marks+2
-    call .positions
     ld a,[marks+1]
     ld b,a
     ld a,[by]
@@ -1179,8 +1357,6 @@ dozer:
     ld [rushDY],a
     ld a,d
     ld [rushY],a
-    ld hl,marks+3
-    call .positions
     ld a,[rushDX]
     ld b,a
     ld a,[rushDY]
@@ -1198,6 +1374,21 @@ dozer:
     srl a
     ld [rushErrors],a
     ld [rushErrors+1],a
+    ; The reticle stays on the target. Space the floor crosses over
+    ; the actual sweep, even for a lock right on top of the player.
+    call forecast
+    ld a,[crashX]
+    ld b,a
+    ld a,[bx]
+    ld c,a
+    ld hl,marks+2
+    call .positions
+    ld a,[crashY]
+    ld b,a
+    ld a,[by]
+    ld c,a
+    ld hl,marks+3
+    call .positions
     call lockCues
     jp warningSound
 .vector:
@@ -1237,6 +1428,9 @@ dozer:
 .rush:
     ; Three separate Bresenham steps, even against a nearby wall. Keep the
     ; exact direction beyond the old target, with no homing during the rush.
+    ld a,[wave]
+    cp FINAL
+    call z,chargeTrail
     ld a,[wave]
     cp KEEPER
     jr nz,.roll
@@ -1310,10 +1504,105 @@ dozer:
 .crash:
     ld a,3
     ld [bossState],a
+    call starSound
     ld a,b
 .delay:
     ld [bossDelay],a
     jp sfx_hit
+
+; Project once, on the lock frame. D/E count pixels left to the two
+; walls. H/L match the half-step errors in .segment, including X before
+; Y on a corner exit. No change to the live vector or accumulators.
+forecast:
+    ld a,[bx]
+    sub 8
+    ld d,a
+    ld a,[by]
+    sub 16
+    ld e,a
+    call .reflect
+    ld a,[rushMajor]
+    ld b,a
+    srl a
+    ld h,a
+    ld l,a
+    ld a,[wave]
+    cp KEEPER
+    ld c,145
+    jr nz,.step
+    ld c,60                 ; 20 ticks of three steps
+.step:
+    ld a,[rushDX]
+    add h
+    jr c,.x
+    cp b
+    jr c,.yStep
+.x:
+    sub b
+    inc d
+    dec d
+    jr z,.end
+    dec d
+.yStep:
+    ld h,a
+    ld a,[rushDY]
+    add l
+    jr c,.y
+    cp b
+    jr c,.next
+.y:
+    sub b
+    inc e
+    dec e
+    jr z,.end
+    dec e
+.next:
+    ld l,a
+    dec c
+    jr nz,.step
+.end:
+    call .reflect
+    ld a,d
+    add 8
+    ld [crashX],a
+    ld a,e
+    add 16
+    ld [crashY],a
+    ret
+.reflect:
+    ; Inside the 144 x 112 movement box, distance to the left/top
+    ; already equals the local coordinate. Mirror a positive axis.
+    ld a,[rushX]
+    bit 7,a
+    jr nz,.vertical
+    ld a,144
+    sub d
+    ld d,a
+.vertical:
+    ld a,[rushY]
+    bit 7,a
+    ret nz
+    ld a,112
+    sub e
+    ld e,a
+    ret
+
+; The first run scatters up to three real crystals behind the treads.
+; Cut back across that line for Nova, or keep clear of the second mark.
+chargeTrail:
+    ld a,[doubleCharge]
+    and a
+    ret nz
+    ld a,[bossDelay]
+    cp 17
+    ret nc
+    and 7
+    ret nz
+    ld a,[bx]
+    ld b,a
+    ld a,[by]
+    ld c,a
+    jp drop
 
 ; Only the second lock leads a moving player. In open space leave a
 ; diagonal turn open. A cardinal run in the outer tile can be intercepted

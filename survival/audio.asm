@@ -178,6 +178,19 @@ surgeSound:
     db 6
     dw 1923
     db 0
+; A clean, high fifth after the crash. Never confuse the brake with
+; the opening, even when the player scoops up crystals on that tick.
+starSound:
+    ld a,16
+    ld [alertWait],a
+    ld hl,.notes
+    jr melody
+.notes:
+    db 5
+    dw 1798
+    db 10
+    dw 1881
+    db 0
 warningSound:
     ld a,26
     ld [alertWait],a

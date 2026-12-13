@@ -297,6 +297,7 @@ showAim:
     jr nz,.alarm
     inc d
 .alarm:
+    call .separate
     ld e,12
     call optional
     ld hl,marks
@@ -334,26 +335,94 @@ showAim:
     and a
     ld a,b
     jr nz,.right
-    sub 11
+    sub 14
+    jr c,.leftEdge
+    cp 4
+    jr nc,.x
+.leftEdge:
+    ld a,4
     jr .x
 .right:
-    add 11
+    add 14
+    cp 156
+    jr c,.x
+    ld a,155
 .x:
     ld b,a
     jr .star
 .top:
     ld a,[by]
-    sub 11
+    sub 14
+    cp 12
+    jr nc,.y
+    ld a,12
     jr .y
 .bottom:
     ld a,[by]
-    add 11
+    add 14
+    cp 132
+    jr c,.y
+    ld a,131
 .y:
     ld c,a
 .star:
-    ld d,0
-    ld e,9
+    call .separate
+    ld d,21
+    ld e,12
     jp optional
+
+; Keep the small badge clear of Donut's 16px silhouette. Offset along
+; the open edge of the shield, never move the actual target reticle.
+.separate:
+    ld a,[px]
+    sub b
+    add 11
+    cp 23
+    jr nc,.pack
+    ld a,[py]
+    sub c
+    add 11
+    cp 23
+    jr c,.move
+.pack:
+    ; A guard directly in front of a small badge would hide it.
+    push de
+    ld a,b
+    ld [tempX],a
+    ld a,c
+    ld [tempY],a
+    ld a,BOSS_SLOT
+    ld [entity],a
+    call occupied
+    pop de
+    ret nc
+.move:
+    ld a,[wave]
+    cp KEEPER
+    jr nz,.side
+    ld a,[bossState]
+    cp 3
+    jr nz,.side
+    ld a,[guardFace]
+    cp 2
+    jr nc,.side
+    ld a,c
+    call .offset
+    ld c,a
+    ret
+.side:
+    ld a,b
+    call .offset
+    ld b,a
+    ret
+.offset:
+    cp 72
+    jr nc,.negative
+    add 23
+    ret
+.negative:
+    sub 23
+    ret
 
 drawHerd:
     ld hl,enemies

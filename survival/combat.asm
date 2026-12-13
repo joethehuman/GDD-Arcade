@@ -107,6 +107,9 @@ chain:
     ld b,a
     ld a,36
     ld [chainTime],a
+    ld a,[bossPrize]
+    and a
+    jr nz,.done             ; chains still count for Crowd Control
 .more:
     ld a,$02
     call points
@@ -424,8 +427,13 @@ damage:
     jr nz,.small
     ld a,1
     ld [bossDown],a
+    ld a,[bossPrize]
+    ld b,a
+.prize:
     ld a,$50
     call points
+    dec b
+    jr nz,.prize
     jp sfx_orb
 .small:
     jr rewardFoe
@@ -516,6 +524,9 @@ rewardFoe:
         dec [hl]
         inc l
     ENDR
+    ld a,[bossPrize]
+    and a
+    jr nz,.spark
     ld a,[surge]
     and a
     ld a,$03
@@ -523,6 +534,7 @@ rewardFoe:
     ld a,$06
 .credit:
     call points
+.spark:
     xor a
     push bc
     call addSpark
@@ -706,6 +718,11 @@ pickup:
     ld [hl-],a
     ld [hl],a
 .xpCounted:
+    ; Crystals keep filling both gauges in a duel. No trickle of points
+    ; for extending a boss fight, even on the actual knockout tick.
+    ld a,[bossPrize]
+    and a
+    jr nz,.refill
     ld a,[surge]
     and a
     ld a,$02
@@ -713,6 +730,7 @@ pickup:
     ld a,$04
 .credit:
     call points
+.refill:
     ld a,[novaWait]
     sub 12
     jr nc,.store
@@ -728,7 +746,12 @@ pickup:
     ld [hl],a
     ld [novaWait],a
     ld [fireWait],a
+    ld a,[wave]
+    cp LAST_CALL
     ld a,HASTE
+    jr c,.boost
+    ld a,FINAL_HASTE
+.boost:
     ld [surge],a
     ld a,20
     ld [proc],a
