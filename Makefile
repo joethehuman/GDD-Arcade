@@ -62,7 +62,7 @@ ARCADE_OBJS := $(addprefix build/arcade/,main.o menu-magic.o menu-survival.o men
 build/arcade:
 	mkdir -p $@
 
-MENU_ART := arcade/menu.py arcade/lettering.py arcade/routes.py arcade/trophies.py \
+MENU_ART := arcade/menu.py arcade/lettering.py arcade/routes.py arcade/trophies.py arcade/scorecards.py \
             arcade/Channel-Badges.aseprite arcade/Princess-Donut.aseprite \
             art/Dungeon-Tiles.aseprite art/Title.aseprite \
             art/Dedication.aseprite art/interface.py tools/compile_art.py
@@ -70,7 +70,8 @@ build/arcade/menu.inc: $(MENU_ART) | build/arcade
 	"$(PYTHON)" arcade/menu.py "$(ASEPRITE)"
 
 build/arcade/main.o: $(BOOT_DEPS) arcade/menu.asm arcade/screen.asm arcade/awards.asm \
-                     arcade/save.asm arcade/pages.asm arcade/opening.asm build/arcade/menu.inc
+                     arcade/save.asm arcade/pages.asm arcade/opening.asm arcade/scorecards.asm \
+                     build/arcade/menu.inc
 	"$(RGBDS)rgbasm" $(ARCADE_FLAGS) -D COLLECTION -o "$@" arcade/main.asm
 
 build/arcade/menu-%.o: build/arcade/%.o

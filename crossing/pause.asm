@@ -122,6 +122,27 @@ PauseCard:
     ld a, [wPausePage]
     cp PAUSE_RELOAD
     ret z
+IF DEF(COLLECTION)
+    ; Reuse the exact running score from the HUD. The card has no
+    ; effect on the board map, checkpoint, lanes or confirm guard.
+    ld hl,wScore
+    ld a,[wPending]
+    call RunningScore
+    ld [sLivePoints+2],a
+    ld a,b
+    ld [sLivePoints+1],a
+    ld a,c
+    ld [sLivePoints],a
+    call StageTitle
+    ld a,[wCount]
+    ld b,a
+    ld a,[wChoice]
+    ld c,a
+    ld a,[wFalls]
+    ld d,a
+    ld a,[wPausePage]
+    jp PuddlePause
+ELSE
     call GateSprites
     call HUD
     ld hl, wMap + 4 * 32
@@ -230,6 +251,7 @@ ENDC
 .help:
     ld de, wMap + 14 * 32 + 2
     jp Text
+ENDC
 
 ; Same live total as the HUD, including provisional points. Solo has a
 ; running score, so subtract prior boards before showing the loss.

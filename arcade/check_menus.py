@@ -12,8 +12,8 @@ from pathlib import Path
 import sys
 
 from check import GAMES, ROM, VARS, platform
-from check_profiles import (EXTRA, SKILL, SYM, boot, boundaries,
-                            migrate, points, recover)
+from check_profiles import (BESTS, EXTRA, SKILL, SYM, bcd, boot, boundaries,
+                            encode, migrate, points, recover)
 from check_routes import FAST_CAST, ORDERS
 from crossing.playtest import Driver, cross, run_tracks
 
@@ -28,19 +28,45 @@ def live(c, game):
     return points(c.m[score:score+3]), points(c.m[best:best+3])
 
 
-def result(c, game, attempt, best, total, improved=True):
+def result(c, game, attempt, best, total, improved=True, gain=None):
     """Verify the displayed numbers in the actual active tile map."""
     assert live(c, game) == (attempt, best)
     assert c["sRecord"] == improved
-    assert sum(c.records(game)) == total
+    assert min(sum(c.records(game)), 9_999_990) == total
     base = 0x9c00 if c.m[0xff40] & 8 else 0x9800
-    digit, blank = (27, 0) if game == 2 else (48, 32)
+    assert c.m[0xff40] == 0x89, "expected the signed scorecard page"
+    digit, blank = 48, 32
     for j, value in enumerate((attempt, best, total)):
-        addr = base+32*((10, 4, 8)[game]+j)+11
+        addr = base+32*(3+j)+11
         shown = c.m[0, addr:addr+7]
         expected = [blank if x == " " else digit+int(x) for x in f"{value:7d}"]
         assert shown == expected, (game, j, shown, expected)
+    row = base+6*32
+    if improved:
+        credit = attempt if gain is None else gain
+        assert points(c.m[SYM["sGain"]:SYM["sGain"]+3]) == credit
+        shown = bytes(c.m[0, row+7:row+15])
+        assert shown == f"+{credit}".rjust(8).encode(), (game, shown, credit)
+    else:
+        assert bytes(c.m[0, row+2:row+17]) == b"TOTAL UNCHANGED"
     c.copies(game)
+
+
+def ribbon(c, trophies):
+    """Check each streamed title and index as the result changes in place."""
+    assert c["hResult"] == len(trophies)
+    rom = ROM.read_bytes()
+    for i, trophy in enumerate(trophies):
+        if i:
+            c.step(110)
+        label = 0x9c00 + 13*32
+        assert bytes(c.m[0, label+14:label+17]) == f"{i+1}/{len(trophies)}".encode()
+        start = 12*0x4000 + SYM["TrophyWords"] + 640*(trophy-1)
+        assert bytes(c.m[1, 0x96c0:0x9800]) == rom[start:start+320], trophy
+        assert c.m[1, label+32:label+52] == [c.m[1, label+32]]*20
+        assert c.m[1, label+32] & 8
+        assert c.m[0, label+32:label+52] == list(range(108, 128))
+        c.shot(f"award-{trophy:02}")
 
 
 def menu_press(c, button, frames=21):
@@ -107,7 +133,7 @@ def magic(c):
     c.launch()
     assert live(c, 0) == (0, 740)
     room(c, platform.ROUTES[0])
-    result(c, 0, 1870, 1870, 5320)
+    result(c, 0, 1870, 1870, 5320, gain=1130)
     c.shot("record")
     newer = c.ram()
     for script, score in ((platform.SINGLES[0], 740), (platform.ROUTES[0], 1870)):
@@ -236,7 +262,7 @@ def wave_replay(c):
         c.step(n, *keys)
         if i == 0:
             wave_start(c)
-    result(c, 1, 9560, 9560, 87990)
+    result(c, 1, 9560, 9560, 87990, gain=1050)
     assert c.profile(1)[SKILL+2] == 1 and c["hFresh"] == 15
     c.shot("bite-club-replay")
     c.tap("b", 4)
@@ -315,7 +341,7 @@ def configurations(image, pending, boss, replay):
         allocate(c, (1, 0, 0))
         for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[80:230]:
             c.step(n, *keys)
-        result(c, 1, 8930, 8930, 13280)
+        result(c, 1, 8930, 8930, 13280, gain=570)
         assert c.profile(1)[EXTRA+2] == due
     with boot(image, boss) as c:
         assert c["sArena"] == 3 and c.records(1)[2] == 8510
@@ -406,6 +432,8 @@ def boards(c):
         result(c, 2, value, value, totals[stage-1])
         c.shot(f"board-{stage:02}-clear")
     assert c["sRiver"] == 9 and c["sTotal"] == 36
+    ribbon(c, [9, 8])  # Grand Champion and Puddle Queen
+    assert c["hUnread"] == c["sAwards"] == 17
     assert c.profile(2)[SKILL:SKILL+3] == bytes([3, 2, 3])
     c.exit()
     assert c["hFresh"] == 9 and c.picker_score(12) == 10300
@@ -415,7 +443,9 @@ def boards(c):
     c.shot("goals")
     menu_press(c, "a")
     c.shot("jessie")
+    assert c["hUnread"] == 16
     menu_press(c, "select")
+    assert c["hFresh"] == 8
     return gate
 
 
@@ -441,7 +471,7 @@ def express(c, d):
 def board_replay(c):
     d = first_board(c)
     express(c, d)
-    assert c["sAwards"] == 18 and c["hFresh"] == 17
+    assert c["sAwards"] == 18 and c["hFresh"] == 17 and c["hUnread"] == 17
     assert live(c, 2) == (1140, 1150) and sum(c.records(2)) == 10300
     full = c.copies(2)
     # One frame of B while the next board is being staged. The retry
@@ -506,7 +536,7 @@ def unfinished(image, data, two):
         c.launch()
         express(c, d)
         c.step(28)
-        result(c, 2, 1140, 1140, 1140)
+        result(c, 2, 1140, 1140, 1140, gain=1140-score)
         c.shot("board-improved")
         c.tap("start", 46)
         assert c["sCursor"] == 1 and c["sLimit"] == 2
@@ -524,7 +554,8 @@ def unfinished(image, data, two):
 
 def gallery(image, data):
     with boot(image, data) as c:
-        assert c["sTotal"] == 36 and c["sAwards"] == 18 and not c["hFresh"]
+        assert c["sTotal"] == 36 and c["sAwards"] == 18
+        assert not c["hFresh"] and not c["hUnread"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
         for game, total in enumerate((120470, 87990, 10300)):
@@ -542,6 +573,119 @@ def gallery(image, data):
         menu_press(c, "b")
         menu_press(c, "select")
         assert c["hArcadeReady"] and c.ram() == data
+        # A short tap moves once. Holding the same direction repeats
+        # after a pause, while a new screen consumes any held chord.
+        c.map(0)
+        c.step(20, "left")
+        assert c["sCursor"] == 17
+        c.step(16, "left")
+        assert c["sCursor"] == 14
+        c.step(22)
+        assert c["sCursor"] == 14
+        c.step(40, "b", "down")
+        c.step(12)
+        assert c["hArcadeReady"] and c["hArcadeChoice"] == 1
+        c.tap("select")
+        c.step(23, "down")
+        assert c["sCursor"] == 6
+        c.step(30)
+        assert c["sCursor"] == 6 and c.ram() == data
+
+
+def pause_cards(image, two):
+    # Use the last unlocked stage of each game with the test run's records.
+    for game, stage in enumerate((18, 9, 9)):
+        with boot(image, two) as c:
+            c.picker(game)
+            c.map(game)
+            c.launch()
+            if game == 0:
+                c.tap("right", 4)
+            c.tap("start", 8)
+            assert field(c, game, GAMES[game].mode) == (5, 5, 4)[game]
+            assert c.m[0xff40] == 0x89
+            assert bytes(c.m[0, 0x9c28:0x9c2a]) == f"{stage:02}".encode()
+            numbers = (*live(c, game), sum(c.records(game)))
+            for j, value in enumerate(numbers):
+                addr = 0x9c00+32*(3+j)+11
+                assert bytes(c.m[0, addr:addr+7]) == f"{value:7d}".encode()
+            c.shot(f"{GAMES[game].name}-last-pause")
+            c.tap(("start", "a", "b")[game], 4)
+            assert field(c, game, GAMES[game].mode) == GAMES[game].play
+            assert c.m[0xff40] == 0x93
+            c.exit()
+            assert c.ram() == two
+
+
+def simultaneous(image, replay):
+    # Eight Magic rooms and nine Court waves. A clean fast first board
+    # can finish two goals and two skills at once. Only the fixture is
+    # synthetic. All four unlocks must come from the controller route.
+    d = bytearray(replay)
+    magic = d[256:336]
+    magic[0] = 8
+    magic[1:4] = bcd(platform.SCORES[7])
+    magic[BESTS+8*3:BESTS+18*3] = bytes(30)
+    d[256:339] = d[384:467] = encode(magic)
+    with boot(image, d) as c:
+        assert c["sTotal"] == 17 and not c["hUnread"]
+        c.picker(2)
+        c.map(2)
+        c.launch()
+        express(c, Crossing(c))
+        c.step(35)
+        result(c, 2, 1140, 1140, 1140)
+        saved = c.copies(2)
+        ribbon(c, [5, 4, 17, 16])
+        c.exit()
+        assert c["hUnread"] == 4 and c["hFresh"] == 5
+        c.shot("four-picker")
+        menu_press(c, "select")
+        c.shot("four-shelf")
+        for viewed, trophy in enumerate((5, 4, 17, 16)):
+            menu_press(c, "a")
+            assert c["sCursor"] == trophy-1 and c["hUnread"] == 3-viewed
+            c.shot(f"four-read-{3-viewed}")
+        menu_press(c, "b")
+        menu_press(c, "select")
+        assert not c["hFresh"] and not c["hUnread"] and c.ram() == saved
+    # Take an ID from the middle of the list before using Next.
+    with boot(image, d) as c:
+        c.picker(2)
+        c.map(2)
+        c.launch()
+        express(c, Crossing(c))
+        c.step(25)
+        c.exit()
+        menu_press(c, "select")
+        menu_press(c, "left")
+        menu_press(c, "a")
+        assert c["sCursor"] == 3 and c["hUnread"] == 3
+        menu_press(c, "select")
+        assert c["hFresh"] == 5
+        menu_press(c, "select")
+        for trophy in (5, 17, 16):
+            menu_press(c, "a")
+            assert c["sCursor"] == trophy-1
+        assert not c["hUnread"] and c.ram() == saved
+
+
+def capped_gain(image, data):
+    # Recompute the actual credit, including a partially capped total.
+    for credit in (0, 10):
+        d = bytearray(data)
+        magic = d[256:336]
+        magic[BESTS+3:BESTS+6] = bcd(9_999_990-740-credit)
+        d[256:339] = d[384:467] = encode(magic)
+        with boot(image, d) as c:
+            c.picker(0)
+            assert c.picker_score(4) == 9_999_990-credit
+            c.map(0)
+            c.tap("left")
+            c.tap("left")
+            c.launch()
+            room(c, platform.ROUTES[0])
+            result(c, 0, 1870, 1870, 9_999_990, gain=credit)
 
 
 def victory_exit(image):
@@ -570,14 +714,18 @@ def check(image):
         gate = boards(c)
         full, two = board_replay(c)
     gallery(image, full)
+    pause_cards(image, two)
+    simultaneous(image, replay)
+    print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
     print("36 stages, 27 gates and 18 earned trophies. Totals 120470 / 87990 / 10300.", flush=True)
     configurations(image, pending, boss, replay)
     unfinished(image, gate, two)
     victory_exit(image)
-    print("Replays, losses, rank combinations, input release and unfinished boards passed.", flush=True)
+    print("Pauses, replays, losses, rank combinations, input release and unfinished boards passed.", flush=True)
     migrate(image)
     recover(image, before, after)
     boundaries(image, full)
+    capped_gain(image, before)
     print("Migration, interrupted writes, CRC, generation wrap and seven-digit totals passed.")
 
 

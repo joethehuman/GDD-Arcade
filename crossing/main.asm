@@ -245,6 +245,43 @@ Upload:
     call SendPage
     jp hTransfer
 .map:
+IF DEF(COLLECTION)
+    ld a,[wMode]
+    cp PAUSE
+    jr z,.interface
+    cp CLEAR
+    jr nz,.board
+.interface:
+    ; The three board palettes have different paper colors. Only while
+    ; the card is up, match the two accent backgrounds to the HUD.
+    ldh a,[rLCDC]
+    bit 4,a
+    jp z,SendScorecard
+    FOR I,1,3
+        ld a,$80+I*8
+        ldh [$ff68],a
+        ld a,[Palettes]
+        ldh [$ff69],a
+        ld a,[Palettes+1]
+        ldh [$ff69],a
+    ENDR
+    jp SendScorecard
+.board:
+    ldh a,[rLCDC]
+    cp $89
+    jr nz,.normal
+    FOR I,1,3
+        ld a,$80+I*8
+        ldh [$ff68],a
+        ld a,[Palettes+I*8]
+        ldh [$ff69],a
+        ld a,[Palettes+I*8+1]
+        ldh [$ff69],a
+    ENDR
+    ld a,$93
+    ldh [rLCDC],a
+.normal:
+ENDC
     xor a
     ldh [rVBK], a
     ld a, HIGH(wMap)

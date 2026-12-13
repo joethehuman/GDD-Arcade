@@ -205,9 +205,9 @@ def failed_write(image, before):
         assert c.profile(2) == original and live(c, 2) == (370, 1150)
         assert (d["Mode"], d["PausePage"], d["Choice"]) == (PAUSE, 2, 0)
         assert (d["Bits"], d["Falls"], d["Quick"]) == (2, 1, 1)
-        line = 0x9800+9*32+4
-        chars = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'=/+!"
-        assert c.m[0, line:line+12] == [chars.index(ch) for ch in "SAVE FAILED!"]
+        assert c.m[0xff40] == 0x89
+        line = 0x9c00+6*32+4
+        assert bytes(c.m[0, line:line+12]) == b"SAVE FAILED!"
         with boot(image, c.ram()) as recovered:
             assert recovered.profile(2) == original
         confirm(d)

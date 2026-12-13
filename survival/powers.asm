@@ -290,7 +290,7 @@ buildCard:
     jp makeCard.finish
 .body:
     ROW 3,1,GOLD,"WAVE 1 POWERS"
-    ROW 2,3,SPLIT,"POINTS LEFT"
+    ROW 2,3,SPLIT,"RANKS LEFT"
     ROW 15,3,GOLD,"0/0"
     GLYPH 2,5,LILAC,105
     ROW 4,5,MINT,"FAST CAST"

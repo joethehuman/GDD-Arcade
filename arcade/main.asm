@@ -268,6 +268,10 @@ IF DEF(SOLO)
 ELSE
     and a
     jp z,Menu
+    call LoadCardTiles
+    ldh a,[hArcadeGame]
+    and a
+    jp z,Menu
     ld [$2000],a
     cp MAGIC_BANK
     jp z,MagicBoot
@@ -361,4 +365,5 @@ INCLUDE "src/input.asm"
 IF !DEF(SOLO)
 INCLUDE "arcade/save.asm"
 INCLUDE "arcade/menu.asm"
+INCLUDE "arcade/scorecards.asm"
 ENDC

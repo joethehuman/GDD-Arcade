@@ -11,7 +11,10 @@ hPage: ds 1              ; 0 = $9800 / bank 0, 8 = $9c00 / bank 1
 hPageClock: ds 1
 hFresh: ds 1             ; one-based trophy for the next visit to the shelf
 hChime: ds 1             ; nonblocking picker melody
-hResult:: ds 1            ; retain the notice while redrawing a power choice
+hResult:: ds 1           ; number earned during this attempt, including gates
+hUnread: ds 1            ; session-only, no changes to either battery copy
+hPrizes: ds 18           ; one-based IDs in award order, newest at the end
+hRepeat: ds 1            ; D-pad delay, never used for action buttons
 
 SECTION "Menu video", ROM0
 ; An active game can hand back the LCD at VBlank. Mask both banks of
@@ -169,6 +172,8 @@ UploadMap:
 ; 72 blocks (2,304 dots), 64 unrolled palette writes (1,280 dots).
 ; The palette and page transition fit in the same normal-speed VBlank.
 ShowPage:
+    xor a
+    ldh [hRepeat],a
     call DisplayBlank
     call UploadMap
     ld a,$80
@@ -191,6 +196,40 @@ Paint:
     ld [hl+],a
     dec b
     jr nz,.loop
+    ret
+; Only maps and shelves repeat a held direction. Requiring a new edge
+; to arm the delay prevents a button held through a transition from moving.
+NavKey:
+    call PageKey
+    ld b,a
+    and 15
+    jr z,.held
+    ld a,20
+    ldh [hRepeat],a
+.edge:
+    ld a,b
+    ret
+.held:
+    ld a,b
+    and a
+    ret nz
+    ldh a,[input_held]
+    and 15
+    jr z,.reset
+    ld b,a
+    ld hl,hRepeat
+    ld a,[hl]
+    and a
+    ret z
+    dec [hl]
+    jr z,.again
+    xor a
+    ret
+.again:
+    ld [hl],6
+    jr .edge
+.reset:
+    ldh [hRepeat],a
     ret
 PageKey:
     call WaitBlank

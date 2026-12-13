@@ -15,12 +15,16 @@ Menu:
     jp nz,MapScreen
     jp Picker
 .cold:
+    xor a
+    ldh [hUnread],a
+    ldh [hResult],a
     call LoadSaves
     call CountAwards
     call MenuSound
     xor a
     ; Existing progress is welcome, but it isn't a new unlock.
     ldh [hFresh],a
+    ldh [hUnread],a
     ldh [hChime],a
     ldh [hResult],a
     jp Opening
@@ -49,23 +53,9 @@ Picker:
     ENDR
     ldh a,[sAwards]
     ld c,MenuDigits
-    ld de,Plane+16*32+16
+    ld de,Plane+14*32+16
     call TileNumber
     call Highlight
-    ldh a,[hFresh]
-    and a
-    jr z,.show
-    ld hl,Ink+16*32+5
-    ld b,9
-    ld c,2
-    call Paint
-    call DisplayBlank
-    ASSERT LOW(Notice) & $0f == 0
-    ld hl,Notice
-    ld de,$8000+NoticeStart*16
-    ld b,8
-    call VideoCopy
-.show:
     call ShowPage
     ; Returning from a game must consume the whole held chord.
 .enter:
@@ -173,39 +163,63 @@ Highlight:
             add hl,de
         ENDR
     ENDR
-    ; Keep the control hint, or show a migrated run high separately.
+    ; A failed write outranks any positive news. A migrated profile
+    ; keeps its own run high, separate from the three game totals.
+    ld hl,Ink+14*32
+    ld c,0
+    ld b,20
+    call Paint
     call Slot
     ld l,P_ERROR
     ld a,[hl]
     and a
+    ld de,Plane+14*32
+    ld b,14
     jr z,.normal
-    ld de,Plane+14*32+10
     ld hl,SaveFailedLabel
-    ld b,10
-    jp CopyLine
+    jr .message
 .normal:
+    ldh a,[hUnread]
+    and a
+    jr nz,.news
     ld l,P_OLD
     ld a,[hl+]
     or [hl]
     inc hl
     or [hl]
-    ld de,Plane+14*32+10
-    jr nz,.old
-    ldh a,[hArcadeChoice]
-    dec a
-    ld hl,Hints
-    ld bc,10
-    call Strip
-    ld b,10
-    jp CopyLine
-.old:
+    jr z,.current
     push hl
+    ld b,13
     ld hl,OldLabel
-    ld b,3
     call CopyLine
     pop hl
     ld bc,MenuDigits*256+MenuBlank
     jp ScoreDigits
+.current:
+    ld hl,TotalLegend
+    jr .message
+.news:
+    ld hl,NewsLegend
+    call CopyLine
+    ld de,Plane+14*32+2
+    ld c,MenuDigits
+    ldh a,[hUnread]
+    call TileNumber
+    ld hl,Ink+14*32
+    ld b,13
+    ld c,1
+    call Paint
+    jr .count
+.message:
+    call CopyLine
+.count:
+    ldh a,[hPage]
+    inc a
+    ld [Ink+14*32+14],a
+    ld hl,Ink+14*32+15
+    ld c,2
+    ld b,5
+    jp Paint
 
 ; HL at the high BCD pair, DE destination, B zero tile, C blank tile.
 ; Keep one visible zero but leave the rest of a short score uncluttered.

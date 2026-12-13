@@ -419,6 +419,9 @@ DIAMOND = """
 CHECK = """
 ..3333.. .333333. 33333003 30330033 30000332 23003332 .233332. ..2222..
 """
+SAVED = """
+.333333. .32232.. .3222... .33333.. .3...... .3...... .3...... 131.....
+"""
 CROWN = """
 ...33... 2..32..2 32.22.32 23222222 .233322. .111111. .332222. ........
 """
@@ -544,7 +547,7 @@ def map_page(g, title, unit, base):
         ],
     )
     p.add(*(bytes(16) for _ in range(60)))
-    for expected, icon in enumerate((CHECK, DIAMOND, LOCK, CROWN), 60):
+    for expected, icon in enumerate((CHECK, DIAMOND, LOCK, CROWN, SAVED), 60):
         cell = Canvas(8, 8)
         cell.stamp(0, 0, icon)
         index = p.unique(cell.patterns())
@@ -575,13 +578,18 @@ def map_page(g, title, unit, base):
     p.ids[13][:] = bytes(range(20, 40))
     p.ids[15][:] = bytes(range(40, 60))
     prompts = []
-    for action in (("PLAY",) if g == 0 else ("PLAY", "POWERS" if g == 1 else "RESUME")):
+    # CaptionText uses indices 0/1 for normal or special entry, followed
+    # by the replay variants and a pending power on Court only.
+    actions = (("PLAY", "REPLAY"),
+               ("PLAY", "PLAY", "REPLAY", "REPLAY", "PICK"),
+               ("PLAY", "RESUME", "REPLAY"))[g]
+    for index, action in enumerate(actions):
         row = Canvas(160, 8)
-        row.button(7, 0, "A")
-        row.text(18, 0, "RESUME" if action == "RESUME" else "PLAY")
-        if action == "POWERS":
-            row.button(49, 0, "START")
-            row.text(76, 0, "POWERS", narrow=True)
+        row.button(5, 0, "A")
+        row.text(16, 0, action, narrow=True)
+        if g == 1 and index in (1, 3, 4):
+            row.button(51, 0, "START")
+            row.text(78, 0, "POWERS", narrow=True)
         row.button(120, 0, "B")
         row.text(131, 0, "BACK")
         prompts.append(row.patterns())
@@ -590,7 +598,10 @@ def map_page(g, title, unit, base):
         row = Canvas(160, 8)
         if gates:
             row.text(3, 1, f"{gates}/3 SAVED", 2, narrow=True)
-        row.text(72, 1, "BEST", 2)
+        else:
+            row.text(3, 1, ("ROOM", "WAVE", "BOARD")[g] + " BEST", 2)
+        if gates:
+            row.text(65, 1, "BEST", 2)
         return row.patterns()
 
     notes = [
@@ -600,7 +611,7 @@ def map_page(g, title, unit, base):
         record(),
     ]
     if g == 1:
-        notes.append(strip("PICK A POWER FIRST", ink=2, top=1))
+        notes.append(strip("POWER READY TO PICK", ink=2, top=1))
     if g == 2:
         notes.extend(strip(f"{i}/3 GATES SAVED", ink=2, top=1) for i in (1, 2))
         notes.extend(record(i) for i in (1, 2))
@@ -608,5 +619,32 @@ def map_page(g, title, unit, base):
     p.extras[name + "Info"] = b"".join(notes)
     p.extras[name + "Labels"] = b"".join(captions(g, unit))
     p.extras[name + "Nodes"] = nodes
-    p.extras[name + "Legend"] = legend(p, g, False) + legend(p, g, True)
+    # On the first visit there are no checks yet. Give the controls
+    # right here, without adding a separate launch decision.
+    controls = Canvas(160, 8)
+    controls.text(5, 0, "IN GAME", narrow=True)
+    if g == 2:
+        controls.stamp(57, 0, "...33... ...33... ...33... 33322333 33322333 ...33... ...33... ...33...")
+        controls.text(69, 0, "HOP TO GOLD", narrow=True)
+    else:
+        for x, key, action in ((55, "A", ("JUMP", "DASH")[g]), (105, "B", ("TRAP", "NOVA")[g])):
+            controls.button(x, 0, key)
+            controls.text(x + 11, 0, action, narrow=True)
+    def ids(row):
+        return bytes(p.unique(row.tile(x, 0)) for x in range(20))
+    key = legend(p, g, False) + legend(p, g, True) + ids(controls)
+    if g == 2:
+        for done in (False, True):
+            row = Canvas(160, 8)
+            row.stamp(6, 0, SAVED)
+            row.text(17, 0, "SAVED", narrow=True)
+            row.stamp(57, 0, CHECK)
+            row.text(68, 0, "DONE", narrow=True)
+            if done:
+                row.text(106, 0, "ALL CLEAR", narrow=True)
+            else:
+                row.stamp(106, 0, DIAMOND)
+                row.text(117, 0, "NEXT", narrow=True)
+            key += ids(row)
+    p.extras[name + "Legend"] = key
     return p

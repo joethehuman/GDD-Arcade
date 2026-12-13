@@ -24,7 +24,7 @@ AWARDS = [
     ("BITE CLUB", "WIN WITH A MONGO BOSS BITE", "THE FIRST RULE IS", "DO NOT BITE THE CAT.", 4),
     ("DRY CLEAN ONLY", "CLEAR BOARD WITH NO MISS", "THOSE WERE MY GOOD", "WALKING PAWS.", 6),
     ("EXPRESS DELIVERY", "3 GATES, EACH UNDER 3 SEC", "I WAS TOLD THERE", "WOULD BE TUNA.", 1),
-    ("PERFECT BALANCE", "2 CENTERS TO ONE GATE", "MONGO, WRITE THAT DOWN.", "THAT WAS BALLET.", 6),
+    ("PERFECT BALANCE", "BANK AFTER 2 CENTER BONUSES", "MONGO, WRITE THAT DOWN.", "THAT WAS BALLET.", 6),
 ]
 
 WAND = """
@@ -471,12 +471,18 @@ def gallery(base):
     p.ids[12][:] = bytes(range(20))
     p.ids[13][:] = bytes(range(20, 40))
     digits(p)
+    glint = Canvas(8, 8)
+    glint.stamp(0, 0, "...2.... ..232... .23332.. ..232... ...2.... .....1.. ...121.. .....1..")
+    p.constants["NewStar"] = p.unique(glint.patterns())
     states = []
-    for symbol, text in ((LOCK, "LOCKED"), (CHECK, "EARNED")):
-        label = Canvas(80, 8)
-        label.stamp(16, 0, symbol)
-        label.text(28, 0, text)
-        states.extend(p.unique(label.tile(x, 0)) for x in range(10))
+    for symbol, text in ((LOCK, "LOCKED"), (CHECK, "EARNED"), (CHECK, "NEW!")):
+        label = Canvas(96, 8)
+        x = 0 if symbol == LOCK else (23 if text == "EARNED" else 30)
+        label.stamp(x, 0, symbol)
+        label.text(x + 11, 0, text, narrow=symbol == LOCK)
+        if symbol == LOCK:
+            label.text(66, 0, "/")
+        states.extend(p.unique(label.tile(x, 0)) for x in range(12))
     p.extras["GalleryStates"] = bytes(states)
     p.extras["PrizeColorsById"] = bytes(a[4] for a in AWARDS)
     p.extras["BigPrizes"] = enlarged
@@ -540,6 +546,18 @@ def inspection(base, atlas):
     c.text(31, 0, "PROGRESS")
     c.text(99, 0, "/")
     p.extras["PrizeProgress"] = bytes(p.unique(c.tile(x, 0)) for x in range(20))
+    for status, color in (("Empty", 1), ("Full", 3)):
+        segment = Canvas(8, 8)
+        segment.bar(0, 4, 7, 3, color)
+        p.constants["Meter" + status] = p.unique(segment.patterns())
+    c = Canvas(160, 8)
+    c.stamp(5, 1, "..2....2.. .22....22. 2222222222 .22....22. ..2....2..")
+    c.button(28, 0, "A")
+    c.text(39, 0, "NEXT", narrow=True)
+    c.text(87, 0, "LEFT", narrow=True)
+    c.button(117, 0, "B")
+    c.text(129, 0, "BACK", narrow=True)
+    p.extras["NextPrize"] = bytes(p.unique(c.tile(x, 0)) for x in range(20))
     return p
 
 

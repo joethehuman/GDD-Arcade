@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from compile_art import CARD_PALETTES, encode_card, encode_tile, plate_footer, rgb
 from lettering import Canvas, Page, strip, width
 from routes import map_page
+from scorecards import scorecard_tiles
 from trophies import inscriptions, trophy_pages, trophy_words
 
 BUILD = Path("build/arcade")
@@ -72,10 +73,10 @@ def opening(editor, name):
                 ".........................2....",
                 mirror=flip,
             )
-        c.button(12, 131, "A")
-        c.text(24, 131, "PLAY")
-        c.button(64, 131, "B")
-        c.text(76, 131, "ACHIEVEMENTS")
+        c.button(21, 131, "A")
+        c.text(33, 131, "PLAY")
+        c.button(79, 131, "B")
+        c.text(91, 131, "TROPHIES")
         for y, row in enumerate(c.rows):
             for x, n in enumerate(row):
                 if n:
@@ -259,21 +260,22 @@ def picker(badges):
         p.bar(158, y + 8, 1, 16, 1)
         p.text(36, y + 8, title, 3, narrow=True)
         p.text(49, y + 17, f"/{LENGTHS[i]:02}")
-        p.text(76, y + 18, "BEST", 2, small=True)
+        p.text(73, y + 18, "TOTAL", 2, small=True)
         p.palette(4, y // 8 + 2, 15, 1, 2)
-    p.palette(0, 14, 20, 4, 1)
-    p.button(5, 113, "A")
-    p.text(16, 113, "MAP")
-    p.button(39, 113, "B")
-    p.text(50, 113, "TITLE", narrow=True)
-    p.button(5, 129, "SELECT")
-    p.palette(15, 16, 5, 1, 2)
-    p.text(137, 129, "/18")
-    p.stamp(112, 129, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
+    p.palette(0, 14, 20, 1, 0)
+    p.palette(15, 14, 5, 1, 2)
+    p.palette(14, 14, 1, 1, 1)
+    p.stamp(112, 113, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
+    p.text(137, 113, "/18")
+    p.bar(4, 124, 152, 1, 1)
+    p.palette(0, 16, 20, 2, 1)
+    p.button(4, 131, "A")
+    p.text(15, 132, "MAP", narrow=True)
+    p.button(39, 131, "B")
+    p.text(50, 132, "TITLE", narrow=True)
+    p.button(81, 131, "SELECT")
+    p.text(112, 132, "TROPHIES", narrow=True)
     p.bake()
-    # Keep the count and SELECT key in place for a new trophy notification.
-    p.text(40, 129, "ACHIEVEMENTS")
-    p.reserve("NoticeStart", 5, 16, 9)
     p.constants["MenuDigits"] = len(p.slots)
     for d in range(10):
         cell = Canvas(8, 8)
@@ -290,23 +292,23 @@ def picker(badges):
     p.constants["EdgeTile"] = p.ids[3][19]
     p.constants["CursorTop"] = p.add(cursor.tile(0, 0), cursor.tile(0, 1))
     p.extras["BadgeMotion"] = b"".join(pose for game in badges for pose in game)
-    p.extras["Notice"] = strip("NEW TROPHY!", 9, top=1, center=False)
-
     def ids(c):
         return bytes(p.unique(c.tile(x, 0)) for x in range(c.w // 8))
 
     p.constants["MenuBlank"] = p.unique(bytes(16))
-    hints = []
-    for hint in ("TRAP & POP", "DASH & CAST", "HOP & RIDE"):
-        c = Canvas(80, 8)
-        c.text(76 - width(hint), 1, hint)
-        hints.extend(ids(c))
-    p.extras["Hints"] = bytes(hints)
-    old = Canvas(24, 8)
-    old.text(2, 1, "OLD")
+    legend = Canvas(112, 8)
+    legend.text(4, 1, "TOTAL", narrow=True)
+    legend.text(35, 1, "=")
+    legend.text(44, 1, "SUM OF BESTS", narrow=True)
+    p.extras["TotalLegend"] = ids(legend)
+    news = Canvas(112, 8)
+    news.text(29, 1, "NEW TO VIEW")
+    p.extras["NewsLegend"] = ids(news)
+    old = Canvas(104, 8)
+    old.text(5, 1, "OLD")
     p.extras["OldLabel"] = ids(old)
-    error = Canvas(80, 8)
-    error.text(4, 1, "SAVE FAILED!")
+    error = Canvas(112, 8)
+    error.text(8, 1, "SAVE FAILED!")
     p.extras["SaveFailedLabel"] = ids(error)
 
     # Put one readable total on every row. Each segment below it is one
@@ -339,7 +341,9 @@ def compile_menu(editor):
     with StringIO() as f:
         for name in ("Dedication", "Title"):
             emit(f, opening(editor, name), 7)
-        emit(f, picker(badge_sheet(editor)), 7)
+        badges = badge_sheet(editor)
+        emit(f, picker(badges), 7)
+        scorecard_tiles(f, badges)
         print('SECTION "Map numerals", ROM0\nMapDigits:', file=f)
         for digit in "0123456789 ":
             print("    db " + ",".join(map(str, strip(digit, 1, top=1))), file=f)
@@ -351,7 +355,7 @@ def compile_menu(editor):
         with Image.open(sheet) as src:
             shelf, prize = trophy_pages([CREAM, GOLD, MINT], src.convert("L"))
         emit(f, shelf, 31)
-        emit(f, prize, 30)
+        emit(f, prize, 31)
         # Separate banks keep both sheets at their original resolution.
         for bank, label, data in ((13, "TrophyWords", trophy_words()), (14, "Inscriptions", inscriptions())):
             print(f'SECTION "{label}", ROMX, BANK[{bank}]\n{label}:', file=f)

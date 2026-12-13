@@ -431,6 +431,11 @@ StageTitle:
     ret
 
 Results:
+IF DEF(COLLECTION)
+    ld a,[wFalls]
+    ld hl,wScore
+    jp PuddleClear
+ENDC
     ; Hide every board-specific tile before the next tile bank is loaded.
     ; The HUD and three claimed gate arches use static art.
     ld hl, wMap + 2 * 32

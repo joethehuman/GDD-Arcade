@@ -2,6 +2,26 @@
 ; Both maps are prepared in WRAM. Two 576-byte GDMA transfers fit in one
 ; double-speed blank for a scene swap. No LCD-off flashes during play.
 present:
+IF DEF(COLLECTION)
+    ldh a,[hCardKind]
+    and a
+    jr z,.game
+    ld a,[mode]
+    cp PAUSED
+    jp z,SendScorecard
+    cp PLAY
+    jr nz,.prepare
+    xor a
+    ldh [hCardKind],a
+    jr .game
+.prepare:
+    ; The signed page replaces .card, including its retry preparation.
+    xor a
+    ld [dockPose],a
+    call drawDock
+    jp SendScorecard
+.game:
+ENDC
     ld a,[swapScene]
     and a
     jr z,.normal
@@ -526,6 +546,47 @@ MACRO GLYPH
 ENDM
 
 makeCard:
+IF DEF(COLLECTION)
+    ; Shared result layouts. Pending powers still use the rank picker.
+    ld a,[mode]
+    cp DEAD
+    jr nz,.checkClear
+    ld hl,score
+    jp CourtLoss
+.checkClear:
+    cp WON
+    jr z,.cleared
+    cp NEXT
+    jr z,.cleared
+    cp CHOOSE
+    jr nz,.composeCard
+    ld a,[sEdit]
+    and a
+    jr z,.cleared
+    call CourtPending
+    jr .pick
+.cleared:
+    ld a,[heart]
+    ld b,a
+    ld a,[bossPrize]
+    ld c,a
+    ld a,[mode]
+    cp CHOOSE
+    ld d,0
+    jr nz,.render
+    inc d
+.render:
+    ld hl,score
+    call CourtClear
+    ld a,[mode]
+    cp CHOOSE
+    ret nz
+.pick:
+    ld hl,upgrades
+    ld a,[cursor]
+    jp CourtPick
+.composeCard:
+ENDC
     ld hl,cardMap
     ld bc,MAPLEN
     call clear
@@ -625,6 +686,7 @@ IF !DEF(COLLECTION)
     jr .lesson
 ENDC
 .pause:
+IF !DEF(COLLECTION)
     ld a,[bossPrize]
     and a
     call nz,pausedPrize
@@ -633,6 +695,7 @@ ENDC
     ld a,[wave]
     add '1'
     ld [cardMap+4*32+12],a
+ENDC
     ld a,[wave]
 .lesson:
     add a
@@ -649,6 +712,16 @@ ENDC
 .compose:
     call writeCard
 .finish:
+IF DEF(COLLECTION)
+    ld a,[mode]
+    cp PAUSED
+    jr nz,.swap
+    ld a,[bossPrize]
+    ld de,cardMap+8*32
+    ld hl,score
+    jp CourtPause
+.swap:
+ENDC
     ld a,1
     ld [swapScene],a
     ret
@@ -766,14 +839,26 @@ ENDC
     ROW 3,7,MINT,"DASH"
     GLYPH 11,7,LILAC,97
     ROW 13,7,LILAC,"NOVA"
+IF DEF(COLLECTION)
+    GLYPH 1,9,MINT,21
+    ROW 2,9,MINT,"6 CRYSTALS FILL"
+    GLYPH 18,9,LILAC,97
+    ROW 1,10,GOLD,"SURGE DOUBLES PTS"
+    ROW 2,12,SPLIT,"RANKS ON 1 2 4 6"
+ELSE
     GLYPH 1,9,MINT,21
     ROW 2,9,MINT,"6 CRYSTALS FILL"
     GLYPH 18,9,LILAC,97
     ROW 1,10,GOLD,"+ SURGE FOR 2X PTS"
     ROW 1,12,SPLIT,"RANK UP ON 1 2 4 6"
+ENDC
     ROW 4,14,LILAC,"START PAUSES"
     GLYPH 4,16,GOLD,96
+IF DEF(COLLECTION)
+    ROW 6,16,GOLD,"PLAY WAVE 1"
+ELSE
     ROW 6,16,GOLD,"GREEN ROOM"
+ENDC
     dw 0
 IF !DEF(COLLECTION)
 .choices:
@@ -864,19 +949,26 @@ IF !DEF(COLLECTION)
     ROW 7,14,GOLD,"CONTINUE"
     dw 0
 ENDC
+IF !DEF(COLLECTION)
 .pauseTitle:
     ROW 7,2,GOLD,"PAUSE"
     ROW 7,4,LILAC,"WAVE 1"
     GLYPH 6,16,GOLD,96
     ROW 8,16,GOLD,"RESUME"
     dw 0
+ENDC
 .briefs:
     dw .hintGreen,.hintFeeding,.hintDozer,.hintDock,.hintNight,.hintKeeper,.hintPens,.hintLast,.hintChampion
 .hintGreen:
     ROW 5,8,MINT,"GREEN ROOM"
     ROW 1,10,SPLIT,"DASH FOR CRYSTALS"
     ROW 3,11,SPLIT,"6 REFILL NOVA"
+IF DEF(COLLECTION)
+    ROW 1,12,GOLD,"AND START A SURGE"
+    ROW 1,14,LILAC,"2X CASTS AND PTS"
+ELSE
     ROW 1,12,GOLD,"SURGE CASTS FASTER"
+ENDC
     dw 0
 .hintFeeding:
     ROW 4,8,MINT,"FEEDING TIME"
