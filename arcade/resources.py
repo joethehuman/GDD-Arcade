@@ -141,14 +141,28 @@ def measure():
     if "DockFrames" in addr:
         # The dock updates the door patterns in place starting at $8800.
         assert survival_bg >= 2048 + 10*16
+    # Results live above the unsigned tiles on the two signed BG
+    # pages. The last twenty tiles in bank 1 stream trophy names.
+    card_letters = areas[13]["Card lettering"]
+    card_strips = addr["CardStripsEnd"] - addr["CardStrips"]
+    assert card_letters == 128*16 and card_strips <= 108*16
+    assert card_strips % 16 == 0
+    assert addr["sCard"] == 0xd700 and addr["sCardInk"] == addr["sCard"]+map_bytes
+    assert addr["sCard"]+areas["WRAMX"]["Result display"] <= 0xdf00
     for name, patterns, maps in (
         ("menu", (max(openings.values())*16,)*2, 2),
         ("magic", (max(rooms.values())*16, addr["Objects.end"]-addr["Objects"]), 2),
         ("survival", (survival_bg, addr["actorsEnd"]-addr["actors"]), 2),
-        ("crossing", crossing, 1),
+        ("crossing", crossing, 2),
     ):
         assert all(n % 16 == 0 and n <= 4096 for n in patterns)
-        modules[name].update(tiles=[n//16 for n in patterns], vram=[n+maps*map_bytes for n in patterns],
+        signed = 0
+        if name != "menu":
+            modules[name]["card_tiles"] = [128, card_strips//16+20]
+            signed = 128*16  # reserve the gap before the rotating title
+        span = [n + signed + maps*map_bytes for n in patterns]
+        assert max(span) <= 8192
+        modules[name].update(tiles=[n//16 for n in patterns], vram=span,
                              remaining_slots=[(4096-n)//16 for n in patterns])
     memory = {}
     for group, cap in (("WRAM0", 4096), ("WRAMX", 4096), ("HRAM", 127)):
