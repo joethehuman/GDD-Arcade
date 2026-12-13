@@ -88,7 +88,7 @@ def campaign(order, pressure=None):
             # Reversing on a different beat keeps the crystal route open
             # in the Night Shift and on the approaches to two boss duels.
             wider = ((wave == 5 and ranks == "012") or (wave == 6 and ranks in ("120", "102"))
-                     or (wave == 9 and ranks == "121"))
+                     or (wave == 9 and ranks in ("121", "022")))
             sweep(g, 7 if wider else 5)
             assert g("mode") in (NEXT, CHOOSE, WON), (order, wave, g("mode"))
             report[wave] = dict(ranks=ranks, hearts=g("heart"),
