@@ -44,7 +44,7 @@ The [profile](save.asm) loads the previous best on stage entry, compares only a 
 
 Magic's [room bounds](../magic/Rooms.md) total 128,000. Puddle's [board bounds](../crossing/Boards.md) total 11,940. Two perfect gates fit in a single packed byte at 840 points.
 
-Court also fits the seven-place display. A deliberately loose ceiling allows one ordinary admission per timed tick (10,800), four initial attempts per wave, six extra dock calls and 38 boss reinforcements. A ten-tick ring can see at most 14 ordinary enemies, a boss, ten normal arrivals and two dock extras. Even paying every ordinary kill and crystal at double value plus the largest such chain bonus, then adding all boss and heart awards, gives 6,752,260. Actual runs score much less. XP starts at zero per wave.
+Court also fits seven places. Allow 10,800 timed ticks, 36 opening attempts, six extra Dock calls and 38 reinforcements. A ten-tick blast can touch at most 14 ordinary enemies, a boss, ten new arrivals and two Dock extras. Even budgeting 620 points per foe (double kill and crystal plus the largest chain increment), 24 extra crystals at 40, three boss bonuses at 4,500 and 36 hearts at 100 gives under 6.8 million. During duels crystals only fuel abilities. Earlier records keep their full value.
 
 ## Timing and memory
 
