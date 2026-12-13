@@ -326,6 +326,12 @@ def tour(rom, singles=False):
             game.play(route, audit)
             assert game.read("Stage") == stage and game.read("Mode") == RESULTS
             assert game.read("Left") == 0 and game.read("Hp") == 3
+            # Both LCD-off copies and the upper DMA must have reached
+            # VRAM. Also guard against a room upload crossing banks.
+            for bank, start, name in ((1, 0x8000, "objects"), (0, 0x8000, "bg"),
+                                      (0, 0x8800, f"stage{stage}")):
+                data = (OUT / f"{name}.2bpp").read_bytes()
+                assert bytes(game.gb.memory[bank, start:start + len(data)]) == data, (stage, name)
             assert game.read("Longest") == (1 if singles else longest)
             assert game.read("RunChain") == (1 if singles else max(LONGEST[:stage+1]))
             shown = game.read("RunChain" if stage == len(routes)-1 else "Longest")

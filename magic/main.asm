@@ -2,7 +2,7 @@
 INCLUDE "magic/defs.inc"
 INCLUDE "build/magic/art.inc"
 
-SECTION "Magic tiles", ROMX, BANK[MAGIC_ART]
+SECTION "Magic tiles", ROMX, BANK[MAGIC_ART], ALIGN[4]
 Background: INCBIN "build/magic/bg.2bpp"
 .end:
 Objects: INCBIN "build/magic/objects.2bpp"

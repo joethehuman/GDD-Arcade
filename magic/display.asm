@@ -49,21 +49,53 @@ CopyPage:
     ldh [rVBK],a
     ret
 
-; Boot only, with LCD off. Split the initial banked transfer to poll
-; Select between chunks, including when the object sheet is full.
+; Boot only. The two fixed lower pages keep Select responsive during
+; the banked copy. Send all additional patterns in one LCD-off GDMA.
+; Outside this routine the room buffer always belongs to LoadStage.
 MACRO LOAD_TILES
-    ASSERT (\1.end - \1) <= 4096
-    FOR OFFSET, 0, (\1.end - \1), 1536
-        ld hl,\1 + OFFSET
-        ld de,$8000 + OFFSET
-        IF (\1.end - \1 - OFFSET) > 1536
-            BANK_COPY \1, 1536
-        ELSE
-            BANK_COPY \1, \1.end - \1 - OFFSET
-        ENDC
+    ASSERT \1.end - \1 >= 2048 && \1.end - \1 <= 4096
+    ASSERT (\1.end - \1) % 16 == 0
+    ld hl,\1
+    ld de,$8000
+    REPT 2
+        BANK_COPY \1,1024
         CHECK_EXIT wBest
     ENDR
+    IF \1.end - \1 > 2048
+        ASSERT (LOW(\1) & 15) == 0
+        call LoadUpperTiles
+        CHECK_EXIT wBest
+    ENDC
 ENDM
+
+; HL already points at pattern 128. The CGB must see the art bank
+; while it reads the source. Switch back before fetching the next
+; instruction from the home bank, with interrupts still disabled.
+ASSERT Background.end - Background == 2048
+ASSERT Objects.end - Objects > 2048
+LoadUpperTiles:
+    ld a,h
+    ldh [rHDMA1],a
+    ld a,l
+    ldh [rHDMA2],a
+    ld a,8
+    ldh [rHDMA3],a
+    xor a
+    ldh [rHDMA4],a
+    ld hl,.start
+    ld de,wRoomBuffer
+    ld b,.end-.start
+    call Copy
+    jp wRoomBuffer
+.start:
+    ld a,MAGIC_ART
+    ld [$2000],a
+    ld a,(Objects.end-Objects-2048)/16-1
+    ldh [rHDMA5],a
+    ld a,MAGIC_BANK
+    ld [$2000],a
+    ret
+.end:
 
 InitGraphics:
     LOAD_TILES Background
