@@ -195,7 +195,10 @@ class Audit:
             # The first four slots must always be a complete 16×16
             # Donut pose. A fall-through once hid her on the ascent.
             pose = sorted(oam[2:16:4])
-            assert pose[0] in range(0, 24, 4) and pose == list(range(pose[0], pose[0]+4)), frame
+            # Include the two passing poses, paw strike and recoil. The
+            # first non-play pose is still the card's front portrait.
+            assert pose[0] in range(0, self.tiles["CatFront"], 4), frame
+            assert pose == list(range(pose[0], pose[0]+4)), frame
             assert 24 <= oam[0] == oam[4] == oam[8]-8 == oam[12]-8 <= 128, frame
             assert 8 <= oam[1] == oam[5]-8 == oam[9] == oam[13]-8 <= 152, frame
             if self.previous and self.previous[0] == PLAY:
