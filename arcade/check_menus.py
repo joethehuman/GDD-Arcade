@@ -253,7 +253,38 @@ def wave_replay(c):
     return c.copies(1)
 
 
+def court_retry(image):
+    """Exercise both sides of the input boundary on the first earned card."""
+    route = json.loads(Path("survival/clear.json").read_text())
+    for held in ((), ("a", "b", "down")):
+        with boot(image) as c:
+            c.picker(1)
+            c.map(1)
+            c.launch()
+            # Leave three ticks on the timer before the final turn.
+            remaining = sum(n for n, _ in route[:2]) + 20*60 - 3
+            for n, keys in route:
+                c.step(min(n, remaining), *keys)
+                remaining -= min(n, remaining)
+                if not remaining:
+                    break
+            assert field(c, 1, "seconds") == 1 and field(c, 1, "subsecond") == 3
+            c.step(3, *held)
+            assert field(c, 1, "mode") == 2 and field(c, 1, "confirmGuard")
+            if held:
+                c.step(20, *held)
+                assert field(c, 1, "mode") == 2 and not field(c, 1, "cursor")
+                c.step(2)
+            # A fresh B works on the first card, yet holding it through
+            # the restart spends neither Nova nor the pending rank.
+            c.step(2, "b")
+            assert field(c, 1, "mode") == 1 and not field(c, 1, "wave")
+            c.step(16, "b")
+            assert not field(c, 1, "novaWait") and c.profile(1)[EXTRA+1] == 0x40
+
+
 def configurations(image, pending, boss, replay):
+    court_retry(image)
     with boot(image, pending) as c:
         c.picker(1)
         c.map(1)
