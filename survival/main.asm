@@ -51,7 +51,11 @@ boot:
     ldh [rVBK],a
     ld hl,actors
     ld de,$8000
-    BANK_COPY actors, actorsEnd-actors
+    BANK_COPY actors, 128*16
+    ; The LCD is off. Load the upper half in one CGB General DMA
+    ; instead of adding another frame of latency to a map retry.
+    ld hl,upperPatterns
+    call courtArt
     CHECK_EXIT best
     xor a
     ldh [rVBK],a
@@ -592,11 +596,25 @@ INCLUDE "survival/signals.asm"
 INCLUDE "survival/sprites.asm"
 INCLUDE "survival/audio.asm"
 
-SECTION "Survival tiles", ROMX, BANK[SURVIVAL_ART]
+SECTION "Survival tiles", ROMX, BANK[SURVIVAL_ART], ALIGN[4]
 tiles: INCBIN "build/survival/tiles.bin"
 tilesEnd:
 actors: INCBIN "build/survival/sprites.bin"
 actorsEnd:
+ASSERT (actors & 15) == 0
+ASSERT actorsEnd - actors > 2048 && actorsEnd - actors <= 4096
+upperPatterns:
+    ld a,HIGH(actors + 2048)
+    ldh [$ff51],a
+    ld a,LOW(actors + 2048)
+    ldh [$ff52],a
+    ld a,8
+    ldh [$ff53],a
+    xor a
+    ldh [$ff54],a
+    ld a,(actorsEnd - actors - 2048) / 16 - 1
+    ldh [$ff55],a
+    ret
 SECTION "Survival boards", ROMX, BANK[12]
 boards: INCBIN "build/survival/boards.bin"
 ASSERT @ - boards == 2*MAPLEN*(1+LAST_WAVE)

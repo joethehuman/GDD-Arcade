@@ -12,14 +12,15 @@ draw:
     call drawBoss
     call drawHerd
     call showAim
-    call showPals
     ld a,[bossDown]
     and a
     jr nz,.victory
     call showMissiles
 .victory:
+    call showPals
     call showBlast
     call showSparks
+    call surgeGlints
     call showInlay
     ld a,[oamPos]
     ld l,a
@@ -139,7 +140,12 @@ donut:
     ld c,a
     ld e,9
     ld d,80
+    ld a,[dashTime]
+    and a
+    ld a,[dashDir]
+    jr nz,.heading
     ld a,[facing]
+.heading:
     bit 1,a
     jr z,.right
     set 5,e
@@ -152,10 +158,31 @@ donut:
     jr nz,.phase
     ld d,96
 .phase:
+    ld a,[dashTime]
+    and a
+    jr z,.walk
+    ; Poses 240, 244, 248. The heading stays locked for the dash.
+    ld a,d
+    sub 80
+    srl a
+    add 240
+    ld d,a
+    jr .color
+.walk:
+    ; Keep the two planted poses and put a passing foot between them.
+    ld a,[stride]
+    and 12
+    jr z,.color
+    cp 8
+    ld a,d
+    jr z,.step
+    add 216-80
+    ld d,a
     ld a,[stride]
     bit 3,a
     jr z,.color
     ld a,d
+.step:
     add 4
     ld d,a
 .color:
@@ -192,8 +219,10 @@ drawBoss:
     and a
     jr nz,.visible
     ld a,[curtain]
-    cp 15
+    cp 5
     ret c
+    cp 22
+    jp c,scatter
 .visible:
     ld a,[bx]
     ld b,a
@@ -244,7 +273,7 @@ drawBoss:
     and 4
     jr z,.broken
     ld a,e
-    or 2
+    inc a
     ld e,a
 .broken:
     ld a,12
@@ -255,7 +284,17 @@ drawBoss:
     ld a,[bossState]
     cp 3
     ld a,12
-    jr nc,.apply
+    jr z,.apply
+    ; Once the Champion locks the visor it stays shut through both
+    ; rushes and the brake. The cracked panel means 3× is live.
+    ld a,[wave]
+    cp FINAL
+    jr nz,.brace
+    ld a,[bossState]
+    and a
+    ld a,8
+    jr nz,.apply
+.brace:
     ld a,[bossState]
     cp 1
     ld a,8
@@ -279,8 +318,118 @@ drawBoss:
 .flash:
     inc e
 .draw:
+    ; Blue steel on the Keeper's shield. For the rear view its rim
+    ; is above the head. A hit flash still takes the whole figure.
+    ld a,[wave]
+    cp KEEPER
+    jr nz,.plain
+    ld a,e
+    and 7
+    cp 4
+    jr nz,.plain
+    ld a,[guardFace]
+    cp 3
+    jr z,.back
+    ld a,e
+    or 3
+    jp large
+.back:
+    ld a,e
+    set 0,e
+    set 1,e
+    jp large
+.plain:
     ld a,e
     jp large
+
+; The winning hit uses the existing 28 ticks. Separate the machine into
+; four pieces, fall under gravity, then reduce each piece to an ember.
+; Bias the burst back into the arena at a wall. Use the scanline guard
+; for each flying piece, even when the champion dies on a packed row.
+scatter:
+    ld a,[curtain]
+    ld b,a
+    ld a,22
+    sub b
+    ld e,a
+    ld d,0
+    ld a,[bx]
+    call .bias
+    ld [tempX],a
+    ld a,[by]
+    add 8
+    call .bias
+    sub 8
+    ld [tempY],a
+    ld a,e
+    dec a
+    add a
+    add a
+    ld l,a
+    ld h,0
+    add hl,hl
+    ld de,.arc
+    add hl,de
+    ld a,4
+    ld [ringIndex],a
+.piece:
+    ld a,[tempX]
+    add [hl]
+    ld b,a
+    inc hl
+    ld a,[tempY]
+    add [hl]
+    ld c,a
+    inc hl
+    push hl
+    ld e,13
+    ld a,[curtain]
+    cp 10
+    ld d,138
+    jr c,.show
+    cp 16
+    ld d,137
+    jr c,.show
+    ld a,[ringIndex]
+    and 1
+    add 136
+    ld d,a
+    ld a,[wave]
+    cp KEEPER
+    jr nz,.machine
+    ld a,d
+    cp 136
+    jr nz,.show
+    ld d,141
+    ld e,15
+    jr .show
+.machine:
+    ld e,12
+.show:
+    call optional
+    pop hl
+    ld a,[ringIndex]
+    dec a
+    ld [ringIndex],a
+    jr nz,.piece
+    ret
+.bias:
+    cp 30
+    jr c,.plus
+    cp 130
+    ret c
+    sub e
+    ret
+.plus:
+    add e
+    ret
+.arc:
+    FOR frame, 1, 18
+        DEF fall = frame * frame / 12
+        db -4-frame, -4-frame+fall, 4+frame, -4-frame/2+fall
+        db -4-frame/2, 4+fall, 4+frame, 4-frame/2+fall
+        PURGE fall
+    ENDR
 
 showAim:
     ld a,[bossState]
@@ -369,6 +518,10 @@ showAim:
     call .separate
     ld d,23
     ld e,12
+    ld a,[time]
+    and 8
+    jp z,optional
+    inc e
     jp optional
 
 ; Keep the small badge clear of Donut's 16px silhouette. Offset along
@@ -431,7 +584,7 @@ drawHerd:
     ld [entity],a
     ld a,[hl]
     and a
-    jr z,.next
+    jp z,.next
     inc l
     ld b,[hl]
     inc l
@@ -451,7 +604,18 @@ drawHerd:
     ld d,19
     ld e,15
     cp 1
-    jr z,.anim
+    jr nz,.ground
+    ; Wing pair, passing sweep, downstroke, sweep. Offset adjacent bats.
+    ld a,[time]
+    add l
+    and 12
+    jr z,.pose
+    cp 8
+    ld d,12
+    jr z,.pose
+    ld d,76
+    jr .pose
+.ground:
     cp RUNNER
     jr nz,.armor
     ld e,14
@@ -478,6 +642,13 @@ drawHerd:
 .armor:
     ld d,14
     ld e,12
+    ld a,[time]
+    add l
+    and 12
+    cp 12
+    jr nz,.anim
+    ld d,77
+    jr .pose
 .anim:
     ld a,[time]
     add l
@@ -551,15 +722,46 @@ showMissiles:
     ld b,[hl]
     inc l
     ld c,[hl]
-    ld a,[time]
-    rrca
-    and 1
-    ld d,a
+    ; Point the bright tip along the longest axis to the current
+    ; target. A close diagonal uses both flip bits, still one object.
+    inc l
+    ld l,[hl]
+    ld h,HIGH(enemies)
+    inc l
     ld e,14
     ld a,[surge]
     and a
-    jr z,.draw
+    jr z,.angle
     ld e,9
+.angle:
+    ld a,[hl+]
+    sub b
+    jr nc,.x
+    set 5,e
+    cpl
+    inc a
+.x:
+    ld d,a
+    ld a,[hl]
+    sub c
+    jr nc,.y
+    set 6,e
+    cpl
+    inc a
+.y:
+    ld l,a
+    srl a
+    cp d
+    jr nc,.vertical
+    srl d
+    ld a,l
+    cp d
+    ld d,0
+    jr c,.draw
+    ld d,13
+    jr .draw
+.vertical:
+    ld d,1
 .draw:
     call optional
 .next:
@@ -571,13 +773,94 @@ showMissiles:
     jr c,.loop
     ret
 
+; Two gold glints rise from the tiara on the sixth pickup. This
+; acknowledgement has lower priority than threats, allies and impacts.
+surgeGlints:
+    ld a,[proc]
+    and a
+    ret z
+    ld d,79
+    cp 13
+    jr nc,.rise
+    ld d,9
+    cp 6
+    jr nc,.rise
+    ld d,10
+.rise:
+    srl a
+    add -16
+    ld c,a
+    ld a,[py]
+    add c
+    ld c,a
+    ld a,[px]
+    sub 10
+    ld b,a
+    ld e,13
+    call optional
+    ld a,b
+    add 20
+    ld b,a
+    jp optional
+
 showInlay:
+    ; Inside the first sixteen pixels only the advancing edge is
+    ; visible. Reserve the air around the crown and approaching foes.
+    ld a,[blastStep]
+    cp 6
+    ret c
     ld hl,BlastInlay
     ld a,1
     jr showRing
 showBlast:
+    ld a,[blastStep]
+    cp 2
+    ret c
+    ld a,[blastX]
+    ld [tempX],a
+    ld a,[blastY]
+    ld [tempY],a
+    ld a,[bossDown]
+    and a
+    jr z,.start
+    ; Only after the fight is over, turn a wall impact inward so
+    ; most of the farewell ring stays on screen even in a corner.
+    ld a,[blastStep]
+    ld b,a
+    add a
+    add b
+    inc a
+    ld b,a
+    ld a,159
+    sub b
+    ld c,a
+    ld a,[tempX]
+    call .clamp
+    ld [tempX],a
+    ld a,143
+    sub b
+    sub 8
+    ld c,a
+    ld a,b
+    add 8
+    ld b,a
+    ld a,[tempY]
+    call .clamp
+    ld [tempY],a
+.start:
     ld hl,BlastVectors
     xor a
+    jr showRing
+.clamp:
+    cp b
+    jr nc,.max
+    ld a,b
+.max:
+    cp c
+    ret c
+    ld a,c
+    ret
+
 showRing:
     ld [stamp],a
     ld a,[blastStep]
@@ -591,11 +874,11 @@ showRing:
     ld a,8
     ld [ringIndex],a
 .loop:
-    ld a,[blastX]
+    ld a,[tempX]
     add [hl]
     ld b,a
     inc hl
-    ld a,[blastY]
+    ld a,[tempY]
     add [hl]
     ld c,a
     inc hl
@@ -608,12 +891,28 @@ showRing:
 .big:
     ld a,[stamp]
     and a
-    ld d,0
-    jr nz,.place
-    ld a,[time]
-    and 1
-    add 2
+    jr z,.arc
+    ld a,[blastStep]
+    cp 9
+    ld d,10
+    jr nc,.place
+    ld d,9
+    jr .place
+.arc:
+    ld a,[ringIndex]
+    dec a
+    add a
+    ld l,a
+    ld h,0
+    push de
+    ld de,.facets
+    add hl,de
+    pop de
+    ld a,[hl+]
     ld d,a
+    ld a,[hl]
+    or e
+    ld e,a
 .place:
     call optional
     pop hl
@@ -622,6 +921,11 @@ showRing:
     ld [ringIndex],a
     jr nz,.loop
     ret
+
+.facets:
+    ; NE, N, NW, W, SW, S, SE, E. Advance clockwise from the right.
+    db 3,$40, 24,$40, 3,$60, 2,$20
+    db 3,$20, 24,0,   3,0,   2,0
 
 showSparks:
     ld hl,spark
@@ -647,18 +951,37 @@ showSparks:
     ld e,12
 .flash:
     ld a,d
-    cp 4
-    ld d,6
-    jr nc,.draw
-    inc d
+    srl a
+    ld l,a
+    ld h,0
+    ld a,e
+    ld de,.burst
+    add hl,de
+    ld d,[hl]
+    ld e,a
     jr .draw
+.burst:
+    db 78,7,6,79
 .dash:
     ld e,15
     ld a,d
     cp 4
+    ld d,5
+    jr c,.draw
+    ld a,[dashDir]
+    cp 4
     ld d,4
-    jr nc,.draw
-    inc d
+    jr c,.draw
+    ld d,140
+    jr z,.draw
+    cp 8
+    jr z,.draw
+    ld d,139
+    cp 5
+    jr z,.draw
+    cp 10
+    jr z,.draw
+    set 5,e
 .draw:
     call optional
 .next:

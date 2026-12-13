@@ -114,7 +114,7 @@ def check_oam(items, hit):
         for i in range(16, 160, 4):
             sy, sx, tile, _ = items[i:i+4]
             big = i == 16 and (28 <= tile < 76 or 104 <= tile < 136)
-            if sy and (tile in (11, 12, 14, 15, 18, 19, 22, 25, 26, 27) or big):
+            if sy and (tile in (11, 12, 14, 15, 18, 19, 22, 25, 26, 27, 76, 77) or big):
                 dx = abs(x - sx + (0 if big else 4))
                 dy = abs(y - sy + (8 if big else 12))
                 if max(dx, dy) < (11 if big else 7) and dx + dy < (18 if big else 11):
