@@ -1,5 +1,5 @@
 ; Quiet screens in the collection have their own two signed BG pages.
-; Neither game patterns nor palettes are replaced. The two-plane map
+; The game keeps its tile sheets. The two-plane map
 ; is composed outside VBlank, then sent to $9c00 as a single page turn.
 SECTION "Result display", WRAMX[$d700], BANK[1]
 sCard:: ds 18*32
@@ -12,11 +12,13 @@ SECTION "Result state", HRAM
 hCardKind:: ds 1             ; 0 ordinary game, 1 clear, 2 pause/loss
 hRibbonIndex: ds 1
 hRibbonClock: ds 1
+hRibbonTiles: ds 2          ; aligned in TrophyWords, high byte zero when idle
 
 SECTION "Collection scorecards", ROM0
 LoadCardTiles:
     xor a
     ldh [hCardKind],a
+    ldh [hRibbonTiles+1],a
     ldh [rVBK],a
     ld a,BANK(CardLetters)
     ld [$2000],a
@@ -31,17 +33,12 @@ LoadCardTiles:
     ld [$2000],a
     ld hl,CardStrips
     ld b,(CardStripsEnd-CardStrips)/16-1
-    ASSERT CardStripsEnd-CardStrips <= 2048
+    ASSERT CardStripsEnd-CardStrips <= 108*16
     call VideoCopy
     xor a
     ldh [rVBK],a
     call CancelLaunch
-    ldh a,[hArcadeGame]
-    and a
-    ret nz
-    ; Discard the return into the dispatcher if Select canceled this page.
-    pop hl
-    jp Menu
+    ret
 
 ; Always called at VBlank instead of the gameplay DMA. Queue any changes
 ; for the following frame after the page is visible. No transfer in play.
@@ -57,6 +54,24 @@ SendScorecard::
     ld hl,sCardInk
     ld b,35
     call VideoCopy
+    ; At most 92 GDMA blocks including a changing ribbon (2944 dots).
+    ; More than 1600 dots remain for polling, setup and page selection.
+    ldh a,[hRibbonTiles+1]
+    and a
+    jr z,.ready
+    ld h,a
+    ldh a,[hRibbonTiles]
+    ld l,a
+    ld a,BANK(TrophyWords)
+    ld [$2000],a
+    ld de,$9000+108*16
+    ld b,19
+    call VideoCopy
+    ldh a,[hArcadeGame]
+    ld [$2000],a
+    xor a
+    ldh [hRibbonTiles+1],a
+.ready:
     xor a
     ldh [rVBK],a
     ld a,$89
@@ -76,8 +91,8 @@ SendScorecard::
     jr nc,.shine
     inc a
 .shine:
-    ld [sCard+6*32+1],a
-    ld [sCard+6*32+18],a
+    ld [sCard+4*32+1],a
+    ld [sCard+4*32+18],a
 .rotate:
     ld a,[hl]
     cp 110
@@ -96,8 +111,13 @@ RibbonName:
     ; (Grand Champion takes precedence), then acknowledge each in turn.
     ldh a,[hRibbonIndex]
     ld b,a
+    ldh a,[hResult]
+    cp 2
+    jr c,.single
+    ld a,b
     add '1'
-    ld [sCard+13*32+13],a
+    ld [sCard+13*32+14],a
+.single:
     ldh a,[hUnread]
     sub b
     add LOW(hPrizes)-1
@@ -105,12 +125,15 @@ RibbonName:
     ld h,$ff
     ld a,[hl]
     dec a
-    ld hl,CardPrizes
-    ld bc,20
+    ASSERT LOW(TrophyWords) & 15 == 0
+    ld hl,TrophyWords
+    ld bc,640
     call Strip
-    ld de,sCard+14*32
-    ld b,20
-    jp CopyLine
+    ld a,l
+    ldh [hRibbonTiles],a
+    ld a,h
+    ldh [hRibbonTiles+1],a
+    ret
 
 ; Card strings use the letter page, with optional pre-set strips in bank 1.
 ; Pack the row and logical color in one byte to keep text in fixed ROM.
@@ -174,7 +197,7 @@ CardLines:
     call CopyLine
     jr CardLines
 
-; Tile quartet A at DE with logical color C. The second row starts at +32.
+; Emblem A at DE in logical color C. Each row has two adjacent tiles.
 CardBadge:
     ld b,2
     push af
@@ -188,8 +211,17 @@ CardBadge:
     inc de
     ld [de],a
     inc a
-    ; Called twice by PairBadge below, which restores the row origin.
     ret
+TallBadge:
+    push de
+    call CardBadge
+    pop de
+    push af
+    ld hl,32
+    add hl,de
+    ld d,h
+    ld e,l
+    pop af
 PairBadge:
     push de
     call CardBadge
@@ -299,28 +331,54 @@ CardBase:
     db 0,1,2,1
 
 ; Use a pair of hand-cut emblems for the active game. The final stop
-; trades these for a matched gold cup and crown.
+; trades these for two gold cups and a laurel wreath.
 CardHeader:
     ldh a,[hArcadeGame]
     dec a
     add a
+    ld b,a
     add a
+    add b
     add 6
     ld de,sCard+1
     ld c,ICE
-    call PairBadge
+    call TallBadge
     ld de,sCard+17
-    ld a,22
+    ld a,24
     ld c,HONEY
-    jp PairBadge
+    jp TallBadge
 FinalHeader:
     ld de,sCard+1
-    ld a,18
+    ld a,96
     ld c,HONEY
-    call PairBadge
+    call TallBadge
     ld de,sCard+17
-    ld a,18
-    jp PairBadge
+    ld a,96
+    jp TallBadge
+
+; Set the game noun, stage and clear as a single compact headline.
+ClearHeading:
+    ld de,sCard+32+4
+    ld a,HONEY
+    ld b,12
+    call CardPaint
+    ldh a,[hArcadeGame]
+    dec a
+    add a
+    add a
+    add 102
+    REPT 4
+        ld [de],a
+        inc a
+        inc de
+    ENDR
+    ld a,114
+    ld hl,sCard+32+10
+    REPT 5
+        ld [hl+],a
+        inc a
+    ENDR
+    inc de
 StageDigits:
     ld c,'0'
     ldh a,[sCursor]
@@ -341,24 +399,33 @@ ClearCard:
     and a
     jr z,.retained
     ld hl,SetRecord
-    ld de,sCard+6*32+2
-    ld b,7
+    ld de,sCard+6*32+1
+    ld b,6
     ld a,HONEY
     call PartialStrip
-    ld de,sCard+6*32+9
-    ld b,10
-    ld a,HONEY
-    call CardPaint
-    ld de,sCard+6*32+1
+    ld de,sCard+4*32+1
     ld a,HONEY
     ld b,1
     call CardPaint
+    ld de,sCard+4*32+18
+    ld b,1
+    call CardPaint
+    ld de,sCard+6*32+7
+    ld a,ICE
+    ld b,13
+    call CardPaint
+    ld hl,sCard+6*32+15
+    ld a,119
+    REPT 5
+        ld [hl+],a
+        inc a
+    ENDR
     ld hl,sGain+2
-    ld de,sCard+6*32+11
+    ld de,sCard+6*32+8
     ld bc,'0'*256+' '
     call ScoreDigits
     ; Place the plus against the first significant digit, even at the cap.
-    ld hl,sCard+6*32+11
+    ld hl,sCard+6*32+8
     ld a,' '
 .skip:
     cp [hl]
@@ -376,13 +443,32 @@ ClearCard:
     ldh a,[hResult]
     and a
     jr z,.explain
+    cp 2
+    jr nc,.many
+    ld hl,.single
+    call CardLines
+    ld a,3
+    ld [sCard+13*32+4],a
+    jr .name
+.many:
     ld hl,.trophies
     call CardLines
     ldh a,[hResult]
     add '0'
-    ld [sCard+13*32+15],a
+    ld [sCard+13*32+16],a
     ld a,3
-    ld [sCard+13*32+3],a
+    ld [sCard+13*32+1],a
+.name:
+    ld de,sCard+14*32
+    ld a,PAPER+8
+    ld b,20
+    call CardPaint
+    ld a,108
+    REPT 20
+        ld [de],a
+        inc de
+        inc a
+    ENDR
     jp RibbonName
 .explain:
     ld hl,SetExplanation
@@ -398,7 +484,10 @@ ClearCard:
     CENTER 6,PAPER,"TOTAL UNCHANGED"
     db $ff
 .trophies:
-    LINE 13,3,HONEY,"  TROPHY  1/1"
+    LINE 13,1,HONEY,"  NEW TROPHY 1/2"
+    db $ff
+.single:
+    LINE 13,4,HONEY,"  NEW TROPHY"
     db $ff
 .warning:
     CENTER 6,BLUSH,"SAVE FAILED!"
@@ -407,6 +496,15 @@ ClearCard:
 
 FinishKeys:
     call FinalHeader
+    ld hl,Bough0
+    FOR I,4
+        FOR SIDE,2
+            ld de,sCard+(8+I)*32+1+16*SIDE
+            ld a,HONEY
+            ld b,2
+            call PartialStrip
+        ENDR
+    ENDR
     ld hl,KeysFinish
     ld de,sCard+16*32
     ld a,HONEY
@@ -426,49 +524,99 @@ MagicClear::
     ldh a,[sCursor]
     cp 18
     jr z,.last
-    ld hl,.room
-    call CardLines
-    ld de,sCard+1*32+9
-    call StageDigits
+    call ClearHeading
     jr .stats
 .last:
     call FinishKeys
     ld hl,.final
     call CardLines
 .stats:
+    ldh a,[sCursor]
+    cp 18
     ld hl,.bonus
+    jr nz,.normal
+    ld hl,.lastBonus
+.normal:
     call CardLines
     pop de
     pop bc
     ld a,b
     add '0'
     ld [sCard+8*32+7],a
+    ld hl,sCard+8*32+16
+    ldh a,[sCursor]
+    cp 18
+    jr nz,.seconds
+    ld a,124
+    FOR I,4
+        ld [sCard+8*32+3+I],a
+        inc a
+    ENDR
+    dec hl
+.seconds:
     ld a,c
     and 15
     add '0'
-    ld [sCard+8*32+16],a
+    ld [hl-],a
     ld a,c
     swap a
     and 15
     jr z,.short
     add '0'
-    ld [sCard+8*32+15],a
+    ld [hl],a
     jr .pounce
 .short:
-    ld a,' '
-    ld [sCard+8*32+14],a
-    ld a,'+'
-    ld [sCard+8*32+15],a
+    ld [hl],'+'
+    dec hl
+    ld [hl],' '
+    ld a,c
+    and a
+    jr nz,.pounce
+    inc hl
+    ld [hl],' '
+    inc hl
+    ld [hl],'+'
 .pounce:
+    ldh a,[sCursor]
+    cp 18
+    jr z,.show
     ld a,d
     cp 1
     ld hl,.one
     jp z,CardLines
+    ldh a,[sCursor]
+    cp 2
+    ld hl,.bounce
+    jp z,CardLines
+    cp 3
+    ld hl,.drop
+    jp z,CardLines
+    ld a,b
+    cp 4
     ld hl,.learn
+    jp c,CardLines
+    ldh a,[sCursor]
+    cp 1
+    ld hl,.hop
+    jp z,CardLines
+    and 3
+    ld hl,.cue
+    jp z,CardLines
+    dec a
+    ld hl,.link
+    jp z,CardLines
+    ld hl,.sweep
     jp CardLines
-.room:
-    LINE 1,3,HONEY,"ROOM 01 CLEAR!"
-    db $ff
+.show:
+    push de
+    ld hl,.ribbon
+    call CardLines
+    pop de
+    ld a,d
+    cp 1
+    ret nz
+    ld hl,.swept
+    jp CardLines
 .final:
     CENTER 1,HONEY,"ALL 18 ROOMS!"
     db $ff
@@ -476,12 +624,45 @@ MagicClear::
     LINE 8,1,ICE,"CHAIN 0"
     LINE 8,10,ICE,"TIME+000"
     db $ff
+.lastBonus:
+    LINE 8,3,ICE,"    0 TIME+000"
+    db $ff
 .one:
     CENTER 10,HONEY,"ONE POUNCE +500"
     db $ff
+.hop:
+    CENTER 10,PAPER,"TAP A TO HOP LOW"
+    CENTER 11,ICE,"HOLD A TO GO HIGH"
+    db $ff
+.cue:
+    CENTER 10,PAPER,"POP AGAIN BEFORE"
+    CENTER 11,ICE,"THE BAR RUNS OUT"
+    db $ff
+.link:
+    CENTER 10,PAPER,"4 POPS IN A CHAIN"
+    CENTER 11,ICE,"EARN 1500 POINTS"
+    db $ff
 .learn:
-    CENTER 10,PAPER,"POP FAST TO DOUBLE"
-    CENTER 11,PAPER,"THE NEXT POP"
+    CENTER 10,PAPER,"EACH POP DOUBLES"
+    CENTER 11,ICE,"IN A CHAIN"
+    db $ff
+.bounce:
+    CENTER 10,PAPER,"HOLD A TO CLIMB"
+    CENTER 11,PAPER,"AFTER A POUNCE"
+    db $ff
+.drop:
+    CENTER 10,PAPER,"TAP DOWN TO DROP"
+    CENTER 11,PAPER,"ONTO AN ORB"
+    db $ff
+.sweep:
+    CENTER 10,PAPER,"CLEAR IN 1 POUNCE"
+    CENTER 11,HONEY,"FOR 500 EXTRA"
+    db $ff
+.ribbon:
+    CENTER 10,HONEY,"BRAVO, JESSIE!"
+    db $ff
+.swept:
+    CENTER 11,PAPER,"1 POUNCE +500"
     db $ff
 
 MagicBreak::
@@ -526,10 +707,7 @@ PuddleClear::
     ldh a,[sCursor]
     cp 9
     jr z,.final
-    ld hl,.board
-    call CardLines
-    ld de,sCard+32+10
-    call StageDigits
+    call ClearHeading
     jr .gates
 .final:
     call FinishKeys
@@ -538,34 +716,61 @@ PuddleClear::
 .gates:
     ld hl,.three
     call CardLines
+    ldh a,[sCursor]
+    cp 9
+    jr nz,.attempt
+    ld hl,.queen
+    call CardLines
+.attempt:
     pop af
     and a
     jr nz,.miss
     ld hl,.clean
+    call CardLines
+    ldh a,[sCursor]
+    cp 9
+    ret z
+    cp 3
+    ld hl,.clock
+    jp c,CardLines
+    ld hl,.center
     jp CardLines
 .miss:
     push af
     ld hl,.again
     call CardLines
     pop af
-    ld de,sCard+10*32+13
+    ld de,sCard+9*32+16
     ld c,'0'
-    jp TileNumber
-.board:
-    LINE 1,3,HONEY,"BOARD 01 CLEAR"
+    call TileNumber
+    ldh a,[sCursor]
+    cp 9
+    ret z
+    ld hl,.extra
+    jp CardLines
+.extra:
+    CENTER 11,ICE,"NO MISSES ADDS 100"
+    db $ff
+.clock:
+    CENTER 11,PAPER,"GATE TIME MAX +150"
+    db $ff
+.center:
+    CENTER 11,PAPER,"CENTER LANDING +20"
     db $ff
 .lights:
     CENTER 1,HONEY,"27 GATES LIT!"
     db $ff
 .three:
-    CENTER 8,ICE,"3 GATES AT 100 EACH"
+    LINE 8,3,ICE,"3 GATES   +300"
+    db $ff
+.queen:
+    CENTER 11,HONEY,"MONGO, WE WON!"
     db $ff
 .clean:
-    CENTER 10,HONEY,"NO MISSES +100"
+    LINE 9,3,HONEY,"NO MISSES +100"
     db $ff
 .again:
-    LINE 10,5,PAPER,"MISSES 00"
-    CENTER 11,ICE,"NO MISSES ADDS 100"
+    LINE 9,3,PAPER,"MISSES      00"
     db $ff
 
 CourtLoss::
@@ -592,7 +797,7 @@ CourtLoss::
     CENTER 9,ICE,"POWERS KEPT"
     db $ff
 .first:
-    CENTER 9,ICE,"6 GEMS REFILL NOVA"
+    CENTER 9,ICE,"6 CRYSTALS FOR B"
     db $ff
 
 CourtClear::
@@ -603,10 +808,7 @@ CourtClear::
     ldh a,[sCursor]
     cp 9
     jr z,.final
-    ld hl,.wave
-    call CardLines
-    ld de,sCard+32+9
-    call StageDigits
+    call ClearHeading
     jr .detail
 .final:
     call FinishKeys
@@ -632,11 +834,11 @@ CourtClear::
     ld a,c
     srl a
     add '0'
-    ld [sCard+8*32+11],a
+    ld [sCard+8*32+13],a
     bit 0,c
     jr z,.hearts
     ld a,'5'
-    ld [sCard+8*32+12],a
+    ld [sCard+8*32+14],a
     jr .hearts
 .regular:
     push bc
@@ -646,52 +848,108 @@ CourtClear::
 .hearts:
     ld a,b
     add '0'
-    ld [sCard+9*32+12],a
+    ld [sCard+9*32+14],a
     ldh a,[sCursor]
     cp 9
-    ret nz
+    jr z,.champion
+    ld a,c
+    and a
+    ret z
+    ld hl,.swift
+    jp CardLines
+.champion:
     ld hl,.won
     jp CardLines
 .choose:
+    ; Wave six grants both a boss prize and a rank. Keep the payout
+    ; alongside the choice even if there is also a new trophy.
+    ld a,c
+    and a
+    jr z,.options
+    push bc
+    ld de,sCard+14*32
+    ldh a,[hResult]
+    and a
+    jr z,.payout
+    ld de,sCard+12*32
+.payout:
+    ld b,20
+    ld a,HONEY
+    call CardPaint
+    ld hl,.both
+    ld b,20
+    call CopyLine
+    pop bc
+    ld hl,-5
+    add hl,de
+    ld a,b
+    add '0'
+    ld [hl],a
+    ld de,-7
+    add hl,de
+    ld a,c
+    srl a
+    add '0'
+    ld [hl+],a
+    bit 0,c
+    jr z,.options
+    ld [hl],'5'
+.options:
     ld hl,.ranks
     call CardLines
-    ret
-.wave:
-    LINE 1,3,HONEY,"WAVE 01 CLEAR!"
-    db $ff
+    ld hl,KeysPick
+    ld de,sCard+16*32
+    ld a,HONEY
+    jp CardStrip
+.both:
+    db "  BOSS +0000 ",38,"+000  "
+    ASSERT @ - .both == 20
 .all:
     CENTER 1,HONEY,"ALL 9 WAVES!"
     db $ff
 .won:
-    CENTER 11,HONEY,"ARENA CHAMPION!"
+    CENTER 11,HONEY,"COURT CHAMP!"
+    db $ff
+.swift:
+    CENTER 11,PAPER,"-500 PER LOST STAR"
     db $ff
 .duel:
-    LINE 8,2,HONEY,"BOSS    +0000"
+    LINE 8,3,HONEY,"BOSS     +0000"
     db $ff
 .heartLine:
-    LINE 9,2,ICE,"HEARTS   +000"
+    LINE 9,3,ICE,"HEARTS    +000"
     db $ff
 .surge:
     CENTER 11,PAPER,"SURGE DOUBLES PTS"
     db $ff
 .ranks:
-    CENTER 8,ICE,"PICK A POWER"
-    LINE 9,4,PAPER,"FAST CAST"
-    LINE 10,4,PAPER,"MONGO"
-    LINE 11,4,PAPER,"DASH BLAST"
+    LINE 8,4,PAPER,"FAST CAST"
+    LINE 9,4,PAPER,"MONGO"
+    LINE 10,4,PAPER,"DASH BLAST"
     db $ff
 
 ; A selects the next rank. HL is the three current power levels.
 CourtPick::
     push af
     push hl
-    ld de,sCard+9*32+16
+    FOR I,3
+        ld de,sCard+(8+I)*32+2
+        ld b,1
+        ld a,BLUSH
+        call CardPaint
+        IF I == 0
+            ld a,5
+        ELSE
+            ld a,29+I
+        ENDC
+        ld [de],a
+    ENDR
+    ld de,sCard+8*32+15
     ld b,3
 .rank:
     ld a,[hl+]
     cp 2
     jr c,.open
-    dec de
     ld a,'M'
     ld [de],a
     inc de
@@ -705,9 +963,14 @@ CourtPick::
     add '1'
     ld [de],a
     inc de
+    ld a,'/'
+    ld [de],a
+    inc de
+    ld a,'2'
+    ld [de],a
 .next:
     ld a,e
-    add 31
+    add 30
     ld e,a
     dec b
     jr nz,.rank
@@ -723,21 +986,28 @@ CourtPick::
     ld a,b
     swap a
     add a
-    add LOW(sCard+9*32+2)
+    add LOW(sCard+8*32+1)
     ld e,a
-    ld d,HIGH(sCard+9*32)
+    ld d,HIGH(sCard+8*32)
     ld a,4
     ld [de],a
     push bc
-    ld b,16
+    ld b,17
     ld a,HONEY
+    call CardPaint
+    pop bc
+    ; One line for the selected effect, with a gap before the trophy.
+    push bc
+    ld de,sCard+11*32
+    ld a,ICE
+    ld b,20
     call CardPaint
     pop bc
     ld hl,.descriptions
     ld a,c
     ld bc,20
     call Strip
-    ld de,sCard+12*32
+    ld de,sCard+11*32
     ld b,20
     jp CopyLine
 .descriptions:

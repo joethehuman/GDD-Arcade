@@ -5,7 +5,13 @@ present:
 IF DEF(COLLECTION)
     ldh a,[hCardKind]
     and a
-    jp nz,SendScorecard
+    jr z,.game
+    ; The signed page replaces .card, including its retry preparation.
+    xor a
+    ld [dockPose],a
+    call drawDock
+    jp SendScorecard
+.game:
 ENDC
     ld a,[swapScene]
     and a
@@ -809,11 +815,19 @@ ENDC
     ROW 3,7,MINT,"DASH"
     GLYPH 11,7,LILAC,97
     ROW 13,7,LILAC,"NOVA"
+IF DEF(COLLECTION)
+    GLYPH 1,9,MINT,21
+    ROW 2,9,MINT,"6 CRYSTALS FILL"
+    GLYPH 18,9,LILAC,97
+    ROW 1,10,GOLD,"SURGE DOUBLES PTS"
+    ROW 2,12,SPLIT,"RANKS ON 1 2 4 6"
+ELSE
     GLYPH 1,9,MINT,21
     ROW 2,9,MINT,"6 CRYSTALS FILL"
     GLYPH 18,9,LILAC,97
     ROW 1,10,GOLD,"+ SURGE FOR 2X PTS"
     ROW 1,12,SPLIT,"RANK UP ON 1 2 4 6"
+ENDC
     ROW 4,14,LILAC,"START PAUSES"
     GLYPH 4,16,GOLD,96
     ROW 6,16,GOLD,"GREEN ROOM"
@@ -908,10 +922,17 @@ IF !DEF(COLLECTION)
     dw 0
 ENDC
 .pauseTitle:
+IF DEF(COLLECTION)
+    ROW 4,2,GOLD,"GAME PAUSED"
+    ROW 7,4,LILAC,"WAVE 1"
+    GLYPH 2,16,GOLD,96
+    ROW 4,16,GOLD,"OR START RESUME"
+ELSE
     ROW 7,2,GOLD,"PAUSE"
     ROW 7,4,LILAC,"WAVE 1"
     GLYPH 6,16,GOLD,96
     ROW 8,16,GOLD,"RESUME"
+ENDC
     dw 0
 .briefs:
     dw .hintGreen,.hintFeeding,.hintDozer,.hintDock,.hintNight,.hintKeeper,.hintPens,.hintLast,.hintChampion
@@ -919,7 +940,12 @@ ENDC
     ROW 5,8,MINT,"GREEN ROOM"
     ROW 1,10,SPLIT,"DASH FOR CRYSTALS"
     ROW 3,11,SPLIT,"6 REFILL NOVA"
+IF DEF(COLLECTION)
+    ROW 1,12,GOLD,"AND START A SURGE"
+    ROW 1,14,LILAC,"2X CASTS AND PTS"
+ELSE
     ROW 1,12,GOLD,"SURGE CASTS FASTER"
+ENDC
     dw 0
 .hintFeeding:
     ROW 4,8,MINT,"FEEDING TIME"

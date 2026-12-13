@@ -5,6 +5,7 @@ DEF MapCoords EQU $c920         ; plane offsets of the 18 possible stops
 DEF CrownIndex EQU $c944
 DEF CrownInk EQU $c945
 DEF FlashTimer EQU $c946
+DEF MapSaved EQU $c947
 DEF MapActions EQU $c950
 DEF MapInfo EQU $c952
 DEF MapLabels EQU $c954
@@ -17,6 +18,7 @@ DEF CompletedTile EQU 60
 DEF NextTile EQU 61
 DEF LockTile EQU 62
 DEF CrownTile EQU 63
+DEF SavedTile EQU 64
 
 SECTION "Map screen", ROM0
 Slot:
@@ -53,6 +55,7 @@ MapScreen:
     ldh [hArcadeReady],a
     ldh [hPageClock],a
     ld [FlashTimer],a
+    ld [MapSaved],a
     ldh a,[hArcadeChoice]
     cp 2
     jr z,.arena
@@ -256,6 +259,29 @@ DrawPath:
     ld a,NextTile
     ld c,1
 .node:
+    ; An unfinished replay remains distinct from every other check.
+    push af
+    ldh a,[hArcadeChoice]
+    cp CROSSING_BANK
+    jr nz,.ordinary
+    ld a,b
+    dec a
+    add a
+    add a
+    add P_GATES+1
+    ld l,a
+    ld h,HIGH(sRiver)
+    ld a,[hl]
+    and a
+    jr z,.ordinary
+    ld [MapSaved],a
+    pop af
+    ld a,SavedTile
+    ld c,1
+    jr .place
+.ordinary:
+    pop af
+.place:
     ld hl,Plane
     add hl,de
     ld [hl],a
@@ -287,14 +313,35 @@ DrawPath:
     call Indirect
     ldh a,[sLength]
     ld b,a
+    ld a,[MapSaved]
+    and a
+    jr z,.default
+    ld de,60
+    add hl,de
     ldh a,[sChannel]
+    cp b
+    jr nz,.accent
+    ld de,20
+    add hl,de
+    jr .accent
+.default:
+    ldh a,[sChannel]
+    and a
+    jr nz,.status
+    ld de,40
+    add hl,de
+.accent:
+    ld c,1
+    jr .tint
+.status:
     cp b
     jr nz,.key
     ld de,20
     add hl,de
+    ld c,2
+.tint:
     push hl
     ld hl,Ink+17*32
-    ld c,2
     ld b,20
     call Paint
     pop hl

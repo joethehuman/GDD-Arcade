@@ -515,6 +515,7 @@ GetStageBest::
     ldh [hCardKind],a
     ldh [hRibbonIndex],a
     ldh [hRibbonClock],a
+    ldh [hRibbonTiles+1],a
     ldh [sRecord],a
     ldh [hResult],a
     call ActiveProfile

@@ -179,6 +179,9 @@ Highlight:
     ld hl,SaveFailedLabel
     jr .message
 .normal:
+    ldh a,[hUnread]
+    and a
+    jr nz,.news
     ld l,P_OLD
     ld a,[hl+]
     or [hl]
@@ -194,9 +197,8 @@ Highlight:
     jp ScoreDigits
 .current:
     ld hl,TotalLegend
-    ldh a,[hUnread]
-    and a
-    jr z,.message
+    jr .message
+.news:
     ld hl,NewsLegend
     call CopyLine
     ld de,Plane+14*32+2

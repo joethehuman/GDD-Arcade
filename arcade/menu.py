@@ -355,7 +355,7 @@ def compile_menu(editor):
         with Image.open(sheet) as src:
             shelf, prize = trophy_pages([CREAM, GOLD, MINT], src.convert("L"))
         emit(f, shelf, 31)
-        emit(f, prize, 30)
+        emit(f, prize, 31)
         # Separate banks keep both sheets at their original resolution.
         for bank, label, data in ((13, "TrophyWords", trophy_words()), (14, "Inscriptions", inscriptions())):
             print(f'SECTION "{label}", ROMX, BANK[{bank}]\n{label}:', file=f)

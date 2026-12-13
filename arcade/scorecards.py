@@ -5,7 +5,7 @@ has an ASCII face and small ornaments. Page one sets the denser lines
 proportionally. Art and type use the active game's own stable HUD inks.
 """
 from lettering import Canvas, FACE, strip
-from trophies import AWARDS, masters
+from trophies import LAUREL, masters
 
 
 def scorecard_tiles(f, badges):
@@ -24,7 +24,7 @@ def scorecard_tiles(f, badges):
             tiles[n] = buf[i:i+16]
 
     for ch in FACE:
-        if ch != " ":
+        if ch not in " &":
             store(ord(ch), strip(ch, 1))
 
     def icon(index, pattern):
@@ -32,36 +32,41 @@ def scorecard_tiles(f, badges):
         c.stamp(0, 0, pattern)
         store(index, c.patterns())
 
-    # Dim and bright four-point stars, a small cup, rank pointer, heart.
+    # Dim and bright four-point stars, a small cup, pointer and power emblems.
     icon(1, "........ ........ ...1.... ..121... ...1.... ........ ........ ........")
     icon(2, "...2.... ...2.... ..232... 1233321. ..232... ...2.... ...2.... ........")
     icon(3, "13333331 32333323 32333323 .122221. ...32... ...32... .233332. ........")
     icon(4, ".2...... .32..... .332.... .3332... .332.... .32..... .2...... ........")
-    icon(5, ".22..22. 23322332 23222222 22222222 .222222. ..2222.. ...22... ........")
-    for i, frames in enumerate(badges):
-        store(6+4*i, frames[0])
+    icon(5, "........ ....32.. ...32... .223333. ..1123.. ...32... ..32.... ........")
+    # Use an otherwise unused ampersand position on the card face.
+    icon(38, ".22..22. 23322332 23222222 22222222 .222222. ..2222.. ...22... ........")
+    icon(30, "....222. ...33232 ...21222 ..222... 222221.. ..2.2... .21.21.. ........")
+    icon(31, "...3.... .2.2.2.. ..212... 3213123. ..212... .2.2.2.. ...3.... ........")
+    # Give even the tallest tiara four pixels of air at the top. The
+    # last four rows stop just before the center rule.
     prizes = list(masters())
-    store(18, prizes[8].patterns())
-    store(22, prizes[6].patterns())
-    store(26, prizes[5].patterns())
-    for i, key in enumerate(("A", "B")):
-        cap = Canvas(8, 8)
-        cap.button(0, 0, key, 3)
-        store(30+i, cap.patterns())
+
+    def emblem(index, pixels):
+        for y in range(3):
+            for x in range(2):
+                col = pixels[x*16:x*16+16] + pixels[32+x*16:48+x*16]
+                store(index+2*y+x, (bytes(8)+col+bytes(8))[16*y:16*y+16])
+
+    for i, frames in enumerate(badges):
+        emblem(6+6*i, frames[0])
+    emblem(24, prizes[6].patterns())
     # Engraved rails. The column ends and center join have their own cuts.
     icon(91, "........ ........ ........ 11111111 ........ ........ ........ ........")
     icon(92, "........ ........ ......2. .....232 ......2. ........ ........ ........")
     icon(93, "........ ........ .2...... 232..... .2...... ........ ........ ........")
     icon(94, "........ ........ ........ 12222222 ........ ........ ........ ........")
     icon(95, "........ ........ ........ 22222221 ........ ........ ........ ........")
-    store(96, prizes[0].patterns())
-    store(100, prizes[2].patterns())
-    store(104, prizes[7].patterns())
-    store(108, prizes[13].patterns())
-    store(112, prizes[3].patterns())
-    store(116, prizes[14].patterns())
-    store(120, prizes[9].patterns())
-    store(124, prizes[16].patterns())
+    emblem(96, prizes[8].patterns())
+    for j, word in enumerate(("ROOM", "WAVE", "BOARD")):
+        store(102 + 4*j, strip(word, 4))
+    store(114, strip("CLEAR!", 5))
+    store(119, strip("TO TOTAL", 5, small=True))
+    store(124, strip("CHAIN", 4))
     print('SECTION "Card lettering", ROMX, BANK[13], ALIGN[4]', file=f)
     emit("CardLetters", b"".join(tiles))
 
@@ -81,10 +86,11 @@ def scorecard_tiles(f, badges):
         c.text(0, 0, text, 3)
         save("Set" + name, c)
     for name, items in (
-        ("Advance", [(5, "A", "NEXT"), (45, "B", "RETRY"), (93, "START", "MAP")]),
+        ("Advance", [(7, "A", "NEXT"), (52, "B", "RETRY"), (107, "START", "MAP")]),
+        ("Pick", [(7, "A", "PICK"), (52, "B", "RETRY"), (107, "START", "MAP")]),
         ("Finish", [(27, "A", "MAP"), (91, "B", "RETRY")]),
         ("Retry", [(22, "A", "RETRY"), (81, "START", "MAP")]),
-        ("Resume", [(4, "START", "RESUME"), (83, "SELECT", "GAMES")]),
+        ("Resume", [(8, "START", "RESUME"), (89, "SELECT", "GAMES")]),
     ):
         c = Canvas(160, 8)
         for x, key, label in items:
@@ -94,13 +100,19 @@ def scorecard_tiles(f, badges):
     c = Canvas(160, 8)
     c.text(80, 0, "TOTAL = SUM OF STAGE BESTS", 2, center=True, narrow=True)
     save("SetExplanation", c)
-    assert len(book) <= 128, len(book)
+    # The two laurel branches frame only a game finish. Use paired
+    # columns and mirror the gold leaves around the display center.
+    wreath = Canvas(32, 32)
+    wreath.stamp(0, 0, LAUREL, mirror=True)
+    wreath.stamp(16, 0, LAUREL)
+    for y in range(4):
+        rows["Bough" + str(y)] = bytes(
+            book.setdefault(wreath.tile(x, y), len(book)) for x in range(4))
+    # The final twenty patterns stream the actual title from the shelf.
+    assert len(book) <= 108, len(book)
     print(f"Card pages: 128 + {len(book)} signed tiles")
     emit("CardStrips", b"".join(book))
     print("CardStripsEnd:", file=f)
     print('SECTION "Card labels", ROM0', file=f)
     for name, row in rows.items():
         emit(name, row)
-    for title, *_ in AWARDS:
-        assert len(title) <= 20 and set(title) <= FACE.keys()
-    emit("CardPrizes", "".join(a[0].center(20) for a in AWARDS).encode("ascii"))

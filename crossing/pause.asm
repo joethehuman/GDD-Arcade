@@ -269,8 +269,13 @@ ENDC
     jr nz, .trim
     ret
 
+IF DEF(COLLECTION)
+PauseStats:   db "GATES 0/3  MISS ", $ff
+PauseStart:   db "SELECT GAMES", $ff
+ELSE
 PauseStats:   db "GATES 0/3 MISSES ", $ff
 PauseStart:   db "START RESUMES", $ff
+ENDC
 PauseResume:  db "RESUME", $ff
 PauseTitle:   db "RESTART BOARD ", $ff
 PauseLoss:    db "GATES LOST", $ff
@@ -279,4 +284,8 @@ PauseKeep:    db "BESTS ARE SAFE", $ff
 PauseCancel:  db "CANCEL", $ff
 PauseRestart: db "RESTART BOARD", $ff
 PauseHelp:    db "A CHOOSE  B BACK", $ff
+IF DEF(COLLECTION)
+PauseReady:   db "A ONLY    B BACK", $ff
+ELSE
 PauseReady:   db "A ALONE   B BACK", $ff
+ENDC

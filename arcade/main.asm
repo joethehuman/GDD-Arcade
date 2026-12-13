@@ -270,6 +270,8 @@ ELSE
     jp z,Menu
     call LoadCardTiles
     ldh a,[hArcadeGame]
+    and a
+    jp z,Menu
     ld [$2000],a
     cp MAGIC_BANK
     jp z,MagicBoot

@@ -248,14 +248,36 @@ Upload:
 IF DEF(COLLECTION)
     ld a,[wMode]
     cp CLEAR
-    jp z,SendScorecard
-    ; Switch back from the signed result page only on a live LCD.
+    jr nz,.board
+    ; The three board palettes have different paper colors. Only while
+    ; the card is up, match the two accent backgrounds to the HUD.
     ldh a,[rLCDC]
-    bit 7,a
-    jr z,.cold
+    bit 4,a
+    jp z,SendScorecard
+    FOR I,1,3
+        ld a,$80+I*8
+        ldh [$ff68],a
+        ld a,[Palettes]
+        ldh [$ff69],a
+        ld a,[Palettes+1]
+        ldh [$ff69],a
+    ENDR
+    jp SendScorecard
+.board:
+    ldh a,[rLCDC]
+    cp $89
+    jr nz,.normal
+    FOR I,1,3
+        ld a,$80+I*8
+        ldh [$ff68],a
+        ld a,[Palettes+I*8]
+        ldh [$ff69],a
+        ld a,[Palettes+I*8+1]
+        ldh [$ff69],a
+    ENDR
     ld a,$93
     ldh [rLCDC],a
-.cold:
+.normal:
 ENDC
     xor a
     ldh [rVBK], a
