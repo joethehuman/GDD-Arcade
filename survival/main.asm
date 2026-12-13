@@ -37,6 +37,10 @@ boot:
     ld de,transfer
     ld bc,dmaEnd-dmaCode
     call copy
+    ld hl,courtStub
+    ld de,courtArt
+    ld bc,courtStubEnd-courtStub
+    call copy
     ld hl,tiles
     ld de,$8000
     xor a
@@ -95,6 +99,22 @@ dmaCode:
     jr nz,.loop
     ret
 dmaEnd:
+
+; A private call through HL to bank 5. Like the DMA loop this runs
+; from RAM, so neither the switch nor the return can page out its own
+; instructions. Both entry points keep interrupts disabled. No nested
+; calls to the collection while this bank is active.
+courtStub:
+    ld a,SURVIVAL_ART
+    ld [$2000],a
+    call courtArt + (.enter - courtStub)
+    ld a,SURVIVAL_BANK
+    ld [$2000],a
+    ret
+.enter:
+    jp hl
+courtStubEnd:
+ASSERT courtStubEnd - courtStub <= 16
 
 ; HL source, DE destination, BC length. Composition happens outside VBlank.
 copy:
@@ -580,7 +600,8 @@ actorsEnd:
 SECTION "Survival boards", ROMX, BANK[12]
 boards: INCBIN "build/survival/boards.bin"
 ASSERT @ - boards == 2*MAPLEN*(1+LAST_WAVE)
-SECTION "Survival data", ROMX, BANK[SURVIVAL_BANK], ALIGN[4]
+SECTION "Court shutters", ROMX, BANK[SURVIVAL_ART], ALIGN[4]
 DockFrames: INCBIN "build/survival/hatches.bin"
 ASSERT @ - DockFrames == 6*160
+SECTION "Survival data", ROMX, BANK[SURVIVAL_BANK]
 INCLUDE "build/survival/assets.inc"

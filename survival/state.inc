@@ -89,6 +89,9 @@ floorColors: ds MAPLEN
 cardMap: ds MAPLEN
 SECTION "Card colors", WRAMX[$d000], BANK[1]
 cardColors: ds MAPLEN
+; Stays resident while the game runs. Separate from both card planes.
+courtArt: ds 16
+ASSERT @ <= $d300
 
 SECTION "Runtime", WRAMX[$d300], BANK[1]
 allVars:

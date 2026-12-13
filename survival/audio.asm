@@ -60,6 +60,12 @@ audio:
     ld a,[mode]
     cp PLAY
     ret nz
+    ld hl,playBeat
+    jp courtArt
+
+PUSHS
+SECTION "Court beat", ROMX, BANK[SURVIVAL_ART]
+playBeat:
     ld hl,bassBeat
     dec [hl]
     ret nz
@@ -115,6 +121,7 @@ audio:
     ret
 .tempo:   db 15,14,13, 15,14,13, 14,13,12
 .phrases: db 0,0,0, 1,1,1, 2,2,2
+POPS
 
 startBeat:
     call silence

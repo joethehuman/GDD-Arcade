@@ -416,8 +416,10 @@ with (build / "assets.inc").open("w") as asm:
         print(f"{label}:", file=asm)
         for i in range(0, len(values), 16):
             print("    db " + ",".join(map(str, values[i:i+16])), file=asm)
+    print('PUSHS\nSECTION "Court inks", ROMX, BANK[SURVIVAL_ART]', file=asm)
     data("BgRamps", b"".join(ramps(floor + interface) for floor in floors))
     data("ObjRamps", ramps(actors))
+    print("POPS", file=asm)
     data("Orbit", pairs(64, 20))
     data("BlastVectors", b"".join(pairs(8, r) for r in range(4, 41, 4)))
     data("BlastInlay", b"".join(
@@ -432,5 +434,7 @@ with (build / "assets.inc").open("w") as asm:
     ]))
     data("NovaGauge", bytes((240-t)*32//240 for t in range(241)))
     data("Seconds", bytes((i//10)*16 + i%10 for i in range(100)))
+    print('PUSHS\nSECTION "Court score", ROMX, BANK[SURVIVAL_ART]', file=asm)
     data("BassPitch", b"".join(word.to_bytes(2, "little") for word in wave_words))
     data("SetList", bytes(notes.index(note) for part in parts for note in part.split()))
+    print("POPS", file=asm)

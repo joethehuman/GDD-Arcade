@@ -121,6 +121,15 @@ heroColors:
     ret
 
 setRamps:
+    ld hl,initRamps
+    jp courtArt
+bgRamps:
+    ld hl,arenaRamps
+    jp courtArt
+
+PUSHS
+SECTION "Court palettes", ROMX, BANK[SURVIVAL_ART]
+initRamps:
     ld hl,ObjRamps
     ld a,$80
     ldh [rOBPI],a
@@ -128,7 +137,7 @@ setRamps:
         ld a,[hl+]
         ldh [rOBPD],a
     ENDR
-bgRamps:
+arenaRamps:
     ld a,[wave]
     ld l,a
     ld h,0
@@ -144,6 +153,8 @@ bgRamps:
         ldh [rBGPD],a
     ENDR
     ret
+
+POPS
 
 ; Queue the tile at pixel BC. A = zero restores the original board tile.
 ; There can be at most two edits per kill and one per picked up cell.
@@ -220,6 +231,12 @@ drawDock:
     cp [hl]
     ret z
     ld [hl],a
+    ld hl,sendDock
+    jp courtArt
+PUSHS
+SECTION "Court hatch upload", ROMX, BANK[SURVIVAL_ART]
+sendDock:
+    ld a,[dockPose]
     ld hl,DockFrames
     ld de,160
     and a
@@ -240,6 +257,7 @@ drawDock:
     ld a,9
     ldh [$ff55],a
     ret
+POPS
 
 hud:
     ld hl,floorMap
