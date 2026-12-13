@@ -7,6 +7,7 @@ import sys
 
 from PIL import Image
 
+from arrangements import score
 from inlays import quarters
 
 build = Path("build/survival")
@@ -552,5 +553,7 @@ with (build / "assets.inc").open("w") as asm:
     data("Seconds", bytes((i//10)*16 + i%10 for i in range(100)))
     print('PUSHS\nSECTION "Court score", ROMX, BANK[SURVIVAL_ART]', file=asm)
     data("BassPitch", b"".join(word.to_bytes(2, "little") for word in wave_words))
-    data("SetList", bytes(notes.index(note) for part in parts for note in part.split()))
+    lead_words = [0] + [round(2048 - 32768 / (440*2**((m-69)/12))) for m in pitch[1:]]
+    data("LeadPitch", b"".join(word.to_bytes(2, "little") for word in lead_words))
+    data("SetList", bytes(score(notes, parts)))
     print("POPS", file=asm)

@@ -35,7 +35,7 @@ check-magic: magic
 .PHONY: survival
 survival: build/survival/arcade-survival.gbc
 
-build/survival/assets.inc: survival/assets.py survival/inlays.py $(wildcard survival/art/*.aseprite) art/Dungeon-Tiles.aseprite
+build/survival/assets.inc: survival/assets.py survival/inlays.py survival/arrangements.py $(wildcard survival/art/*.aseprite) art/Dungeon-Tiles.aseprite
 	mkdir -p build/survival
 	"$(PYTHON)" survival/assets.py "$(ASEPRITE)"
 

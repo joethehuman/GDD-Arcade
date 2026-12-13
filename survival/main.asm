@@ -1,5 +1,5 @@
-; Arcade Survival. This game shares the campaign's art, pad and sound
-; routines. Build with `make survival` independently from the adventure.
+; Arcade Survival. This game shares the campaign's art and pad routines.
+; Build with `make survival` independently from the adventure.
 INCLUDE "survival/state.inc"
 
 SECTION "Survival", ROMX, BANK[SURVIVAL_BANK]
@@ -505,7 +505,7 @@ ENDC
     ld a,1
     ld [blastStep],a
     call silence
-    call blastSound
+    call shatterSound
     jp draw
 bossFinish:
     ld hl,curtain
@@ -584,7 +584,6 @@ ENDC
 DirVec:
     db 0,-1, 0,1, -1,0, 1,0, -1,-1, 1,-1, -1,1, 1,1
 INCLUDE "src/input.asm"
-INCLUDE "src/sound.asm"
 INCLUDE "survival/player.asm"
 INCLUDE "survival/crowd.asm"
 INCLUDE "survival/combat.asm"

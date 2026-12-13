@@ -226,6 +226,11 @@ ASSERT LOW(storedCues + 3*4) > LOW(storedCues)
 
 bossBite: ds 1
 bossPrize: ds 1     ; post-bell clear award in steps of 500
+bellHold: ds 1
+noiseHold: ds 1
+pendingSurge: ds 1
+duelMusic: ds 1
+chainNote: ds 1
 endVars:
 ASSERT endVars <= $d400 ; collection profiles start here
 

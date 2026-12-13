@@ -333,7 +333,9 @@ missiles:
     cp BOSS_SLOT
     jr nz,.pierce
     call boltGuard
-    jr nz,.retire
+    jr z,.pierce
+    call clangSound
+    jr .retire
 .pierce:
     ld a,1
     call damage
@@ -434,7 +436,7 @@ damage:
     call points
     dec b
     jr nz,.prize
-    jp sfx_orb
+    ret                     ; the defeat sequence owns the four voices
 .small:
     jr rewardFoe
 
