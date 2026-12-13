@@ -158,6 +158,7 @@ class Audit:
         self.starts, self.cards, self.pops = [], [], []
         self.last_combo = 0
         self.eliminations = 0
+        self.pop_notes = []
         self.showing_card = False
         self.arenas = []
         self.active_frames = 0
@@ -189,6 +190,12 @@ class Audit:
         self.peak_sprites = max(self.peak_sprites, max(rows))
         assert self.peak_sprites <= 10 and self.peak_oam <= 40, frame
         mode, tick = game.read("Mode"), game.read("Frame")
+        if not self.singles and mode in (PLAY, CELEBRATE):
+            stage = game.read("Stage")
+            assert game.read("Timbre") == stage // 3
+            note = game.read("LastPop")
+            if note and (not self.pop_notes or self.pop_notes[-1] != (stage, note)):
+                self.pop_notes.append((stage, note))
         if mode == PLAY:
             self.active_frames += 1
             assert len(ys) >= 4 and game.read("Hp") == 3, frame
@@ -328,6 +335,9 @@ def tour(rom, singles=False):
             assert game.points() == game.points("Best") == score
         assert audit.eliminations == sum(LONGEST)
         if not singles:
+            # Even simultaneous arrivals must each get a note.
+            assert audit.pop_notes == [(stage, n) for stage, count in enumerate(LONGEST)
+                                       for n in range(1, count+1)]
             assert audit.saw_drop and audit.pounces[3] == 1 and audit.ram_warning == 22, (
                 audit.saw_drop, audit.pounces, audit.ram_warning)
             assert audit.drops[6] and audit.drops[7] == 2

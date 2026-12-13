@@ -516,11 +516,10 @@ Clear:
     jr nz,.loop
     ret
 
-; Retain the campaign's debounced pad and effect drivers.
+; Retain the campaign's debounced pad.
 INCLUDE "src/input.asm"
 DirVec:
     db 0,-1, 0,1, -1,0, 1,0, -1,-1, 1,-1, -1,1, 1,1
-INCLUDE "src/sound.asm"
 INCLUDE "magic/donut.asm"
 INCLUDE "magic/foes.asm"
 INCLUDE "magic/display.asm"

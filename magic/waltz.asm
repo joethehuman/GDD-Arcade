@@ -1,12 +1,26 @@
 ; "Paws in Three" · original waltz for the wave channel.
 ; 12 frames per eighth, three beats per bar. Four bars per room.
 ; A lingering player hears the other two variations in this area.
-; The two pulse voices and noise remain available for every effect.
-Pluck:
+; Six 32-sample instruments, one per suite. Keep both sides of the
+; zero crossing close so held notes loop cleanly.
+Instruments:
+    ; Round pluck / hollow wood / glass bell
     db $8a,$cd,$ee,$ed,$dc,$bb,$aa,$98,$87,$65,$54,$43,$22,$11,$12,$35
+    db $89,$bd,$ef,$ee,$cb,$a9,$9a,$98,$87,$65,$56,$54,$32,$11,$12,$46
+    db $8c,$ee,$cb,$ac,$ee,$da,$77,$89,$86,$67,$85,$21,$13,$55,$32,$15
+    ; Reed / muted strings / gilded harpsichord
+    db $8b,$cd,$dd,$cd,$dc,$cd,$cb,$a9,$86,$54,$32,$22,$32,$22,$34,$56
+    db $89,$bd,$ee,$ed,$ba,$99,$99,$99,$87,$66,$66,$65,$43,$11,$12,$46
+    db $8d,$ff,$db,$9a,$cd,$b8,$78,$99,$86,$56,$87,$42,$35,$62,$01,$25
+.end:
+    ASSERT .end-Instruments == 6*16
 
 Hush:
     xor a
+    ld [wPopGap],a
+    ld [wVoiceHold],a
+    ld [wChimeHold],a
+    ld [wGraceTime],a
     ldh [rNR12],a
     ldh [rNR22],a
     ldh [rNR42],a
@@ -18,6 +32,25 @@ StopWaltz:
 
 CueWaltz:
     call Hush
+    ; Channel three's DAC stays off throughout the instrument change.
+    ld hl,Instruments
+    ld de,16
+    ld a,[wStage]
+    ld b,0
+.suite:
+    cp 3
+    jr c,.upload
+    sub 3
+    add hl,de
+    inc b
+    jr .suite
+.upload:
+    ld a,b
+    ld [wTimbre],a
+    FOR OFFSET, 16
+        ld a,[hli]
+        ldh [$ff30 + OFFSET],a
+    ENDR
     ld a,[wStage]
     add a
     ld c,a
@@ -31,6 +64,7 @@ CueWaltz:
     ret
 
 Waltz:
+    call SecondBeat
     ld hl,wMelodyTime
     ld a,[hl]
     and a
@@ -85,6 +119,12 @@ Waltz:
     bit 7,b
     jr z,.pitch
     ld e,$40
+    ; Let the downbeat answer on beat two when the ice voice is free.
+    and $7f
+    ld [wGraceNote],a
+    ld a,24
+    ld [wGraceTime],a
+    ld a,b
 .pitch:
     and $7f
     sub mC3
@@ -103,6 +143,21 @@ Waltz:
     or $80
     ldh [rNR34],a
     ret
+SecondBeat:
+    ld hl,wGraceTime
+    ld a,[hl]
+    and a
+    ret z
+    dec [hl]
+    ret nz
+    ld a,[wChimeHold]
+    and a
+    ret nz
+    ld a,[wGraceNote]
+    call PulsePitch
+    ld b,$23
+    jp Chime
+
 PhrasePointer:
     ld a,[wMelody]
     ld l,a
