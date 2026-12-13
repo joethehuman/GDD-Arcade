@@ -8,7 +8,7 @@ belong to the shared HUD. Within each room only the last lamp ink breathes.
 # Distant architecture / playing ledge / foundation / lantern or skyline.
 LIGHTS = {
     "Moon-Court":    "161733 212349 383c68 585887   211938 544588 a18ae1 ffe9fe   201837 49355d 99608c ffbbbc   161733 383469 6d6ca5 b8b6e5",
-    "Furnace":       "21152a 341c34 52263c 763446   2a1930 894044 e67543 ffe097   29162d 712d43 b94535 ff9952   21152a 55223a a54032 ef7d3c",
+    "Furnace":       "1d142b 331e38 4f2240 732c42   2a1930 894044 e67543 ffe097   29162d 712d43 b94535 ff9952   1d142b 471934 802640 dc5d32",
     "High-Keep":     "10223d 173954 1e506d 387790   102235 275172 45bbaa c5ffcb   12263f 1d4c62 398184 99e5b0   10223d 244967 4f86a0 9fc7bf",
     "Feed-Run":      "101d32 153042 204b55 386361   2b1f31 824138 d27a44 ffdf92   212239 614944 b38149 ffce7e   101d32 284349 58765b b4ac64",
     "Open-Cages":    "141932 1e2a46 2b4259 426275   311f37 8b4145 e87350 ffe1a1   241b36 69415a b66154 ffb26f   141932 462439 8a3942 d07149",
@@ -24,7 +24,7 @@ LIGHTS = {
     "Hump-Town":     "141736 27244d 473567 79517b   271831 773f5b dc7564 ffe2a3   241633 5c3356 a45b66 ffb970   141736 49284b 8b4659 d98e70",
     "Trophy-Hall":   "21122c 3a1636 5a2050 87395d   2e1531 73304e da8652 fff2aa   2e1531 632245 b33b5f ffbb6c   21122c 54263e 935140 d28c4d",
     "Backstage":     "12132d 211b41 3b2759 623b74   241a38 603a69 c9698c ffe3a7   241a38 482957 985178 f59b75   12132d 4a1d46 87264e c04459",
-    "Best-in-Show":  "1c1635 301e49 502860 814283   311935 944241 e8963b fffbb8   321936 6a325a c74d76 ffbd5c   1c1635 542c49 9c5340 e59d53",
+    "Best-in-Show":  "1c1635 30204d 50316b 8962a9   311935 944241 e8963b fffbb8   321936 6a325a c74d76 ffbd5c   1c1635 542c49 9c5340 e59d53",
 }
 
 
@@ -365,4 +365,10 @@ def decorate(screen, name, tiles):
         pair(1, 4, plaque(FAN), 7)
         pair(1, 10, GOTHIC)
         pair(4, 2, plaque(STAR), 7)
-        stamp(8, 4, GARLAND, 7)
+        # Keep the gold spotlights to either side. Cool the central
+        # diadem and bunting behind the final jump and the rising total.
+        stamp(8, 4, GARLAND)
+        for y in (2, 3):
+            for x in range(7, 13):
+                at = y * 32 + x
+                screen.attrs[at] = (screen.attrs[at] & 0xf8) | 4

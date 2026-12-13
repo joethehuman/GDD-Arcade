@@ -539,7 +539,8 @@ Draw:
     and a
     call nz,DrawBolt
     call DrawDust
-    jp ChainLights
+    call ChainLights
+    jp Ovation
 .card:
     ld b,72
     ld c,26
@@ -597,6 +598,22 @@ DrawCat:
     ld a,[wSoftLanding]
     and a
     jp nz,Portrait
+    ld a,[wMode]
+    cp CELEBRATE
+    jr nz,.playing
+    ld a,[wCombo]
+    cp 4
+    jr c,.playing
+    ld a,[wCountdown]
+    cp 22
+    jr nc,.playing
+    ld e,1
+    ld d,CatBow
+    cp 16
+    jp nc,Portrait
+    ld d,CatSalute
+    jp Portrait
+.playing:
     ld d,CatCast
     ld a,[wCastWait]
     cp 12
@@ -1139,6 +1156,63 @@ ChainLights:
     pop bc
 .other:
     ld a,b
+    add h
+    cp 160
+    ret nc
+    add 4
+    ld b,a
+    jp Place
+
+; On a large clear, let two lights lift from the paws after the last
+; number has appeared. Use the existing pause before the room card.
+Ovation:
+    ld a,[wMode]
+    cp CELEBRATE
+    ret nz
+    ld a,[wCombo]
+    cp 4
+    ret c
+    ld a,[wGround]
+    and a
+    ret z
+    ld a,[wCountdown]
+    dec a
+    cp 15
+    ret nc
+    ld d,a
+    ld a,[wY]
+    add d
+    sub 5
+    cp 24
+    ret c
+    ld c,a
+    ld a,8
+    call HasSpace
+    ret c
+    ld a,d
+    srl a
+    ld h,a
+    ld a,18
+    sub h
+    ld h,a
+    ld a,d
+    ld d,Glory
+    sub 4
+    cp 7
+    jr nc,.small
+    inc d
+.small:
+    ld e,7
+    ld a,[wX]
+    sub h
+    jr c,.right
+    add 4
+    ld b,a
+    push hl
+    call Place
+    pop hl
+.right:
+    ld a,[wX]
     add h
     cp 160
     ret nc
