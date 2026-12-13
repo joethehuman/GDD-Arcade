@@ -23,12 +23,12 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 0 | Header, [boot and dispatcher](main.asm), input, [selector](menu.asm), [cold opening](opening.asm), [records](save.asm), [map logic](pages.asm), [trophies](awards.asm), [scorecards](scorecards.asm) and transfer helpers |
 | 7 | Dedication and title plates, tile lettering, palettes, badge animation and selector maps |
 | 1, 4, 8–11 | Magic home, common art and room-local maps, colors and patterns |
-| 2, 5, 12 | Court home, actor sheet and wave maps. Bank 15 is reserved for Court. |
+| 2, 5, 12 | Court home, actor sheet, shutters, palette and music routines, and wave maps. Bank 15 is reserved for Court. |
 | 3, 6, 16–24 | Puddle home, common tiles and nine board banks. Banks 25–27 are reserved for Puddle. |
 | 13–14 | Trophy labels, progress text, inscriptions and the [signed card patterns](scorecards.py) |
 | 28–31 | Illustrated maps and trophy room art |
 
-Batch 3A links 273,019 bytes into a 512 KiB ROM. The home banks have 5,618 bytes free in Magic, 800 in Court and 8,573 in Puddle. Bank 31 holds the gallery and prize card with 1,106 bytes left. Court has eight free unsigned background tile slots in VRAM bank 0. Flooded Pens has two in VRAM bank 1. Check `build/arcade/resources.json` after changes.
+Batch 3 links 280,568 bytes into a 512 KiB ROM. The home banks have 4,362 bytes free in Magic, 1,965 in Court and 7,465 in Puddle. Bank 31 holds the gallery and prize card with 1,106 bytes left. Fixed ROM has 5,150 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 1,113 bytes of WRAM bank 1 and 26 bytes of HRAM unallocated. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -40,7 +40,7 @@ The dispatcher resets the stack, sound and display state before handing control 
 
 Three little-endian packed decimal bytes store six digits in tens with an implied final zero. The maximum display is 9,999,990. See [the profile guide](Menu-review.md) for save boundaries. Never test against a player's save. Hardware writes, erases and save tests require Joe's authorization.
 
-The [profile](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. Batch 3A retains the Batch 1 format (`$d2`). The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
+The [profile](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. Batch 3 retains the Batch 1 format (`$d2`). The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
 
 - [Court](../survival/powers.asm) validates a byte per wave against its budget. The three ranks take two bits each. Bits 6 and 7 mark a pending or confirmed choice. The editor changes the selected wave only when the player confirms a complete allocation.
 - [Puddle](../crossing/play.asm) commits each distinct gate and retires the checkpoint on the third. [Restart Board](../crossing/pause.asm) backs up the current four-byte checkpoint, clears it and verifies the save before reloading the board. A failed write restores the checkpoint and leaves the attempt paused. A board with no stored progress can restart without a save.
@@ -53,9 +53,17 @@ Court also fits seven places. Allow 10,800 timed ticks, 36 opening attempts, six
 
 ## Quiet screens
 
-The [shared cards](scorecards.asm) use the signed background range at $9000–$97ff in both VRAM banks. The dispatcher loads the type and ornaments once per game launch. The upper 20 patterns in bank 1 hold the current trophy title. The original unsigned game sheets fit below $9000. The card uses $9c00, with sprites hidden. Bank 1 of WRAM holds the two map planes, credited gain, live crossing score and inks at $d700–$db89. These values never enter SRAM.
+The [shared cards](scorecards.asm) use the signed background range at $9000–$97ff in both VRAM banks. The dispatcher loads the type and ornaments once per game launch. The upper 20 patterns in bank 1 hold the current trophy title. The unsigned game sheets stop below $9000. The card uses $9c00, with sprites hidden. Bank 1 of WRAM holds the two map planes, credited gain, live crossing score and inks at $d700–$db89. These values never enter SRAM.
 
 Both map planes cost 72 GDMA blocks. A new trophy name adds 20 blocks. Court can also restore ten dock patterns at double speed. Puddle restores its two HUD accent backgrounds before resuming play. Keep the HUD palette roles stable for [each game](../docs/Batch-3A.md). A record compares the before and after totals, including the seven-digit cap. The session list holds at most 18 distinct trophy IDs. Opening a case consumes only that ID.
+
+The [menu tests](check_menus.py) check both signed planes and the complete Magic and Court object sheets against the linked build. A pause and resume on the final stage of each game must preserve both tile banks.
+
+| Game | Unsigned tile span, banks 0 / 1 | Transfer constraints |
+| --- | --- | --- |
+| Magic | 178 / 207 | The upper 79 object tiles load through a short routine in the empty room buffer before stage setup. |
+| Court | 253 / 256 | The last object ends at $8fff. Keep the bank 5 call routine at $d240, directly above the 576-byte card attribute plane. Return to bank 2 before using the profile. |
+| Puddle | 240 / 247 | Royal Regatta leaves nine bank 1 slots. The 16 bytes after the quick-gate count hold landing and audio state. Banked gates and provisional points remain separate. |
 
 ## Timing and memory
 

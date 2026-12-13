@@ -2,17 +2,37 @@
 
 ## Current baseline
 
-Batch 1 and the three approved Batch 2 gameplay changes are integrated on `main`. Fetch current `origin/main` for new work. For concurrent tasks, give each thread its own branch, worktree, `build/` and review output. Existing review branches and ROMs are historical checkpoints. No Batch 3 work is included here.
+**Batch 3 complete · December 13, 2026.** Both approved branches started at the Batch 2 checkpoint `daaa261`. The first merge `3f39573` brought in the interface. The second merge `506b74a` added the game art and audio. The checks at `571a636` account for Puddle’s extra working memory and verify the shared tile boundary. The cartridge bytes are unchanged since `506b74a`.
+
+| Approved revision | What carries forward |
+| --- | --- |
+| [3A · Interface](Batch-3A.md) · `1ff8004` | Stage bests, total gains, replay and resume labels, pause and result cards, rank previews and a separate notice for every new trophy. |
+| [3B · In-game art and sound](Batch-3B.md) · `5850f44` | All 36 stages, expanded character sheets, animated effects, musical arrangements and sound cues. |
+
+[Build and reproduce](../README.md#build-and-verify) · [Bank and RAM ownership](../arcade/README.md#cartridge-and-banks) · [Player guide](../arcade/Menu-review.md) · [Editable artwork](../arcade/Masters.md)
+
+Fetch current `origin/main` for new work. Give concurrent tasks separate branches, worktrees, builds and review folders. Keep approved source checkpoints and review ROMs intact. Joe decides acceptance, merging, publishing and cartridge writes. Use disposable profiles for tests.
+
+## Batch 3 verification
+
+The 512 KiB CGB collection has SHA-256 `062831399663a91759afabd6166c370bab0c28f11cb30746f353eb5c531b17fc`. Aseprite regenerated the graphics from source. The 61 masters passed inventory. All three direct cartridges match their approved 3B hashes. The seven switchable interface banks match 3A and all 17 game asset banks match 3B. The fixed bank differs from 3A only at the Court entry address and the global checksum.
+
+- **Progress.** PyBoy and Binjgb finished 18 rooms, nine waves and nine boards, rescued all 27 gates and earned all 18 trophies. Totals after the scripted replays were 120,470, 87,990 and 10,300. Both emulators agreed on all six save slots after reboot.
+- **Presentation.** Each pause, clear and trophy inscription matched 3A. The 36 recorded gameplay intervals matched all 27,334 frames of 3B. A separate trace matched the order and values of 36,063 game audio register writes. Some writes crossed adjacent emulator frame boundaries, so the raw sound samples differ.
+- **Persistence.** The profile format stays at `$d2`. Checks covered import from `90b5613`, Batch 1 and 2 records, allocation and cancellation of ranks, concurrent unfinished boards, record improvement, failed verification and interrupted record and restart writes. Powering off clears the unread markers. Earned trophies persist.
+- **Limits.** The monitored route had no active gameplay stalls. Peak objects per frame and per line were 34/10, 40/10 and 11/7. Court fills the second unsigned pattern bank exactly. The [resource and pause checks](../arcade/README.md#quiet-screens) guard the adjacent card pages.
+
+## Handheld review
+
+A short blank remains while each game loads. Physical input, display timing, sound balance and battery retention remain unverified. Check the large chains, crowded Court waves and diving platforms on hardware before a cartridge decision.
+
+## Batch 2 gameplay history
 
 | Game | Approved source | What changed |
 | --- | --- | --- |
 | [Royal Court Chaos](../survival/Waves.md) | `49b48b8` · 2A | Per-wave rank editor, clearer threats, late crystal routes, shorter late Surge, boss openings and a declining finish bonus. |
 | [Magic Missile Mayhem](../magic/Rooms.md) | `b222840` · 2B | Longer opening guidance, a contextual high-jump hint and revised enemy timing and routes in selected rooms. |
 | [Princess Puddle Jumper](../crossing/Boards.md) | `0a486ee` · 2C, includes 2B | Restart Board with a confirmation step, clearer ride edges, paired traffic and sinking warnings. |
-
-[Build and reproduce](../README.md#build-and-verify) · [Bank and RAM ownership](../arcade/README.md#cartridge-and-banks) · [Controls, records and saves](../arcade/Menu-review.md) · [Editable artwork](../arcade/Masters.md)
-
-The collection assembles `magic`, `survival` and `crossing` with `COLLECTION` enabled. Each direct cartridge uses the same game sources and keeps session scoring. Compare permanent records with the collection. Test only with disposable saves. Keep the approved ROMs and their checksums intact. Joe decides acceptance, merging, publishing and cartridge writes.
 
 ## Batch 2 verification
 
@@ -24,6 +44,7 @@ The two approved branches descend from `0eae431`. Their combined gameplay tree i
 
 ## Checkpoints
 
+- `daaa261` preserves the integrated Batch 2 baseline. The approved 3A and 3B heads remain in the history of `506b74a`.
 - `v0.1-prototypes` preserves the three-stage prototypes from f295db6.
 - `v0.2-collection` preserves the original 36-stage build from b4eecd5, SHA-256 `44d475ad2ab35db3ba6bacdf52b2e6f63043b67484a183585d464f891daa47a6`.
 - `1e4888f` preserves the first selector and saves from c3b12f1. These earlier source IDs refer to the pre-split history.

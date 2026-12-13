@@ -1,6 +1,8 @@
 # Batch 3B · In-game art and sound
 
-Baseline `daaa261` includes Court `49b48b8` and Magic and Puddle `0a486ee`. The clean collection matches the approved SHA-256 `57ae1725a8d44d5e1d6c331a8e44315aca70ba65d0f9edb9e62ed351febe6da5`.
+Approved at `5850f44`. The captures and measurements below describe the 3B review build. See [Batch 3 verification](Roadmap.md#batch-3-verification) for the integrated cartridge.
+
+Baseline `daaa261` includes Court `49b48b8` and Magic and Puddle `0a486ee`. The clean Batch 2 build matches the approved SHA-256 `57ae1725a8d44d5e1d6c331a8e44315aca70ba65d0f9edb9e62ed351febe6da5`.
 
 ## Parallel ownership
 
@@ -52,7 +54,7 @@ The 43,142-frame controller recording starts at cold boot with disposable SRAM. 
 
 ## Handoff to integration
 
-The independent 3A branch at `1ff8004` and 3B both start at `daaa261`. No combined build was made. The shared files have separate edits on that base.
+Both approved branches started at `daaa261`. The integration at `506b74a` retained the changes from each branch in all five shared files.
 
 | File | Keep from 3B | Keep from 3A |
 | --- | --- | --- |
@@ -62,4 +64,4 @@ The independent 3A branch at `1ff8004` and 3B both start at `daaa261`. No combin
 | crossing/main.asm | Animation and sound variables, Spawn | Upload and pause or card restoration |
 | crossing/render.asm | Moving actors, warning marks, landings and gates | Results dispatch |
 
-Recheck object transfers, signed tile boundaries, Dock clear, the three pauses, record banners, Select release and saves on any future combined ROM. Keep the temporary Magic transfer within its empty room buffer and the Court stub at $d240. Its code returns to the game bank before any profile call. Retain the upper interface scratch space and the card palette roles.
+Recheck object transfers, signed tile boundaries, Dock clear, the three pauses, record banners, Select release and saves after further changes to either side of these interfaces. Keep the temporary Magic transfer within its empty room buffer and the Court stub at $d240. Its code returns to the game bank before any profile call. Retain the upper interface scratch space and the card palette roles.

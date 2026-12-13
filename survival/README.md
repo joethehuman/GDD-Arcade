@@ -71,19 +71,25 @@ Clear is the first card with the cumulative heart bonus in the direct build. The
 
 ## Measurements and boundaries
 
+The table describes the 256 KiB **Batch 3 direct cartridge**. Its three game banks use 34,864 bytes, with 685 bytes in ROM0. The direct build keeps a session high.
+
 | Resource | Used | Remaining in allocation |
 | --- | ---: | ---: |
-| Bank 2, code and tables | 14,447 B | 1,937 B |
-| Bank 5, tiles and actors | 6,272 B | 10,112 B |
+| Bank 2, code and tables | 13,282 B | 3,102 B |
+| Bank 5, tiles, shutters, colors and music | 11,214 B | 5,170 B |
 | Bank 12, nine maps and attributes | 10,368 B | 6,016 B |
 | WRAM0 game span | 3,648 B, including 1,000 B padding | 192 B before the common stack |
-| WRAM bank 1 | 576 B card colors, 183 B state, 256 B stack | 3,081 B |
-| VRAM bank 0 | 3,968 B for 248 tiles, 1,152 B for maps | 3,072 B total |
-| VRAM bank 1 | 2,304 B for 144 tiles, 1,152 B for attributes | 4,736 B total |
+| WRAM bank 1 | 576 B card colors, 16 B call routine, 205 B state, 256 B stack | 3,043 B |
+| VRAM bank 0 | 4,048 B for 253 tiles, 1,152 B for maps | 2,992 B total |
+| VRAM bank 1 | 4,096 B for 256 tiles, 1,152 B for attributes | 2,944 B total |
 
-These ROM totals describe the 256 KiB direct cartridge. Its three game banks use 31,087 bytes, with 685 bytes in ROM0. The build retains only a session high. The collection uses 15,499 bytes of bank 2 including rank editing and profile integration, leaving 885 bytes. Banks 5 and 12 are the same size in both builds. The DMA routine occupies 16 shared HRAM bytes. The 256-byte stack assumes SP starts at DFFF. Only eight more indexed background tiles fit without repacking.
+The [integrated collection](../arcade/README.md#quiet-screens) uses 14,419 bytes of bank 2 including ranks and profile integration, leaving 1,965 bytes. Banks 5 and 12 match the direct build. Three more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
 
 The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is 4,560 dots in VBlank. At double speed, [two 576-byte DMA transfers](https://github.com/gbdev/pandocs/blob/master/src/VDMA.md) take 1,152 machine cycles, before setup, palette work and [OAM transfer](https://github.com/gbdev/pandocs/blob/master/src/OAM_DMA_Transfer.md). Rearm the ten dynamic shutter tiles during a preceding card. Avoid adding new tile transfers to that first gameplay blank. Live play replaces only changed cells, warnings, HUD, Donut's ramp, objects and occasional shutter poses.
+
+## Batch 2A verification history
+
+The figures and hashes below describe the earlier build. See the [Batch 3 results](../docs/Roadmap.md#batch-3-verification) for the integrated cartridge. [Current arrangements](arrangements.py) add 12 answer phrases and leave space for warnings.
 
 - The 13,671-frame reference advanced on every play tick. All 18 contacts had a displayed enemy in range. Peak occupancy was 38/40 and ten per line. Latest sampled finish including transitions was LY 97.
 - The debugger checks the physical object table after transfer. Across 24,630 live updates on two routes, every enemy occupied the expected object, pose and position. The double-Mongo route reached 40/40. Aim, movement to the predicted stop, stars, shield arrows and ordinary point freezes were checked. The six sockets stayed in place during 4,146 chain updates, including 577 with five crystals.

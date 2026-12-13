@@ -1,6 +1,6 @@
 # Batch 3A · Interface and records
 
-Private review branch from `daaa261`. The baseline contains Court `49b48b8` and Magic and Puddle `0a486ee`, including `b222840`. Joe decides acceptance and integration.
+Approved at `1ff8004` from `daaa261`. The notes below describe the 3A interface. See [Batch 3 verification](Roadmap.md#batch-3-verification) for the integrated cartridge and current checks.
 
 ## Player experience
 
