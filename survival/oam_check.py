@@ -105,7 +105,7 @@ def inspect(g):
     assert g.mem[0xff40] == 0x93
     start, end = SYMS["enemies"], SYMS["boss"]
     foes = g.mem[start:end]
-    poses = ((11, 18), (12, 19), (14, 15), (20, 25, 26, 27))
+    poses = ((11, 18), (12, 19), (14, 15), (22, 25, 26, 27))
     expected = [(foes[i+1]+4, foes[i+2]+12, poses[foes[i+3]])
                 for i in range(0, end-start, 8) if foes[i]]
     raw = g.mem[0xfe00:0xfea0]
@@ -127,7 +127,7 @@ def inspect(g):
             assert raw[slot+2] == (17 if g("wave") == 8 else 16) and raw[slot+6] == 8
             assert g("cueCount") == 3 and g("cueTile") == 240
         if g("bossState") == 3:
-            assert raw[slot+2] == 21 and raw[slot+3] == 12, (g.frame, x, y, g("guardFace"))
+            assert raw[slot+2] == 23 and raw[slot+3] == 12, (g.frame, x, y, g("guardFace"))
         flip = bool(raw[19] & 32)
         expected[:0] = [(x+dx, y+dy, (first+(j^flip),)) for j, (dx, dy)
                         in enumerate(((0, 0), (8, 0), (0, 8), (8, 8)))]
@@ -140,6 +140,15 @@ def inspect(g):
     wave = g("wave")+1
     report = g.observed.setdefault(wave, dict(ticks=0, enemies=0, objects=0, line=0,
                                              locks=0, runners=0, flank=0, chains=0, last_gem=0))
+    if not report["ticks"]:
+        # A drop can replace a cell in either bank without an attribute
+        # update. Verify the copies in actual VRAM and the first floor.
+        assert g.mem[1, 0x8140:0x8160] == g.mem[0, 0x8140:0x8160]
+        for row in range(4):
+            p = 0x9800 + (row+7)*32+8
+            base = 144 + (wave-1)*8 + row*2
+            assert g.mem[1, p:p+4] == [8, 8, 40, 40]
+            assert g.mem[p:p+4] == [base, base+1, base+1, base]
     inspect_cues(g, report)
     report["ticks"] += 1
     report["enemies"] = max(report["enemies"], len(expected)-3*bool(g("boss")))

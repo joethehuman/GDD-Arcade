@@ -367,7 +367,7 @@ showAim:
     ld c,a
 .star:
     call .separate
-    ld d,21
+    ld d,23
     ld e,12
     jp optional
 
@@ -464,7 +464,7 @@ drawHerd:
     and a
     ld d,26
     jr z,.stride
-    ld d,20
+    ld d,22
     cp 10
     jr nc,.pose
     ld d,25

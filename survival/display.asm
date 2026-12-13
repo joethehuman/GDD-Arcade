@@ -118,6 +118,48 @@ heroColors:
         ld a,[hl+]
         ldh [rOBPD],a
     ENDR
+    ; On a map swap the full palette has just been sent. Leave the
+    ; remaining VBlank to the scene switch. Ordinary ticks have room
+    ; for two 15-bit colors, even with a door transfer and cue edits.
+    ldh a,[rLY]
+    cp 148
+    ret nc
+    cp 144
+    ret c
+    ld a,[wave]
+    swap a
+    ld l,a
+    ld h,0
+    ld a,[blastStep]
+    and a
+    jr z,.reward
+    cp 6
+    ld a,8
+    jr c,.light
+    ld a,12
+    jr .light
+.reward:
+    ld a,[bossState]
+    cp 3
+    jr z,.gold
+    ld a,[surge]
+    and a
+    jr z,.light
+.gold:
+    ld a,4
+.light:
+    add l
+    ld l,a
+    ld de,FloorLights
+    add hl,de
+    FOR ink, 2
+        ld a,$80 + 4 + ink*16
+        ldh [rBGPI],a
+        REPT 2
+            ld a,[hl+]
+            ldh [rBGPD],a
+        ENDR
+    ENDR
     ret
 
 setRamps:
