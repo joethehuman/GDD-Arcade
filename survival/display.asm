@@ -582,6 +582,9 @@ IF !DEF(COLLECTION)
     jr .lesson
 ENDC
 .pause:
+    ld a,[bossPrize]
+    and a
+    call nz,pausedPrize
     ld hl,.pauseTitle
     call writeCard
     ld a,[wave]
@@ -871,6 +874,46 @@ ENDC
     ROW 1,11,SPLIT,"ARMOR BLOCKS BOLTS"
     ROW 3,12,GOLD,"3X AT THE STAR"
     dw 0
+
+; Keep the amount in the same place relative to the boss explanation,
+; and show exactly what was included in SCORE on the collection card.
+pausedPrize:
+    ld hl,.rules
+    call writeCard
+    ld a,[bossPrize]
+    cp 2
+    ld hl,.decay
+    jr nz,.rate
+    ld hl,.floor
+.rate:
+    call writeCard
+    ld hl,cardMap+5*32+11
+    jr prizeDigits
+.decay:
+    ROW 2,6,SPLIT,"STAR FADES -500"
+    dw 0
+.floor:
+    ROW 3,6,SPLIT,"MINIMUM BONUS"
+    dw 0
+.rules:
+    ROW 5,5,GOLD,"BOSS +0000"
+    ROW 1,13,LILAC,"CRYSTALS FUEL NOVA"
+    dw 0
+
+prizeDigits:
+    ld a,[bossPrize]
+    ld e,a
+    add a
+    add a
+    add e
+    ld e,a
+    ld d,0
+    push hl
+    ld hl,Seconds
+    add hl,de
+    ld a,[hl]
+    pop hl
+    jp printPair
 
 writeCard:
     ld a,[hl+]

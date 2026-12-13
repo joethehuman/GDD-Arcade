@@ -1031,6 +1031,10 @@ fade:
     ret
 
 bossEnter:
+    ; Win by the end of the first star for the full 4,500. The same
+    ; prize covers the whole duel, independent of reinforcement kills.
+    ld a,9
+    ld [bossPrize],a
     ld a,[wave]
     cp DOZER
     ld b,25
@@ -1148,6 +1152,11 @@ dozer:
     ld [hl],45
     xor a
     ld [bossState],a
+    ld hl,bossPrize
+    ld a,[hl]
+    cp 3
+    ret c                   ; even a patient clear gets 1,000
+    dec [hl]
     ret
 .lock:
     ld a,1

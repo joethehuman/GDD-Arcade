@@ -335,6 +335,14 @@ waveCard:
     ld [cardMap+2*32+12],a
     jr .power
 .result:
+    ld a,[bossPrize]
+    and a
+    jr z,.totals
+    ld hl,.prizeLine
+    call writeCard
+    ld hl,cardMap+3*32+14
+    call prizeDigits
+.totals:
     ld hl,.scores
     call writeCard
     ld a,[wave]
@@ -414,6 +422,9 @@ waveCard:
     dw 0
 .both:
     ROW 1,2,MINT,"NEW BEST + TROPHY"
+    dw 0
+.prizeLine:
+    ROW 2,3,LILAC,"BOSS BONUS +0000"
     dw 0
 .scores:
     ROW 3,1,GOLD,"WAVE 1 CLEAR!"
