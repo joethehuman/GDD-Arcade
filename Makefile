@@ -7,8 +7,8 @@ all: arcade
 clean:
 	rm -rf build
 
-# Direct-boot development ROMs share the very same banked game objects as
-# the collection. Only the ROM0 shell differs. Each link includes one game.
+# Each direct build links one game with a solo ROM0 shell. Reassemble
+# the same sources with COLLECTION for the launcher, records and saves.
 ARCADE_FLAGS := -Wall -Werror -P arcade/api.inc
 BOOT_DEPS := arcade/api.inc arcade/main.asm src/input.asm
 build/arcade/boot-magic.o: SOLO=1
@@ -115,3 +115,4 @@ arcade-inventory:
 .PHONY: check-menus
 check-menus: arcade magic survival crossing
 	"$(PYTHON)" arcade/check_menus.py
+	"$(PYTHON)" crossing/check_restart.py
