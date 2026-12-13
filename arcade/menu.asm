@@ -27,6 +27,7 @@ Menu:
     ldh [hUnread],a
     ldh [hChime],a
     ldh [hResult],a
+    call RestorePrizes
     jp Opening
 
 PickerBack:

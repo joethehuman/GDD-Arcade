@@ -213,7 +213,7 @@ ReadPrize:
 .last:
     ld hl,hUnread
     dec [hl]
-    ret
+    jp DismissPrize
 LeaveGallery:
     call LatestPrize
     ldh [hFresh],a

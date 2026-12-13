@@ -13,7 +13,7 @@ import sys
 
 from check import GAMES, ROM, VARS, platform
 from check_profiles import (BESTS, EXTRA, SKILL, SYM, bcd, boot, boundaries,
-                            encode, migrate, points, recover)
+                            encode, migrate, points, recover, STARS, without_stars)
 from check_routes import FAST_CAST, ORDERS
 from crossing.playtest import Driver, cross, run_tracks
 
@@ -666,7 +666,7 @@ def simultaneous(image, replay):
     # Eight Magic rooms and nine Court waves. A clean fast first board
     # can finish two goals and two skills at once. Only the fixture is
     # synthetic. All four unlocks must come from the controller route.
-    d = bytearray(replay)
+    d = bytearray(without_stars(replay))
     magic = d[256:336]
     magic[0] = 8
     magic[1:4] = bcd(platform.SCORES[7])
@@ -681,6 +681,7 @@ def simultaneous(image, replay):
         c.step(35)
         result(c, 2, 1140, 1140, 1140)
         saved = c.copies(2)
+        earned = c["sAwards"]
         ribbon(c, [5, 4, 17, 16])
         c.exit()
         assert c["hUnread"] == 4 and c["hFresh"] == 5
@@ -693,7 +694,39 @@ def simultaneous(image, replay):
             c.shot(f"four-read-{3-viewed}")
         menu_press(c, "b")
         menu_press(c, "select")
-        assert not c["hFresh"] and not c["hUnread"] and c.ram() == saved
+        assert not c["hFresh"] and not c["hUnread"]
+        read_all = c.ram()
+        assert without_stars(read_all) == without_stars(saved)
+    with boot(image, read_all) as c:
+        assert not c["hFresh"] and not c["hUnread"] and c.ram() == read_all
+    with boot(image, saved) as c:
+        assert c["hFresh"] == 5 and c["hUnread"] == 4 and c.ram() == saved
+        assert c["hResult"] == c["hChime"] == 0
+        c.picker(2)
+        menu_press(c, "select")
+        menu_press(c, "left")
+        menu_press(c, "a")
+        one_read = c.ram()
+        assert [i for i,(a,b) in enumerate(zip(saved, one_read)) if a != b] == [STARS.start+3]
+    with boot(image, one_read) as c:
+        assert c["hFresh"] == 5 and c["hUnread"] == 3
+        c.tap("b")  # title shortcut
+        for trophy in (5, 17, 16):
+            menu_press(c, "a")
+            assert c["sCursor"] == trophy-1
+        assert c.ram() == read_all
+    # A torn, unsigned, or corrupted star cannot affect another ID.
+    for i in (0, 18, 36):
+        bad = bytearray(saved)
+        bad[STARS.start+4+i] ^= 0x80
+        with boot(image, bad) as c:
+            assert c["hUnread"] == 3 and c["hFresh"] == 4
+            assert c["sAwards"] == earned and c.ram() == bad
+    # Stale metadata on an earlier valid save must not unlock anything.
+    d[STARS] = saved[STARS]
+    with boot(image, d) as c:
+        assert not c["hFresh"] and not c["hUnread"] and c.ram() == d
+    d = without_stars(d)
     # Take an ID from the middle of the list before using Next.
     with boot(image, d) as c:
         c.picker(2)
@@ -712,7 +745,7 @@ def simultaneous(image, replay):
         for trophy in (5, 17, 16):
             menu_press(c, "a")
             assert c["sCursor"] == trophy-1
-        assert not c["hUnread"] and c.ram() == saved
+        assert not c["hUnread"] and c.ram() == read_all
 
 
 def capped_gain(image, data):
@@ -759,7 +792,7 @@ def check(image):
         replay = wave_replay(c)
         gate = boards(c)
         full, two = board_replay(c)
-    gallery(image, full)
+    gallery(image, without_stars(full))
     pause_cards(image, two)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)

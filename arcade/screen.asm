@@ -12,7 +12,7 @@ hPageClock: ds 1
 hFresh: ds 1             ; one-based trophy for the next visit to the shelf
 hChime: ds 1             ; nonblocking picker melody
 hResult:: ds 1           ; number earned during this attempt, including gates
-hUnread: ds 1            ; session-only, no changes to either battery copy
+hUnread: ds 1            ; stars are independent of the verified game slots
 hPrizes: ds 18           ; one-based IDs in award order, newest at the end
 hRepeat: ds 1            ; D-pad delay, never used for action buttons
 

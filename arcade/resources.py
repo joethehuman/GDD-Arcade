@@ -181,7 +181,8 @@ def measure():
     memory["other_wram_banks"] = 6 * 4096
     # Bank 0 only. Preserve both original records per game and their gap.
     memory["battery_ram"] = dict(capacity=8192, legacy=192, gap=64, slots=6, slot_bytes=128,
-                                 payload_bytes=80, crc_and_marker=3, unallocated=8192-1024)
+                                 payload_bytes=80, crc_and_marker=3,
+                                 unread_stars=18*3, unallocated=8192-1024-18*3)
     return dict(sha256=sha256(DATA).hexdigest(), rom_size=len(DATA), linked=linked, fixed=fixed,
                 fixed_free_after_vector_reserve=PAGE-fixed-256,
                 free_on_4MiB=CAP-linked, unlinked_bytes_verified_ff=True,

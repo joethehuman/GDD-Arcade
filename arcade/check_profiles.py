@@ -148,6 +148,16 @@ def legacy(level, high, seq, extras=bytes(11)):
     return data + bytes([b, c, 0xd1]) + bytes(13)
 
 
+STARS = slice(1024, 1024+18*3)
+
+
+def without_stars(data):
+    # Simulate a cartridge from before the optional star metadata.
+    copy = bytearray(data)
+    copy[STARS] = bytes(18*3)
+    return bytes(copy)
+
+
 def migrate(image):
     old = bytearray(8192)
     # Both v1 checksums pass, and the second generation wraps to zero.
@@ -173,7 +183,7 @@ def migrate(image):
             c.step(n, *keys)
         assert c.records(0)[:3] == [0, 0, 13040]
         updated = c.copies(0)
-        assert updated[:256] == old[:256] and updated[512:] == old[512:]
+        assert updated[:256] == old[:256] and without_stars(updated)[512:] == old[512:]
     with boot(image, updated) as c:
         assert c.records(0)[2] == 13040 and points(c.profile(0)[OLD:SKILL]) == 17800
         c.picker(1)
