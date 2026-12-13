@@ -32,6 +32,8 @@ TuneStage:
     ENDR
     ld a, 7
     ld [wBeat], a
+    ; Roll the answering string in after the attack of the lead.
+    add 4
     ld [wReplyBeat], a
     xor a
     ld [wReplyPos], a
@@ -217,12 +219,14 @@ Reply:
     ld a, 1
     ld [wReplyLive], a
     bit 1, c
-    ld a, $a2 ; warm downbeat
+    ld b, $42
+    ld a, $98 ; warm downbeat
     jr z, .note
+    ld b, $32
     ld a, $6b ; shorter offbeat
 .note:
     ldh [$ff16], a
-    ld a, $32
+    ld a, b
     ldh [$ff17], a
     ld a, e
     ldh [$ff18], a

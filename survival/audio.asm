@@ -434,7 +434,7 @@ dashSound:
     ldh [rNR10],a
     ld a,$40
     ldh [rNR11],a
-    ld a,$71
+    ld a,$61
     ldh [rNR12],a
     ld a,$d0
     ldh [rNR13],a
