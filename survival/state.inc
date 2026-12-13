@@ -196,6 +196,7 @@ ringIndex: ds 1
 tally: ds 1
 runnerDue: ds 1     ; first slot is reserved for an announced straight run
 runnerDir: ds 1
+runnerGate: ds 1    ; fixed Y of an announced Night Shift entrance
 runnerWind: ds 1
 cutoff: ds 1
 cutWait: ds 1

@@ -65,9 +65,9 @@ waveSpawn:
     cp 14
     jr z,.cue
     cp 8
-    jr z,.cue
+    jp z,.late
     cp 5
-    jr z,.cue
+    jp z,.late
     jr .waiting
 .last:
     ld a,[seconds]
@@ -114,7 +114,27 @@ waveSpawn:
     jp z,.regular
     dec [hl]
     jp nz,spawn
+    xor a                   ; a blocked, announced runner skips its turn
+    ld [runnerGate],a
+    ld [cueCount],a
     jp .regular
+.late:
+    ; Split the tell. The late runner waits offstage for 24 ticks, then
+    ; crouches in view for 18. It is vulnerable as soon as it appears.
+    ld a,[subsecond]
+    cp 60
+    jr z,.warn
+    cp 36
+    jr c,.waiting
+    ret nz
+    ld a,12
+    jr .reserve
+.warn:
+    call runnerTarget.far
+    ld [runnerGate],a
+    ld [tempY],a
+    call runnerCues
+    jp warningSound
 .preview:
     ld a,[subsecond]
     cp 36
@@ -307,55 +327,22 @@ spawn:
     and a
     ret nz
     ld [entity],a
-    ; Take the forward entrance if safe. Read a vertical move one beat
-    ; ahead and pin that lane for the entire crouch and run.
-    ld a,[px]
-    cp 52
-    jr c,.fromRight
-    cp 108
-    jr nc,.fromLeft
-    ld a,[moveDir]
-    bit 0,a
-    jr nz,.fromRight
-    bit 1,a
-    jr nz,.fromLeft
+    ld a,[runnerGate]
+    and a
+    jr nz,.announced
+    call runnerTarget
+    jp .place
+.announced:
     ld a,[runnerDir]
-    cp 2
-    jr z,.fromRight
-.fromLeft:
+    bit 7,a
     ld b,4
-    ld a,2
-    jr .lockY
-.fromRight:
+    jr z,.origin
     ld b,155
-    ld a,-2
-.lockY:
-    ld [runnerDir],a
+.origin:
     ld a,b
     ld [tempX],a
-    ld a,[moveDir]
-    ld c,a
-    ld a,[py]
-    bit 3,c
-    jr z,.up
-    add 36
-    jr .snap
-.up:
-    bit 2,c
-    jr z,.snap
-    sub 36
-    jr c,.top
-    cp 16
-    jr nc,.snap
-.top:
-    ld a,16
-.snap:
-    and $f8
-    add 4
-    cp 132
-    jr c,.place
-    ld a,124
-    jr .place
+    ld a,[runnerGate]
+    jp .place
 .circuit:
     ld hl,spawnIndex
     ld a,[hl]
@@ -451,11 +438,20 @@ spawn:
     jr z,.guard
     xor a
     ld [runnerDue],a
-    ld a,37
-    ld [runnerWind],a
     call pincer
+    ld a,[runnerGate]
+    and a
+    jr nz,.short
     call runnerCues
     call warningSound
+    ld a,37
+    jr .wind
+.short:
+    xor a
+    ld [runnerGate],a
+    ld a,19
+.wind:
+    ld [runnerWind],a
     ld d,0
     ld a,RUNNER
     jp .type
@@ -1025,6 +1021,62 @@ herd:
     db 145,212,100,0
     db 148,212,100,0, 145,212,106,0, 146,218,104,0
     db 150,216,106,0, 148,215,104,0
+
+runnerTarget:
+    ; Take the forward entrance if safe. Read a vertical move one beat
+    ; ahead and pin that lane for the entire crouch and run.
+    ld a,[px]
+    cp 52
+    jr c,.fromRight
+    cp 108
+    jr nc,.fromLeft
+    ld a,[moveDir]
+    bit 0,a
+    jr nz,.fromRight
+    bit 1,a
+    jr nz,.fromLeft
+    ld a,[runnerDir]
+    cp 2
+    jr z,.fromRight
+    jr .fromLeft
+.far:
+    ld a,[px]
+    cp 80
+    jr c,.fromRight
+.fromLeft:
+    ld b,4
+    ld a,2
+    jr .lockY
+.fromRight:
+    ld b,155
+    ld a,-2
+.lockY:
+    ld [runnerDir],a
+    ld a,b
+    ld [tempX],a
+    ld a,[moveDir]
+    ld c,a
+    ld a,[py]
+    bit 3,c
+    jr z,.up
+    add 36
+    jr .snap
+.up:
+    bit 2,c
+    jr z,.snap
+    sub 36
+    jr c,.top
+    cp 16
+    jr nc,.snap
+.top:
+    ld a,16
+.snap:
+    and $f8
+    add 4
+    cp 132
+    ret c
+    ld a,124
+    ret
 
 ; A runner owns slot zero and its original eight rows until it is hit or
 ; runs out of room. It can pass through the pack. Its silhouette gets

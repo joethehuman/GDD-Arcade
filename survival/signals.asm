@@ -139,6 +139,13 @@ runnerCues:
     add a
     add b
     ld b,a
+    call signalCell
+    ld a,[runnerGate]
+    and a
+    ret z
+    ld a,3
+    ld [cueCount],a
+    ld b,76
     jp signalCell
 
 ; Two entrances bracket the valuable lane. Warn on the far side of
