@@ -21,6 +21,7 @@ draw:
     call showBlast
     call showSparks
     call surgeGlints
+    call takenGlint
     call showInlay
     ld a,[oamPos]
     ld l,a
@@ -663,6 +664,28 @@ drawHerd:
     sub 7
     ld d,a
 .pose:
+    ; Keep the chosen facing, palette and hit flash through the entrance.
+    push hl
+    ld a,[entity]
+    REPT 3
+        rrca
+    ENDR
+    add LOW(entryTicks)
+    ld l,a
+    ld h,HIGH(entryTicks)
+    ld a,[hl]
+    and a
+    jr z,.regular
+    dec [hl]
+    pop hl
+    dec l
+    ld a,[hl+]
+    add 252
+    ld d,a
+    jr .injury
+.regular:
+    pop hl
+.injury:
     inc l
     ld a,[hl]
     and a
@@ -801,6 +824,43 @@ surgeGlints:
     ld a,b
     add 20
     ld b,a
+    jp optional
+
+; A crystal leaves a short rising pin of light at the collection point.
+; Turn it toward the floor on the top row. Give the sixth to the tiara.
+takenGlint:
+    ld hl,takenTicks
+    ld a,[hl]
+    and a
+    ret z
+    dec [hl]
+    ld a,[proc]
+    cp 12
+    ret nc
+    ld a,[hl]
+    ld d,255
+    cp 6
+    jr nc,.rise
+    ld d,9
+    cp 3
+    jr nc,.rise
+    ld d,10
+.rise:
+    ld c,a
+    ld a,[takenY]
+    cp 20
+    jr c,.down
+    add c
+    sub 8
+    jr .light
+.down:
+    sub c
+    add 8
+.light:
+    ld c,a
+    ld a,[takenX]
+    ld b,a
+    ld e,13
     jp optional
 
 showInlay:

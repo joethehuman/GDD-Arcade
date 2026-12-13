@@ -249,7 +249,22 @@ stride(88, ["0000122233311121", "0000122233112221", "0001221112222210",
             "0001331001133100", "0000110000111000"])
 stride(96, ["0000113333331100", "0001222333322100", "0013222332223100",
             "0013311111133100", "0001100000011000"])
+# The first five ticks borrow the familiar faces from the cast sheet.
+# Goblins land sack first, bats untuck their wings and armor settles
+# into its knees. The bounding box and the live object stay put.
 assert len(obj) == 252
+
+def crouch(standing, feet):
+    body = (7 - len(feet))*2
+    return bytes(2) + obj[standing][:body] + cell(feet + ["00000000"]*(8 - len(feet)))[:len(feet)*2]
+
+
+obj.append(crouch(18, ["23213131", "32312222", "22222321", "12211221"]))
+obj.append(cell("00000000/02000020/23200232/32322323/22333322/12122121/02111120/00000000"))
+obj.append(crouch(14, ["32222223", "03122130"]))
+# Fleck above a collected crystal, followed by the two shrinking lights.
+obj.append(cell("00002000/00002000/00033000/02333320/00033000/00020000/00020000/00000000"))
+assert len(obj) == 256 and all(len(t) == 16 for t in obj)
 (build / "sprites.bin").write_bytes(b"".join(obj))
 
 

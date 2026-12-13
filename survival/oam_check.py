@@ -105,7 +105,7 @@ def inspect(g):
     assert g.mem[0xff40] == 0x93
     start, end = SYMS["enemies"], SYMS["boss"]
     foes = g.mem[start:end]
-    poses = ((11, 18), (12, 19, 76), (14, 15, 77), (22, 25, 26, 27))
+    poses = ((11, 18, 252), (12, 19, 76, 253), (14, 15, 77, 254), (22, 25, 26, 27))
     expected = [(foes[i+1]+4, foes[i+2]+12, poses[foes[i+3]])
                 for i in range(0, end-start, 8) if foes[i]]
     raw = g.mem[0xfe00:0xfea0]
@@ -153,6 +153,22 @@ def inspect(g):
             assert g.mem[1, p:p+4] == [8, 8, 40, 40]
             assert g.mem[p:p+4] == [base, base+1, base+1, base]
     inspect_cues(g, report)
+    # A fresh enemy has four more held frames after the first display.
+    # The designated runner keeps its existing crouch and sprint.
+    slot = 32 if g("boss") else 16
+    for i in range(0, len(foes), 8):
+        if foes[i]:
+            left = g.mem[SYMS["entryTicks"] + i//8]
+            assert left <= 4
+            if left:
+                assert foes[i+3] < 3 and raw[slot+2] == 252 + foes[i+3]
+                g.arrivals.add(foes[i+3])
+            slot += 4
+    for n in range(0, 160, 4):
+        if raw[n] and raw[n+2] == 255:
+            assert 6 <= g("takenTicks") <= 8 and raw[n+1] == g("takenX")+4
+            assert 24 <= raw[n] <= 143 and raw[n+3] == 13
+            g.glints += 1
     # Bolts are drawn ahead of optional flourishes. Validate their
     # orientation tiles and positions on both crowded routes.
     base = SYMS["rockets"]
@@ -170,6 +186,7 @@ def inspect(g):
 def observe(twins):
     with Game(ROM) as g:
         g.observed = {}
+        g.arrivals, g.glints = set(), 0
         g.previous_cues = set()
         # PyBoy can swallow exceptions raised inside Cython hooks. Reraise
         # outside the hook so even a single bad update fails the check.
@@ -201,6 +218,7 @@ def observe(twins):
         if failures:
             raise failures[0]
         assert g("mode") == WON and g("mongo") == 2
+        assert g.arrivals == {0, 1, 2} and g.glints
         assert g.observed[4]["ticks"] == 1320
         assert all(report["objects"] <= 40 and report["line"] <= 10
                    for report in g.observed.values())

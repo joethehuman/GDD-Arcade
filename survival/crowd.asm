@@ -567,6 +567,22 @@ spawn:
     ld [hl+],a
     ld [hl+],a
     ld [hl],a
+    ; A fresh silhouette even when an occupied slot is recycled.
+    ; The runner already has a timed crouch and warning.
+    ld a,[entity]
+    REPT 3
+        rrca
+    ENDR
+    add LOW(entryTicks)
+    ld l,a
+    ld h,HIGH(entryTicks)
+    ld a,c
+    cp RUNNER
+    ld a,0
+    jr z,.posture
+    ld a,5
+.posture:
+    ld [hl],a
     ld a,[wave]
     add a
     ld e,a

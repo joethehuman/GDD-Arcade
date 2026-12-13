@@ -231,6 +231,11 @@ noiseHold: ds 1
 pendingSurge: ds 1
 duelMusic: ds 1
 chainNote: ds 1
+takenX: ds 1
+takenY: ds 1
+takenTicks: ds 1
+entryTicks: ds MOBS
+ASSERT HIGH(entryTicks) == HIGH(entryTicks + MOBS - 1)
 endVars:
 ASSERT endVars <= $d400 ; collection profiles start here
 

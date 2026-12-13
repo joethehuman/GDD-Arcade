@@ -668,7 +668,15 @@ collect:
     jr z,.age
     ld a,[hl]
     ld [tally],a
-    ld [hl],0
+    ; One light at the most recent cell. Stacks still pay out in full.
+    ld a,b
+    ld [takenX],a
+    ld a,c
+    ld [takenY],a
+    ld a,9
+    ld [takenTicks],a
+    xor a
+    ld [hl],a
     push hl
     xor a
     call tileEdit
