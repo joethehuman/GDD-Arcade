@@ -488,7 +488,7 @@ def geometry(data, labels):
             attr = labels[f"Stage{number}"] + 67 + 576 + 64 * (index + 1)
             mirror = data[attr] & 32
             if boat:
-                lines = (3,)
+                lines = (3, 11) if kind == "Crates" else (3,)
             elif kind in TRAINS or kind in ("Handcar", "Handpair"):
                 lines = range(2, 13)
             else:
@@ -508,7 +508,11 @@ def geometry(data, labels):
                         idx = origin + tile * 16 + 2 * (y % 8)
                         bits = data[idx+1] if boat else data[idx] | data[idx+1]
                         for k in range(8):
-                            if bits & ((1 << k) if mirror else (128 >> k)):
+                            painted = bool(bits & ((1 << k) if mirror else (128 >> k)))
+                            if kind == "Crates" and y == 11:
+                                # The aiming rail must end on the same pixel as the lid.
+                                assert painted == row[8 * column + k]
+                            if painted:
                                 row[8 * column + k] = True
                 for x in range(4, 157):
                     marker = data[contact + offset + x]

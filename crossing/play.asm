@@ -7,6 +7,8 @@ PlayFrame:
     xor a
     ld [wQueue], a
     ld [wHold], a
+    ld [wPausePage], a
+    ld [wChoice], a
     ret
 .go:
     ld hl, wIntro

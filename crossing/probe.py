@@ -5,7 +5,7 @@ import hashlib
 import itertools
 import json
 
-from playtest import BUILD, CLEAR, Driver, PLAY, ROM, STAGES, cross, hulls, route
+from playtest import BUILD, CLEAR, Driver, PAUSE, PLAY, ROM, STAGES, cross, hulls, route
 
 
 class Observer(Driver):
@@ -47,6 +47,11 @@ class Observer(Driver):
                 block = bytes(mem[bank, dest:dest + size])
                 assert block == self.data[source:source + size], ("tiles", frame, page)
         signals = {(self.obj[i], self.obj[i + 1]) for i in range(40, 56, 4) if self.obj[i]}
+        if self["Mode"] == PAUSE:
+            # Gate markers stay above the card. No warnings obscure the menu.
+            assert not signals and not any(self.obj[:20])
+            assert self.bg[32:38] == bytes(self.font[c] for c in "PAUSED")
+            return
         if self["Mode"] == CLEAR:
             assert not signals
             return
@@ -97,6 +102,12 @@ class Observer(Driver):
                 self.sights += 1
             else:
                 assert not self.obj[16]
+        elif self["Dir"] == 4:
+            lane = self.names["wLanes"] + 8 * self["Target"]
+            if self.p.memory[lane] == 2:
+                # The two paw pixels stay at the destination while the body rises.
+                assert self.obj[16:20] == bytes([16*self["Target"] + 40, self["X"] + 4,
+                                                self.tiles["TShadow"], 7])
         awarded = self["Flash"] >= 23 and self["Feedback"] in (1, 2)
         glints = sum(bool(self.obj[i]) and self.obj[i + 2] == self.tiles["TSpark"]
                      for i in (32, 36))

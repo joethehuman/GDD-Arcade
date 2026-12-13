@@ -26,6 +26,7 @@ SCENERY = {"Hatchery": 192, "Freight": 160, "Pens": 160, "Station": 160,
            "City": 128, "Tangle": 144, "Harbor": 144, "Akula": 128, "Regatta": 112}
 ASSETS = ACTORS | SCENERY
 RIDES = {"Crates", "Plank", "Gondola", "Pontoon", "Cargo"}
+CRATE_INSET = 1  # the square corner lugs support a paw at either end
 PAIRS = {"Handpair": ("Handcar", 56), "Herd": ("Boar", 56),
          "Dispatch": ("Courier", 56), "Claws": ("Crab", 56), "School": ("Fin", 56)}
 TRAINS = {"Train", "Express"}
@@ -263,15 +264,36 @@ def profile(name, shift):
         body = profile(actor, shift)
         # A visible link occupies the entire tempting pocket.
         if name == "Handpair":
-            joint = ("..........",) * 10 + ("2332212332", "1112211111") + ("..........",) * 4
+            joint = (("..........",) * 9 + ("1331..1331", "2332222332", "1221111221")
+                     + ("..........",) * 4)
         else:
             seam = "Spume" if name in ("Claws", "School") else "Dust"
             bridge = profile(seam, shift)
             n = (ACTORS[seam] - (width - 2 * ACTORS[actor] + 2)) // 2
             joint = [row[n:-n] for row in bridge]
+            # Keep the dust and spray moving below the coupling. At no
+            # point in either stride should the center read as open ground.
+            if name in ("Herd", "Dispatch"):
+                joint[7:11] = ("11......11", "2211111122", "3322332233", "1222112221")
+            else:
+                joint[8:12] = ("..23...23.", ".233212332", "2322233222", "2212222122")
         return tuple(row[:-1] + link + row[1:] for row, link in zip(body, joint))
     poses = ART[name]
     return poses[(shift % 8) * len(poses) // 8]
+
+
+def crate_lip(rows, width):
+    """Put the same edge at the lid and directly over the aiming mark."""
+    lo, hi = CRATE_INSET, width - CRATE_INSET
+    for y in (3, 11):
+        rows[y][:width] = "0" * lo + "3" * (hi - lo) + "0" * lo
+    for x in (lo, hi - 1):
+        for y in (2, 4, 5, 6, 7, 8, 9, 10, 12, 13):
+            rows[y][x] = "3"
+    for y in range(12, 16):
+        rows[y][0] = rows[y][width - 1] = "0"
+    # Foam on this scanline would look like another piece of the rail.
+    rows[11][width:] = ["1" if ink in "23" else ink for ink in rows[11][width:]]
 
 
 def scrolling(name, period, mirror):
@@ -283,6 +305,7 @@ def scrolling(name, period, mirror):
     """
     assert period % 8 == 0 and period <= 96
     boat = name in RIDES
+    inset = CRATE_INSET if name == "Crates" else 2
     width = hulls(name)[0][1]
     ground = WATER if boat else TRACK if name in TRAINS or base_actor(name) == "Handcar" else PATH
     if name == "Gondola":
@@ -298,6 +321,14 @@ def scrolling(name, period, mirror):
             for dx, value in enumerate(row[::-1] if mirror else row):
                 if value != ".":
                     rows[y][dx] = value
+        if name == "Submarine":
+            # Break the long glint into two diagonal warning stripes. The
+            # flat, uninterrupted light stripe belongs only to boarding lips.
+            for y in (6, 7):
+                at = 9 + 7 - y
+                xs = range(at, at + 7)
+                for x, ink in zip(xs, "3312331"):
+                    rows[y][width - 1 - x if mirror else x] = ink
         if boat and name != "Gondola":
             leftward = name == "Plank" or mirror
             wake = profile("Wake", phase if leftward else -phase)
@@ -306,6 +337,8 @@ def scrolling(name, period, mirror):
                 for dx, value in enumerate(row if leftward else row[::-1]):
                     if value != ".":
                         rows[y][offset + dx] = value
+        if name == "Crates":
+            crate_lip(rows, width)
         pages.append(rows)
     halves = []
     for y in (0, 8):
@@ -321,7 +354,8 @@ def scrolling(name, period, mirror):
         dx = x % period
         if boat:
             # Both central paw pixels must touch the solid lip at y = 3.
-            value = 128 if not 3 <= dx <= width - 3 else int(abs(dx - width // 2) <= 5)
+            on_lip = inset <= dx - 1 and dx < width - inset
+            value = int(abs(dx - width // 2) <= 5) if on_lip else 128
         else:
             # Occupied columns [1, width-2], paw interval [x-4,x+3].
             gap = min(dx - width - 3, period - dx - 3)

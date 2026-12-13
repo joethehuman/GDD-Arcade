@@ -17,6 +17,8 @@ ENDM
 
 Render:
     ld a, [wMode]
+    cp PAUSE
+    jp z, PauseCard
     cp CLEAR
     jp z, .actors
     FOR i, 1, 7
@@ -38,8 +40,6 @@ Render:
 ; runs out. A score toast must never obscure a decision about the next hop.
 EdgeWarning:
     ld a, [wMode]
-    cp PAUSE
-    ret z
     and a
     jr nz, .off
     ld a, [wHop]
@@ -164,8 +164,22 @@ ENDC
     cp DIVE_GONE
     jr z, .flash
     call NearDive
+    jr nc, .flash
+    ld a, [wDive]
+    cp DIVE_LATE
     ld hl, MsgDip
-    jp c, Text
+    jp nz, Text
+    ld a, [wHop]
+    and a
+    ld hl, MsgDip
+    jp nz, Text
+    ld a, [wDiveRow]
+    ld hl, wRow
+    cp [hl]
+    ld hl, MsgSoon
+    jp nz, Text
+    ld hl, MsgLeave
+    jp Text
 .flash:
     ; Let the first ride teach the stopping rule. A score spark can
     ; still play. A miss, edge warning or wrong gate takes precedence.
@@ -299,13 +313,22 @@ ENDC
     jp Text
 .three:
     ld a, [wStage]
+    cp 8
+    jr nz, .yard
+    ld a, [wRow]
+    cp 5
+    ld hl, MsgFins
+    jp nc, Text
+    jr .all
+.yard:
     cp 3
-    ld hl, MsgThree
-    jp nz, Text
+    jr nz, .all
     ld a, [wRow]
     cp 7
-    jp nz, Text
     ld hl, MsgHerd
+    jp z, Text
+.all:
+    ld hl, MsgThree
     jp Text
 
 Seven:
@@ -369,6 +392,7 @@ MsgOne:    db "1 GATE LEFT", $ff
 MsgBoat:   db "RIDE MINT DECKS", $ff
 MsgTap:    db "TAP UP AT GOLD", $ff
 MsgHerd:   db "WATCH BOAR PAIR", $ff
+MsgFins:   db "DODGE FINS/SUB", $ff
 MsgBank:   db "HOP TO BANK", $ff
 MsgRide:   db "HOP TO GOLD", $ff
 MsgSwitch: db "SWITCH DECKS", $ff
@@ -377,9 +401,11 @@ MsgCart:   db "CRASH! @ RETRY", $ff
 MsgPool:   db "SPLASH @ RETRY", $ff
 MsgBubbles: db "BUBBLES = DIP", $ff
 MsgDip:    db "DECK WILL DIP!", $ff
+MsgSoon:   db "DIP IMMINENT!", $ff
+MsgLeave:  db "DIP! HOP OFF!", $ff
 MsgDive:   db "SUNK! @ RETRY", $ff
 MsgEdge:   db "SWEPT! @ RETRY", $ff
-MsgPause:  db "PAUSED  START", $ff
+MsgPause:  db "PAUSED", $ff
 MsgGate:   db "GATE   +", $ff
 IF DEF(COLLECTION)
 MsgBanked: db "SAVED  +", $ff
@@ -409,10 +435,10 @@ Results:
     ; The HUD and three claimed gate arches use static art.
     ld hl, wMap + 2 * 32
     ld b, 16
-    call .erase
+    call EraseRows
     ld hl, wAttrs + 2 * 32
     ld b, 16
-    call .erase
+    call EraseRows
     FOR i, 0, 3
         ld a, [wGates + i]
         ld [wAim], a
@@ -457,7 +483,7 @@ IF DEF(COLLECTION)
     ENDR
     ld hl,wMap
     ld b,2
-    call .erase
+    call EraseRows
     ld de,wMap+3
     ld hl,LabelBoard
     call Text
@@ -547,7 +573,7 @@ ELSE
     jp Text
 ENDC
 
-.erase:
+EraseRows:
     xor a
 .line:
     REPT 32
@@ -628,7 +654,7 @@ Signals:
     inc hl
     jr .next
 
-Actors:
+GateSprites:
     ld hl, wOAM
     xor a
     REPT 56
@@ -652,6 +678,10 @@ Actors:
         call Object
 .empty{d:n}:
     ENDR
+    ret
+
+Actors:
+    call GateSprites
     ld a, [wMode]
     cp CLEAR
     jp z, Victory
@@ -694,6 +724,20 @@ Actors:
     ld d, a
 .draw:
     ld hl, wOAM
+    ld a, [wMiss]
+    cp MISS_POOL
+    jr nz, .body
+    ; A splash used to leave Donut standing over the very edge she
+    ; missed. Show the crown in the water and her aim just under the lip.
+    ld a, c
+    add 8
+    ld c, a
+    call Pair
+    ld a, [wY]
+    add 16
+    call AimMark
+    jp Sparks
+.body:
     call Pair
     dec e
     ld a, c
@@ -706,6 +750,23 @@ Actors:
     call Sight
     jr .effect
 .shadow:
+    ; Keep the existing two-pixel sight fixed on the destination
+    ; through a vertical boarding hop. Other hops keep their shadow.
+    ld a, [wDir]
+    cp UP
+    jr nz, .air
+    ld a, [wTarget]
+    call Lane
+    ld a, [hl]
+    cp BOAT
+    jr nz, .air
+    ld a, [wTarget]
+    swap a
+    add 40
+    call AimMark
+    jr .effect
+.air:
+    ld hl, wOAM + 16
     ld a, [wX]
     add 4
     ld b, a
@@ -768,12 +829,13 @@ Sight:
     ld a, [hl]
     cp BOAT
     ret nz
+    ld a, [wY]
+    add 8
+AimMark:
+    ld c, a
     ld a, [wX]
     add 4
     ld b, a
-    ld a, [wY]
-    add 8
-    ld c, a
     ld de, (TShadow << 8) | 7
     ld hl, wOAM + 16
     jp Object

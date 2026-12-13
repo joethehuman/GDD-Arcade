@@ -10,9 +10,10 @@ The [Crossy Road developers](https://www.thumbsticks.com/crossy-road-how-hipster
 
 ## Shared rules
 
-- Land from above or below and the destination is tested on touchdown. A vertical departure vacates immediately. Horizontal motion through traffic tests every frame. A threat fills columns 1 through width minus 2 of its cel. It catches any overlap with x−4 through x+3 at the paws. A ride supports x−1 and x on its bright lip. A landing center must be at local x3 through width minus 3. On water a sideways hop inherits the deck's motion. Step onto a safe bank and the landing centers on the nearest column.
+- Land from above or below and the destination is tested on touchdown. A vertical departure vacates immediately. Horizontal motion through traffic tests every frame. A threat fills columns 1 through width minus 2 of its cel. It catches any overlap with x−4 through x+3 at the paws. A ride supports x−1 and x on its bright lip. A landing center must be at local x3 through width minus 3, except on the crate. Its painted corner lugs widen the lip by one pixel at each end, so the 40-pixel crate takes centers x2 through x38. On water a sideways hop inherits the deck's motion. Step onto a safe bank and the landing centers on the nearest column.
 - A rider remains on screen at center x4 through 156. Ride off either side and the climb ends. The outgoing side warns visually and audibly. A gate accepts a center within eight pixels. Aiming at stone or an occupied gate gives a correction prompt. Hop to all three gold gates in any order to clear. Mongo marks each rescue. A retries or advances at a clear. At the last result it opens the collection map or starts another standalone run. Start pauses. Select leaves the combined game.
 - Award 10 per new highest row including the gate, 20 more for a close departure or a centered ride at a new row, 100 per rescue, 150 dwindling by 10 every 60 frames after the first hop, and another 100 on a third rescue without a miss. A safe takeoff within five pixels of a hazard or a landing within five pixels of deck center qualifies. One precision award per new row at most. No credit for going down and redoing it. A board pays at least 510 points. Four moving rows give an upper bound of 1,300, five give 1,360. That bounds all nine at 11,940. These caps allow the full clock on every rescue and may exceed an achievable score. A miss loses provisional points and the clean bonus. Already claimed gates, confirmed points and the best survive. The collection saves each gate but updates the board best only after all three. The standalone session best updates at each rescue.
+- Start freezes the current crossing, including in mid-hop. The pause menu opens on Resume. Restart Board shows gates and points lost, including provisional points. Press Down again from Cancel, release and tap A. B cancels, Start resumes and Select exits. On confirmation, clear only this board’s four checkpoint bytes through the usual mirrored save. Keep the paused crossing if verification fails. On success, begin again at the original lane phases, including the current round offset in solo play. The earlier best and earned skills survive.
 - Scores use three little-endian packed decimal bytes, each unit worth 10. Live score includes pending progress. Best excludes it. Seven digits accommodate 9,999,990 without carry into the next field. Saturate at that value. The former four-digit Crossing HUD would fail above 9,990 even with a healthy binary accumulator.
 
 ## Reading the layouts
@@ -41,13 +42,13 @@ For the middle gate, time a straight run at x72. For the left, start one column 
 
 ### 2 · Freight Landing
 
-Crane braces and plank ends surround the loading channel. The first Murder Dozer leads with a plow and has a long trailing tread. Let both clear. Set the next column on the first bank, then watch a porter and the opposing Dozer as a pair. The second bank introduces a moving destination. An approaching crate is the way across.
+Crane braces and plank ends surround the loading channel. The first Murder Dozer leads with a plow and has a long trailing tread. Let both clear. Set the next column on the first bank, then watch a porter and the opposing Dozer as a pair. The second bank introduces a moving destination. The crate lid and its lower rail end together. Follow the two-pixel sight on the approach. A splash leaves the crown low and the missed line visible.
 
 A launch near x8 followed by a short ride reaches 40. The same approach from 56 or 104 reaches 88 or 136. Getting there early lets you wait for the middle of the lid for a precision award. Holding Up is useful past the porter. It stops on the crate so there is time to look for the arch. On the first rescue the bank says **RIDE MINT DECKS** and the ride says **TAP UP AT GOLD**. These cues take priority over a score flash. Warnings for edge travel or a missed gate still come first.
 
 ### 3 · Flooded Pens
 
-Broken pen slats sit over dark water. Two boars joined by a plume of dust leave one clear opening of 40 pixels per 96. Each was moved four pixels toward its partner. Their shared center, movement clocks and the opposing 40-to-32 transfer are unchanged. From x72 the first round gives ten uninterrupted held-Up openings of 12–16 ticks per 1,024-tick cycle.
+Broken pen slats sit over dark water. Two boars joined by a striped harness over a plume of dust leave one clear opening of 40 pixels per 96. Each was moved four pixels toward its partner. Their shared center, movement clocks and the opposing 40-to-32 transfer are unchanged. From x72 the first round gives ten uninterrupted held-Up openings of 12–16 ticks per 1,024-tick cycle.
 
 Watch the herd gap before launching past the first boar. Use the bank to line up a crate carrying you right, then let the shorter plank bring you left. For the left arch, get onto the plank near center and ride past the middle. For 136, carry a little farther right on the crate and step off the plank promptly. Aim between those two launches for 88. A centered pair of transfers adds 40.
 
@@ -77,7 +78,7 @@ Take the next solid deck if the first is already bubbling, or cut across early i
 
 ### 8 · The Akula
 
-Riveted hull plates and portholes surround the last dry bulkhead. The fin pair and submarine are both lethal. The last three rides have no break between them. All stay afloat. Their directions make a right, left, right weave.
+Riveted hull plates and portholes surround the last dry bulkhead. The fin pair and submarine are both lethal. The fins share a jagged crest and the submarine has short diagonal stripes. **DODGE FINS/SUB** gives way to **RIDE MINT DECKS** on the bank. The last three rides have no break between them. All stay afloat. Their directions make a right, left, right weave.
 
 Set up the first pontoon for the short westbound plank. A long ride on the plank lets the cargo catch you to the left of 40. From near 56 take a short final ride for 72. To reach 136, leave the plank sooner and use the full last ride. Watch the incoming cargo while still on the first pontoon. The two-pixel tip shows your line, so a quick correction on a safe deck can salvage a mistimed approach.
 
@@ -89,7 +90,7 @@ Take the westbound container, wait for the bubbles to pass if needed, cross back
 
 ## Warning and transfer windows
 
-Only one of each three physical pontoons in the designated lane dives. Its x coordinate tracks the left end of that particular deck, including when it is off-screen. The other two stay solid. A pair of lowered end caps and bubbles flank the rider, with a stronger second pose. Nearby, **DECK WILL DIP!** and a pair of descending drops reinforce the signal. The sound yields to a jump. If a warning is already visible when Donut boards, only the remaining time applies.
+Only one of each three physical pontoons in the designated lane dives. Its x coordinate tracks the left end of that particular deck, including when it is off-screen. The other two stay solid. A pair of lowered end caps and bubbles flank the rider, with a stronger second pose. Nearby, **DECK WILL DIP!** and a pair of descending drops reinforce the signal. The late warning becomes **DIP IMMINENT!** on approach or **DIP! HOP OFF!** for a rider. These take precedence over points feedback. The sound yields to a jump. If a warning is already visible when Donut boards, only the remaining time applies.
 
 | Venue | Lane counted up from spawn | Early x | Late x | Warning during a whole pass | Submerged x | Underwater |
 | --- | --- | --- | --- | --- | --- | --- |

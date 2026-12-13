@@ -79,6 +79,9 @@ wDiveRow:   ds 1
 wDiveX:     ds 1
 wDive:      ds 1
 wIntro:     ds 1 ; stage name until the first hop or ninety ticks
+wPausePage: ds 1
+wChoice:    ds 1 ; 0 is always safe (resume or cancel)
+wBefore:    ds 4 ; collection: checkpoint rollback. Solo: score on board entry.
 wAlive:
 wPending:   ds 1 ; provisional points, lost on a miss
 wStarted:   ds 1
@@ -401,6 +404,13 @@ NewRun:
     ld [wStage], a
 ENDC
 NewStage:
+IF !DEF(COLLECTION)
+    ; A solo restart returns to this board's cumulative entry score.
+    ld hl, wScore
+    ld de, wBefore
+    ld bc, 3
+    call Copy
+ENDC
     ld a, [wStage]
     dec a
     jr z, .intro
@@ -411,6 +421,10 @@ NewStage:
     ld [wBits], a
     ld [wCount], a
     ld [wFalls], a
+    ld [wLast], a
+    ld [wBankTime], a
+    ld [wPausePage], a
+    ld [wChoice], a
     ld hl, Stage1 ; same address in every board bank
     ld de, wGates
     ld bc, (2 << 8) | 3
@@ -510,7 +524,7 @@ Update:
     cp BANKED
     jp z, .bank
     cp PAUSE
-    jp z, .pause
+    jp z, PauseInput
     cp DEAD
     jr nz, .card
     ld a, [input_pressed]
@@ -579,13 +593,6 @@ ELSE
     ld [wRun], a
     jp NewRun
 ENDC
-.pause:
-    ld a, [input_pressed]
-    bit 7, a
-    ret z
-    xor a
-    ld [wMode], a
-    ret
 .bank:
     ld hl, wBankTime
     dec [hl]
@@ -604,6 +611,7 @@ DirVec:
 INCLUDE "src/input.asm"
 INCLUDE "src/sound.asm"
 INCLUDE "crossing/play.asm"
+INCLUDE "crossing/pause.asm"
 INCLUDE "crossing/render.asm"
 INCLUDE "crossing/audio.asm"
 INCLUDE "crossing/dive.asm"
