@@ -86,13 +86,15 @@ INKS = [
 
 TRACK = ("11111111", "01000010") + ("00000000",) * 11 + ("00000000", "01000010", "11111111")
 PATH = ("00000000",) * 15 + ("11111111",)
-# Keep clear water on both sight lines, including the corners of each wake.
-WATER = (
-    "00000000", "00000000", "00000000", "00000000",
-    "00000000", "00110000", "01000000", "00000000",
-    "00000000", "00000000", "00000000", "00000000",
-    "00000000", "00000011", "10000000", "00000000",
-)
+# A few strokes of reflected light, with both paw lines left clear.
+# The moving background repeats every eight pixels under a dipping deck.
+RIPPLES = {
+    "Freight": {5: "01110000", 13: "00000011"},
+    "Pens": {4: "00011000", 5: "00100000", 13: "10000001", 14: "01000000"},
+    "Harbor": {5: "00001110", 6: "00010000", 14: "11000001"},
+    "Akula": {2: "00001000", 7: "11000000", 12: "00000100"},
+    "Regatta": {5: "00000100", 6: "00001110", 7: "00000100", 14: "11000000"},
+}
 
 ARCH = (
     "0000023333200000", "0002332222332000",
@@ -325,7 +327,7 @@ def check_span(name, body, inset):
         assert not pending, (name, "disconnected pair")
 
 
-def scrolling(name, period, mirror):
+def scrolling(name, period, mirror, source):
     """Compile two phase pages of patterns and a contact page.
 
     A full stride is eight pixels of motion. A vertical pair of BG tiles
@@ -336,9 +338,11 @@ def scrolling(name, period, mirror):
     boat = name in RIDES
     inset = CRATE_INSET if name == "Crates" else 2
     width = hulls(name)[0][1]
-    ground = WATER if boat else TRACK if name in TRAINS or base_actor(name) == "Handcar" else PATH
+    ground = TRACK if name in TRAINS or base_actor(name) == "Handcar" else PATH
     if name == "Gondola":
         ground = ("11111111",) + ("00000000",) * 15
+    elif boat:
+        ground = tuple(RIPPLES[source].get(y, "00000000") for y in range(16))
     elif base_actor(name) in ("Crab", "Submarine", "Fin"):
         ground = ("00000000",) * 15 + ("11000111",)
     pages = []
@@ -475,7 +479,7 @@ def stage(stops, lanes, number, glyphs, ids, streams):
             label = f"Strip{number}_{name}_{period}_{int(mirror)}"
             labels[r] = label, mirror
             if label not in profiles:
-                profiles[label] = scrolling(name, period, mirror)
+                profiles[label] = scrolling(name, period, mirror, source)
     banks = {}
     for label, stream, halves in pack(profiles):
         streams[label], banks[label] = stream, halves
@@ -502,6 +506,10 @@ def stage(stops, lanes, number, glyphs, ids, streams):
     if source == "Freight":
         # Shared by the porter's headlamp and the stationary gantries.
         colors[1] = ("151529", "543245", "c56b39", "ffd989")
+    if source == "Tangle":
+        colors[colors.index(COLORS["Train"][1])] = ("0e1422", "3b4550", "e7484b", "ffd07e")
+        colors[colors.index(COLORS["Train"][0])] = ("0e1422", "85294b", "f54750", "fff3b4")
+        colors[colors.index(COLORS["Express"][0])] = ("0e1422", "68403a", "ee852f", "ffdb85")
     colors.extend([colors[0]] * (5 - len(colors)))
     return "\n".join(lines + [db(grid), db(attrs)]), colors
 
