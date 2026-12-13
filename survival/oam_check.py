@@ -17,11 +17,18 @@ def inspect_cues(g, report):
     count = g("cueCount")
     assert count <= 3 and bool(g("storedEnd")) == bool(count)
     start = SYMS["cueMap"]
-    # Two arrows for each runner, three for the Pen flank or a boss lock.
+    # Locks, runners and marked entrances all reuse the same three cells.
     cells = {256*g.mem[i] + g.mem[i+1] for i in range(start, start+2*count, 2)}
     if count:
-        key = "locks" if g("boss") else "runners" if count == 2 else "flank"
-        report[key] += 1
+        if g("cueTile") == 240:
+            assert g("boss") and g("bossState") == 1
+            report["locks"] += 1
+        elif g("runnerWind") or g("runnerGate"):
+            assert g("wave") in (4, 7) and count in (2, 3)
+            report["runners"] += 1
+        else:
+            assert g("wave") in (6, 7, 8) and count == 3
+            report["flank"] += 1
         tile = g("cueTile") + bool(g("time") & 8)
         for address in cells:
             assert 0x9820 <= address < 0x9a20
@@ -35,7 +42,10 @@ def inspect_cues(g, report):
     xp = g("xp")
     assert xp < 6 and bar[14:] == [21]*xp + [102]*(6-xp), (xp, bar)
     assert g.mem[1, 0x9a2e:0x9a34] == [6]*6
-    label = b"X2" if g("surge") else b"B+"
+    active = b">>" if g("boss") else b"X2"
+    label = active if g("surge") else b"B+"
+    if g("surge") and not g("novaWait"):
+        assert bytes(bar[6:10]) == b"NOVA"
     if g("chainTime"):
         n = g("chainSize")
         assert n >= 2
@@ -44,7 +54,8 @@ def inspect_cues(g, report):
         if xp == 5:
             report["last_gem"] += 1
         if n >= 10:
-            assert bar[13] == (246 if g("surge") else 0)
+            compact = ord(">") if g("boss") else 246
+            assert bar[13] == (compact if g("surge") else 0)
         else:
             assert bar[12:14] == (list(label) if g("surge") else [0, 0])
     else:
@@ -52,6 +63,40 @@ def inspect_cues(g, report):
     for offset, ready_tile, wait in ((0, 96, "dashWait"), (5, 97, "novaWait")):
         expected = ready_tile + (13 if g(wait) else 0)
         assert bar[offset] == expected
+
+
+def inspect_boss(g, x, y, raw, slot):
+    phase = g("bossState")
+    if phase == 1:
+        marks = g.mem[SYMS["marks"]:SYMS["marks"]+8]
+        destination = (g("crashX"), g("crashY"))
+        # The reticle indicates aim. Quarter marks span the trip to the
+        # actual crash, even for a short shield rush or a diagonal exit.
+        assert raw[slot+4:slot+6] == [marks[1]+12, marks[0]+4]
+        for k, start in enumerate((x, y)):
+            mid = (start + destination[k]) // 2
+            assert marks[2+k::2] == [mid, (start+mid)//2, (mid+destination[k])//2]
+        warning = 36 if g("wave") == 5 else 35
+        if g("bossDelay") == warning:
+            g.lock = (marks, destination)
+            g.remaining = warning
+        assert g.lock == (marks, destination) and g.remaining == g("bossDelay")
+        g.remaining -= 1
+    elif phase in (2, 3, 4):
+        assert not g.remaining
+        if phase != 2:
+            assert (x, y) == g.lock[1]
+    if phase == 3 and g("wave") == 5:
+        face = g("guardFace")
+        delta = (g("px")-x, g("py")-y)[face//2]
+        behind = delta > 0 if face & 1 else delta < 0
+        expected = 246 if behind else (39, 40, 41, 44)[face]
+        assert g.mem[0x9804] == expected, (g.frame, face, delta, expected)
+    # Ordinary points stop at the bell, including pickups and chains.
+    if not g.dueling:
+        g.entry = g.decimal("score")
+        g.dueling = True
+    assert g.decimal("score") == g.entry and 2 <= g("bossPrize") <= 9
 
 
 def inspect(g):
@@ -76,16 +121,18 @@ def inspect(g):
             assert g.mem[0x9804] == icon, (g.frame, g("bossState"), g.mem[0x9804])
         else:
             assert g("wave") == 5 and (60 <= first < 76 or 104 <= first < 136)
+        slot = 4*(4+4+len(expected))
+        inspect_boss(g, x, y-8, raw, slot)
         if g("bossState") == 1:
-            slot = 4*(4+4+len(expected))
             assert raw[slot+2] == (17 if g("wave") == 8 else 16) and raw[slot+6] == 8
             assert g("cueCount") == 3 and g("cueTile") == 240
         if g("bossState") == 3:
-            slot = 4*(4+4+len(expected))
             assert raw[slot+2] == 21 and raw[slot+3] == 12, (g.frame, x, y, g("guardFace"))
         flip = bool(raw[19] & 32)
         expected[:0] = [(x+dx, y+dy, (first+(j^flip),)) for j, (dx, dy)
                         in enumerate(((0, 0), (8, 0), (0, 8), (8, 8)))]
+    else:
+        g.dueling = False
     assert (raw[1], raw[0]) == (g("px"), g("py")+8)
     for i, (x, y, allowed) in enumerate(expected, 4):
         oy, ox, tile, attr = raw[4*i:4*i+4]
@@ -128,7 +175,7 @@ def observe(twins):
             g.advance()
             sweep(g, 5)
             g.advance()
-            sweep(g, 5)
+            sweep(g, 7)  # slow the turns for the double rush
         else:
             g.play(0, sum(frames for frames, keys in CLEAR))
         if failures:
