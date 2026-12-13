@@ -72,21 +72,25 @@ waveSpawn:
 .last:
     ld a,[seconds]
     cp 22
-    jr z,.quiet
+    jp z,.quiet
     cp 15
-    jr z,.quiet
+    jr z,.preview
+    cp 12
+    jr z,.preview
     cp 8
-    jr z,.quiet
+    jr z,.preview
+    cp 5
+    jr z,.preview
     cp 21
-    jr z,.change
+    jp z,.change
     cp 14
-    jr z,.change
+    jp z,.change
     cp 7
-    jr z,.change
+    jp z,.change
     cp 11
-    jr z,.cut
+    jp z,.repeat
     cp 4
-    jr z,.cut
+    jp z,.repeat
     cp 18
     jr z,.cue
     cp 16
@@ -95,7 +99,13 @@ waveSpawn:
     ld a,[subsecond]
     cp 60
     jr nz,.waiting
+    ; The final crouch must end before the next gate warning.
+    ld a,[wave]
+    cp LAST_CALL
     ld a,60
+    jr nz,.reserve
+    ld a,46
+.reserve:
     ld [runnerDue],a
 .waiting:
     ld hl,runnerDue
@@ -104,7 +114,44 @@ waveSpawn:
     jp z,.regular
     dec [hl]
     jp nz,spawn
-    jr .regular
+    jp .regular
+.preview:
+    ld a,[subsecond]
+    cp 36
+    jr z,.signal
+    jr nc,.waiting
+    ; One crystal per tick at most. Three double drops form a visible
+    ; return lane behind the two guards or bats. Leave the far end free.
+    cp 16
+    ret c
+.plant:
+    and 3
+    ret nz
+    ; Remaining 36,32 -> center. 28,24 -> middle. 20,16 -> gate.
+    ld a,[subsecond]
+    ld b,76
+    cp 32
+    jr nc,.mirror
+    ld b,52
+    cp 24
+    jr nc,.mirror
+    ld b,28
+.mirror:
+    ld a,[flankX]
+    cp 80
+    jr c,.gem
+    ld a,160
+    sub b
+    ld b,a
+.gem:
+    ld a,[flankY]
+    ld c,a
+    jp drop
+.signal:
+    call laneCues
+    call dockBell
+    ld a,36
+    jr .plant
 .quiet:
     ld a,[subsecond]
     cp 37
@@ -122,8 +169,19 @@ waveSpawn:
     call dockBell
     ld a,[sectionBeat]
     cp 1
-    jr z,.cue
+    jp z,.cue
+    jr .send
+.repeat:
+    ld a,[subsecond]
+    cp 60
+    jp nz,.regular
+.send:
+    xor a
+    ld [cueCount],a
+    ld [spawnWait],a
     call pincer
+    ld a,28
+    ld [cutWait],a
     jr .regular
 .arena:
     ld a,[seconds]
@@ -526,7 +584,13 @@ spawn:
     ld b,[hl]
     ld a,[cutoff]
     and a
-    jr nz,.pack
+    jr z,.later
+    ld a,[sectionBeat]
+    cp 2
+    jr c,.pack
+    ld b,12
+    jr .cadence
+.later:
     ld a,[flankLeft]
     and a
     jr nz,.quick
@@ -580,7 +644,7 @@ spawn:
     db 2,1,0,0, 0,2,1,0, 1,0,2,0, 0,1,0,2
     db 2,0,2,0, 0,2,1,2, 2,0,2,0, 0,2,1,2
     db 2,0,2,0, 0,2,2,0, 2,0,2,0, 2,2,0,0
-    db 0,0,0,0, 0,1,2,0, 2,2,0,2, 1,2,1,1
+    db 0,0,0,0, 0,1,2,2, 2,2,0,2, 1,2,1,2
     db 2,1,0,0, 1,0,2,1, 0,1,2,0, 1,2,0,2
 .pens:
     db 12,12, 147,131, 4,28, 155,115, 12,131, 147,12, 4,115, 155,28
@@ -610,6 +674,10 @@ pincer:
     ret
 
 flankingGate:
+    ld a,[sectionBeat]
+    cp 2
+    jr nc,markedGate
+    ld a,[cutoff]
     and 1
     jr nz,.side
     ld a,[px]
@@ -658,6 +726,22 @@ flankingGate:
     ret
 .south:
     add 52
+    ret
+
+; The warning fixes both coordinates. A blocked gate may wait or expire,
+; never slide after a player has committed to the other half.
+markedGate:
+    ld a,[flankX]
+    ld [tempX],a
+    ld b,a
+    ld a,[cutoff]
+    and 1
+    ld a,[flankY]
+    jr z,.upper
+    add 16
+    ret
+.upper:
+    sub 16
     ret
 
 ; Change sides on a fixed six-second schedule, regardless of pack size.

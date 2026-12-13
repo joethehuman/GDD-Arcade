@@ -141,7 +141,30 @@ runnerCues:
     ld b,a
     jp signalCell
 
-flankCues:
+; Two entrances bracket the valuable lane. Warn on the far side of
+; the screen, in the half of the arena the player currently occupies.
+laneCues:
+    call chooseWall
+    ld a,[py]
+    cp 72
+    ld a,36
+    jr c,.upper
+    ld a,108
+.upper:
+    ld [flankY],a
+    sub 16
+    ld c,a
+    call signalCell
+    ld a,c
+    add 16
+    ld c,a
+    call signalCell
+    ld a,c
+    add 16
+    ld c,a
+    jp signalCell
+
+chooseWall:
     ld a,3
     ld [cueCount],a
     ld hl,cueMap
@@ -156,6 +179,9 @@ flankCues:
     ld [cueTile],a
     ld a,b
     ld [flankX],a
+    ret
+flankCues:
+    call chooseWall
     FOR y,36,101,32
         ld c,y
         call signalCell

@@ -746,7 +746,12 @@ pickup:
     ld [hl],a
     ld [novaWait],a
     ld [fireWait],a
+    ld a,[wave]
+    cp PEN
     ld a,HASTE
+    jr c,.boost
+    ld a,FINAL_HASTE
+.boost:
     ld [surge],a
     ld a,20
     ld [proc],a

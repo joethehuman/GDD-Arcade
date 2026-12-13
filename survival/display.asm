@@ -189,7 +189,7 @@ tileEdit:
     ld a,[stamp]
     ld [hl],a
     ret
-ASSERT MOBS*2+DROPS <= 64
+ASSERT MOBS*2+DROPS+2 <= 64 ; one scripted drop can also replace an old tile
 
 makeFloor:
     ; Preset maps and attributes have exactly the same stride in every wave.
