@@ -19,6 +19,12 @@ These editable masters are in [art](../art). Review the [cast comparison](../art
 | [Air and Sea scenery](../episodes/bubble/art), Stronghold-Fittings, Akula-Controls | Suspended chains and rings, pressure hatch and waterline. | Let skyline, bank surface and water texture identify the place. Keep long straight edges for supporting surfaces. |
 | Best-in-Show and Broadcast-Donut | Cup and stars, lit forepaws and a curved tail. | Reserve trophy accents for a clear. Large expressions belong on quiet cards. |
 
+## Collection display colors
+
+The [common ramp](../art/royal_inks.py) maps the approved indexed cels to plum, copper, cream and gold. The crown keeps its gold in every Court state. [Court effects](../survival/assets.py) use the glint palette for Surge bolts and reserve lilac for Nova. [Magic](../magic/art.py) keeps the alert colors distinct from the lower-intensity blue seals. The original atlas, frame anchors and timing stay fixed. Compare a warm room, a crowded dash and a moving ride at native size.
+
+The [seven-by-twelve score numerals](scorecards.py) occupy two rows of the signed result sheet. Preserve the width of seven digits and the space for a plus sign. On the picker, tint the field behind the active game without remapping the plum gaps or mint clears.
+
 ## Paint and movement
 
 The [arcade title portrait](Princess-Donut.aseprite) is a 48×56 overlay at (56, 64). The original [title plate](../art/Title.aseprite) supplies the lettering, arch and ornaments. Its older portrait and crown layers stay in the source and are hidden during export. Edit the coat, tiara, eyes, muzzle and whiskers separately. Keep the tiara within the top two center tiles so the light can sweep across the gold without touching the ears.

@@ -8,9 +8,9 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 | Royal Court Chaos | 9 waves | [Waves](survival/Waves.md) | `make survival` |
 | Princess Puddle Jumper | 9 boards and 27 gates | [Boards](crossing/Boards.md) | `make crossing` |
 
-**Batch 3 is integrated.** The [shared interface](docs/Batch-3A.md) and [game art, animation and sound](docs/Batch-3B.md) are together in one 512 KiB cartridge. The [player guide](arcade/Menu-review.md) covers the maps, 18 trophies, powers and automatic saves. Replay any unlocked stage or resume a flagged crossing. A new record adds only the improvement to that game’s total.
+**[Batch 4 · presentation review](docs/Batch-4.md)** builds on the integrated Batch 3 collection at `8d8a5ad`. All 36 stages, the automatic profile, illustrated maps, dedication and Grand Champion message carry forward. The [player guide](arcade/Menu-review.md) covers records, powers, board checkpoints and all 18 trophies.
 
-Batch 1 and 2 saves carry forward unchanged. [Earlier saves](arcade/Menu-review.md#older-cartridges) keep their cumulative highs separately. See the [integrated build, checks and historical revisions](docs/Roadmap.md) before editing.
+The three games still share one 512 KiB cartridge. Batch 1–3 records load directly. New unread stars persist separately. [Earlier saves](arcade/Menu-review.md#older-cartridges) keep cumulative highs in their original category. See the [roadmap](docs/Roadmap.md) for test scope, outstanding hardware review and approved checkpoints.
 
 ## Build and verify
 

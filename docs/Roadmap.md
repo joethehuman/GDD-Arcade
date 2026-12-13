@@ -1,6 +1,10 @@
 # Arcade handoff
 
-## Current baseline
+## Current review
+
+**[Batch 4 · final presentation](Batch-4.md)** starts at integrated main `8d8a5ad`. The local candidate keeps all 36 stages and the existing automatic save format. Review the new score explanation, transitions, saved stars, character contrast, waterfronts and sound on this branch. Joe decides acceptance, merging, publishing and cartridge writes.
+
+## Integrated starting point
 
 **Batch 3 complete · December 13, 2026.** Both approved branches started at the Batch 2 checkpoint `daaa261`. The first merge `3f39573` brought in the interface. The second merge `506b74a` added the game art and audio. The checks at `571a636` account for Puddle’s extra working memory and verify the shared tile boundary. The cartridge bytes are unchanged since `506b74a`.
 
@@ -24,7 +28,7 @@ The 512 KiB CGB collection has SHA-256 `062831399663a91759afabd6166c370bab0c28f1
 
 ## Handheld review
 
-A short blank remains while each game loads. Physical input, display timing, sound balance and battery retention remain unverified. Check the large chains, crowded Court waves and diving platforms on hardware before a cartridge decision.
+Batch 4 keeps the LCD active during launches and returns. The new crown was stable in PyBoy and Binjgb. On a Chromatic, check an immediate Select, transitions into Court at double speed, the crowded finales, the diving platforms, the speaker mix and a power cycle with disposable progress. Physical testing and cartridge authorization remain separate.
 
 ## Batch 2 gameplay history
 
