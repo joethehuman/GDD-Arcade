@@ -383,6 +383,14 @@ Hop:
     bit 7, a
     jp nz, Miss
     ld c, a
+    ; A brief puff on a bank or a splash on a deck. Keep traffic clear.
+    ld a, b
+    cp TRACK
+    ld a, 5
+    jr nz, .mark
+    xor a
+.mark:
+    ld [wLanding], a
     call LandSound
     ; Let a held run board a raft without automatically jumping off.
     ; Preserve any deliberate second tap buffered during the hop.
@@ -554,6 +562,8 @@ ENDC
 OverEdge:
     ld b, MISS_EDGE
 Miss:
+    ld a, 16
+    ld [wLanding], a
     ld a, b
     ld [wMiss], a
     ld a, DEAD
