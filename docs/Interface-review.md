@@ -2,6 +2,14 @@
 
 Local review of the December playtest. The visual baseline is the collection built from `d9e31ae`, SHA-256 `19cce58c873b0caa819e1e420140694261aa09cbf6d5e1baa7cb4aa0a7c3b7f6`. Continue the existing playtest branch. The three games, rules, controls, timing, sprite masters, sound, profile format and artwork are fixed for this pass. Joe reviews before any merge or cartridge work.
 
+## Stage scores · December 16
+
+Use **STAGE** for the attempt and **TOTAL** for the selected game on every saved clear, even when both scores match. **NEW STAGE BEST** appears for a first clear or improvement. A replay that ties or falls short leaves the record line empty. Keep the arithmetic in the [booklet notes](../arcade/Menu-review.md#scores-and-replays). Keep the three totals separate.
+
+The numbered map stops and card headings use stage across all three games. Rooms, waves and boards still describe how each game plays. The record line has its own space above Court’s power choices. A failed save takes precedence over a celebration.
+
+Against the earlier interface build from `46f9acb`, five controller runs in PyBoy reached the same 63 clears at the same frames with matching scores and final saves. Of 49,991 compared frames, only 16 outgoing Court cards changed, eight in each Court run. All object tables matched. The checks read both rows of each tall number, exercise a tie and a lower replay, and cover failed saves and seven-digit totals.
+
 ## Working list
 
 First look at the complete 160 × 144 screen, then inspect details enlarged. Follow actual controller routes in motion and check alternate progress, selections, losses, saves and retries with throwaway profiles. Each row records the issue seen in the original ROM and the intended check after layout work.
@@ -46,11 +54,11 @@ The original selector checks passed. Inspected the routes, both trophy shelves a
 
 ## Cards and powers
 
-- A single score stands alone on a first clear or a tie. A lower replay shows its target. An improvement shows a changed total and any partial credit, including the case where a single board accounts for the entire total. The credit comes from the real saved-score calculation.
+- Two fixed columns keep the score for this attempt and the game total in the same place on first clears, replays and finales. Only a new stage record gets a gold message.
 - One performance highlight replaces the bonus table. The end-of-game laurels and messages remain. The cup, full trophy name and NEW or rotating counter share one row. A failed check uses that space for a cartridge warning.
 - The map names also identify pauses, retries and ordinary results. Pauses show the current attempt and an earned best. Court bosses retain an opening cue and live prize. Restarting Puddle still shows the stakes and requires separate confirmation.
 - Court's opening lesson, power choice, cold-boot pending choice and replay editor now use the same lettering and footer as the other cards. The editor shows the current split. A new pick previews the rank on offer. The cursor drives a single effect line.
-- During review a short restart amount covered the end of POINTS LOST. The corrected renderer writes the value before the label. The restart check reads both lines back from the signed map. The card checks also read the large score, best, total, credit, rotation and pause fields.
+- During review a short restart amount covered the end of POINTS LOST. The corrected renderer writes the value before the label. The restart check reads both lines back from the signed map. The card checks read the two large scores, record message, trophy rotation and pause fields. They verify the credited points internally.
 
 Magic's clock affects its time bonus. Running it down does not end a room. The separate tool cartridges keep their own development-only flows. The complete shared menus are on the three-game cartridge.
 
@@ -83,7 +91,7 @@ Use the December 15 playtest’s same five controller recordings on both images 
 
 The first integrated pass covered 64,030 display ticks, 61,732 game input reads, 49,973 matching playfield frames, 49,991 identical object tables and 63 stage clears. Tracked controls, positions, scores, timers, health, results, card arrival frames and final save bytes matched. Readable sound settings matched at the input checks. The instantaneous channel-on bit in PyBoy differed at three reads in Magic room 12. These are emulator measurements. Only Joe can judge the physical display and the final feel.
 
-## Local handoff · December 16
+## Earlier interface handoff · December 16
 
 The reviewed collection comes from `46f9acb023efb37cd66d3401edce2e992caf6cf1`. Its SHA-256 is `c3f213a27aec51a006e2f6885f10aa74983c36351b1b16ed9f34f948486e6747`. A clean source rebuild reproduced the collection and each of the three direct images. The delivered 512 KiB ROM and offline player contain identical cartridge bytes. The playtest branch stays local pending Joe’s review.
 

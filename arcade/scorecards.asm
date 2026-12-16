@@ -92,17 +92,9 @@ SendScorecard::
     jr nc,.shine
     inc a
 .shine:
-    ld b,a
-    ld a,[sCard+3*32+2]
-    cp 'N'
-    ld a,b
-    jr nz,.solo
-    ld [sCard+3*32+1],a
-    ld [sCard+3*32+10],a
-    jr .rotate
-.solo:
-    ld [sCard+3*32+5],a
-    ld [sCard+3*32+14],a
+    ; The record announcement has one position on all three cards.
+    ld [sCard+6*32+2],a
+    ld [sCard+6*32+17],a
 .rotate:
     ld a,[hl]
     cp 110
@@ -401,19 +393,7 @@ FinalHeader:
     ld a,96
     jp TallBadge
 
-; Set the game noun, stage and clear as a single compact headline.
-StageNoun:
-    ldh a,[hArcadeGame]
-    dec a
-    add a
-    add a
-    add 102
-    REPT 4
-        ld [de],a
-        inc a
-        inc de
-    ENDR
-    ret
+; The map and result use the same stage number in every game.
 ClearHeading:
     ld a,114
 StageHeading:
@@ -422,14 +402,19 @@ StageHeading:
     ld a,HONEY
     ld b,12
     call CardPaint
-    call StageNoun
+    ld a,102 ; STAGE uses the five tiles before the number
+    REPT 5
+        ld [de],a
+        inc a
+        inc de
+    ENDR
     ldh a,[sCursor]
     ld hl,sCard+32+10
     cp 10
     jr c,.units
     inc hl
     push hl
-    inc de
+    inc de ; TileNumber writes units at DE, tens immediately before
     ld c,'0'
     call TileNumber
     pop hl
@@ -445,9 +430,10 @@ StageHeading:
     ENDR
     ret
 
-; Format the attempt once in the hidden 12 columns, then center the
-; tall figures about column C. Both rows use the same signed page.
-LargeAttempt:
+; HL = packed score, C = horizontal center, A = logical ink.
+; Format one number at a time in the invisible columns of row four.
+LargeScore:
+    push af
     push bc
     inc hl
     inc hl
@@ -466,13 +452,15 @@ LargeAttempt:
     add LOW(sCard+4*32)
     ld e,a
     ld d,HIGH(sCard+4*32)
+    pop af
+    or 8
+    push af
     push bc
-    ld a,PAPER+8
     call CardPaint
     pop bc
+    pop af
     push bc
     set 5,e
-    ld a,PAPER+8
     call CardPaint
     res 5,e
     pop bc
@@ -489,27 +477,9 @@ LargeAttempt:
     jr nz,.large
     ret
 
-; Compare two three-byte scores without changing either pointer.
-SameScore:
-    push hl
-    push de
-    ld b,ARCADE_SCORE_BYTES
-.next:
-    ld a,[de]
-    cp [hl]
-    jr nz,.done
-    inc hl
-    inc de
-    dec b
-    jr nz,.next
-.done:
-    pop de
-    pop hl
-    ret
-
-; A clear leads with a single attempt. The second column exists only
-; when the total or standing best is different. A partial credit (also
-; at the cap) belongs underneath the total, never inside the score.
+; The two fields never change meaning. A tie or a lower replay still
+; shows this attempt beside the game's unchanged total. A failed save
+; gets its own warning instead of implying the record was committed.
 ClearCard:
     push hl
     ld a,1
@@ -522,73 +492,22 @@ ClearCard:
     call ResultNotice
     cp 4
     jp z,.failed
-    pop de
-    push de
+    ld hl,.scores
+    call CardLines
+    pop hl
+    ld c,5
+    ld a,PAPER
+    call LargeScore
     call ActiveProfile
+    ld l,P_TOTAL
+    ld c,15
+    ld a,ICE
+    call LargeScore
     ldh a,[sRecord]
     and a
-    jr z,.retained
-    ld l,P_TOTAL
-    call SameScore
-    jr nz,.both
-    ld hl,sGain
-    call SameScore
-    jr z,.firstClear
-    ld hl,.added
-    call CardLines
-    ld de,sCard+4*32+10
-    jr .credit
-.firstClear:
-    ld hl,.first
-    jr .one
-.both:
-    inc hl
-    inc hl
-    ld de,sCard+4*32+11
-    ld a,ICE
-    call CardBase.number
+    jr z,.award
     ld hl,.record
     call CardLines
-    pop de
-    push de
-    ld hl,sGain
-    call SameScore
-    jr z,.pair
-    ld de,sCard+5*32+10
-.credit:
-    ld a,HONEY
-    ld b,8
-    call CardPaint
-    inc de
-    ld hl,sGain+2
-    ld bc,'0'*256+' '
-    call ScoreDigits
-    dec hl
-    ld [hl],'+'
-    jr .pair
-.retained:
-    ldh a,[sCursor]
-    call BestAddress
-    call SameScore
-    jr nz,.lower
-    ld hl,.tie
-.one:
-    call CardLines
-    ld c,10
-    jr .figures
-.lower:
-    inc hl
-    inc hl
-    ld de,sCard+4*32+11
-    ld a,HONEY
-    call CardBase.number
-    ld hl,.held
-    call CardLines
-.pair:
-    ld c,6
-.figures:
-    pop hl
-    call LargeAttempt
 .award:
     ldh a,[hResult]
     and a
@@ -634,24 +553,14 @@ ClearCard:
     call CardLines
     pop hl
     ld c,10
-    jp LargeAttempt
-.held:
-    LINE 3,3,PAPER,"SCORE"
-    LINE 3,14,HONEY,"BEST"
-    db $ff
-.tie:
-    CENTER 3,HONEY,"BEST TIED"
-    db $ff
-.first:
-    CENTER 3,HONEY," NEW BEST "
+    ld a,PAPER
+    jp LargeScore
+.scores:
+    LINE 3,2,PAPER,"STAGE"
+    LINE 3,12,ICE,"TOTAL"
     db $ff
 .record:
-    LINE 3,1,HONEY," NEW BEST "
-    LINE 3,13,ICE,"TOTAL"
-    db $ff
-.added:
-    LINE 3,1,HONEY," NEW BEST "
-    LINE 3,13,HONEY,"ADDED"
+    CENTER 6,HONEY," NEW STAGE BEST "
     db $ff
 .warning:
     CENTER 3,BLUSH,"NOT SAVED"
@@ -827,14 +736,14 @@ CourtLoss::
     call CardLines
     ldh a,[sCursor]
     add '0'
-    ld [sCard+32+9],a
+    ld [sCard+32+10],a
     cp '1'
     ld hl,.kept
     jp nz,CardLines
     ld hl,.first
     jp CardLines
 .loss:
-    LINE 1,4,BLUSH,"WAVE 1 LOST"
+    LINE 1,4,BLUSH,"STAGE 1 LOST"
     db $ff
 .kept:
     CENTER 11,ICE,"POWERS KEPT"
@@ -923,16 +832,10 @@ CourtPending::
     call CardFrame
     call CardHeader
     call CardName
-    ld hl,.earned
-    call CardLines
-    ldh a,[sCursor]
-    add '0'
-    ld [sCard+32+9],a
+    ld a,107 ; POWER
+    call StageHeading
     ld hl,.buttons
     jp ChoiceKeys
-.earned:
-    LINE 1,4,HONEY,"WAVE 1 POWER"
-    db $ff
 .buttons:
     db 40," PICK     ",41," MAP"
     ASSERT @ - .buttons == 16
@@ -971,11 +874,10 @@ CourtEditor::
     ld a,2
     call CardFrame
     call CardHeader
+    ld a,123 ; SETUP
+    call StageHeading
     ld hl,.edit
     call CardLines
-    ldh a,[sCursor]
-    add '0'
-    ld [sCard+32+9],a
     ld a,119
     ld [sCard+14*32+2],a
     inc a
@@ -995,7 +897,6 @@ CourtEditor::
     ld c,0
     jr PowerList
 .edit:
-    LINE 1,4,HONEY,"WAVE 1 SETUP"
     LINE 4,3,ICE,"RANKS LEFT   0"
     LINE 14,2,PAPER,"  REFUND   ADD  "
     db $ff
@@ -1011,27 +912,28 @@ CourtPick::
 PowerList:
     push af
     push hl
+    ld b,0
+.row:
+    ; Write the icon and name, then its three rank cells. Keep the
+    ; cursor on the stack until all rows have been drawn.
+    push hl
     push bc
+    ld a,b
+    call PowerRow
+    inc de
+    ld b,1
+    ld a,BLUSH
+    call CardPaint
+    pop bc
+    push bc
+    ld a,b
     ld hl,.names
-    call CardLines
-    FOR I,3
-        ld de,sCard+(6+2*I)*32+2
-        ld b,1
-        ld a,BLUSH
-        call CardPaint
-        IF I == 0
-            ld a,5
-        ELSE
-            ld a,29+I
-        ENDC
-        ld [de],a
-    ENDR
+    ld bc,13
+    call Strip
+    ld b,13
+    call CopyLine
     pop bc
     pop hl
-    push hl
-    ld de,sCard+6*32+15
-    ld b,3
-.rank:
     ld a,[hl+]
     add c
     cp 3
@@ -1069,15 +971,10 @@ PowerList:
 .value:
     ld [de],a
 .next:
-    ; Advance two rows, crossing the page between rows six and eight.
-    ld a,e
-    add 62
-    ld e,a
-    jr nc,:+
-    inc d
-:
-    dec b
-    jr nz,.rank
+    inc b
+    ld a,b
+    cp 3
+    jr c,.row
     pop hl
     pop af
     ld e,a
@@ -1090,14 +987,9 @@ PowerList:
     add [hl]
     push af
     ld a,b
-    add a
-    add 6
-    ld hl,sCard+1
-    ld bc,32
-    call Strip
-    ld [hl],4
-    ld d,h
-    ld e,l
+    call PowerRow
+    ld a,4
+    ld [de],a
     ld b,17
     ld a,HONEY
     call CardPaint
@@ -1112,10 +1004,10 @@ PowerList:
     ld b,20
     jp CopyLine
 .names:
-    LINE 6,4,PAPER,"FAST CAST"
-    LINE 8,4,PAPER,"MONGO"
-    LINE 10,4,PAPER,"DASH BLAST"
-    db $ff
+    db 5, " FAST CAST  "
+    db 30," MONGO      "
+    db 31," DASH BLAST "
+    ASSERT @ - .names == 3*13
 .descriptions:
     db "  3 CASTS PER SEC   "
     db "  4 CASTS PER SEC   "
@@ -1128,6 +1020,27 @@ PowerList:
     db " WIDER + 2X DAMAGE  "
     ASSERT @ - .descriptions == 9*20
 
+; A = power index. DE returns its pointer cell. On a clear, the
+; record line occupies row 6. Group all three choices on rows 8–10
+; with a blank line before the effect. Keep the editor at 6, 8, 10.
+PowerRow:
+    ld b,a
+    ldh a,[hCardKind]
+    dec a
+    ld a,b
+    jr z,.earned
+    add a
+    add 6
+    jr .at
+.earned:
+    add 8
+.at:
+    ld hl,sCard+1
+    ld bc,32
+    call Strip
+    ld d,h
+    ld e,l
+    ret
 
 ; Resume and picker are in the same positions in every game.
 PauseHeading:

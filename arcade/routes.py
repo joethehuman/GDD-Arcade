@@ -506,10 +506,10 @@ def node_table(c, g):
     return b"".join(v.to_bytes(2, "little") for v in words)
 
 
-def captions(g, unit):
+def captions(g):
     for i, name in enumerate(NAMES[g], 1):
         line = Canvas(160, 8)
-        label = f"{unit} {i}"
+        label = f"STAGE {i}"
         line.text(5, 1, label, narrow=True)
         w = width(name)
         assert width(label, narrow=True) + 5 <= 48 and w <= 96
@@ -517,7 +517,7 @@ def captions(g, unit):
         yield line.patterns()
 
 
-def map_page(g, title, unit, base):
+def map_page(g, title, base):
     # IDs 0..59 are the two text lines and the controls. Moving the
     # cursor transfers just those patterns and the map's ten central rows.
     name = ("Spires", "Court", "Regatta")[g]
@@ -602,6 +602,6 @@ def map_page(g, title, unit, base):
         notes.extend(record(i) for i in (1, 2))
     p.extras[name + "Actions"] = b"".join(prompts)
     p.extras[name + "Info"] = b"".join(notes)
-    p.extras[name + "Labels"] = b"".join(captions(g, unit))
+    p.extras[name + "Labels"] = b"".join(captions(g))
     p.extras[name + "Nodes"] = nodes
     return p

@@ -20,7 +20,6 @@ from trophies import inscriptions, trophy_pages, trophy_words
 
 BUILD = Path("build/arcade")
 TITLES = ("MAGIC MISSILE MAYHEM", "ROYAL COURT CHAOS", "PRINCESS PUDDLE JUMPER")
-UNITS = ("ROOM", "WAVE", "BOARD")
 LENGTHS = (18, 9, 9)
 
 NIGHT = "171322"
@@ -334,7 +333,7 @@ def compile_menu(editor):
         for digit in "0123456789 ":
             print("    db " + ",".join(map(str, strip(digit, 1, top=1))), file=f)
         for g in range(3):
-            page = map_page(g, TITLES[g], UNITS[g], [CREAM, GOLD, MINT])
+            page = map_page(g, TITLES[g], [CREAM, GOLD, MINT])
             emit(f, page, 28 + g)
         sheet = BUILD / "dungeon.png"
         subprocess.run([editor, "-b", "art/Dungeon-Tiles.aseprite", "--save-as", sheet], check=True)

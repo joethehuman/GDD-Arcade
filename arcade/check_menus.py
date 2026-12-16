@@ -28,6 +28,12 @@ def live(c, game):
     return points(c.m[score:score+3]), points(c.m[best:best+3])
 
 
+def check_heading(c, stage, word):
+    """Read the shared STAGE prefix, number and suffix without clipping."""
+    expected = bytes(range(102, 107)) + str(stage).encode() + bytes(range(word, word+5))
+    assert bytes(c.m[0, 0x9c24:0x9c30]).rstrip(b" ") == expected
+
+
 def result(c, game, attempt, best, total, improved=True, gain=None):
     """Verify the displayed numbers in the actual active tile map."""
     assert live(c, game) == (attempt, best)
@@ -35,42 +41,36 @@ def result(c, game, attempt, best, total, improved=True, gain=None):
     assert min(sum(c.records(game)), 9_999_990) == total
     base = 0x9c00 if c.m[0xff40] & 8 else 0x9800
     assert c.m[0xff40] == 0x89, "expected the signed scorecard page"
-    # The tall score stands alone on a first clear or tie. A replay
-    # shows its target, or a changed total and the exact partial gain.
-    credit = attempt if gain is None else gain
-    single = (attempt == total == credit) if improved else attempt == best
-    left = (10 if single else 6) - (len(str(attempt))+1)//2
-    for j, offset in enumerate((0, 10)):
-        row = base + 32*(4+j)
-        expected = [offset+int(x) for x in str(attempt)]
-        assert c.m[0, row+left:row+left+len(expected)] == expected
-        bank = [i for i, attr in enumerate(c.m[1, row:row+20]) if attr & 8]
-        assert bank == list(range(left, left+len(expected)))
-    label = bytes(c.m[0, base+3*32:base+3*32+20])
-    right = base + 4*32 + 11
-    extra = base + 5*32 + 10
-    if single:
-        assert bytes(c.m[0, right+3:right+7]) == b"    "
+    # Both numbers stay in place on every saved clear. Check both
+    # halves of each tall digit and the blanks around them, including
+    # at seven digits, so a leftover credit or previous best fails.
+    def line(n):
+        start = base + n*32
+        return bytes(c.m[0, start:start+20])
+
+    assert line(3) == b"  STAGE     TOTAL   "
+    for row, offset in ((4, 0), (5, 10)):
+        expected = bytearray(b" " * 20)
+        for center, value in ((5, attempt), (15, total)):
+            digits = bytes(offset+int(x) for x in str(value))
+            left = center - (len(digits)+1)//2
+            expected[left:left+len(digits)] = digits
+        assert line(row) == expected, (game, line(row), expected)
+        start = base + row*32
+        assert [bool(attr & 8) for attr in c.m[1, start:start+20]] == [
+            t != 32 for t in expected]
     if improved:
         assert best == attempt
-        pos = 6 if single else 2
-        assert label[pos:pos+8] == b"NEW BEST"
+        assert line(6)[3:17] == b"NEW STAGE BEST"
+        assert line(6)[2] == line(6)[17] in (1, 2, 32)
+        # The internal credit is still exact, even though it is no
+        # longer a third player-facing number.
+        credit = attempt if gain is None else gain
         assert points(c.m[SYM["sGain"]:SYM["sGain"]+3]) == credit
-        if not single and total != attempt:
-            assert label[13:18] == b"TOTAL"
-            assert bytes(c.m[0, right:right+7]) == f"{total:7d}".encode()
-        if credit != attempt:
-            if total == attempt:
-                assert label[13:18] == b"ADDED"
-                extra -= 32
-            assert bytes(c.m[0, extra:extra+8]) == f"+{credit}".rjust(8).encode()
-        else:
-            assert 43 not in c.m[0, base+5*32:base+5*32+20]
-    elif single:
-        assert label.strip() == b"BEST TIED"
     else:
-        assert label[3:8] == b"SCORE" and label[14:18] == b"BEST"
-        assert bytes(c.m[0, right:right+7]) == f"{best:7d}".encode()
+        assert line(6) == b" " * 20
+    if c["sCursor"] != (18, 9, 9)[game]:
+        check_heading(c, c["sCursor"], 114)
     assert points(c.profile(game)[1:4]) == total
     c.copies(game)
 
@@ -250,8 +250,12 @@ def shown_ranks(c, pick):
     """Read all ranks from the displayed card, including the selected row."""
     assert c.m[0xff40] == 0x89
     cursor = field(c, 1, "cursor")
+    compact = c["hCardKind"] == 1
     for i, level in enumerate(powers(c)):
-        at = 0x9c00 + (6 + 2*i)*32
+        at = 0x9c00 + (8+i if compact else 6+2*i)*32
+        assert c.m[0, at+2] == (5, 30, 31)[i]
+        name = (b"FAST CAST", b"MONGO", b"DASH BLAST")[i]
+        assert bytes(c.m[0, at+4:at+15]).rstrip() == name
         expected = f"{level}/2".encode()
         if pick:
             expected = b"MAX" if level == 2 else bytes([48+level, 120, 49+level])
@@ -325,6 +329,7 @@ def allocate(c, target):
                 c.tap(button, 4)
                 assert sum(powers(c)) + field(c, 1, "editLeft") == budget
     assert powers(c) == target and field(c, 1, "editLeft") == 0
+    check_heading(c, c["sCursor"], 123)
     shown_ranks(c, False)
 
 
@@ -407,6 +412,7 @@ def configurations(image, pending, boss, replay):
         c.launch()
         assert field(c, 1, "mode") == 2 and powers(c) == (0, 0, 0)
         c.shot("power-due")
+        check_heading(c, 2, 107)
         shown_ranks(c, True)
         c.tap("down")
         shown_ranks(c, True)
@@ -419,6 +425,14 @@ def configurations(image, pending, boss, replay):
                 assert field(c, 1, "wave") == 1 and powers(c) == (0, 1, 0)
                 assert c.records(1)[:2] == [4470, 0]
         result(c, 1, 8360, 8360, 12830)
+        # Moving the cursor on a scored pick must leave both numbers,
+        # the record announcement and the underlying save intact.
+        earned = c.ram()
+        for _ in range(3):
+            c.tap("down")
+            shown_ranks(c, True)
+            result(c, 1, 8360, 8360, 12830)
+            assert c.ram() == earned
         due = c.profile(1)[EXTRA+2]
         c.tap("start", 40)
         c.launch("start")
@@ -443,6 +457,7 @@ def configurations(image, pending, boss, replay):
         for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[230:363]:
             c.step(n, *keys)
         result(c, 1, 8510, 9560, 85160, False)
+        c.shot("wave-best-kept")
         after = c.profile(1)[EXTRA:EXTRA+9]
         assert after == before[:2] + bytes([0x82]) + before[3:]
     with boot(image, replay) as c:
@@ -626,6 +641,15 @@ def unfinished(image, data, two):
         c.step(28)
         result(c, 2, 1140, 1140, 1140, gain=1140-score)
         c.shot("board-improved")
+        # Re-enter from the map at the same traffic phase to tie the
+        # record. A tie must not announce another best.
+        c.tap("start", 46)
+        assert c["sCursor"] == 1
+        c.launch()
+        express(c, d)
+        c.step(28)
+        result(c, 2, 1140, 1140, 1140, False)
+        c.shot("board-best-tied")
         c.tap("start", 46)
         assert c["sCursor"] == 1 and c["sLimit"] == 2
     with boot(image, two) as c:
@@ -732,8 +756,7 @@ def pause_cards(image, two):
             c.tap("start", 8)
             assert field(c, game, GAMES[game].mode) == (5, 5, 4)[game]
             assert c.m[0xff40] == 0x89
-            num = str(stage).encode()
-            assert bytes(c.m[0, 0x9c28:0x9c28+len(num)]) == num
+            check_heading(c, stage, 34)
             for row, value in zip((6, 8), live(c, game)):
                 addr = 0x9c00+32*row+11
                 assert bytes(c.m[0, addr:addr+7]) == f"{value:7d}".encode()
@@ -853,6 +876,7 @@ def capped_gain(image, data):
             c.launch()
             room(c, platform.ROUTES[0])
             result(c, 0, 2390, 2390, 9_999_990, gain=credit)
+            c.shot(f"stage-cap-{credit}")
 
 
 def victory_exit(image):

@@ -71,8 +71,8 @@ def scorecard_tiles(f, badges):
         cap = Canvas(8, 8)
         cap.button(0, 0, key, 3)
         store(40+i, cap.patterns())
-    # A five-tile title fits between the stage number and crown.
-    store(34, strip("PAUSED", 5, center=False))
+    # Center every suffix to leave a visible gap after both digits.
+    store(34, strip("PAUSED", 5))
     icon(42, ".22..22. 23322332 23222222 22222222 .222222. ..2222.. ...22... ........")
     icon(30, "....222. ...33232 ...21222 ..222... 222221.. ..2.2... .21.21.. ........")
     icon(31, "...3.... .2.2.2.. ..212... 3213123. ..212... .2.2.2.. ...3.... ........")
@@ -96,13 +96,14 @@ def scorecard_tiles(f, badges):
     icon(94, "........ ........ ........ 12222222 ........ ........ ........ ........")
     icon(95, "........ ........ ........ 22222221 ........ ........ ........ ........")
     emblem(96, prizes[8].patterns())
-    for j, word in enumerate(("ROOM", "WAVE", "BOARD")):
-        store(102 + 4*j, strip(word, 4))
-    store(114, strip("CLEAR!", 5, center=False))
+    store(102, strip("STAGE", 5))
+    store(107, strip("POWER", 5))
+    store(114, strip("CLEAR!", 5))
     icon(119, "........ ..2..... .22..... 2222222. .22..... ..2..... ........ ........")
     icon(120, "........ .....2.. .....22. .2222222 .....22. .....2.. ........ ........")
     icon(121, "...22... ...22... ...22... 22211222 22211222 ...22... ...22... ...22...")
     icon(122, "...3.... ..232... .23332.. 2333332. .23332.. ..232... ...3.... ........")
+    store(123, strip("SETUP", 5))
     print('SECTION "Card lettering", ROMX, BANK[13], ALIGN[4]', file=f)
     emit("CardLetters", b"".join(tiles))
 

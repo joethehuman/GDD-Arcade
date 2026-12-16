@@ -487,7 +487,7 @@ IF DEF(COLLECTION)
     ld a,[wFalls]
     ld hl,wScore
     jp PuddleClear
-ENDC
+ELSE
     ; Hide every board-specific tile before the next tile bank is loaded.
     ; The HUD and three claimed gate arches use static art.
     ld hl, wMap + 2 * 32
@@ -502,24 +502,16 @@ ENDC
         call LightGate
     ENDR
     ld hl, wMap + 4 * 32 + 2
-IF !DEF(COLLECTION)
     ld de, wMap + 15 * 32 + 2
-ENDC
     REPT 16
         ld a, TCap
         ld [hl+], a
-IF !DEF(COLLECTION)
         ld a, TSill
         ld [de], a
         inc de
-ENDC
     ENDR
     ld hl, wAttrs + 6 * 32
-IF DEF(COLLECTION)
-    ld de, wAttrs + 14 * 32
-ELSE
     ld de, wAttrs + 13 * 32
-ENDC
     REPT 20
         ld a, 1
         ld [hl+], a
@@ -527,28 +519,6 @@ ENDC
         ld [de], a
         inc de
     ENDR
-IF DEF(COLLECTION)
-    ; Match the score, gold best and mint total on the other cards.
-    ld hl,wAttrs+9*32
-    ld de,wAttrs+10*32
-    REPT 20
-        ld a,1
-        ld [hl+],a
-        ld a,2
-        ld [de],a
-        inc de
-    ENDR
-    ld hl,wMap
-    ld b,2
-    call EraseRows
-    ld de,wMap+3
-    ld hl,LabelBoard
-    call Text
-    ld a,[wStage]
-    call Two
-    ld hl,LabelClear
-    call Text
-ENDC
     ld a, [wStage]
     cp BOARD_COUNT
     ld hl, LabelLights
@@ -559,38 +529,16 @@ ENDC
     ld de, wMap + 8 * 32 + 3
     ld hl, LabelScore
     call Text
-IF DEF(COLLECTION)
-    ld hl,wScore+2
-    ld bc,TDigit*256
-    call ScoreDigits
-ELSE
     ld hl, wScore
     xor a
     call Seven
-ENDC
     ld de, wMap + 9 * 32 + 3
     ld hl, LabelBest
     call Text
-IF DEF(COLLECTION)
-    ld hl,wBest+2
-    ld bc,TDigit*256
-    call ScoreDigits
-ELSE
     ld hl, wBest
     xor a
     call Seven
-ENDC
-IF DEF(COLLECTION)
-    ld de,wMap+10*32+3
-    ld hl,LabelTotal
-    call Text
-    ld hl,sRiver+P_TOTAL+2
-    ld bc,TDigit*256
-    call ScoreDigits
-    ld de,wMap+12*32+4
-ELSE
     ld de, wMap + 11 * 32 + 4
-ENDC
     ld a, [wFalls]
     and a
     jr nz, .retries
@@ -603,24 +551,6 @@ ENDC
     ld a, [wFalls]
     call Two
 .next:
-IF DEF(COLLECTION)
-    CARD_NOTICE LabelNotice
-    ld de,wMap+14*32+1
-    ld bc,18
-    call Copy
-    ld de,wMap+16*32+2
-    ld a,[wStage]
-    cp BOARD_COUNT
-    ld hl,LabelNext
-    jr nz,.buttons
-    ld hl,LabelAgain
-    jp Text
-.buttons:
-    call Text
-    ld de,wMap+17*32+5
-    ld hl,LabelMap
-    jp Text
-ELSE
     ld de, wMap + 13 * 32 + 4
     ld a, [wStage]
     ld hl, LabelNext
@@ -628,7 +558,6 @@ ELSE
     jp nz, Text
     ld hl, LabelAgain
     jp Text
-ENDC
 
 EraseRows:
     xor a
@@ -645,17 +574,6 @@ LabelScore: db "SCORE   ", $ff
 LabelBest:  db "BEST    ", $ff
 LabelClean: db "NO MISS +100", $ff
 LabelFalls: db "RETRIES   ", $ff
-IF DEF(COLLECTION)
-LabelBoard: db "BOARD ",$ff
-LabelClear: db " CLEAR!",$ff
-LabelTotal: db "TOTAL   ",$ff
-LabelNext:  db "A NEXT   B RETRY",$ff
-LabelAgain: db "A MAP    B RETRY",$ff
-LabelMap:   db "START MAP",$ff
-LabelNotice:
-    CARD_NOTICES
-    ASSERT @ - LabelNotice == 5*18
-ELSE
 LabelNext:  db "@ NEXT STAGE", $ff
 LabelAgain: db "@ PLAY AGAIN", $ff
 ENDC
