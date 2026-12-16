@@ -7,7 +7,7 @@ from routes import CHECK, CUP, CURTAIN, LOCK, SAIL, STAR
 
 # Title, goal, two lines from Donut after unlocking, palette.
 AWARDS = [
-    ("SPELLBOUND", "CLEAR ROOM 03", "I CAST. JESSIE AIMED.", "CARL WAS ALSO THERE.", 5),
+    ("SPELLBOUND", "CLEAR ROOM 3", "I CAST. JESSIE AIMED.", "CARL WAS ALSO THERE.", 5),
     ("DOZER DODGER", "BEAT THE MURDER DOZER", "THAT THING NEARLY", "TOUCHED MY TAIL.", 7),
     ("MONGO APPROVES", "CLEAR BOARD 03", "MONGO ATE THE RIBBON.", "THAT MEANS YES.", 4),
     ("TRIPLE THREAT", "CLEAR 1 IN EACH GAME", "THREE GAMES.", "ONE LEADING LADY.", 6),
@@ -386,12 +386,13 @@ def digits(p):
 
 def gallery(base):
     p = Page("Gallery", base)
-    p.add(*(bytes(16) for _ in range(40)))
-    frame(p)
-    p.text(80, 4, "DONUT'S TROPHY ROOM", center=True)
-    p.palette(0, 2, 20, 1, 2)
-    p.text(18, 16, "/9 GOALS")
-    p.text(97, 16, "/36 STAGES", narrow=True)
+    p.add(*(bytes(16) for _ in range(20)))
+    p.palette(0, 1, 10, 1, 1)
+    p.palette(10, 1, 10, 1, 2)
+    p.text(6, 8, "TROPHY ROOM")
+    p.text(85, 8, "GOALS")
+    p.text(137, 8, "/9")
+    p.bar(5, 19, 150, 1, 1)
     # Two columns of carved stone flank three tiers of trophy stands.
     for flip, x in ((False, 0), (True, 152)):
         p.palette(x // 8, 3, 1, 9, 3)
@@ -448,28 +449,24 @@ def gallery(base):
         """,
         )
     p.palette(0, 12, 20, 1, 1)
-    p.palette(0, 15, 20, 1, 2)
-    p.bar(5, 129, 150, 1, 1)
-    p.palette(0, 16, 20, 2, 1)
-    p.stamp(6, 133, "...22... ...22... ...22... 22211222 22211222 ...22... ...22... ...22...")
-    p.button(20, 133, "A")
-    p.text(31, 134, "VIEW", narrow=True)
-    p.button(56, 133, "START")
-    p.text(84, 134, "SKILLS", narrow=True)
-    p.button(123, 133, "B")
-    p.text(134, 134, "BACK", narrow=True)
+    p.bar(4, 123, 152, 1, 1)
+    p.palette(0, 16, 20, 1, 1)
+    p.button(5, 128, "A")
+    p.text(16, 128, "VIEW")
+    p.button(51, 128, "START")
+    p.text(80, 128, "SKILLS")
+    p.button(120, 128, "B")
+    p.text(131, 128, "BACK")
     p.bake()
     skills = Canvas(160, 144)
-    skills.text(18, 16, "/9 SKILLS")
-    skills.text(84, 134, "GOALS", narrow=True)
+    skills.text(85, 8, "SKILLS")
+    skills.text(80, 128, "GOALS")
     p.extras["SkillLabels"] = bytes(
-        p.unique(skills.tile(x, y)) for y, begin, end in ((2, 2, 9), (17, 10, 15))
-        for x in range(begin, end)
+        p.unique(skills.tile(x, y)) for y in (1, 16) for x in range(10, 15)
     )
     p.extras["SkillCases"] = bytes(p.unique(c.tile(x, y)) for c in art[9:]
                                  for y in range(2) for x in range(2))
     p.ids[12][:] = bytes(range(20))
-    p.ids[13][:] = bytes(range(20, 40))
     digits(p)
     glint = Canvas(8, 8)
     glint.stamp(0, 0, "...2.... ..232... .23332.. ..232... ...2.... .....1.. ...121.. .....1..")
@@ -477,11 +474,9 @@ def gallery(base):
     states = []
     for symbol, text in ((LOCK, "LOCKED"), (CHECK, "EARNED"), (CHECK, "NEW!")):
         label = Canvas(96, 8)
-        x = 0 if symbol == LOCK else (23 if text == "EARNED" else 30)
+        x = 30 if text == "NEW!" else 23
         label.stamp(x, 0, symbol)
-        label.text(x + 11, 0, text, narrow=symbol == LOCK)
-        if symbol == LOCK:
-            label.text(66, 0, "/")
+        label.text(x + 12, 0, text)
         states.extend(p.unique(label.tile(x, 0)) for x in range(12))
     p.extras["GalleryStates"] = bytes(states)
     p.extras["PrizeColorsById"] = bytes(a[4] for a in AWARDS)
@@ -522,12 +517,12 @@ def inspection(base, atlas):
     p.palette(0, 9, 20, 1, 1)
     p.bar(18, 92, 124, 1, 1)
     p.palette(0, 12, 20, 3, 2)
-    p.bar(4, 121, 152, 1, 1)
+    p.bar(4, 123, 152, 1, 1)
     p.palette(0, 16, 20, 1, 1)
     p.stamp(9, 129, "..2....2.. .22....22. 2222222222 .22....22. ..2....2..")
     p.text(25, 128, "BROWSE")
-    p.button(101, 128, "B")
-    p.text(114, 128, "BACK")
+    p.button(120, 128, "B")
+    p.text(131, 128, "BACK")
     p.bake()
     twinkle(p, [(3, 4), (14, 4), (5, 3), (15, 5)])
     p.ids[9][:] = bytes(range(20))
@@ -543,7 +538,7 @@ def inspection(base, atlas):
             headers.extend(p.unique(c.tile(x, y)) for x in range(16))
     p.extras["PrizeHeaders"] = bytes(headers)
     c = Canvas(160, 8)
-    c.text(31, 0, "PROGRESS")
+    c.text(26, 0, "PROGRESS")
     c.text(99, 0, "/")
     p.extras["PrizeProgress"] = bytes(p.unique(c.tile(x, 0)) for x in range(20))
     for status, color in (("Empty", 1), ("Full", 3)):
@@ -554,9 +549,9 @@ def inspection(base, atlas):
     c.stamp(5, 1, "..2....2.. .22....22. 2222222222 .22....22. ..2....2..")
     c.button(28, 0, "A")
     c.text(39, 0, "NEXT", narrow=True)
-    c.text(87, 0, "LEFT", narrow=True)
-    c.button(117, 0, "B")
-    c.text(129, 0, "BACK", narrow=True)
+    c.text(85, 0, "LEFT", narrow=True)
+    c.button(120, 0, "B")
+    c.text(131, 0, "BACK")
     p.extras["NextPrize"] = bytes(p.unique(c.tile(x, 0)) for x in range(20))
     return p
 

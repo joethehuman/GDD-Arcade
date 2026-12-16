@@ -115,12 +115,13 @@ class Cart:
         self.step(22)
         assert self["hArcadeReady"]
 
-    def picker_score(self, row, col=12):
+    def picker_score(self, col=5):
+        """Read the current total beside its label, or an archived pair."""
         base = 0x9c00 if self.m[0xff40] & 8 else 0x9800
-        addr = base + 32*row + col
+        addr = base + 32*14 + col
         tiles = self.m[0, addr:addr+7]
         s = "".join(" " if t == BLANK else str(t-DIGIT) for t in tiles)
-        assert s == f"{int(s):7d}"
+        assert s == (f"{int(s):<7d}" if col == 5 else f"{int(s):7d}")
         return int(s)
 
 
@@ -172,7 +173,7 @@ def migrate(image):
         for i in range(3):
             assert not any(c.records(i))
         c.picker(0)
-        assert c.picker_score(14, 13) == 17800 and c.picker_score(4) == 0
+        assert c.picker_score(13) == 17800 and c.picker_score(3) == 0
         c.shot("legacy-picker")
         c.map(0)
         c.tap("left")
@@ -266,7 +267,7 @@ def boundaries(image, full):
         with boot(image, d) as c:
             c.picker(0)
             c.records(0)
-            assert c.picker_score(4) == min(score+30, 9999990)
+            assert c.picker_score() == min(score+30, 9999990)
             assert c["sArena"] == c["sRiver"] == 9
             c.shot(f"digits-{score}")
     d = bytearray(full)

@@ -506,28 +506,14 @@ def node_table(c, g):
     return b"".join(v.to_bytes(2, "little") for v in words)
 
 
-def legend(p, g, done):
-    c = Canvas(160, 8)
-    if done:
-        label = ("ALL 18 ROOMS CLEARED", "ALL 9 WAVES CLEARED", "ALL 9 BOARDS CLEARED")[g]
-        c.text(80, 0, label, 3, center=True)
-        for x in (6, 147):
-            c.stamp(x, 1, "..3.. .333. 33233 .333. ..3..")
-    else:
-        for x, icon, label in ((1, CHECK, "DONE"), (7, DIAMOND, "NEXT"), (13, LOCK, "LOCKED")):
-            c.stamp(x * 8, 0, icon)
-            c.text(8 * x + 11, 0, label, 2, narrow=True)
-    return bytes(p.unique(c.tile(x, 0)) for x in range(20))
-
-
 def captions(g, unit):
     for i, name in enumerate(NAMES[g], 1):
         line = Canvas(160, 8)
-        label = f"{unit} {i:02}/{len(NAMES[g]):02}"
-        line.text(3, 0, label, narrow=True)
-        w = width(name, narrow=True)
-        assert width(label, narrow=True) + 3 <= 64 and w <= 92
-        line.text(156 - w, 0, name, narrow=True)
+        label = f"{unit} {i}"
+        line.text(5, 1, label, narrow=True)
+        w = width(name)
+        assert width(label, narrow=True) + 5 <= 48 and w <= 96
+        line.text(155 - w, 1, name)
         yield line.patterns()
 
 
@@ -564,19 +550,15 @@ def map_page(g, title, unit, base):
     p.bar(0, 14, 160, 1, 1)
     (spires, tournament, regatta)[g](p)
     nodes = node_table(p, g)
-    p.palette(0, 12, 8, 1, 2)
-    p.palette(0, 13, 20, 1, 0)
-    p.palette(0, 15, 20, 1, 1)
-    p.bar(4, 131, 152, 1, 1)
-    p.palette(0, 17, 20, 1, 0)
-    p.palette(1, 17, 1, 1, 2)
-    p.palette(7, 17, 1, 1, 1)
-    p.palette(13, 17, 1, 1, 3)
+    p.palette(0, 12, 6, 1, 2)
+    p.palette(0, 14, 20, 1, 0)
+    p.bar(4, 123, 152, 1, 1)
+    p.palette(0, 16, 20, 1, 1)
     p.bake()
     ambient(p, g)
     p.ids[12][:] = bytes(range(20))
-    p.ids[13][:] = bytes(range(20, 40))
-    p.ids[15][:] = bytes(range(40, 60))
+    p.ids[14][:] = bytes(range(20, 40))
+    p.ids[16][:] = bytes(range(40, 60))
     prompts = []
     # CaptionText uses indices 0/1 for normal or special entry, followed
     # by the replay variants and a pending power on Court only.
@@ -597,21 +579,24 @@ def map_page(g, title, unit, base):
     def record(gates=0):
         row = Canvas(160, 8)
         if gates:
-            row.text(3, 1, f"{gates}/3 SAVED", 2, narrow=True)
+            row.text(5, 1, f"{gates}/3 SAVED", 2, narrow=True)
         else:
-            row.text(3, 1, ("ROOM", "WAVE", "BOARD")[g] + " BEST", 2)
+            row.text(5, 1, "BEST", 2)
         if gates:
             row.text(65, 1, "BEST", 2)
         return row.patterns()
 
+    # The first stop can teach the objective without displaying a
+    # second, conflicting pair of A/B actions over the menu controls.
+    intro = ("TRAP AND POP EVERY MOB", "SURVIVE 20 SECONDS", "FILL THREE GOLD GATES")
     notes = [
         strip("SAVE FAILED!", ink=3, top=1),
-        strip(("SAVES AFTER EACH ROOM", "SAVES AFTER EACH WAVE", "SAVES AT EACH GATE")[g], ink=2, top=1),
+        strip(intro[g], ink=2, top=1),
         strip("NO SCORE YET", ink=2, top=1),
         record(),
     ]
     if g == 1:
-        notes.append(strip("POWER READY TO PICK", ink=2, top=1))
+        notes.append(strip("NEW POWER", ink=2, top=1))
     if g == 2:
         notes.extend(strip(f"{i}/3 GATES SAVED", ink=2, top=1) for i in (1, 2))
         notes.extend(record(i) for i in (1, 2))
@@ -619,32 +604,4 @@ def map_page(g, title, unit, base):
     p.extras[name + "Info"] = b"".join(notes)
     p.extras[name + "Labels"] = b"".join(captions(g, unit))
     p.extras[name + "Nodes"] = nodes
-    # On the first visit there are no checks yet. Give the controls
-    # right here, without adding a separate launch decision.
-    controls = Canvas(160, 8)
-    controls.text(5, 0, "IN GAME", narrow=True)
-    if g == 2:
-        controls.stamp(57, 0, "...33... ...33... ...33... 33322333 33322333 ...33... ...33... ...33...")
-        controls.text(69, 0, "HOP TO GOLD", narrow=True)
-    else:
-        for x, key, action in ((55, "A", ("JUMP", "DASH")[g]), (105, "B", ("TRAP", "NOVA")[g])):
-            controls.button(x, 0, key)
-            controls.text(x + 11, 0, action, narrow=True)
-    def ids(row):
-        return bytes(p.unique(row.tile(x, 0)) for x in range(20))
-    key = legend(p, g, False) + legend(p, g, True) + ids(controls)
-    if g == 2:
-        for done in (False, True):
-            row = Canvas(160, 8)
-            row.stamp(6, 0, SAVED)
-            row.text(17, 0, "SAVED", narrow=True)
-            row.stamp(57, 0, CHECK)
-            row.text(68, 0, "DONE", narrow=True)
-            if done:
-                row.text(106, 0, "ALL CLEAR", narrow=True)
-            else:
-                row.stamp(106, 0, DIAMOND)
-                row.text(117, 0, "NEXT", narrow=True)
-            key += ids(row)
-    p.extras[name + "Legend"] = key
     return p

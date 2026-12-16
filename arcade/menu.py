@@ -238,8 +238,8 @@ def picker(badges):
             CREAM,
             GOLD,
             MINT,
-            ("433065", "665289", "ffbd5c", "fff6cb"),
-            ("433065", "665289", "ded1f9", "8affdf"),
+            ("39295c", "72568a", "ffbd5c", "ffea9c"),
+            ("39295c", "635583", "ded1f9", "97ffe2"),
             *BADGES,
         ],
     )
@@ -247,34 +247,18 @@ def picker(badges):
     for i, title in enumerate(TITLES):
         y = 16 + 32 * i
         crest(p, y, i)
-        # A rim and an inset bar in the active row. The title lettering,
-        # rather than the entire screen, changes emphasis on selection.
-        for yy in [y + 1, y + 29]:
-            p.bar(5, yy, 149, 1, 1)
-            p.bar(8, yy, 16, 1, 2)
-            p.bar(7, yy + 1, 19, 1, 1)
-        p.stamp(0, y + 1, "...121.. ..12.... .11..... .1......")
-        p.stamp(0, y + 26, ".1...... .11..... ..12.... ...121..")
-        p.stamp(153, y + 1, ".211... ...21.. ....11. .....1. .....1. .....1. .....1.")
-        p.stamp(153, y + 24, ".....1. .....1. .....1. .....1. ....11. ...21.. .211...")
-        p.bar(158, y + 8, 1, 16, 1)
-        p.text(36, y + 8, title, 3, narrow=True)
-        p.text(51, y + 17, f"/{LENGTHS[i]:02}")
-        p.text(72, y + 18, "TOTAL", 2, small=True)
-        p.palette(4, y // 8 + 2, 15, 1, 2)
-    p.palette(0, 14, 20, 1, 0)
-    p.palette(15, 14, 5, 1, 2)
-    p.palette(14, 14, 1, 1, 1)
-    p.stamp(112, 113, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
-    p.text(139, 113, "/18")
-    p.bar(4, 124, 152, 1, 1)
-    p.palette(0, 16, 20, 2, 1)
-    p.button(4, 131, "A")
-    p.text(15, 132, "MAP", narrow=True)
-    p.button(39, 131, "B")
-    p.text(50, 132, "TITLE", narrow=True)
-    p.button(81, 131, "SELECT")
-    p.text(112, 132, "TROPHIES", narrow=True)
+        # A single pointer and a solid highlight. Keep the same footprint
+        # and bearings for each label when the selection moves.
+        p.text(37, y + 6, title, narrow=True)
+        p.text(129, y + 17, f"/{LENGTHS[i]}")
+    p.bar(4, 123, 152, 1, 1)
+    p.palette(0, 16, 20, 1, 1)
+    p.button(5, 128, "A")
+    p.text(16, 128, "MAP")
+    p.button(40, 128, "B")
+    p.text(51, 128, "TITLE", narrow=True)
+    p.button(82, 128, "SELECT")
+    p.text(114, 128, "TROPHIES", narrow=True)
     p.bake()
     p.constants["MenuDigits"] = len(p.slots)
     for d in range(10):
@@ -287,42 +271,44 @@ def picker(badges):
         for j in range(4):
             p.slots[-4 + j] = badges[i][0][16 * j : 16 * j + 16]
     cursor = Canvas(8, 16)
-    cursor.bar(6, 0, 1, 16, 2)
-    cursor.stamp(0, 3, "....3 ...33 ..332 .3322 33222 .3322 ..332 ...32 ....2")
-    p.constants["EdgeTile"] = p.ids[3][19]
+    cursor.stamp(0, 3, "....2 ...22 ..223 .2233 22333 .2233 ..223 ...22 ....2")
     p.constants["CursorTop"] = p.add(cursor.tile(0, 0), cursor.tile(0, 1))
     p.extras["BadgeMotion"] = b"".join(pose for game in badges for pose in game)
     def ids(c):
         return bytes(p.unique(c.tile(x, 0)) for x in range(c.w // 8))
 
     p.constants["MenuBlank"] = p.unique(bytes(16))
-    legend = Canvas(112, 8)
-    legend.text(4, 1, "TOTAL", narrow=True)
-    legend.text(35, 1, "=")
-    legend.text(44, 1, "SUM OF BESTS", narrow=True)
-    p.extras["TotalLegend"] = ids(legend)
-    news = Canvas(112, 8)
-    news.text(29, 1, "NEW TO VIEW")
-    p.extras["NewsLegend"] = ids(news)
+    # Totals follow the highlight. A status can occupy the other half
+    # without displacing the total or the controls.
+    total = Canvas(104, 8)
+    total.text(5, 1, "TOTAL", 2)
+    p.extras["TotalLabel"] = ids(total)
+    shelf = Canvas(56, 8)
+    shelf.stamp(6, 1, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
+    shelf.text(33, 1, "/18")
+    p.extras["ShelfLabel"] = ids(shelf)
+    news = Canvas(56, 8)
+    news.stamp(0, 1, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
+    news.text(32, 1, "NEW")
+    p.extras["NewsLabel"] = ids(news)
     old = Canvas(104, 8)
-    old.text(5, 1, "OLD")
+    old.text(4, 2, "TOTAL", 2, small=True)
+    old.text(87, 2, "OLD", 2, small=True)
     p.extras["OldLabel"] = ids(old)
-    error = Canvas(112, 8)
-    error.text(8, 1, "SAVE FAILED!")
+    error = Canvas(160, 8)
+    error.text(80, 1, "SAVE FAILED!", center=True)
     p.extras["SaveFailedLabel"] = ids(error)
 
-    # Put one readable total on every row. Each segment below it is one
-    # clear. Match the violet frame above the selection.
+    # Each full segment represents one clear. Leave an indexable
+    # 16-byte stride so changing the selection needs no pattern uploads.
     for g, n in enumerate(LENGTHS):
         data = bytearray()
         for cleared in range(n + 1):
-            c = Canvas(120, 8)
-            c.bar(0, 5, 120, 1, 1)
-            step = 108 // n
+            c = Canvas(80, 8)
+            step = 72 // n
             for i in range(n):
-                c.bar(4 + i * step, 1, step - 1, 2, 3 if i < cleared else 1)
-            data.extend(ids(c))
-            data.append(0)
+                c.bar(5 + i * step, 3, step - 1, 3, 3 if i < cleared else 1)
+            data.extend(ids(c).ljust(16, b"\0"))
         p.extras[f"Status{g}"] = data
     return p
 

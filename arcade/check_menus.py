@@ -112,10 +112,10 @@ def transitions(image):
 def picker_segments(c, counts):
     """Every position, including the active row, uses mint only for clears."""
     for game, stages in enumerate((18, 9, 9)):
-        y = 41 + 32*game
-        step = 108 // stages
+        y = 35 + 32*game
+        step = 72 // stages
         for i in range(stages):
-            r, g, b = c.p.screen.image.getpixel((36 + i*step, y))[:3]
+            r, g, b = c.p.screen.image.getpixel((37 + i*step, y))[:3]
             assert (g > 180 and b > 160 and r < g) == (i < counts[game])
 
 
@@ -198,7 +198,7 @@ def magic(c):
     c.tap("a", 12)
     assert live(c, 0) == (0, 3980)
     c.exit()
-    assert c.picker_score(4) == 6370
+    assert c.picker_score() == 6370
     picker_segments(c, (2, 0, 0))
     c.map(0)
     assert c["sCursor"] == 3
@@ -219,7 +219,7 @@ def magic(c):
     c.tap("a", 42)
     assert c["sLimit"] == c["sCursor"] == 18 and not c["hArcadeGame"]
     c.tap("b")
-    assert c.picker_score(4) == 130820
+    assert c.picker_score() == 130820
     return older, newer
 
 
@@ -270,7 +270,7 @@ def court(c):
     c.shot("wave-09-clear")
     assert c.profile(1)[SKILL:SKILL+3] == bytes([6, 4, 0])
     c.exit()
-    assert c.picker_score(8) == FAST_CAST[-1]
+    assert c.picker_score() == FAST_CAST[-1]
     return pending, boss
 
 
@@ -485,7 +485,7 @@ def boards(c):
     assert c["hUnread"] == c["sAwards"] == 17
     assert c.profile(2)[SKILL:SKILL+3] == bytes([3, 2, 3])
     c.exit()
-    assert c["hFresh"] == 9 and c.picker_score(12) == 10270
+    assert c["hFresh"] == 9 and c.picker_score() == 10270
     c.shot("grand-picker")
     menu_press(c, "select")
     assert c["sCursor"] == 8 and not c["hFresh"]
@@ -610,7 +610,10 @@ def gallery(image, data):
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
         for game, total in enumerate((130820, 85160, 10270)):
-            assert sum(c.records(game)) == total == c.picker_score(4+game*4)
+            assert c["hArcadeChoice"] == game + 1
+            assert sum(c.records(game)) == total == c.picker_score()
+            picker_segments(c, (18, 9, 9))
+            menu_press(c, "down")
         c.shot("picker")
         menu_press(c, "select")
         menu_press(c, "start")
@@ -805,7 +808,7 @@ def capped_gain(image, data):
         d[256:339] = d[384:467] = encode(magic)
         with boot(image, d) as c:
             c.picker(0)
-            assert c.picker_score(4) == 9_999_990-credit
+            assert c.picker_score() == 9_999_990-credit
             c.map(0)
             c.tap("left")
             c.tap("left")
@@ -824,7 +827,7 @@ def victory_exit(image):
                 c.step(1, *keys)
                 if field(c, 0, "wMode") == 3:
                     c.exit()
-                    assert c.picker_score(4) == 2390 and c["sMagic"] == 1
+                    assert c.picker_score() == 2390 and c["sMagic"] == 1
                     return
         raise AssertionError("no victory animation")
 

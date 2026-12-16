@@ -1,5 +1,5 @@
 ; Trophy order and unlock rules live in CountAwards. A changing selection
-; only recolors the cases and transfers the two lines below the shelves.
+; recolors the cases and updates the title and state below the shelves.
 SECTION "Trophy room", ROM0
 Awards:
     xor a
@@ -25,10 +25,10 @@ Shelf:
     ld a,9
     ldh [sPage],a
     ld hl,SkillLabels
-    ld de,Plane+2*32+2
-    ld b,7
+    ld de,Plane+1*32+10
+    ld b,5
     call CopyLine
-    ld de,Plane+17*32+10
+    ld de,Plane+16*32+10
     ld b,5
     call CopyLine
     ld hl,SkillCases
@@ -51,11 +51,7 @@ Shelf:
         inc l
     ENDR
     add GalleryDigits
-    ld [Plane+2*32+1],a
-    ldh a,[sTotal]
-    ld de,Plane+2*32+11
-    ld c,GalleryDigits
-    call TileNumber
+    ld [Plane+1*32+16],a
     ; Unread stars persist until the corresponding case is opened.
     ld hl,hPrizes
     ldh a,[hUnread]
@@ -384,24 +380,12 @@ ArrangeCases:
     ld hl,GalleryStates
     ld c,0
 .label:
-    ld de,Plane+15*32+4
+    ld de,Plane+14*32+4
     ld b,12
     call CopyLine
-    ld hl,Ink+15*32+4
+    ld hl,Ink+14*32+4
     ld b,12
     call Paint
-    call MedalState
-    jr nz,AwardWords
-    call ProgressValues
-    push af
-    ld a,b
-    ld de,Plane+15*32+14
-    ld c,GalleryDigits
-    call TileNumber
-    pop af
-    ld de,Plane+15*32+11
-    ld c,GalleryDigits
-    call TileNumber
 AwardWords:
     ld a,BANK(TrophyWords)
     ld [$2000],a
@@ -418,14 +402,14 @@ AwardWords:
     ret
 
 ; Only the lock label changes tile indices. Its attributes and the
-; case highlights share one 13-row transfer, then 40 title/goal tiles.
+; case highlights share one 12-row transfer, then the 20 title tiles.
 SyncShelf:
     call MapAddress
     inc d
-    ld e,224
+    ld e,192
     xor a
     ldh [rVBK],a
-    ld hl,Plane+15*32
+    ld hl,Plane+14*32
     ld b,1
     call VideoCopy
     dec d
@@ -433,13 +417,13 @@ SyncShelf:
     ld a,1
     ldh [rVBK],a
     ld hl,Ink+3*32
-    ld b,25
+    ld b,23
     call VideoCopy
     call PatternBank
 ShelfWords:
     ld hl,Caption
     ld de,$8000
-    ld b,39
+    ld b,19
     jp VideoCopy
 
 PrizeCard:
@@ -456,8 +440,7 @@ PrizeCard:
     call CopyLine
     ldh a,[hUnread]
     ld de,Plane+16*32+9
-    ld c,PrizeDigits
-    call TileNumber
+    call PrizeNumber
 .regular:
     call MedalState
     ld hl,PrizeHeaders
@@ -581,8 +564,16 @@ ProgressText:
     push bc
     ld a,b
     ld de,Plane+12*32+14
-    ld c,PrizeDigits
-    call TileNumber
+    cp 10
+    jr nc,.two
+    ; A single digit starts directly beside the slash.
+    dec de
+    add PrizeDigits
+    ld [de],a
+    jr .meter
+.two:
+    call PrizeNumber
+.meter:
     pop bc
     pop af
     push af
@@ -618,10 +609,15 @@ ProgressText:
 .digits:
     pop af
     ld de,Plane+12*32+11
+PrizeNumber:
     ld c,PrizeDigits
-    jp TileNumber
+    cp 10
+    jp nc,TileNumber
+    add c
+    ld [de],a
+    ret
 
-; Return current progress in A and target in B for either view.
+; Return current progress in A and target in B for the locked card.
 ProgressValues:
     ldh a,[sCursor]
     ld e,a

@@ -40,22 +40,13 @@ Picker:
         ld a,[sMagic+256*N]
         ld hl,Status{d:N}
         call Index16
-        ld de,Plane+(5+N*4)*32+4
-        ld b,15
+        ld de,Plane+(4+N*4)*32+4
+        ld b,10
         call CopyLine
         ld a,[sMagic+256*N]
-        ld c,MenuDigits
-        ld de,Plane+(4+N*4)*32+5
-        call TileNumber
-        ld hl,sMagic+256*N+P_TOTAL+2
-        ld de,Plane+(4+N*4)*32+12
-        ld bc,MenuDigits*256+MenuBlank
-        call ScoreDigits
+        ld de,Plane+(4+N*4)*32+15
+        call MenuNumber
     ENDR
-    ldh a,[sAwards]
-    ld c,MenuDigits
-    ld de,Plane+14*32+16
-    call TileNumber
     call Highlight
     call ShowPage
     ; Returning from a game must consume the whole held chord.
@@ -128,7 +119,7 @@ Highlight:
     xor a
     ldh [hPageClock],a
     FOR N,3
-        ld a,EdgeTile
+        ld a,MenuBlank
         ld [Plane+(N*4+3)*32+19],a
         ld [Plane+(N*4+4)*32+19],a
         ld hl,Ink+(N*4+2)*32+4
@@ -144,35 +135,26 @@ Highlight:
 .paint{d:N}:
         FOR I,4
             ld b,16
-            ; Keep the progress segments in the detail palette too.
-            ; The title palette turns empty and full into shades of gold.
-            IF I >= 2
+            IF I == 2
+                ; Palette 2 on quiet rows, 4 on the selection. Both
+                ; keep the bar mint, independent of the gold cursor.
                 push bc
                 ld a,c
                 and a
                 ld c,2
-                jr z,.detail{d:N}_{d:I}
+                jr z,.detail{d:N}
                 ld c,4
-.detail{d:N}_{d:I}:
-                IF I == 2
-                    ld b,15
-                    call Paint
-                    pop bc
-                    ld b,1
-                    call Paint
-                ELSE
-                    call Paint
-                    pop bc
-                ENDC
-            ELSE
+.detail{d:N}:
+                ld b,15
                 call Paint
+                pop bc
+                ld b,1
             ENDC
+            call Paint
             ld de,16
             add hl,de
         ENDR
     ENDR
-    ; A failed write outranks any positive news. A migrated profile
-    ; keeps its own run high, separate from the three game totals.
     ld hl,Ink+14*32
     ld c,0
     ld b,20
@@ -182,52 +164,81 @@ Highlight:
     ld a,[hl]
     and a
     ld de,Plane+14*32
-    ld b,14
-    jr z,.normal
+    jr z,.regular
     ld hl,SaveFailedLabel
-    jr .message
-.normal:
-    ldh a,[hUnread]
-    and a
-    jr nz,.news
+    ld b,20
+    call CopyLine
+    ld hl,Ink+14*32
+    ld b,20
+    ld c,1
+    jp Paint
+.regular:
+    ; Refresh the entire line, including after a warning or import.
+    ld hl,TotalLabel
+    ld b,13
+    call CopyLine
+    call Slot
+    ld l,P_TOTAL+2
+    ld de,ScoreBuffer
+    ld bc,MenuDigits*256+MenuBlank
+    call ScoreDigits
+    ; Start beside TOTAL even if the player has yet to finish a stage.
+    ld b,d
+    inc b
+    ld de,Plane+14*32+5
+    call CopyLine
+    call Slot
     ld l,P_OLD
     ld a,[hl+]
     or [hl]
     inc hl
     or [hl]
-    jr z,.current
+    jr z,.trophies
     push hl
-    ld b,13
     ld hl,OldLabel
+    ld de,Plane+14*32
+    ld b,13
     call CopyLine
     pop hl
     ld bc,MenuDigits*256+MenuBlank
+    call ScoreDigits
+    call Slot
+    ld l,P_TOTAL+2
+    ld de,Plane+14*32+3
+    ld bc,MenuDigits*256+MenuBlank
     jp ScoreDigits
-.current:
-    ld hl,TotalLegend
-    jr .message
-.news:
-    ld hl,NewsLegend
-    call CopyLine
-    ld de,Plane+14*32+2
-    ld c,MenuDigits
-    ldh a,[hUnread]
-    call TileNumber
-    ld hl,Ink+14*32
-    ld b,13
+.trophies:
+    ld hl,Ink+14*32+13
+    ld b,7
     ld c,1
     call Paint
-    jr .count
-.message:
+    ldh a,[hUnread]
+    and a
+    ld hl,NewsLabel
+    jr nz,.label
+    ld hl,ShelfLabel
+    ldh a,[sAwards]
+.label:
+    push af
+    ld de,Plane+14*32+13
+    ld b,7
     call CopyLine
-.count:
-    ldh a,[hPage]
-    inc a
-    ld [Ink+14*32+14],a
-    ld hl,Ink+14*32+15
-    ld c,2
-    ld b,5
-    jp Paint
+    ; Leave equal breathing room beside NEW for single and double digits.
+    ld de,Plane+14*32+16
+    ldh a,[hUnread]
+    and a
+    jr z,.amount
+    dec de
+.amount:
+    pop af
+MenuNumber:
+    ld c,MenuDigits
+    call TileNumber
+    cp MenuDigits
+    ret nz
+    ld a,MenuBlank
+    ld [de],a
+    ret
 
 ; HL at the high BCD pair, DE destination, B zero tile, C blank tile.
 ; Keep one visible zero but leave the rest of a short score uncluttered.

@@ -5,15 +5,13 @@ DEF MapCoords EQU $c920         ; plane offsets of the 18 possible stops
 DEF CrownIndex EQU $c944
 DEF CrownInk EQU $c945
 DEF FlashTimer EQU $c946
-DEF MapSaved EQU $c947
-DEF MapActions EQU $c950
-DEF MapInfo EQU $c952
-DEF MapLabels EQU $c954
-DEF MapNodes EQU $c956
-DEF MapLegend EQU $c958
+DEF MapActions EQU $c952
+DEF MapInfo EQU $c954
+DEF MapLabels EQU $c956
+DEF MapNodes EQU $c958
 DEF ScoreBuffer EQU $c960
 ASSERT Caption+60*16 <= MapCoords
-ASSERT MotionSource == MapLegend+2
+ASSERT MotionSource == MapNodes+2
 DEF CompletedTile EQU 60
 DEF NextTile EQU 61
 DEF LockTile EQU 62
@@ -55,7 +53,6 @@ MapScreen:
     ldh [hArcadeReady],a
     ldh [hPageClock],a
     ld [FlashTimer],a
-    ld [MapSaved],a
     ldh a,[hArcadeChoice]
     cp 2
     jr z,.arena
@@ -218,13 +215,13 @@ MapScreen:
     ld [FlashTimer],a
     jp .wait
 .spiresData:
-    dw SpiresActions,SpiresInfo,SpiresLabels,SpiresNodes,SpiresLegend
+    dw SpiresActions,SpiresInfo,SpiresLabels,SpiresNodes
     MOTION Spires
 .courtData:
-    dw CourtActions,CourtInfo,CourtLabels,CourtNodes,CourtLegend
+    dw CourtActions,CourtInfo,CourtLabels,CourtNodes
     MOTION Court
 .regattaData:
-    dw RegattaActions,RegattaInfo,RegattaLabels,RegattaNodes,RegattaLegend
+    dw RegattaActions,RegattaInfo,RegattaLabels,RegattaNodes
     MOTION Regatta
 
 ; The three pages use identical pattern IDs for dynamic text and nodes.
@@ -274,7 +271,6 @@ DrawPath:
     ld a,[hl]
     and a
     jr z,.ordinary
-    ld [MapSaved],a
     pop af
     ld a,SavedTile
     ld c,1
@@ -309,46 +305,7 @@ DrawPath:
     ldh a,[sLength]
     cp b
     jr nc,.stage
-    ld hl,MapLegend
-    call Indirect
-    ldh a,[sLength]
-    ld b,a
-    ld a,[MapSaved]
-    and a
-    jr z,.default
-    ld de,60
-    add hl,de
-    ldh a,[sChannel]
-    cp b
-    jr nz,.accent
-    ld de,20
-    add hl,de
-    jr .accent
-.default:
-    ldh a,[sChannel]
-    and a
-    jr nz,.status
-    ld de,40
-    add hl,de
-.accent:
-    ld c,1
-    jr .tint
-.status:
-    cp b
-    jr nz,.key
-    ld de,20
-    add hl,de
-    ld c,2
-.tint:
-    push hl
-    ld hl,Ink+17*32
-    ld b,20
-    call Paint
-    pop hl
-.key:
-    ld de,Plane+17*32
-    ld b,20
-    jp CopyLine
+    ret
 
 TintMapCell:
     ld hl,Ink
@@ -489,27 +446,8 @@ CaptionText:
     jr z,.context
     ld b,3
 .context:
-    call Slot
-    ld l,P_ERROR
-    ld a,[hl]
-    and a
-    jr z,.regular
-    ld b,$ff
-.regular:
-    push bc
-    ld hl,MapInfo
-    call Indirect
-    ld a,b
-    inc a
-    ld bc,320
-    call Strip
-    ld de,Caption+320
-    ld b,20
-    call Blocks
-    pop bc
-    push bc
-    ; An open stage plays, a checked stop replays, a saved crossing
-    ; resumes. A pending Court rank opens the pick before the wave.
+    ; Choose the action from the actual stop even if a warning takes
+    ; over its caption. A checked replay never becomes a fresh Play.
     ld a,b
     dec a
     cp 2
@@ -532,6 +470,45 @@ CaptionText:
     jr nz,.action
     ld c,4
 .action:
+    call Slot
+    ld l,P_ERROR
+    ld a,[hl]
+    and a
+    jr z,.regular
+    ld b,$ff
+.regular:
+    push bc
+    ld a,b
+    and a
+    jr nz,.info
+    ldh a,[sChannel]
+    and a
+    jr z,.info
+    ; Clear the status left by an adjacent replay on a new stop.
+    ld hl,Caption+320
+    ld b,20
+    xor a
+.empty:
+    REPT 16
+        ld [hl+],a
+    ENDR
+    dec b
+    jr nz,.empty
+    ld de,Caption+640
+    jr .keys
+.info:
+    ld hl,MapInfo
+    call Indirect
+    ld a,b
+    inc a
+    ld bc,320
+    call Strip
+    ld de,Caption+320
+    ld b,20
+    call Blocks
+.keys:
+    pop bc
+    push bc
     ld hl,MapActions
     call Indirect
     ld a,c

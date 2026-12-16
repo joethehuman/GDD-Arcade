@@ -1,0 +1,45 @@
+# Arcade · interface review
+
+Local review of the December playtest. The visual baseline is the collection built from `d9e31ae`, SHA-256 `19cce58c873b0caa819e1e420140694261aa09cbf6d5e1baa7cb4aa0a7c3b7f6`. Continue the existing playtest branch. The three games, rules, controls, timing, sprite masters, sound, profile format and artwork are fixed for this pass. Joe reviews before any merge or cartridge work.
+
+## Working list
+
+First look at the complete 160 × 144 screen, then inspect details enlarged. Follow actual controller routes in motion and check alternate progress, selections, losses, saves and retries with throwaway profiles. Each row records the issue seen in the original ROM and the intended check after layout work.
+
+| Surface and variants | Finding and plan | Status |
+| --- | --- | --- |
+| Dedication, title, transition | The portrait, signatures, two clear actions and waiting crown already work. Preserve the art and timings. | Keep, compare |
+| Game picker · all three selections, blank, progress, full, old record, unread awards, save fault | Three boxes compete with the highlight. Zeroes, totals and a formula take more space than the choice. Simplify the framing, retain distinct badges and progress, surface meaningful scores and any warnings. | Revised in ROM |
+| Three illustrated maps · all 36 stops | Art and navigation are clear. Instructions, a save note, the key, status and stage caption fill the bottom. Separate the destination, state and actions. | Revised in ROM |
+| Maps · first visit, locked, done, next, replay, pending rank, resume, old record | Keep first-use help specific, give current progress or a blocking reason priority. Preserve the map's visible state differences. | Revised in ROM |
+| Trophy room · goals, skills, unread stars, locked and earned | Repeated criteria, status, counts and a packed footer dilute focus. Let the shelf identify a trophy and the open card explain it. | Revised in ROM |
+| Trophy detail · all 18 before and after earning, multiple new items, final dedication | Keep personal text, unlock criteria, and unread navigation. Check long lines, locked progress and back actions. | Revised in ROM |
+| Shared pause · each game, mid-boss, final stage | Three totals and bonus lessons obscure the current game and resume action. Group stage and score, keep immediate controls. | Open |
+| Clear and final cards · 36 stages, first, higher, equal, lower, multi-trophy | The same score can appear three times amid arithmetic. Lead with the result, record context and one useful highlight. Keep visible award notices. | Open |
+| Loss and retry · hearts, clock, wave, crossing miss | Repeated explanations distract from recovery. A reason and next action should stand out. | Open |
+| Restart board · entry, cancel, confirm, interrupted/failed write | Group what is at risk. Preserve cancel default, release guard, protected best, error priority and exact restart logic. | Open |
+| Save and migration states · unrecorded result, map, picker, failed gate | Errors and earlier scores must survive simplification. Test under an induced failure on disposable data. | Open |
+| Court · first wave lesson, pending choice and next power | Several near-identical headings, ranks and rules compete. Keep the objective, the buttons and the selected benefit. | Open |
+| Court · replay allocation, spent, refunded, incomplete, full | Make the active row, remaining ranks, refund and play/cancel actions obvious. Preserve the allocation gate. | Open |
+| Magic live · opening, trapping, links, pop window, warnings, close | Seven score digits crowd hearts, multiplier and clock. Repeated captions compete with targets. Keep the active timing cues visible. | Open |
+| Court live · ready, recharge, refills, Surge, chains, bosses | Touching labels and repeated button text join into one string. Separate abilities and charge. Keep attack tells and vulnerability readable. | Open |
+| Puddle live · roads, rafts, diving, gates, misses, rescues | Two seven-digit scores and incidental point messages fill the sign. Prioritize party, rescue progress, current score and immediate hazards. | Open |
+| Manual handoff | Record moved scoring, bonuses, controls, symbols and save details against the current source. | Open |
+| Review and isolation | Rebuild the three direct cartridges and collection. Check real frames, input/release, audio, scores, saves, timing and unchanged art. Provide a local comparison and a playable copy with separate storage. | Open |
+
+## Layout rules
+
+- Make the current decision the most legible thing on a quiet screen. Use the existing dark ground, warm type, gold focus and cool secondary information. Give adjacent button groups breathing room.
+- Keep the place, live status and current score in consistent positions. Let urgent information replace less important text. Leave the playing area intact.
+- Put explanations and point tables in the booklet. Keep controls, consequences and the feedback that changes the next move on the device.
+- Check a fresh start as carefully as an established profile. Preserve Select as the escape from a game and use only disposable progress during checks.
+
+## Baseline record
+
+The original selector checks passed. Inspected the routes, both trophy shelves and individual cards, first-use states, power selections, saved crossings and representative warnings. Captured five complete input runs including a different Court build and an alternate approach to Magic. Their score, save, object and playfield records are the comparison for the new cartridge.
+
+## Navigation
+
+- The active game owns one total next to a trophy count or new-prize notice. Stage segments, fractions, motion and pointer still identify the selected route. The archived high retains its own OLD label. A failed write takes priority.
+- The map's path already shows checks, diamonds, locks and saved flags. A first visit uses the free line for a single objective. Replays show the stage best. Unfinished boards and pending powers take precedence. A save warning can replace the status without silently renaming the action.
+- Each shelf now pairs its name with one count. The selected trophy and state sit above the same bottom action line as the maps. The opened case carries the goal, progress or personal inscription. New stars and Next retain their original meaning.
