@@ -63,8 +63,6 @@ bg[16] = cell("10000000/01000000/00100000/00010000/00001000/00000100/00000010/00
 bg[17] = cell("00001000/00001000/00001000/00011100/11110111/00011100/00001000/00001000")
 bg[18] = cell("00000000/00000000/00000000/00000000/11111111/00000000/00000000/00000000")
 bg[19] = cell("00001000/00001000/00001000/00001000/00001000/00001000/00001000/00001000")
-bg[20] = cell("00033000/00333300/03300330/33033033/33033033/03300330/00333300/00033000")
-bg[21] = cell("00033000/00333300/03333330/03311330/03311330/03333330/00333300/00033000")
 bg[22] = cell("00333000/00333000/33333330/33303330/33333330/00333000/00333000/00000000")
 bg[23] = cell("00000000/00000000/00000000/11111111/11111111/00000000/00000000/00000000")
 bg[24] = cell("00000000/00333000/00030000/00030000/00030000/00030000/00030000/00000000")
@@ -108,6 +106,8 @@ bg[99] = cell("00000000/33211233/33322333/02333320/00233200/00022000/00000000/00
 bg[100] = cell("00000000/00022000/00233200/02333320/33322333/33211233/00000000/00000000")
 bg[101] = cell("00000000/00000000/00333300/03222230/03222230/00333300/00000000/00000000")
 bg[102] = cell("00022000/00200200/02000020/02000020/02000020/02000020/00200200/00022000")
+# The filled HUD chip leaves a gutter even when all five are lit.
+bg[111] = cell("00033000/00333300/03333330/03311330/03311330/03333330/00333300/00033000")
 bg[103] = cell("00000000/00000000/00000000/22222222/33333333/00000000/00000000/00000000")
 bg[104] = master(142)
 bg[105] = master(16)
@@ -131,7 +131,17 @@ def square(atlas, i):
     return [master(first+j, atlas) for j in (0, 1, cols, cols+1)]
 
 
-cast = artwork("Arena-Cast", (32, 24))
+cast = artwork("Arena-Cast", (32, 32))
+fx = artwork("Court-FX", (64, 32))
+bg[20:22] = [master(i, fx) for i in (3, 4)]
+bg[35] = master(30, fx)
+# Objects may select either unsigned bank. Reuse the empty punctuation
+# slots for a second lock, a clockwork echo and angular dash fragments.
+# These slots are below the replaceable dock range and the signed cards.
+assert not any(any(bg[n]) for n in (36, 63, 64, 91, 92, 93))
+bg[36] = master(15, cast)
+bg[63:65] = [master(i, fx) for i in (24, 25)]
+bg[91:94] = [master(i, fx) for i in (11, 12, 13)]
 champions = artwork("Pit-Champions", (64, 80))
 bg[121:124] = [master(i, cast) for i in (0, 2, 4)]
 bg[124:128] = square(champions, 0)
@@ -174,41 +184,16 @@ bg[251] = cell("11111111/00000000/11111111/00000000/00000000/00000000/00000000/0
 (build / "hatches.bin").write_bytes(b"".join(b"".join(pose) for pose in poses))
 (build / "tiles.bin").write_bytes(b"".join(bg))
 obj = [master(i) for i in range(144)]
-# Fast, asymmetric bolt heads. Orient the long axis along the shot.
-dart = ["00000000", "00000200", "00002320", "01223332",
-        "00023332", "00002320", "00000200", "00000000"]
-obj[0] = cell(dart)
-obj[1] = cell(list(zip(*dart)))
-obj[13] = cell("10000000/02000000/00200000/00002320/00023332/00033332/00023332/00002220")
-# Keep the eight Nova arcs, but put the glint only on the outer edge.
-# Solid white clusters compete with the crown and shots at close range.
-edge = ["00012000", "00012200", "00002210", "00002310",
-        "00002310", "00002210", "00012200", "00012000"]
-obj[2] = cell(edge)
-obj[3] = cell("00000000/00000120/00001220/00002231/00122310/01222100/02211000/00100000")
-obj[24] = cell(list(zip(*edge)))
-# The dash leaves a tapered streak. Impacts widen, then fragment.
-obj[4] = cell("00000000/00000000/00000000/01223332/00233320/00000000/00000000/00000000")
-obj[5] = cell("00000000/00000000/00000000/00022200/00002000/00000000/00000000/00000000")
-obj[6] = cell("00000000/00200200/02333320/00322300/00322300/02333320/00200200/00000000")
-obj[7] = cell("02000020/23200232/02000020/00000000/00000000/02000020/23200232/02000020")
-obj[8] = cell("33300333/31100113/31000013/00033000/00033000/31000013/31100113/33300333")
-obj[9] = cell("00000000/00000000/00022000/00232200/00223200/00022000/00000000/00000000")
-obj[10] = cell("00000000/00000000/00000000/00033000/00033000/00000000/00000000/00000000")
-obj[16] = cell("00111100/00133100/00133100/00133100/00122100/00111100/00133100/00111100")
-obj[17] = cell("33333333/32133123/32133123/32122123/03211230/03233230/00322300/00033000")
-obj[23] = cell("00011000/00133100/11133111/13333331/01233210/01333310/13211231/11000011")
+# Bright head and taper, followed by the collector glints, Nova,
+# the two common warnings, the star and target, impact, debris and trail.
+for index, tile in enumerate((0, 1, 13, None, None, None, 9, 10, 2, 3, 24,
+                              None, None, None, 16, 17, 23, 8, 78, 79, 7, 6,
+                              136, 137, None, None, 4, 140, 139, 5, None, 141)):
+    if tile is not None:
+        obj[tile] = master(index, fx)
 for i, tile in enumerate((18, 11, 19, 12, 14, 15, 22, 25, 26, 27, 76, 77)):
     obj[tile] = master(i, cast)
-obj[78] = cell("20000002/03000030/00000000/00000000/00000000/00000000/03000030/20000002")
-obj[79] = cell("00000000/00033000/00033000/03333330/03333330/00033000/00033000/00000000")
-# A wheel, a tooth and a hot fragment from the broken machine.
-obj[136] = cell("00111100/01233210/12311221/13100121/13100121/12211221/01222210/00111100")
-obj[137] = cell("00000000/00011100/01133210/01232100/01221000/00110000/00000000/00000000")
 obj[138] = cell("00000000/00000000/00032000/00233000/00022000/00000000/00000000/00000000")
-obj[139] = cell("00000000/00200000/00020000/00032000/00033200/00002200/00000000/00000000")
-obj[140] = cell("00022000/00022000/00033000/00033000/00033000/00033000/00022000/00000000")
-obj[141] = cell("00000000/01333310/01211210/01233210/00122100/00011000/00000000/00000000")
 # Four poses per boss view. Leave player tiles 80–103 and Mongo 142–143 intact.
 for view, start in enumerate((28, 44, 60, 104, 120)):
     for pose in range(4):
@@ -252,21 +237,10 @@ stride(88, ["0000122233311121", "0000122233112221", "0001221112222210",
             "0001331001133100", "0000110000111000"])
 stride(96, ["0000113333331100", "0001222333322100", "0013222332223100",
             "0013311111133100", "0001100000011000"])
-# The first five ticks borrow the familiar faces from the cast sheet.
-# Goblins land sack first, bats untuck their wings and armor settles
-# into its knees. The bounding box and the live object stay put.
+# The crouched arrival of each small pursuer lasts five frames.
 assert len(obj) == 252
-
-def crouch(standing, feet):
-    body = (7 - len(feet))*2
-    return bytes(2) + obj[standing][:body] + cell(feet + ["00000000"]*(8 - len(feet)))[:len(feet)*2]
-
-
-obj.append(crouch(18, ["23213131", "32312222", "22222321", "12211221"]))
-obj.append(cell("00000000/02000020/23200232/32322323/22333322/12122121/02111120/00000000"))
-obj.append(crouch(14, ["32222223", "03122130"]))
-# Fleck above a collected crystal, followed by the two shrinking lights.
-obj.append(cell("00002000/00002000/00033000/02333320/00033000/00020000/00020000/00000000"))
+obj += [master(i, cast) for i in (12, 13, 14)]
+obj.append(master(5, fx))
 assert len(obj) == 256 and all(len(t) == 16 for t in obj)
 (build / "sprites.bin").write_bytes(b"".join(obj))
 
@@ -492,8 +466,8 @@ interface = [
 actors = [
     *(" ".join(row) for row in DONUT),
     "000000 19342f 60c052 e4f983", "000000 601644 ec5398 ffd5dd",
-    "000000 601632 e54830 ffd05a", "000000 541530 fd9251 fff3cf",
-    "000000 562675 c982f3 fff5de", "000000 381e6a 907ff3 eedbff",
+    "000000 481028 f05838 ffe890", "000000 541530 fd9251 fff3cf",
+    "000000 562675 c982f3 fff5de", "000000 282050 7a89f8 eeedff",
 ]
 
 

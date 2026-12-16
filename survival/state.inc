@@ -55,6 +55,7 @@ DEF FINAL_HASTE = 96 ; shorter bursts in the two waves with crystal trails
 ; Each actor uses 8 bytes, each shot, drop or animation uses 4.
 DEF MOB_SIZE = 8   ; HP, X, Y, type, step accumulator, hit flash, bite timer, burst stamp
 DEF BOSS_HP = 32
+DEF CHAMPION_HP = 88
 DEF BOSS = 3
 DEF BOSS_SLOT = MOBS*MOB_SIZE
 DEF EMPTY = $ff

@@ -4,11 +4,11 @@
 
 The decision is always in front of Donut or behind the pack. Keep both visible. Use dark, quiet floor planes and an intentional rim. No interior illustration should look like a barrier. The key light comes from the upper left. Two or three connected pixels carry a light plane. Dark recesses describe an edge or a joint. Reserve cyan for crystals, pink for Mongo, warm yellow for Surge and gold-on-dark for a confirmed choice. Cues change shape, timing or posture so they survive grayscale and play without sound.
 
-Every frame uses 8 × 8 objects in VRAM bank 1. A small actor fits a single object. A larger silhouette costs four. The top and bottom eight pixels are background HUD cells. Keep Donut’s center fixed through gait changes. Check the first and last pose together as well as the frame before a collision. An 8 × 8 pose has three visible colors with transparent index 0. Read opaque background ink 3 as crystals on all floor ramps. Flats use ink 0, low-contrast floor cuts 1, rim detail or active door light 2. Animate a broad opening or a narrowing slit to mark an entrance. No unmarked contact or flash-only telegraph.
+Every frame uses 8 × 8 objects. Most are in VRAM bank 1. The clockwork double, second lock and blue Dash Blast are in bank 0. A small actor fits a single object. A larger silhouette costs four. The top and bottom eight pixels are background HUD cells. Keep Donut’s center fixed through gait changes. Check the first and last pose together as well as the frame before a collision. An 8 × 8 pose has three visible colors with transparent index 0. Read opaque background ink 3 as crystals on all floor ramps. Flats use ink 0, low-contrast floor cuts 1, rim detail or active door light 2. Animate a broad opening or a narrowing slit to mark an entrance. No unmarked contact or flash-only telegraph.
 
 ## Source audit
 
-Reviewed the project [art bible](../art/Game%20Art%20Bible.md), [interface](../art/UI-catalog.md) and [room catalogs](../art/Room-catalog.md), exported the following editable masters through Aseprite CLI, and compared them with the three baseline emulator frames.
+The prototype references below explain the inherited reductions. [Arcade art direction](../arcade/Art%20direction.md) and the [native master index](../arcade/Masters.md) describe what ships in this checkout. The historical adventure is separate. For the revision, compare the packed poses and actual 160 × 144 pictures across all nine waves.
 
 | Master in [art](../art) | Native extent | Decision |
 | --- | --- | --- |
@@ -22,25 +22,33 @@ Reviewed the project [art bible](../art/Game%20Art%20Bible.md), [interface](../a
 | Jikininki | 16 × 16 | Preserve the luminous mask and rounded shoulders. Redraw at 8 × 8 with low hands and a visible crouch before a sprint. |
 | Rail-Fittings, Station-83-Map, Over-City-Sling | 88 × 16, 144 × 40, 16 × 8 | Compare the two-state signal and the drawn/released arc for timing legibility. Keep literal trains and sling props out of this arena. |
 
+## Book connections
+
+- The [Goblin Murder Dozer and pot-helmeted driver](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) suggest the first boss. The wall impact is part of the inspiration. The crowned, reinforced Championship rebuild is an arcade rematch.
+- The Keeper is our billing for a [Village Guard](https://www.dccfansite.com/entry/village-guard/) in the [Over City](https://dcc.nospoilers.wiki/book-2). His big plate silhouette fits the role. The lunge, rear star and damage rules are staged here.
+- The [Tuskling](https://www.dccdatabase.com/wiki/tuskling/) brings a bright snout and two tusks. The [Brindle Grub](https://crawler4122.com/book-1/the-brindle-grubs/) has a winged stage. The cap and long arms on the [Jikininki](https://cdn.penguin.co.uk/dam-assets/books/9780241816240/9780241816240-sample.pdf#page=23) tie him to the Iron Tangle. All four small roles borrow from the [Magic cast](../magic/Art.md). Their movement is specific to this arena.
+- Mongo II is a mechanical echo inspired by Donut casting [Clockwork Triplicate on Mongo](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=20). Here one double orbits opposite the original. Donut’s ordinary shots evoke her Magic Missile. The recharge diamonds, Dash, Nova, Surge and changing damage windows are arcade rules.
+- Curtain, feeding rails, hatches and championship fittings dress nine televised encounters. Treat venue names, marks and stage dressing as our show production. The little shields, hearts, crosses and digits explain play. They need no fictional item names.
+
 ## Runtime inventory and budget
 
 | Asset | Footprint / active hardware objects | Motion or state | Gameplay priority |
 | --- | --- | --- | --- |
 | Princess Donut | 16 × 16 / 4 | Three four-step gaits, reflected profile, three extended dash poses. Ramp changes for dash, hit, grace and Surge. Keep the original six frames intact. | First |
-| Goblin | 8 × 8 / 1 | Low green cap, forward face, sack high on back. Alternating planted foot. | Threat |
-| Bat | 8 × 8 / 1 | Swept wingtips up and down. Cool periwinkle, separated from cyan diamonds by both hue and outline. | Threat |
-| Plated guard | 8 × 8 / 1 | Red-orange broad helmet and horizontal visor, braced stride. | Threat |
-| Jikininki | 8 × 8 / 1 | A broad pale mask and two low hands separate it from a bat. Both knuckles touch down before the two-stride sprint. | Threat |
-| Murder Dozer, rematch | 16 × 16 / 4 shared | Tread motion, braced signal, crash star. Extra roof iron identifies the rematch. | Boss |
+| Goblin Scavenger | 8 × 8 / 1 | Knotted green sack, outstretched ear and a long nose. Alternating planted foot. | Threat |
+| Brindled Vespa | 8 × 8 / 1 | Bright paired wings above a striped, tapered abdomen. Cool periwinkle, separated from cyan diamonds by both hue and outline. | Threat |
+| Tuskling Knight | 8 × 8 / 1 | Square red face, ear tips, pale tusks and two widely planted legs. | Threat |
+| Jikininki | 8 × 8 / 1 | A cap and two pale, long arms separate it from the flying wasp. Both knuckles touch down before the two-stride sprint. | Threat |
+| Murder Dozer, rematch | 16 × 16 / 4 shared | Green driver, steam stack and red wheel. The rematch has a bright crown, steel tracks and spiked grille. Both brace before a charge and crack open on impact. | Boss |
 | Keeper | 16 × 16 / 4 shared | Wide shield and its exposed rear panel. Locked lunge pose gives way to the vulnerable recovery. | Boss |
 | Aim | 8 × 8 / 2 | Exclamation at the boss and reticle at the target. Three pulsing floor marks span the predicted trip to the stop. OBJ 23 marks recovery in gold. | Immediately after threats |
-| Mongo | 8 × 8 / 1 per rank | Two opposite orbit positions, beak facing travel. | Companion |
+| Mongo | 8 × 8 / 1 per rank | Pink beak facing travel. The second crest is split on the clockwork copy. | Companion |
 | Bolts | 8 × 8 / 1 per bolt, max 3 | Horizontal, vertical or diagonal dart. Violet in regular play, gold during Surge. | Friendly |
-| Nova / Dash Blast | 8 × 8 / 8 plus optional inlay | Eight arcs along the advancing edge. Delay the optional inner ring until the crown has cleared. | Friendly |
+| Nova / Dash Blast | 8 × 8 / 8 plus optional inlay | Violet arcs for Nova, shorter angular blue cuts for Dash Blast. Delay the optional inner ring until the crown has cleared. | Friendly |
 | Impact / dash streak | 8 × 8 / up to 4 | Four impact phases. Streaks point along the dash. | Optional |
 | Crystal | One background tile / 0 | Cut cyan diamond, fuller on stacking. Restore the original surface on pickup. A single optional glint follows the last cell and two celebrate Surge. | Reward |
 | Doors and warnings | Background / 0 | Paired rim apertures or floor marks before the rush. | Timing |
-| Buttons, hearts, scores and gauges | Background / 0 | Solid A and B for ready, outlines for recharge. Seven score digits, six fixed crystal slots, nonblinking HP. Full-size project type on cards. | Read at a glance |
+| Buttons, hearts, scores and gauges | Background / 0 | Solid button and DASH or NOVA for ready, outlines and growing bars for recharge. Seven score digits, six fixed crystal slots, nonblinking HP. Full-size project type on cards. | Read at a glance |
 
 There are 40 objects total and ten per scanline. Keep floor actors at five per scanline so Donut, the boss and a target marker fit on the same row. Optional spark suppression is preferable to losing a projectile. Clock and collision checks take priority over ornamental animation. Check the peak with two ranks of Mongo, Nova and a dash. Recheck warning shapes on the actual 160 × 144 image and at 4× with nearest-neighbor inspection.
 
@@ -50,8 +58,9 @@ These layered masters use a single cel for comparison across poses. World animat
 
 | Master | Layers | Layout in reading order |
 | --- | --- | --- |
-| [Arena-Cast](art/Arena-Cast.aseprite) · 32 × 24 | Night, Sack and contour, Face and cloth, Catchlights | Four 8-pixel cells across. Two goblin strides, wings up/down, two heavy strides, Jikininki crouch, lift and two sprint poses. The bat sweep and guard passing step complete the sheet. |
-| [Pit-Champions](art/Pit-Champions.aseprite) · 64 × 80 | Silhouette, Iron and seams, Copper and enamel, Upper light | Five rows of four 16-pixel poses. Dozer, reinforced Dozer, Keeper profile, shield facing down and back facing up. Two approach cels, locked stance and damaged pose. Mirror profiles in hardware. |
+| [Arena-Cast](art/Arena-Cast.aseprite) · 32 × 32 | Named shadows, bodies and lights | Four 8-pixel cells across. Two goblin strides, wings up/down, two Knight strides, Jikininki crouch, lift and two sprint poses. Two passing steps, three arrivals, second-lock shield. |
+| [Pit-Champions](art/Pit-Champions.aseprite) · 64 × 80 | Shadow, body and light for each view | Five rows of four 16-pixel poses. Dozer, reinforced Dozer, Keeper profile, shield facing down and back facing up. Two approach cels, locked stance and damaged pose. Mirror profiles in hardware. |
+| [Court-FX](art/Court-FX.aseprite) · 64 × 32 | Named shadows, bodies and lights | Eight cells across. Three bolts, single and stacked crystals, glints. Both rings and first locks. Star, sight, debris. Clockwork twin, streaks, return and plate. |
 | [Venue-Fixtures](art/Venue-Fixtures.aseprite) · 96 × 64 | Ground, Dark planes, Upper edge | Six 16-pixel cells across. Each venue below gets three adjacent cells. |
 | [Loading-Dock](art/Loading-Dock.aseprite) · 48 × 32 | Cast iron and beam, Shutter teeth, Caution lights, Cargo vents | Closed, warning and open door poses above the fixed deck fittings, vent pair and vent warning. Reflect into the opposite wall. |
 
@@ -68,14 +77,16 @@ These layered masters use a single cel for comparison across poses. World animat
 
 BG cells 128–137 change together on the Dock. Changing the six shutters and two vents costs one 160-byte transfer. Cells 138–143 hold fixed deck art. Cells 144–239 hold the 24 fixtures. 240–245 alternate lit and dim crosses or arrows. 246 is the 2× marker and 247 gives 3× for the Championship star. 248–252 contain the new edge treatments. The red skull at 37 gives way to a shield at 34 exactly while automatic bolts deflect. The original font, scores, pickup, control icons, bars and card symbols fit below 128. The floor silhouettes have low contrast and no collision.
 
-The bottom row uses five mint cells for A, five lilac cells for B, two cream cells for a chain and two gold cells for the multiplier. The six cyan crystals always occupy columns 14–19, counting from zero. Empty sockets use the dim outline at 102. A collected crystal uses the bright floor pickup at 21. A linked pair at 38 marks a chain count for 36 ticks. Double-digit chains use the first gold cell for their last digit and the compact 2× at 246 while Surge is active. After the boss bell, use chevrons for haste in place of double points. NOVA fits in the ready bar during Surge. The Keeper’s arrow occupies the skull cell until a rear hit would count double. The row uses the existing 20-cell transfer.
+The bottom row uses five mint cells for A, five lilac cells for B, two cream cells for a chain and two gold cells for the multiplier. The six cyan crystals always occupy columns 14–19, counting from zero. Empty sockets use the dim outline at 102. A collected crystal uses 111 with a one-pixel gutter on both sides, so all five remain countable. The floor uses 20 and 21. A linked pair at 38 marks a chain count for 36 ticks. Double-digit chains use the first gold cell for their last digit and the compact 2× at 246 while Surge is active. After the boss bell, use chevrons for haste in place of double points. The ready labels stay lit between casts, including through a Surge. A barred dash replaces its button momentarily with 35. The Keeper’s arrow occupies the skull cell until a rear hit would count double. The row uses the existing 20-cell transfer.
 
-The cast uses OBJ cells 18/11, 19/12/76, 14/15/77 and 22/25/26/27 for G, B, H and J. Boss rows begin at 28, 44, 60, 104 and 120. The approved Donut occupies 80–103 and Mongo 142–143. The new footwork and dashes occupy 216–251. Goblin, bat and guard entrances use 252–254 for five ticks in their normal object slots. Tile 255 is a rising crystal glint. The poses, cuts, fragments and signals are editable in the sheets and [assets.py](assets.py).
+The cast uses OBJ cells 18/11, 19/12/76, 14/15/77 and 22/25/26/27 for G, B, H and J. Boss rows begin at 28, 44, 60, 104 and 120. The approved Donut occupies 80–103 and Mongo 142–143. The new footwork and dashes occupy 216–251. Goblin, Vespa and Knight entrances use 252–254 for five ticks in their normal object slots. Tile 255 is a rising crystal glint. The poses, cuts, fragments and signals are editable in the sheets and [assets.py](assets.py).
+
+Unsigned tiles 36, 63–64 and 91–93 in bank 0 are respectively the Champion’s second warning, clockwork echo and three Dash Blast cuts. They share numbers with other objects in bank 1. Always check the bank bit when counting companions or hits.
 
 [Inlays](inlays.py) builds nine 32×32 floor seals from half-width rows reflected in hardware. They occupy 144–215 in bank 1. A crystal replaces just the tile number beneath a warning. Keep cells 20 and 21 identical in both banks so a pickup stays visible on either half of a seal. The faint floor cuts never take the cyan ink. Nova, Surge and the recovery window change two rim colors. During a knockout the hull breaks into a wheel, a tooth and smaller fragments inside the existing 28 ticks.
 
 ## Composite review
 
-Inspect at native size and enlarged with nearest-neighbor scaling. Distinct eyes, body mass and gait matter where a silhouette meets a crystal. Injuries use a brief warm flash so a struck enemy never flashes pickup cyan. The Jikininki crouch changes shape before the sprint. The shield retains its facing through the whole recovery. When two bodies meet during a lock, a warning sits above or below the overlap. OBJ 16 shows an exclamation, and OBJ 17 encloses it in a pointed shield on the last boss. The reticle stays on the locked target. The three floor crosses extend over the actual rush. Keep the alarm and recovery star clear of Donut by shifting the small badge to the side.
+Inspect at native size and enlarged with nearest-neighbor scaling. Distinct eyes, body mass and gait matter where a silhouette meets a crystal. Injuries use a brief warm flash so a struck enemy never flashes pickup cyan. The Jikininki crouch changes shape before the sprint. The shield retains its facing through the whole recovery. When two bodies meet during a lock, a warning sits above or below the overlap. OBJ 16 shows an exclamation, OBJ 17 encloses it in a pointed shield on the last boss, and bank 0 OBJ 36 marks the second lock. The reticle stays on the locked target. The three floor crosses extend over the actual rush. Keep the alarm and recovery star clear of Donut by shifting the small badge to the side.
 
 Check the collection at the marked runner, Keeper recovery, crystal lanes and both Championship rushes. [oam_check.py](oam_check.py) checks the corresponding transfers in the direct game. [corner_check.py](corner_check.py) also captures the beginning, middle and last frame of a second lock near each wall. Three unsigned BG slots remain in bank 0. All 256 unsigned slots in bank 1 are occupied. The upper 128 patterns are loaded by General DMA with the LCD off. Preserve the $9000 boundary for the interface. The smallest foes still read first by silhouette and color. A later character pass should test the goblin's sack and the heavy's helmet on the handheld.

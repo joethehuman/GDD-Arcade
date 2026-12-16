@@ -377,7 +377,18 @@ ENDC
     add hl,de
     ld a,[hl]
     ld [seconds],a
+    ; Start the Green Room with a single, unobstructed target to the
+    ; left. Let the first two automatic bolts fly before the pack forms.
+    ld a,[wave]
+    and a
+    jr nz,.pack
+    ld a,2
+    ld [spawnIndex],a
+    ld a,1
+    jr .count
+.pack:
     ld a,4
+.count:
     ld [tally],a
 .seed:
     call spawn

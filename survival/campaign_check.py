@@ -85,11 +85,11 @@ def campaign(order, pressure=None):
                 table = pressure.setdefault(wave, {})
                 if ranks not in table:
                     table[ranks] = test_patterns(g)
-            # Reversing on a different beat keeps the crystal route open
-            # in the Night Shift and on the approaches to two boss duels.
-            wider = ((wave == 5 and ranks == "012") or (wave == 6 and ranks in ("120", "102"))
-                     or (wave == 9 and ranks in ("121", "022")))
-            sweep(g, 7 if wider else 5)
+            # A different turning rhythm on these legs keeps the crystal
+            # route open. The controller still follows the nearest drop.
+            rhythm = {(5, "012"): 7, (6, "120"): 8, (6, "102"): 7,
+                      (7, "022"): 11, (9, "220"): 7, (9, "112"): 7}
+            sweep(g, rhythm.get((wave, ranks), 5))
             assert g("mode") in (NEXT, CHOOSE, WON), (order, wave, g("mode"))
             report[wave] = dict(ranks=ranks, hearts=g("heart"),
                                 score=10*g.decimal("score"), xp=g.decimal("stars"))

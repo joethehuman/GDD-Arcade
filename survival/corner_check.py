@@ -57,7 +57,8 @@ def watch(g):
     check_oam(raw, False)
     # Donut, boss and every live enemy precede the warning pair.
     index = 4*(8 + sum(bool(g.mem[n]) for n in range(SYMS["enemies"], SYMS["boss"], 8)))
-    assert raw[index+2] == 17 and raw[index+6] == 8
+    warning = [36, 4] if g("doubleCharge") else [17, 12]
+    assert raw[index+2:index+4] == warning and raw[index+6] == 8
     assert raw[index+4:index+6] == [marks[1]+12, marks[0]+4]
     for i in (2, 4, 6):
         address = 0x9800 + 32*(marks[i+1]//8) + marks[i]//8

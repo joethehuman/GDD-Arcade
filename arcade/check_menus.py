@@ -309,14 +309,14 @@ def wave_replay(c):
         c.step(n, *keys)
         if i == 0:
             wave_start(c)
-    result(c, 1, 9560, 9560, 87990, gain=1050)
+    result(c, 1, 9560, 9560, 85160, gain=1050)
     assert c.profile(1)[SKILL+2] == 1 and c["hFresh"] == 15
     c.shot("bite-club-replay")
     c.tap("b", 4)
     wave_start(c)
     c.step(1600)
     assert field(c, 1, "mode") == 3
-    assert live(c, 1)[1] == 9560 and sum(c.records(1)) == 87990
+    assert live(c, 1)[1] == 9560 and sum(c.records(1)) == 85160
     c.shot("wave-loss")
     c.tap("start", 45)
     assert c["sCursor"] == 3
@@ -380,15 +380,15 @@ def configurations(image, pending, boss, replay):
             if i == 0:
                 wave_start(c)
                 assert field(c, 1, "wave") == 1 and powers(c) == (0, 1, 0)
-                assert c.records(1)[:2] == [4350, 0]
-        result(c, 1, 8360, 8360, 12710)
+                assert c.records(1)[:2] == [4470, 0]
+        result(c, 1, 8360, 8360, 12830)
         due = c.profile(1)[EXTRA+2]
         c.tap("start", 40)
         c.launch("start")
         allocate(c, (1, 0, 0))
         for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[80:230]:
             c.step(n, *keys)
-        result(c, 1, 8930, 8930, 13280, gain=570)
+        result(c, 1, 8930, 8930, 13400, gain=570)
         assert c.profile(1)[EXTRA+2] == due
     with boot(image, boss) as c:
         assert c["sArena"] == 3 and c.records(1)[2] == 8510
@@ -405,7 +405,7 @@ def configurations(image, pending, boss, replay):
         allocate(c, (2, 0, 0))
         for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[230:363]:
             c.step(n, *keys)
-        result(c, 1, 8510, 9560, 87990, False)
+        result(c, 1, 8510, 9560, 85160, False)
         after = c.profile(1)[EXTRA:EXTRA+9]
         assert after == before[:2] + bytes([0x82]) + before[3:]
     with boot(image, replay) as c:
@@ -609,7 +609,7 @@ def gallery(image, data):
         assert not c["hFresh"] and not c["hUnread"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
-        for game, total in enumerate((130820, 87990, 10270)):
+        for game, total in enumerate((130820, 85160, 10270)):
             assert sum(c.records(game)) == total == c.picker_score(4+game*4)
         c.shot("picker")
         menu_press(c, "select")
@@ -845,7 +845,7 @@ def check(image):
     pause_cards(image, two)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
-    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 87990 / 10270.", flush=True)
+    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 85160 / 10270.", flush=True)
     configurations(image, pending, boss, replay)
     unfinished(image, gate, two)
     victory_exit(image)

@@ -43,7 +43,7 @@ GAMES = [
 # room, award or route must also update the scoreboard for that run.
 SCORES = {
     "magic": platform.SCORES,
-    "survival": (4350, 12710, 22270, 32210, 42230, 51360, 61900, 74050, 82770),
+    "survival": (4470, 12830, 22390, 32690, 42710, 51840, 60990, 72910, 82060),
     "crossing": (1150, 2270, 3400, 4460, 5580, 6750, 7860, 9040, 10200),
 }
 LINK = set(labels(ROM.with_suffix(".sym")))

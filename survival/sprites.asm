@@ -319,24 +319,22 @@ drawBoss:
 .flash:
     inc e
 .draw:
-    ; Blue steel on the Keeper's shield. For the rear view its rim
-    ; is above the head. A hit flash still takes the whole figure.
-    ld a,[wave]
-    cp KEEPER
-    jr nz,.plain
+    ; Keep each silhouette in two materials until its warm hit flash.
+    ; The original Dozer has a green driver and a red wheel. The arena
+    ; rematch has blue treads. The Keeper has a copper helm and plate.
     ld a,e
     and 7
     cp 4
     jr nz,.plain
-    ld a,[guardFace]
-    cp 3
-    jr z,.back
+    ld a,[wave]
+    cp DOZER
+    jr z,.driver
     ld a,e
     or 3
     jp large
-.back:
+.driver:
     ld a,e
-    set 0,e
+    res 2,e
     set 1,e
     jp large
 .plain:
@@ -442,13 +440,18 @@ showAim:
     ; lock. The exact target is an OBJ and three guide ticks are BG marks.
     call .above
     ld d,16
+    ld e,12
     ld a,[wave]
     cp FINAL
     jr nz,.alarm
     inc d
+    ld a,[doubleCharge]
+    and a
+    jr z,.alarm
+    ld d,36                 ; two bars on the second shield
+    res 3,e
 .alarm:
     call .separate
-    ld e,12
     call optional
     ld hl,marks
     ld d,8
@@ -539,7 +542,7 @@ showAim:
     cp 23
     jr c,.move
 .pack:
-    ; A guard directly in front of a small badge would hide it.
+    ; A Knight directly in front of a small badge would hide it.
     push de
     ld a,b
     ld [tempX],a
@@ -595,18 +598,18 @@ drawHerd:
     ld e,10
     ld d,18
     and a
-    jr nz,.bat
+    jr nz,.vespa
     ld a,[px]
     cp b
     jr nc,.anim
     set 5,e
     jr .anim
-.bat:
+.vespa:
     ld d,19
     ld e,15
     cp 1
     jr nz,.ground
-    ; Wing pair, passing sweep, downstroke, sweep. Offset adjacent bats.
+    ; Wing pair, passing sweep, downstroke, sweep. Offset adjacent wasps.
     ld a,[time]
     add l
     and 12
@@ -710,17 +713,19 @@ showPals:
     and a
     ret z
     ld hl,pals
+    ld e,11
+    ld d,142
     call .draw
     ld a,[mongo]
     cp 2
     ret c
     ld hl,pals+2
+    ld e,3
+    ld d,63                 ; split crest on the opposite clockwork echo
 .draw:
     ld b,[hl]
     inc hl
     ld c,[hl]
-    ld e,11
-    ld d,142
     ld a,[time]
     bit 2,a
     jr z,.dir
@@ -968,8 +973,16 @@ showRing:
     ld h,0
     push de
     ld de,.facets
+    ld a,[blastPower]
+    cp 5
+    jr z,.rim
+    ld de,.dashes
+.rim:
     add hl,de
     pop de
+    jr z,.read
+    res 3,e
+.read:
     ld a,[hl+]
     ld d,a
     ld a,[hl]
@@ -988,6 +1001,9 @@ showRing:
     ; NE, N, NW, W, SW, S, SE, E. Advance clockwise from the right.
     db 3,$40, 24,$40, 3,$60, 2,$20
     db 3,$20, 24,0,   3,0,   2,0
+.dashes:
+    db 92,$40, 93,$40, 92,$60, 91,$20
+    db 92,$20, 93,0,   92,0,   91,0
 
 showSparks:
     ld hl,spark

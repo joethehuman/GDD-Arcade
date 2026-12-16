@@ -873,14 +873,15 @@ CourtLoss::
 .loss:
     LINE 1,4,BLUSH,"WAVE 01 LOST"
     CENTER 6,PAPER,"CLEAR TO RECORD"
-    CENTER 11,PAPER,"DASH TO DODGE"
-    CENTER 12,PAPER,"NOVA IN A CROWD"
+    CENTER 11,PAPER,"A DASH   B NOVA"
     db $ff
 .kept:
     CENTER 9,ICE,"POWERS KEPT"
+    CENTER 12,PAPER,"MAP START TO EDIT"
     db $ff
 .first:
-    CENTER 9,ICE,"6 CRYSTALS FOR B"
+    CENTER 9,ICE,"NOVA STARTS READY"
+    CENTER 12,PAPER,"6 REFILL NOVA"
     db $ff
 
 CourtClear::
@@ -1134,11 +1135,11 @@ CourtPick::
     ld b,20
     jp CopyLine
 .descriptions:
-    db "   3 TO 4 CASTS/S   "
-    db "   4 TO 6 CASTS/S   "
+    db "  AUTO 3 TO 4 / SEC "
+    db "  AUTO 4 TO 6 / SEC "
     db "   ORBIT AND BITE   "
-    db "   SECOND RAPTOR    "
-    db "   BLAST ON STOP    "
+    db "   CLOCKWORK TWIN   "
+    db "   BURST AFTER A    "
     db "  WIDER 2X BLAST    "
     ASSERT @ - .descriptions == 6*20
 

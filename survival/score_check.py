@@ -43,23 +43,23 @@ def probe(path):
         g.play(258, 1430)
         g.step(1, (), True)
         assert g("mode") == CHOOSE
-        assert g.decimal("score") == g.decimal("best") == g.decimal("banked") == 10434
-        assert digits(g, 2, 6) == "0104340"
+        assert g.decimal("score") == g.decimal("best") == g.decimal("banked") == 10446
+        assert digits(g, 2, 6) == "0104460"
         assert g.decimal("stars") == g.decimal("pickupBank") == 9999
         g.gb.screen.image.save(target / "banked.png")
         g.choose(1)
         g.step(1500, (), True)
         assert g("mode") == DEAD
         record = g.decimal("best")
-        assert record > 10434 and g.decimal("score") == record
+        assert record > 10446 and g.decimal("score") == record
         assert digits(g, 6, 11) == digits(g, 8, 11) == f"{record*10:07d}"
         assert digits(g, 10, 14, 4) == "9999"
         g.gb.screen.image.save(target / "loss.png")
         g.step(2, "a")
         g.step(4, (), True)
         assert g("mode") == PLAY and g("heart") == 4 and g("mongo") == 1
-        assert g.decimal("best") == record and g.decimal("score") == 10434
-        assert digits(g, 0, 13) == "0104340" and g.decimal("stars") == 9999
+        assert g.decimal("best") == record and g.decimal("score") == 10446
+        assert digits(g, 0, 13) == "0104460" and g.decimal("stars") == 9999
         g.gb.screen.image.save(target / "retry.png")
         g.step(1500)
         g.step(2, "b")
@@ -89,7 +89,7 @@ def probe(path):
             g.mem[SYMS["xp"]] = 5
             g.mem[SYMS["surge"]] = 30 * boost
             g.step(4, (), True)
-            assert g.mem[0x9a2a:0x9a34] == [38, 49, 50, 246 * boost] + [21]*5 + [102]
+            assert g.mem[0x9a2a:0x9a34] == [38, 49, 50, 246 * boost] + [111]*5 + [102]
             g.gb.screen.image.save(target / f"chain-fixture-{boost}.png")
     print("Survival counters passed 99,990 + 30, checkpoint, retry, record, reset, 9,999,990 and XP caps")
     print("Double-digit chain retained five crystals with Surge both on and off")

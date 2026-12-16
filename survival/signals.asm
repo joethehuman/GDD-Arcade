@@ -117,7 +117,7 @@ lockCues:
     ret
 
 ; Two arrows ahead of a crouching runner. The separate service lamps
-; that frame the Pen Break bat flank use three arrows down the same wall.
+; that frame the Pen Break Vespa flank use three arrows down the same wall.
 runnerCues:
     ld a,2
     ld [cueCount],a

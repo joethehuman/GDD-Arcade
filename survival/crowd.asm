@@ -50,7 +50,7 @@ waveSpawn:
     ld a,[lastPack]
     ld b,a
     ld a,3
-    sub b                   ; a guard and bat, then a lone bat
+    sub b                   ; a Knight and Vespa, then a lone Vespa
     ld [bossAdds],a
     ld [cutoff],a
 .budget:
@@ -141,7 +141,7 @@ waveSpawn:
     jr z,.signal
     jr nc,.waiting
     ; One crystal per tick at most. Three double drops form a visible
-    ; return lane behind the two guards or bats. Leave the far end free.
+    ; return lane behind the two Knights or Vespas. Leave the far end free.
     cp 16
     ret c
 .plant:
@@ -617,7 +617,7 @@ spawn:
     ld b,9
     jr .cadence
 .accent:
-    ; A bat flight has three close beats and space to cross afterwards.
+    ; A Vespa flight has three close beats and space to cross afterwards.
     ld a,[sectionBeat]
     cp 3
     jr nz,.normal
@@ -627,7 +627,7 @@ spawn:
     ld b,31
     jr .cadence
 .normal:
-    ; Late Feeding Time. Separate the two bats by moving the short
+    ; Late Feeding Time. Separate the two Vespas by moving the short
     ; beat after the second one. Same roster and total admission time.
     ld a,[wave]
     cp FEEDING
@@ -642,8 +642,8 @@ spawn:
     cp 10
     jr z,.pack
 .packet:
-    ; Short packets break up the steady trickle. The initial four enter
-    ; together, then come in pairs in wave one and wider fans thereafter.
+    ; Keep the first four Green Room arrivals distinct. Short packets
+    ; break up the steady trickle once the first shots are easy to see.
     ld a,[typeIndex]
     cp 5
     jr c,.cadence
@@ -662,7 +662,7 @@ spawn:
     ld a,b
     ld [spawnWait],a
     ret
-.pace: db 36,26, 23,17, 18,15, 18,15, 19,16, 18,15, 18,16, 16,16, 17,15
+.pace: db 32,22, 23,17, 18,15, 18,15, 19,16, 18,15, 21,19, 16,16, 17,15
 .life: db 2,1,4,3
 .types:
     db 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0
@@ -672,7 +672,7 @@ spawn:
     db 2,1,0,0, 0,2,1,0, 1,0,2,0, 0,1,0,2
     db 2,0,2,0, 0,2,1,2, 2,0,2,0, 0,2,1,2
     db 2,0,2,0, 0,2,2,0, 2,0,2,0, 2,2,0,0
-    db 0,0,0,0, 0,1,2,2, 2,2,0,2, 1,2,1,2
+    db 0,0,0,2, 0,1,2,2, 2,0,2,2, 1,2,1,2
     db 2,1,0,0, 1,0,2,1, 0,1,2,0, 1,2,0,2
 .pens:
     db 12,12, 147,131, 4,28, 155,115, 12,131, 147,12, 4,115, 155,28
@@ -836,7 +836,7 @@ dockTiming:
     ret
 
 ; The center is open for the first sweep. Subsequent pairs cut across the
-; habitual vertical lap. Keep a four-hit guard beyond the 48-pixel safe box.
+; habitual vertical lap. Keep a four-hit Knight beyond the 48-pixel safe box.
 .vent:
     ld a,[subsecond]
     cp 60
@@ -910,7 +910,7 @@ herd:
     ld b,a
     ld a,[py]
     ld c,a
-    ; Bats lead a moving target. Goblins head directly for Donut.
+    ; Wasps lead a moving target. Goblins head directly for Donut.
     ld a,[entity]
     add 3
     ld l,a
@@ -1048,10 +1048,10 @@ herd:
     jp c,.each
     ret
 .speed:
-    db 91,0,0,0, 126,195,0,0, 145,212,100,0
-    db 145,212,100,0
-    db 148,212,100,0, 145,212,106,0, 146,218,104,0
-    db 150,216,106,0, 148,215,104,0
+    db 113,0,0,0, 126,195,0,0, 145,212,100,0
+    db 145,212,124,0
+    db 148,212,100,0, 145,212,106,0, 164,218,148,0
+    db 168,216,144,0, 148,215,104,0
 
 runnerTarget:
     ; Take the forward entrance if safe. Read a vertical move one beat
@@ -1215,11 +1215,14 @@ bossEnter:
     ld a,[wave]
     cp KEEPER
     ld b,0
-    jr nz,.double
-    ld b,10
+    jr nz,.champion
+    ; Make room for circling behind the shield after the first rush.
+    ld b,6
     ld c,60
-.double:
     ld a,64
+    jr .setup
+.champion:
+    ld a,CHAMPION_HP
 .setup:
     ld [boss],a
     ld a,b
@@ -1238,7 +1241,7 @@ bossEnter:
     ld a,BOSS
     ld [boss+3],a
     call faceGuard
-    jp warningSound
+    jp entranceSound
 
 ; Track the larger axis in the approach. This becomes the fixed shield
 ; direction from the instant the Keeper plants until recovery ends.

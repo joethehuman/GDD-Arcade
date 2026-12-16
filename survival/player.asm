@@ -66,6 +66,32 @@ steer:
     and a
     jr nz,.moving
     ld a,[facing]
+    ; Spend A only if some part of the dash can move. The original
+    ; six-frame tap is still live for a turn away from a blocked wall.
+    ld e,a
+    ld a,[px]
+    cp 8
+    jr nz,.east
+    res 1,e
+.east:
+    cp 152
+    jr nz,.north
+    res 0,e
+.north:
+    ld a,[py]
+    cp 16
+    jr nz,.south
+    res 2,e
+.south:
+    cp 128
+    jr nz,.room
+    res 3,e
+.room:
+    ld a,e
+    and a
+    jr z,.moving
+    ; Keep the original speed along a wall for a glancing diagonal.
+    ld a,[facing]
     ld [dashDir],a
     ld a,8
     ld [dashTime],a

@@ -37,7 +37,9 @@ class Crowd(Game):
             count, line = check_oam(oam, False)
             ly = self("lastLine")
             assert ly < 144, (self.frame, ly)
-            mongo = sum(1 for y, tile in zip(oam[::4], oam[2::4]) if y and tile in (142, 143))
+            # The clockwork echo shares numbers with the Keeper, in the other bank.
+            mongo = sum(1 for y, tile, flags in zip(oam[::4], oam[2::4], oam[3::4])
+                        if y and (tile in (142, 143) if flags & 8 else tile in (63, 64)))
             peaks[:] = [max(old, new) for old, new in zip(peaks, (count, line, ly, mongo))]
             if group[0] != 4:
                 continue

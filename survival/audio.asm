@@ -246,7 +246,7 @@ victorySound:
     db 0
 defeatSound:
     ld hl,.notes
-    jr melody
+    jp melody
 .notes:
     db 8
     dw 1649
@@ -292,6 +292,23 @@ starSound:
     dw 1881
     db 5
     dw 1923
+    db 0
+; Save the repeated alarm for the lock itself. The lower call at the
+; bell leaves a little quiet before the first target is marked.
+entranceSound:
+    ld a,31
+    ld [alertWait],a
+    ld hl,.notes
+    jp melody
+.notes:
+    db 6
+    dw 1547
+    db 5
+    dw 1379
+    db 8
+    dw 1547
+    db 11
+    dw 1046
     db 0
 warningSound:
     ld a,26

@@ -25,10 +25,10 @@ The numbered items map to the eleven rows in the local RC1 audit’s Priorities 
 
 ### C. Royal Court Chaos
 
-- [ ] 1. Make normal fire, dash and a ready Nova apparent before any crystals. Correct the lesson, loss, pause and refill cues. Check both buttons and buffers, the first build decision, six-crystal strategy and editor.
-- [ ] 3. Remove the payoff for repeated blocked dashes. Preserve genuine escapes. Compare idle, button loops, wall play, varied movement and active pickups across builds. Review nine waves as a sequence, including weak builds, easy fallbacks and score incentives.
-- [ ] 8. Give the three bosses distinct entry, attack, recovery and damage cues. Make the second lock and the rear opening legible. Test the stars, boss duration and strong upgrades before tuning durability.
-- [ ] 10. Revisit the 8-pixel cast, Keeper, both Dozers, shots, companions, drops and entry warnings. Inspect the fullest frames and each venue at speed.
+- [x] 1. Make normal fire, dash and a ready Nova apparent before any crystals. Correct the lesson, loss, pause and refill cues. Check both buttons and buffers, the first build decision, six-crystal strategy and editor.
+- [x] 3. Remove the payoff for repeated blocked dashes. Preserve genuine escapes. Compare idle, button loops, wall play, varied movement and active pickups across builds. Review nine waves as a sequence, including weak builds, easy fallbacks and score incentives.
+- [x] 8. Give the three bosses distinct entry, attack, recovery and damage cues. Make the second lock and the rear opening legible. Test the stars, boss duration and strong upgrades before tuning durability.
+- [x] 10. Revisit the 8-pixel cast, Keeper, both Dozers, shots, companions, drops and entry warnings. Inspect the fullest frames and each venue at speed.
 
 ### D. Whole cartridge and handoff
 
@@ -51,3 +51,11 @@ A second pass caught unwanted shelf landings after an orb rose, an unthreatening
 Read the [route chart](../crossing/Boards.md), [visual directory](../crossing/Art.md) and [test report](../crossing/Review.md). One missed opportunity in the first plan was to check the *longest gap between good openings* in addition to their average share. Freight, the circus, the first station and the Akula all benefited. We kept the tight Pens launches alongside three more forgiving ones, preserved the last rail sprint and left both red warning poses in place.
 
 The broad Over City hazard became a circus giraffe carrying lemurs. Together with the life stages of the janitor grub, three recognizable trains and four very different late hazards, this gives individual lanes a story and silhouette. The five moving footholds share only the support rule. Solid walls and the order of rescues remain legible after returning to any checkpoint. Retested the older format and a failed write. A second look at the award frame removed the duplicate time amount. No new input or compulsory tutorial.
+
+### C · Royal Court Chaos
+
+Read the [balance and input record](../survival/Playtest.md), [cast](../survival/Art.md) and [wave notes](../survival/Waves.md). The slowest surprise was how much the landing effect paid when Donut never moved. Preserve the inward escape but spend A only when it can go somewhere. Pair the solo opening target with readable ready buttons, separate the two ring shapes, let the boss take the frozen score space and put the unusual rules in the booklet.
+
+Playback includes all 48 map configurations, the first six-gem reset, both boss finishes, 7,488 steering and button probes, 135 variations on the planned route, all four walls and corners, and a second pass through the weaker configurations. A faster base spell made stationary play too successful in the first wave. Keep the current timing. Fast Cast is a friendly first choice. Moving with the two companions and steering the landing burst pays for practice. A nearly full row of effects and the fifth gem after the Keeper are good points for human review.
+
+The full Magic sprite bank initially added one launch frame. Reusing the map transfer interval for object colors restored the six-frame crown. The integrated checks passed 36 stages, 27 goals and 18 trophies with the new records and unchanged profile format. Repeat against the packaged bytes at handoff.

@@ -1,6 +1,6 @@
 # Arcade artwork · editable masters
 
-71 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
+72 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
 
 The [shared atlas](../art/Dungeon-Tiles.aseprite) supplies the approved player art and lettering. [Shared colors](../art/royal_inks.py) map the indexed coat and crown to the display. Edit the [result numerals](scorecards.py), [menu](menu.py), [caption font](../art/interface.py) and effect grids in [Magic](../magic/art.py), [Survival](../survival/assets.py) and [Crossing](../crossing/tiles.py).
 
@@ -48,13 +48,14 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 
 ## Arcade Survival
 
-[Art notes and sprite usage](../survival/Art.md) · 4 masters
+[Art notes and sprite usage](../survival/Art.md) · 5 masters
 
 | Source | Pixels | Frames | Layers, back to front |
 | --- | ---: | ---: | --- |
-| [Arena-Cast](../survival/art/Arena-Cast.aseprite) | 32×24 | 1 | Night / Sack and contour / Face and cloth / Catchlights |
+| [Arena-Cast](../survival/art/Arena-Cast.aseprite) | 32×32 | 1 | Black paper / Goblin · shadow / Goblin · body / Goblin · light / Brindled Vespa · shadow / Brindled Vespa · body / Brindled Vespa · light / Tuskling Knight · shadow / Tuskling Knight · body / Tuskling Knight · light / Jikininki · shadow / Jikininki · body / Jikininki · light / Passing steps · shadow / Passing steps · body / Passing steps · light / Entrances · shadow / Entrances · body / Entrances · light |
+| [Court-FX](../survival/art/Court-FX.aseprite) | 64×32 | 1 | Black paper / Magic Missile · shadow / Magic Missile · body / Magic Missile · light / Crystal · shadow / Crystal · body / Crystal · light / Quick glints · shadow / Quick glints · body / Quick glints · light / Nova · shadow / Nova · body / Nova · light / Dash Blast · shadow / Dash Blast · body / Dash Blast · light / First and second lock · shadow / First and second lock · body / First and second lock · light / Impact and crash star · shadow / Impact and crash star · body / Impact and crash star · light / Clockwork echo · shadow / Clockwork echo · body / Clockwork echo · light / Dash streaks · shadow / Dash streaks · body / Dash streaks · light / Wall and plate · shadow / Wall and plate · body / Wall and plate · light |
 | [Loading-Dock](../survival/art/Loading-Dock.aseprite) | 48×32 | 1 | Cast iron and beam / Shutter teeth / Caution lights / Cargo vents |
-| [Pit-Champions](../survival/art/Pit-Champions.aseprite) | 64×80 | 1 | Silhouette / Iron and seams / Copper and enamel / Upper light |
+| [Pit-Champions](../survival/art/Pit-Champions.aseprite) | 64×80 | 1 | Black paper / Murder Dozer · shadow / Murder Dozer · body / Murder Dozer · light / Champion · shadow / Champion · body / Champion · light / Keeper profile · shadow / Keeper profile · body / Keeper profile · light / Keeper facing down · shadow / Keeper facing down · body / Keeper facing down · light / Keeper facing up · shadow / Keeper facing up · body / Keeper facing up · light |
 | [Venue-Fixtures](../survival/art/Venue-Fixtures.aseprite) | 96×64 | 1 | Ground / Dark planes / Upper edge |
 
 ## Dungeon Crossing

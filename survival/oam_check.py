@@ -40,12 +40,14 @@ def inspect_cues(g, report):
     g.previous_cues = cells
     bar = g.mem[0x9a20:0x9a34]
     xp = g("xp")
-    assert xp < 6 and bar[14:] == [21]*xp + [102]*(6-xp), (xp, bar)
+    assert xp < 6 and bar[14:] == [111]*xp + [102]*(6-xp), (xp, bar)
     assert g.mem[1, 0x9a2e:0x9a34] == [6]*6
     active = b">>" if g("boss") else b"X2"
-    label = active if g("surge") else b"B+"
-    if g("surge") and not g("novaWait"):
+    label = active if g("surge") else bytes((ord("B"), 39))
+    if not g("novaWait"):
         assert bytes(bar[6:10]) == b"NOVA"
+    if not g("dashWait"):
+        assert bytes(bar[1:5]) == b"DASH"
     if g("chainTime"):
         n = g("chainSize")
         assert n >= 2
@@ -59,9 +61,12 @@ def inspect_cues(g, report):
         else:
             assert bar[12:14] == (list(label) if g("surge") else [0, 0])
     else:
-        assert bar[10:14] == [0, 42 if g("proc") else 0, *label]
+        boost = [105, *b">>>"] if g("boss") else [246, *b"PTS"]
+        assert bar[10:14] == (boost if g("surge") else [0, 0, *label])
     for offset, ready_tile, wait in ((0, 96, "dashWait"), (5, 97, "novaWait")):
         expected = ready_tile + (13 if g(wait) else 0)
+        if offset == 0 and not g(wait) and g("dashBuffer"):
+            expected = 35
         assert bar[offset] == expected
 
 
@@ -86,12 +91,23 @@ def inspect_boss(g, x, y, raw, slot):
         assert not g.remaining
         if phase != 2:
             assert (x, y) == g.lock[1]
+    if phase == 0:
+        cue = {2: b" DOZER ", 5: b" KEEPER", 8: b" CHAMP!"}[g("wave")]
+    elif phase == 3:
+        cue = b" HIT X3" if g("wave") == 8 else b" HIT X2"
+    elif g("wave") == 8:
+        cue = b" RUSH 2" if g("doubleCharge") else b" RUSH 1"
+    else:
+        cue = b" DODGE "
     if phase == 3 and g("wave") == 5:
         face = g("guardFace")
         delta = (g("px")-x, g("py")-y)[face//2]
         behind = delta > 0 if face & 1 else delta < 0
+        if not behind:
+            cue = b" BEHIND"
         expected = 246 if behind else (39, 40, 41, 44)[face]
         assert g.mem[0x9804] == expected, (g.frame, face, delta, expected)
+    assert bytes(g.mem[0x980d:0x9814]) == cue, (g.frame, phase, cue)
     # Ordinary points stop at the bell, including pickups and chains.
     if not g.dueling:
         g.entry = g.decimal("score")
@@ -126,7 +142,10 @@ def inspect(g):
         slot = 4*(4+4+len(expected))
         inspect_boss(g, x, y-8, raw, slot)
         if g("bossState") == 1:
-            assert raw[slot+2] == (17 if g("wave") == 8 else 16) and raw[slot+6] == 8
+            shield = [16, 12]
+            if g("wave") == 8:
+                shield = [36, 4] if g("doubleCharge") else [17, 12]
+            assert raw[slot+2:slot+4] == shield and raw[slot+6] == 8
             assert g("cueCount") == 3 and g("cueTile") == 240
         if g("bossState") == 3:
             assert raw[slot+2] == 23 and raw[slot+3] == 12 + bool(g("time") & 8), (
@@ -208,11 +227,11 @@ def observe(twins):
             g.advance()
             sweep(g, 5)
             g.choose(2)
-            sweep(g, 5)
+            sweep(g, 11)  # let the pair pass in Pen Break
             g.advance()
             sweep(g, 5)
             g.advance()
-            sweep(g, 7)  # slow the turns for the double rush
+            sweep(g, 5)
         else:
             g.play(0, sum(frames for frames, keys in CLEAR))
         if failures:
@@ -223,7 +242,10 @@ def observe(twins):
         assert all(report["objects"] <= 40 and report["line"] <= 10
                    for report in g.observed.values())
         assert max(report["objects"] for report in g.observed.values()) >= 36
-        assert g.observed[7]["last_gem"] > 0
+        # Exercise a live link number plus five lit gems in multiple
+        # waves, including a late wave with the shorter Surge.
+        busy = [w for w, row in g.observed.items() if row["last_gem"]]
+        assert len(busy) >= 4 and any(w >= 8 for w in busy), busy
         return g.observed
 
 

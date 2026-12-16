@@ -423,38 +423,76 @@ hud:
 .bar:
     inc hl
     ld a,[wave]
+    cp FINAL
+    jr z,.champion
     cp DOZER
     ld a,b
     jr nz,.wide
     add a
+    jr .wide
+.champion:
+    ; Round up so even a single surviving point shows a sliver.
+    push hl
+    ld hl,.health
+    ld c,b
+    ld b,0
+    add hl,bc
+    ld a,[hl]
+    pop hl
 .wide:
     ld b,8
     call gauge
+    ; Ordinary points freeze at the bell. Spend those seven cells on
+    ; the current cue. Keep the score visible on the pause/results cards.
+    ld a,[boss]
+    and a
+    jr z,.score
+    call duelCue
+    jr .powers
 .score:
     ld hl,floorMap+13
     ld de,score
     call printScore
+.powers:
     ld hl,floorMap+17*32
     ld a,[dashWait]
     ld b,a
     and a
+    jr nz,.reload
+    ; The word is the ready signal. The outlined button and growing
+    ; bar replace it on the very first frame of the ability.
+    ld a,[dashBuffer]
+    and a
     ld a,96
-    jr z,.dash
+    jr z,.ready
+    ; Buffer at zero cooldown means we faced a solid wall. Show a
+    ; momentary return arrow while a change of direction can rescue it.
+    ld a,35
+.ready:
+    ld [hl+],a
+    ld [hl],'D'
+    inc hl
+    ld [hl],'A'
+    inc hl
+    ld [hl],'S'
+    inc hl
+    ld [hl],'H'
+    inc hl
+    jr .powerB
+.reload:
     ld a,109
-.dash:
     ld [hl+],a
     ld a,64
     sub b
     srl a
     ld b,4
     call gauge
+.powerB:
     ld a,[novaWait]
     ld e,a
     and a
-    ld a,97
     jr z,.nova
     ld a,110
-.nova:
     ld [hl+],a
     ld d,0
     push hl
@@ -464,15 +502,10 @@ hud:
     pop hl
     ld b,4
     call gauge
-    ; Name the refill on the full B bar. Restore the charge gauge the
-    ; instant Nova is spent. No extra transfers or covered crystals.
-    ld a,[surge]
-    and a
-    jr z,.chain
-    ld a,[novaWait]
-    and a
-    jr nz,.chain
-    ld hl,floorMap+17*32+6
+    jr .chain
+.nova:
+    ld a,97
+    ld [hl+],a
     ld [hl],'N'
     inc hl
     ld [hl],'O'
@@ -519,20 +552,32 @@ hud:
     ld a,246
     jr .unit
 .plain:
-    ld [hl+],a
-    ld a,[proc]
-    and a
-    jr z,.unmarked
-    ld a,'*'
-.unmarked:
-    ld [hl+],a
     ld a,[surge]
     and a
-    jr nz,.boost
+    jr nz,.surge
+    ld [hl+],a
+    ld [hl+],a
     ld [hl],'B'
     inc hl
-    ld a,'+'
+    ld a,39
     jr .unit
+.surge:
+    ld a,[bossPrize]
+    and a
+    jr nz,.fast
+    ld [hl],246
+    inc hl
+    ld [hl],'P'
+    inc hl
+    ld [hl],'T'
+    inc hl
+    ld a,'S'
+    jr .unit
+.fast:
+    ld [hl],105
+    inc hl
+    ld [hl],'>'
+    inc hl
 .boost:
     ; In a duel the six gems still accelerate casting and refill B,
     ; but the score multiplier stops. Reserve 2x/3x for actual damage.
@@ -559,12 +604,74 @@ hud:
     ld a,102
     jr z,.missing
     dec b
-    ld a,21
+    ld a,111
 .missing:
     ld [hl+],a
     dec c
     jr nz,.xp
     ret
+
+.health:
+    FOR hp, CHAMPION_HP+1
+        db (hp*64+CHAMPION_HP-1)/CHAMPION_HP
+    ENDR
+
+; A whole approach introduces the boss. The cue then stays put through
+; the charge, including the second lock. Show the Keeper's multiplier
+; only on the side that actually pays it. Seven bytes per label.
+duelCue:
+    ld a,[bossState]
+    cp 3
+    jr z,.star
+    and a
+    jr z,.arrival
+    ld hl,.dodge
+    ld a,[wave]
+    cp FINAL
+    jr nz,.show
+    ld hl,.first
+    ld a,[doubleCharge]
+    and a
+    jr z,.show
+    ld hl,.second
+    jr .show
+.star:
+    call vulnerable
+    ld hl,.behind
+    jr z,.show
+    ld hl,.double
+    ld a,[wave]
+    cp FINAL
+    jr nz,.show
+    ld hl,.triple
+    jr .show
+.arrival:
+    ld hl,.dozer
+    ld a,[wave]
+    cp DOZER
+    jr z,.show
+    ld hl,.keeper
+    cp KEEPER
+    jr z,.show
+    ld hl,.champ
+.show:
+    ld de,floorMap+13
+    REPT 7
+        ld a,[hl+]
+        ld [de],a
+        inc de
+    ENDR
+    ret
+.dozer:  db " DOZER "
+.keeper: db " KEEPER"
+.champ:  db " CHAMP!"
+.dodge:  db " DODGE "
+.first:  db " RUSH 1"
+.second: db " RUSH 2"
+.behind: db " BEHIND"
+.double: db " HIT X2"
+.triple: db " HIT X3"
+ASSERT @ - .dozer == 9*7
 
 ; Fill B eight-pixel cells, A pixels lit.
 gauge:
@@ -906,7 +1013,7 @@ IF DEF(COLLECTION)
 ELSE
     ROW 2,1,GOLD,"ARCADE SURVIVAL"
 ENDC
-    ROW 2,3,SPLIT,"SURVIVE 9 WAVES"
+    ROW 1,3,SPLIT,"SURVIVE 20 SECONDS"
     GLYPH 1,5,MINT,22
     ROW 3,5,MINT,"MOVE"
     ROW 9,5,SPLIT,"AUTO CAST"
@@ -914,11 +1021,10 @@ ENDC
     ROW 3,7,MINT,"DASH"
     GLYPH 11,7,LILAC,97
     ROW 13,7,LILAC,"NOVA"
-    GLYPH 1,9,MINT,21
-    ROW 3,9,MINT,"6 CRYSTALS FOR"
-    GLYPH 18,9,LILAC,97
-    ROW 1,10,GOLD,"+ SURGE  2X POINTS"
-    ROW 1,12,SPLIT,"RANK UP ON 1 2 4 6"
+    ROW 2,8,SPLIT,"BOTH START READY"
+    GLYPH 2,10,MINT,21
+    ROW 4,10,MINT,"6 REFILL NOVA"
+    ROW 1,11,GOLD,"SURGE 2X CASTS+PTS"
     ROW 4,14,LILAC,"START PAUSES"
     GLYPH 4,16,GOLD,96
 IF DEF(COLLECTION)
@@ -939,7 +1045,7 @@ IF !DEF(COLLECTION)
     ROW 4,9,SPLIT,"ORBIT AND BITE"
     GLYPH 3,11,GOLD,106
     ROW 5,11,MINT,"DASH BLAST"
-    ROW 4,12,SPLIT,"BLAST ON STOP"
+    ROW 4,12,SPLIT,"BURST AFTER A"
     ROW 2,14,LILAC,"UP DOWN TO PICK"
     dw 0
 .maxFast:
@@ -958,7 +1064,7 @@ IF !DEF(COLLECTION)
     ROW 4,6,SPLIT,"4 TO 6 PER SEC"
     dw 0
 .twin:
-    ROW 4,9,SPLIT,"SECOND RAPTOR "
+    ROW 4,9,SPLIT,"CLOCKWORK TWIN"
     dw 0
 .bigger:
     ROW 4,12,SPLIT,"WIDER 2X BLAST"
@@ -997,7 +1103,7 @@ ELSE
 ENDC
     dw 0
 .try:
-    ROW 1,4,MINT,"DASH FOR CRYSTALS"
+    ROW 2,4,MINT,"NOVA STARTS READY"
     dw 0
 .kept:
     ROW 4,4,MINT,"POWERS KEPT"
@@ -1028,7 +1134,7 @@ ENDC
     dw .hintGreen,.hintFeeding,.hintDozer,.hintDock,.hintNight,.hintKeeper,.hintPens,.hintLast,.hintChampion
 .hintGreen:
     ROW 5,8,MINT,"GREEN ROOM"
-    ROW 1,10,SPLIT,"DASH FOR CRYSTALS"
+    ROW 2,10,SPLIT,"A DASH    B NOVA"
     ROW 3,11,SPLIT,"6 REFILL NOVA"
 IF DEF(COLLECTION)
     ROW 1,12,GOLD,"AND START A SURGE"
@@ -1039,7 +1145,7 @@ ENDC
     dw 0
 .hintFeeding:
     ROW 4,8,MINT,"FEEDING TIME"
-    ROW 1,10,SPLIT,"TURN TO FOOL BATS"
+    ROW 1,10,SPLIT,"TURN TO FOOL WASPS"
     ROW 3,11,SPLIT,"BURST THE PACK"
     dw 0
 .hintDozer:
@@ -1066,7 +1172,7 @@ ENDC
     dw 0
 .hintPens:
     ROW 5,8,MINT,"PEN BREAK"
-    ROW 2,10,SPLIT,"HEAVIES IN PAIRS"
+    ROW 1,10,SPLIT,"TUSKLINGS IN PAIRS"
     ROW 2,11,SPLIT,"WATCH THE FLANK"
     dw 0
 .hintLast:
