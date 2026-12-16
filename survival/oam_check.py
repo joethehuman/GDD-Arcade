@@ -41,29 +41,30 @@ def inspect_cues(g, report):
     bar = g.mem[0x9a20:0x9a34]
     xp = g("xp")
     assert xp < 6 and bar[14:] == [111]*xp + [102]*(6-xp), (xp, bar)
-    assert g.mem[1, 0x9a2e:0x9a34] == [6]*6
-    active = b">>" if g("boss") else b"X2"
-    label = active if g("surge") else bytes((ord("B"), 39))
+    assert g.mem[1, 0x9a20:0x9a34] == [6]*5+[0]+[7]*5+[5]*3+[6]*6
+    assert bar[5] == 0
+    if not g("boss"):
+        score = str(g.decimal("score")*10).encode().rjust(7, b"\0")
+        assert bytes(g.mem[0x980d:0x9814]) == score
     if not g("novaWait"):
-        assert bytes(bar[6:10]) == b"NOVA"
+        assert bytes(bar[7:11]) == b"NOVA"
     if not g("dashWait"):
         assert bytes(bar[1:5]) == b"DASH"
+    boost = (106 if g("bossPrize") else 246) if g("surge") else 0
     if g("chainTime"):
         n = g("chainSize")
         assert n >= 2
-        assert bar[10:11+len(str(n))] == [38, *str(n).encode()]
         report["chains"] += 1
         if xp == 5:
             report["last_gem"] += 1
-        if n >= 10:
-            compact = ord(">") if g("boss") else 246
-            assert bar[13] == (compact if g("surge") else 0)
-        else:
-            assert bar[12:14] == (list(label) if g("surge") else [0, 0])
-    else:
-        boost = [105, *b">>>"] if g("boss") else [246, *b"PTS"]
-        assert bar[10:14] == (boost if g("surge") else [0, 0, *label])
-    for offset, ready_tile, wait in ((0, 96, "dashWait"), (5, 97, "novaWait")):
+    if not g("boss") and not g("bossDown"):
+        place = [38, *str(n).encode()] if g("chainTime") else [ord("W"), 49+g("wave")]
+        assert g.mem[0x9804:0x9808] == [0]*(3-len(place)) + place + [0]
+    expected = [0, boost, 0]
+    if g("bossPrize") and g("chainTime"):
+        expected = [38, *str(n).encode()][-2:] + [boost]
+    assert bar[11:14] == expected, (g.frame, g("chainTime"), boost, bar)
+    for offset, ready_tile, wait in ((0, 96, "dashWait"), (6, 97, "novaWait")):
         expected = ready_tile + (13 if g(wait) else 0)
         if offset == 0 and not g(wait) and g("dashBuffer"):
             expected = 35

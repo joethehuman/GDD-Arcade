@@ -38,7 +38,7 @@ def probe(path):
         g.play(240, 257)
         g.step(1, "down left", True)
         assert g.decimal("score") == g.decimal("best") == 10002
-        assert digits(g, 0, 13) == "0100020"
+        assert digits(g, 0, 13) == "\x00100020"
         g.gb.screen.image.save(target / "carry.png")
         g.play(258, 1430)
         g.step(1, (), True)
@@ -59,7 +59,7 @@ def probe(path):
         g.step(4, (), True)
         assert g("mode") == PLAY and g("heart") == 4 and g("mongo") == 1
         assert g.decimal("best") == record and g.decimal("score") == 10446
-        assert digits(g, 0, 13) == "0104460" and g.decimal("stars") == 9999
+        assert digits(g, 0, 13) == "\x00104460" and g.decimal("stars") == 9999
         g.gb.screen.image.save(target / "retry.png")
         g.step(1500)
         g.step(2, "b")
@@ -71,7 +71,7 @@ def probe(path):
         g.step(4, (), True)
         assert g("mode") == PLAY and g("wave") == 0
         assert g.decimal("score") == g.decimal("stars") == 0
-        assert g.decimal("best") == record and digits(g, 0, 13) == "0000000"
+        assert g.decimal("best") == record and digits(g, 0, 13) == "\x00"*6 + "0"
 
     with Game(path) as g:
         g.play(0, 240)
@@ -89,7 +89,8 @@ def probe(path):
             g.mem[SYMS["xp"]] = 5
             g.mem[SYMS["surge"]] = 30 * boost
             g.step(4, (), True)
-            assert g.mem[0x9a2a:0x9a34] == [38, 49, 50, 246 * boost] + [111]*5 + [102]
+            assert g.mem[0x9804:0x9808] == [38, 49, 50, 0]
+            assert g.mem[0x9a2b:0x9a34] == [0, 246 * boost, 0] + [111]*5 + [102]
             g.gb.screen.image.save(target / f"chain-fixture-{boost}.png")
     print("Survival counters passed 99,990 + 30, checkpoint, retry, record, reset, 9,999,990 and XP caps")
     print("Double-digit chain retained five crystals with Surge both on and off")

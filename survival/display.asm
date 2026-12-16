@@ -363,13 +363,35 @@ hud:
 .running:
     xor a
     ld [hl+],a
+    ; Match Magic. A live link count briefly owns the wave number.
+    ld a,[chainTime]
+    and a
+    jr z,.wave
+    ld a,[chainSize]
+    cp 10
+    jr c,.one
+    dec hl
+    ld [hl],38
+    inc hl
+    call .two
+    xor a
+    ld [hl+],a
+    jr .time
+.one:
+    ld [hl],38
+    inc hl
+    add '0'
+    jr .number
+.wave:
     ld a,'W'
     ld [hl+],a
     ld a,[wave]
     add '1'
+.number:
     ld [hl+],a
     xor a
     ld [hl+],a
+.time:
     call bossRound
     ld a,25
     jr nz,.clock
@@ -450,9 +472,7 @@ hud:
     call duelCue
     jr .powers
 .score:
-    ld hl,floorMap+13
-    ld de,score
-    call printScore
+    HUD_SCORE score,floorMap+13,'0',0
 .powers:
     ld hl,floorMap+17*32
     ld a,[dashWait]
@@ -488,6 +508,8 @@ hud:
     ld b,4
     call gauge
 .powerB:
+    xor a
+    ld [hl+],a
     ld a,[novaWait]
     ld e,a
     and a
@@ -515,85 +537,49 @@ hud:
     ld [hl],'A'
     inc hl
 .chain:
-    ; Keep the last six cells for the next refill, even mid-chain.
-    ; Adjacent buttons leave room for the link count and a live 2x.
+    ; Score doubles only during ordinary play. At the bell the boss
+    ; takes the top row, so a live link shares the fast-casting chip
+    ; below. The last six cells always show progress towards a refill.
+    ld a,[bossPrize]
+    and a
+    jr nz,.duel
+    ld a,[surge]
+    and a
+    jr z,.center
+    ld a,246
+    jr .center
+.duel:
+    ld a,[surge]
+    and a
+    jr z,.chip
+    ld a,106
+.chip:
+    ld c,a
     ld a,[chainTime]
     and a
-    jr z,.plain
-    ld [hl],38
+    jr nz,.linked
+    ld a,c
+.center:
+    ld [hl],0
     inc hl
+    ld [hl+],a
+    ld [hl],0
+    inc hl
+    jr .meter
+.linked:
     ld a,[chainSize]
     cp 10
     jr nc,.double
+    ld [hl],38
+    inc hl
     add '0'
     ld [hl+],a
-    ld a,[surge]
-    and a
-    jr nz,.boost
-    ld [hl+],a
-    ld [hl+],a
-    jr .meter
+    jr .bolt
 .double:
-    ; Two digits use the compact 2x badge shared with the boss gauge.
-    ld e,a
-    ld d,0
-    ld hl,Seconds
-    add hl,de
-    ld a,[hl]
-    ld hl,floorMap+17*32+11
-    call printPair
-    ld a,[surge]
-    and a
-    jr z,.unit
-    ld a,[bossPrize]
-    and a
-    ld a,'>'
-    jr nz,.unit
-    ld a,246
-    jr .unit
-.plain:
-    ld a,[surge]
-    and a
-    jr nz,.surge
-    ld [hl+],a
-    ld [hl+],a
-    ld [hl],'B'
+    call .two
+.bolt:
+    ld [hl],c
     inc hl
-    ld a,39
-    jr .unit
-.surge:
-    ld a,[bossPrize]
-    and a
-    jr nz,.fast
-    ld [hl],246
-    inc hl
-    ld [hl],'P'
-    inc hl
-    ld [hl],'T'
-    inc hl
-    ld a,'S'
-    jr .unit
-.fast:
-    ld [hl],105
-    inc hl
-    ld [hl],'>'
-    inc hl
-.boost:
-    ; In a duel the six gems still accelerate casting and refill B,
-    ; but the score multiplier stops. Reserve 2x/3x for actual damage.
-    ld a,[bossPrize]
-    and a
-    jr z,.doubleScore
-    ld [hl],'>'
-    inc hl
-    ld a,'>'
-    jr .unit
-.doubleScore:
-    ld [hl],'X'
-    inc hl
-    ld a,'2'
-.unit:
-    ld [hl+],a
 .meter:
     ld a,[xp]
     ld b,a
@@ -611,6 +597,15 @@ hud:
     jr nz,.xp
     ret
 
+.two:
+    ld e,a
+    ld d,0
+    push hl
+    ld hl,Seconds
+    add hl,de
+    ld a,[hl]
+    pop hl
+    jp printPair
 .health:
     FOR hp, CHAMPION_HP+1
         db (hp*64+CHAMPION_HP-1)/CHAMPION_HP
@@ -691,6 +686,7 @@ gauge:
     jr nz,.loop
     ret
 
+IF !DEF(COLLECTION)
 printScore:
     inc de
     inc de
@@ -704,6 +700,7 @@ printScore:
     call printPair
     ld [hl],'0'
     ret
+ENDC
 printPair:
     ld b,a
     swap a

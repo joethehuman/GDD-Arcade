@@ -7,7 +7,7 @@ def green(g):
     g.play(0, 223)
     g.step(4)
     assert g("mode") == PLAY and g("xp") == g("dashWait") == g("novaWait") == 0
-    assert bytes(g.mem[0x9a20:0x9a2a]) == b"\x60DASH\x61NOVA"
+    assert bytes(g.mem[0x9a20:0x9a2b]) == b"\x60DASH\x00\x61NOVA"
 
 
 def charge():
@@ -31,14 +31,14 @@ def charge():
             green(g)
             g.step(duration + 4, key)
             assert g("mode") == PLAY and not g(field)
-            assert bytes(g.mem[0x9a20:0x9a2a]) == b"\x60DASH\x61NOVA"
+            assert bytes(g.mem[0x9a20:0x9a2b]) == b"\x60DASH\x00\x61NOVA"
     with Game(ROM) as g:
         green(g)
         g.step(2, "a b")
         assert (g("dashWait"), g("novaWait")) == (63, 239)
         assert (g("blastX"), g("blastY"), g("blastPower")) == (80, 72, 5)
         assert (g("px"), g("py")) == (80, 80)
-        assert g.mem[0x9a20] == 109 and g.mem[0x9a25] == 110
+        assert g.mem[0x9a20] == 109 and g.mem[0x9a26] == 110
 
 
 def walls():
@@ -88,7 +88,7 @@ def pickup():
         g.step(4, "right")
         assert g.decimal("stars") == 6 and not g("xp") and not g("novaWait")
         assert 150 <= g("surge") <= 156
-        assert bytes(g.mem[0x9a25:0x9a2a]) == b"\x61NOVA"
+        assert bytes(g.mem[0x9a26:0x9a2b]) == b"\x61NOVA"
         assert g.mem[0x9a2e:0x9a34] == [102]*6
         g.step(9)
         g.step(2, "b")
