@@ -461,7 +461,7 @@ def boards(c):
     assert c["sCursor"] == 1
     c.launch()
     d = Crossing(c)
-    totals = (1150, 2290, 3450, 4550, 5690, 6860, 7990, 9180, 10300)
+    totals = (1150, 2250, 3440, 4550, 5670, 6840, 7970, 9150, 10270)
     for stage, order in enumerate(ORDERS, 1):
         if stage > 1:
             c.tap("a", 94)
@@ -485,7 +485,7 @@ def boards(c):
     assert c["hUnread"] == c["sAwards"] == 17
     assert c.profile(2)[SKILL:SKILL+3] == bytes([3, 2, 3])
     c.exit()
-    assert c["hFresh"] == 9 and c.picker_score(12) == 10300
+    assert c["hFresh"] == 9 and c.picker_score(12) == 10270
     c.shot("grand-picker")
     menu_press(c, "select")
     assert c["sCursor"] == 8 and not c["hFresh"]
@@ -523,7 +523,7 @@ def board_replay(c):
     d = first_board(c)
     express(c, d)
     assert c["sAwards"] == 18 and c["hFresh"] == 17 and c["hUnread"] == 17
-    assert live(c, 2) == (1140, 1150) and sum(c.records(2)) == 10300
+    assert live(c, 2) == (1140, 1150) and sum(c.records(2)) == 10270
     full = c.copies(2)
     # One frame of B while the next board is being staged. The retry
     # needs the current patterns and no gates, even after all nine clears.
@@ -609,7 +609,7 @@ def gallery(image, data):
         assert not c["hFresh"] and not c["hUnread"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
-        for game, total in enumerate((130820, 87990, 10300)):
+        for game, total in enumerate((130820, 87990, 10270)):
             assert sum(c.records(game)) == total == c.picker_score(4+game*4)
         c.shot("picker")
         menu_press(c, "select")
@@ -845,7 +845,7 @@ def check(image):
     pause_cards(image, two)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
-    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 87990 / 10300.", flush=True)
+    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 87990 / 10270.", flush=True)
     configurations(image, pending, boss, replay)
     unfinished(image, gate, two)
     victory_exit(image)

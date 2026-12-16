@@ -1,6 +1,6 @@
 # Princess Puddle Jumper
 
-Reach three gold arches on each of nine boards. Mongo marks each gate you've already rescued. The harder boards let you trade a slower, safer approach for a chance to step straight from one moving deck to another. There is no lethal time limit.
+Lead the party through three gold arches on each of nine boards. Choose any open door. Donut leads Carl first, then Mongo, then makes her own crossing. Watch for the heart boxers, pink crest and gold tiara, in that order. The harder boards let you trade a slower, safer approach for a chance to step straight from one moving deck to another. There is no lethal time limit.
 
 ## Controls
 
@@ -38,12 +38,16 @@ python crossing/timing.py
 python crossing/dive_test.py
 python crossing/sound_test.py
 python crossing/probe.py --matrix --sessions
+make arcade magic survival
+python crossing/visibility.py build/arcade/arcade.gbc
+python crossing/check_restart.py
+python crossing/check_party.py
 ```
 
 The first line builds `build/dungeon-crossing.gbc`, a direct-boot 512 KiB CGB MBC5 ROM, and matching RGBDS symbols and map. The collection assembles the same sources with its own launcher, board records and checkpoint code. Keep the [shared bank and score contracts](../arcade/README.md). Run cross-game checks and the resource report at the integration revision with matching game and reporting code.
 
 - [playtest.py](playtest.py) reads lane state to plan legitimate moves, writes button durations to `build/crossing-clear.json`, events to `build/crossing-frames.json`, and images to `build/crossing-evidence/`. It replays those buttons after a cold boot. Pass `--rom path/to/copy.gbc` to check a matching review copy. Images from previous builds can remain in the same folder. Use the current frame manifest to select them.
-- After building the collection and all three direct games, `python crossing/check_restart.py` exercises both pause menus, recovery after an interrupted or failed restart, simultaneous checkpoints and the standalone score reset. It only uses disposable data.
+- After building the collection and all three direct games, `python crossing/check_restart.py` exercises both pause menus, recovery after an interrupted or failed restart, simultaneous checkpoints and the standalone score reset. It only uses disposable data. [check_party.py](check_party.py) examines all 54 board and gate orders, including both partial checkpoints, earlier zero-order saves, simultaneous boards and a failed restart. [visibility.py](visibility.py) compares every lane and subpixel scroll phase in the collection with the visible contact positions.
 - [carry.py](carry.py) seeds two counters to test otherwise unreachable score limits. Leave this separate from play footage. [timing.py](timing.py) reads contact and lane data from the linked ROM. It writes the all-phase model to `build/crossing-timing.json`.
 - [dive_test.py](dive_test.py) and [sound_test.py](sound_test.py) use the current cold tape to reach each board. [probe.py](probe.py) checks the prefetch, incoming lamps, diving decks, aim and rewards. Its two optional flags exercise all gate orders at varied timings and one uninterrupted 32-round session. Results go to `build/crossing-probes.json`.
 

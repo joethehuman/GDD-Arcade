@@ -460,6 +460,12 @@ ENDC
     ld [hl], a
     ld hl, wCount
     inc [hl]
+    ld a, [hl]
+    cp 1
+    jr nz, .counted
+    ld a, [wGate]
+    ld [wFirst], a
+.counted:
     ld a, [wBonus]
     ld b, a
     ; One clean-boarding bonus per stage. A miss does not erase the
@@ -524,6 +530,54 @@ ENDC
     jp Chime
 
 IF DEF(COLLECTION)
+; Progress always comes from the original gate mask. Only two occupied
+; gates need a tie breaker to keep their emblems in place after resume.
+; HL = byte containing this board's bit, C = mask.
+OrderBit:
+    ld a,[wStage]
+    dec a
+    ld hl,sRiver+P_ORDER
+    cp 8
+    jr c,.here
+    inc hl
+    xor a
+.here:
+    ld c,1
+    and a
+    ret z
+.shift:
+    sla c
+    dec a
+    jr nz,.shift
+    ret
+
+ReadOrder:
+    call OrderBit
+    ld a,[wBits]
+    ld b,a
+    cpl
+    inc a
+    and b
+    ld [wFirst],a
+    cp b
+    ret z
+    ld a,[hl]
+    and c
+    ret z
+    ld a,[wFirst]
+    xor b
+    ld [wFirst],a
+    ret
+
+ClearOrder:
+    call OrderBit
+    ld b,[hl]
+    ld a,c
+    cpl
+    and b
+    ld [hl],a
+    ret
+
 BoardSlot:
     ld a,[wStage]
     dec a
@@ -534,6 +588,20 @@ BoardSlot:
     ld h,HIGH(sRiver)
     ret
 SaveBoard:
+    call ClearOrder
+    ld a,[wCount]
+    cp 2
+    jr nz,.mask
+    ld a,[wFirst]
+    add a
+    ld b,a
+    ld a,[wBits]
+    cp b
+    jr nc,.mask
+    ld a,[hl]
+    or c
+    ld [hl],a
+.mask:
     call BoardSlot
     ld a,[wCount]
     cp 3

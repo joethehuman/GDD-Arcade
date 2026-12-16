@@ -135,9 +135,28 @@ ENDC
     ld de, wMap + 13
     xor a
     call Seven
+    ; The gate award already includes time. Hide the separate ticking
+    ; amount on the banked frame and give the whole award the gold ink.
+    ld a, [wMode]
+    cp BANKED
+    jr z, .awardRow
+    ld de, wMap + 47
+    ld a, CHARVAL("~")
+    ld [de], a
+    inc de
+    ld a, CHARVAL("+")
+    ld [de], a
+    inc de
     ld a, [wBonus]
-    ld de, wMap + 49
     call Three
+    jr .status
+.awardRow:
+    xor a
+    ld hl, wMap + 47
+    REPT 5
+        ld [hl+], a
+    ENDR
+.status:
     xor a
     ld hl, wMap + 32
     REPT 15
@@ -241,14 +260,21 @@ ENDC
     ld hl, MsgEdge
     jp Text
 .bank:
-    ld hl, MsgGate
 IF DEF(COLLECTION)
     ld a, [sRiver+P_ERROR]
     and a
     ld hl, MsgFailed
     jp nz, Text
-    ld hl, MsgBanked
 ENDC
+    ld a, [wCount]
+    ld hl, MsgCarl
+    dec a
+    jr z, .named
+    ld hl, MsgMongo
+    dec a
+    jr z, .named
+    ld hl, MsgDonut
+.named:
     call Text
     ld a, [wLast]
     jp Three
@@ -386,13 +412,13 @@ Text:
     inc de
     jr Text
 
-MsgThree:  db "REACH 3 GATES", $ff
-MsgTwo:    db "2 GATES LEFT", $ff
-MsgOne:    db "1 GATE LEFT", $ff
+MsgThree:  db "LEAD CARL  0/3", $ff
+MsgTwo:    db "LEAD MONGO 1/3", $ff
+MsgOne:    db "DONUT NOW  2/3", $ff
 MsgBoat:   db "RIDE MINT DECKS", $ff
 MsgTap:    db "TAP UP AT GOLD", $ff
-MsgHerd:   db "WATCH BOAR PAIR", $ff
-MsgFins:   db "DODGE FINS/SUB", $ff
+MsgHerd:   db "WATCH THE PAIR", $ff
+MsgFins:   db "DODGE SEA MOBS", $ff
 MsgBank:   db "HOP TO BANK", $ff
 MsgRide:   db "HOP TO GOLD", $ff
 MsgSwitch: db "SWITCH DECKS", $ff
@@ -406,9 +432,10 @@ MsgLeave:  db "DIP! HOP OFF!", $ff
 MsgDive:   db "SUNK! @ RETRY", $ff
 MsgEdge:   db "SWEPT! @ RETRY", $ff
 MsgPause:  db "PAUSED", $ff
-MsgGate:   db "GATE   +", $ff
+MsgCarl:   db "  CARL SAFE    +", $ff
+MsgMongo:  db "  MONGO SAFE   +", $ff
+MsgDonut:  db "  DONUT SAFE   +", $ff
 IF DEF(COLLECTION)
-MsgBanked: db "SAVED  +", $ff
 MsgFailed: db "SAVE FAILED!", $ff
 ENDC
 MsgNear:   db "SO CLOSE! +20", $ff
@@ -674,15 +701,24 @@ GateSprites:
         add 4
         ld b, a
         ld c, 36
+        ld de, (TCarl << 8) | 4
+        ld a, [wFirst]
+        bit n, a
+        jr nz, .pose{d:n}
+        ld de, (TMongo << 8) | 2
+        ld a, [wCount]
+        cp 3
+        jr nz, .pose{d:n}
+        ld a, [wGate]
+        bit n, a
+        jr z, .pose{d:n}
+        ld de, (TTiara << 8) | 3
+.pose{d:n}:
         ld a, [wFrame]
-        swap a
-        and 1
+        bit 4, a
         jr z, .level{d:n}
-        dec c
+        inc d
 .level{d:n}:
-        add TMongo
-        ld d, a
-        ld e, 2
         call Object
 .empty{d:n}:
     ENDR

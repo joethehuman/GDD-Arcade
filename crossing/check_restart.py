@@ -138,7 +138,7 @@ def checkpoints(image):
         c.tap("a", 17)
         pause(d)
         before = c.copies(2)
-        assert c.profile(2)[EXTRA:EXTRA+8] == bytes.fromhex("37020101 35020000")
+        assert c.profile(2)[EXTRA:EXTRA+8] == bytes.fromhex("37020101 33020000")
         confirm(d)
         c.exit()  # Select with A and Down must always win.
         assert c.ram() == before
@@ -177,7 +177,7 @@ def interrupt(image, before):
         with boot(image, data) as c:
             assert c.profile(2) == (old if index < 3 else new)
             assert c.ram() == data
-    for stage, score, bits in ((1, 0, 0), (2, 350, 2)):
+    for stage, score, bits in ((1, 0, 0), (2, 330, 2)):
         with boot(image, after) as c:
             d = play(c, stage)
             assert d.word("Score")*10 == score and d["Bits"] == bits

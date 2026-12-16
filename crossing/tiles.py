@@ -19,20 +19,22 @@ ART, COLORS = {}, {}
 # Distances refer to the full cel. Leave a one-pixel margin on the two
 # sides of a hazard. The plate or body itself supplies the contact edge.
 ACTORS = {
-    "Fin": 24, "Crab": 24, "Submarine": 32, "Spume": 16,
-    "Pontoon": 40, "Cargo": 40, "Dive": 16, "Landing": 16,
-    "Courier": 24, "Coach": 32, "Gondola": 48, "Express": 40,
-    "Goblin": 24, "Boar": 24, "Dozer": 32, "Porter": 24,
-    "Crates": 40, "Plank": 32, "Wake": 8, "Dust": 24, "Handcar": 24, "Train": 32,
+    "Party": 16, "Dive": 16, "Landing": 16, "Wake": 8, "Dust": 24, "Spume": 16,
+    "Goblin": 24, "Tuskling": 24, "Grub": 24, "Vespa": 24,
+    "Dozer": 32, "Engineer": 24, "Chopper": 32,
+    "Lemur": 24, "Giraffe": 56, "Wagon": 32,
+    "Jikininki": 24, "Drek": 56, "Monorail": 32, "Train": 32, "Express": 40,
+    "OctoShark": 24, "Fish": 24, "Jelly": 32, "Skiff": 32, "Biplane": 24,
+    "Crates": 40, "Plank": 32, "Canopy": 48, "Pontoon": 40, "Cargo": 40,
 }
-SCENERY = {"Hatchery": 192, "Freight": 160, "Pens": 160, "Station": 160,
+SCENERY = {"Doors": 32, "Hatchery": 192, "Freight": 160, "Pens": 160, "Station": 160,
            "City": 160, "Tangle": 160, "Harbor": 144, "Akula": 128, "Regatta": 112}
 ASSETS = ACTORS | SCENERY
-RIDES = {"Crates", "Plank", "Gondola", "Pontoon", "Cargo"}
+RIDES = {"Crates", "Plank", "Canopy", "Pontoon", "Cargo"}
 CRATE_INSET = 1  # the square corner lugs support a paw at either end
-PAIRS = {"Handpair": ("Handcar", 56), "Herd": ("Boar", 56),
-         "Dispatch": ("Courier", 56), "Claws": ("Crab", 56), "School": ("Fin", 56)}
-TRAINS = {"Train", "Express"}
+PAIRS = {"Herd": ("Tuskling", 56),
+         "Shoal": ("Fish", 56), "School": ("OctoShark", 56)}
+TRAINS = {"Train", "Monorail", "Express"}
 CHUNKS = {}
 SHARED_SLOTS = 96
 
@@ -80,46 +82,25 @@ INKS = [
     *DONUT,
     ("000000", "582050", "c85088", "f8a8c8"),
     ("000000", "101028", "ffd357", "ffffd8"),
-    ("000000", "101028", "ff4347", "ffec94"),
+    ("000000", "101028", "ff4347", "fffaf0"),
     ("000000", "102040", "43aeff", "cdffff"),
     ("000000", "101028", "40dfbe", "bfffe6"),
     ("000000", "ffe573", "160e30", "fffdf0"),
 ]
 
-TRACK = ("11111111", "01000010") + ("00000000",) * 11 + ("00000000", "01000010", "11111111")
+# Clear the moving ties behind the 8-pixel feet. The two uninterrupted
+# rails share their empty spans, leaving room for three distinct trains.
+TRACK = ("11111111",) + ("00000000",) * 14 + ("11111111",)
 PATH = ("00000000",) * 15 + ("11111111",)
 # A few strokes of reflected light, with both paw lines left clear.
 # The moving background repeats every eight pixels under a dipping deck.
 RIPPLES = {
-    "Freight": {5: "01110000", 13: "00000011"},
-    "Pens": {4: "00011000", 5: "00100000", 13: "10000001", 14: "01000000"},
-    "Harbor": {5: "00001110", 6: "00010000", 14: "11000001"},
-    "Akula": {2: "00001000", 7: "11000000", 12: "00000100"},
-    "Regatta": {5: "00000100", 6: "00001110", 7: "00000100", 14: "11000000"},
+    "Freight": {5: "01110000"},
+    "Pens": {4: "00011000", 5: "00100000"},
+    "Harbor": {5: "00001110", 6: "00010000"},
+    "Akula": {},
+    "Regatta": {},
 }
-
-# The bright band reaches the full gate width. The arch goes dim and
-# picks up a cool sill when Mongo occupies the opening.
-ARCH = (
-    "0000123333210000", "0002332222332000",
-    "0023211111123200", "0232000000002320",
-    "1320000330000231", "2310003333000132",
-    "2310033333300132", "1310330330330131",
-    "1210300330030121", "2310000330000132",
-    "2310000330000132", "2310000330000132",
-    "2321000000001232", "1322111111112231",
-    "2333333333333332", "1222222222222221",
-)
-CLAIM = (
-    "0000122222210000", "0002211111122000",
-    "0021100330011200", "0211000000001120",
-    "1210000000000121", "1210000000000121",
-    "1210000000000121", "1320000000000231",
-    "1210000000000121", "1210000000000121",
-    "1210000000000121", "1210000000000121",
-    "1221000000001221", "1122222222222211",
-    "2222333333332222", "1111222222221111",
-)
 
 # The heads in the source atlas repeat. Keep the original shoulders and
 # landing feet, substituting only a new lower pair at the apex of the hop.
@@ -147,26 +128,16 @@ EFFECTS = {
 # Stamps are columns in the corresponding Aseprite master. Row 0 is the
 # wall behind the arches. Mark the exit columns in each intervening bank.
 SCENES = (
-    ("Hatchery", {0: "600110B106", 2: "543A472A48", 4: "84724A3945", 7: "549A427345"}),
-    ("Freight",  {0: "0312101203", 2: "7458656457", 5: "7656458457", 7: "7458656459"}),
-    ("Pens",     {0: "0302101300", 3: "7546956457", 7: "7568459457"}),
-    ("City",     {0: "1120918101", 2: "7546354567", 4: "3564756533", 7: "7546354573"}),
-    ("Station",  {0: "1100197001", 1: "5423688245", 4: "5488432345", 7: "5432482845"}),
-    ("Tangle",   {0: "0103900102", 4: "7654856457", 7: "7456456857"}),
-    ("Harbor",   {0: "3012201023", 3: "7546584587", 5: "7584568547", 7: "7546584587"}),
-    ("Akula",    {0: "3102010103", 4: "7654546457", 7: "7456544657"}),
-    ("Regatta",  {0: "3010200130", 4: "6544454456", 7: "6544454456"}),
+    ("Hatchery", {0: "0101010101", 2: "547A432B45", 4: "64824A3946", 7: "549A427345"}),
+    ("Freight",  {0: "0010010010", 2: "2458656452", 5: "7656458457", 7: "7458656459"}),
+    ("Pens",     {0: "0101010101", 3: "7546956457", 7: "8568459358"}),
+    ("City",     {0: "1010010010", 2: "2598456539", 4: "3564756533", 7: "7546354573"}),
+    ("Station",  {0: "0100100100", 1: "5473498245", 4: "5488432345", 7: "5432482845"}),
+    ("Tangle",   {0: "0101010101", 4: "9652856359", 7: "7456456857"}),
+    ("Harbor",   {0: "0101010101", 3: "3526544533", 5: "7584568547", 7: "7546584587"}),
+    ("Akula",    {0: "1000100010", 4: "7652546457", 7: "3456544653"}),
+    ("Regatta",  {0: "0101010101", 4: "6542454356", 7: "3544454453"}),
 )
-
-# The solid edge always stays mint. Change the water and the middle
-# tones with the light on the adjoining bank, away from the paw sight.
-REFLECTIONS = {
-    "Freight": ("12213c", "214566", "35aaa8", "b0ffe1"),
-    "Pens": ("0a2035", "174060", "329d9b", "adffd4"),
-    "Harbor": ("0b2537", "1b4965", "36b6b2", "c7ffdc"),
-    "Akula": ("081832", "173960", "289cad", "94ffe1"),
-    "Regatta": ("171634", "32305e", "3db0ac", "b6ffd0"),
-}
 
 # Gates and six lanes from the top. Positive speeds move right in sixteenths
 # of a pixel per tick. A blank row always represents a safe bank.
@@ -175,42 +146,41 @@ NAMES = ("MONGO'S HATCHERY", "FREIGHT LANDING", "FLOODED PENS",
          "GNOME FORTRESS", "THE AKULA", "ROYAL REGATTA")
 STAGES = (
     ((24, 72, 136), (
-        ("Goblin", 96, -9, 70), None, ("Boar", 88, 8, 12), None,
+        ("Grub", 96, -9, 70), None, ("Tuskling", 88, 8, 12), None,
         ("Goblin", 96, -8, 32), ("Goblin", 96, 7, 82),
     )),
     ((40, 88, 136), (
-        ("Crates", 80, 9, 20), None, ("Dozer", 80, -14, 51),
-        ("Porter", 72, 12, 3), None, ("Dozer", 88, 12, 66),
+        ("Crates", 80, 9, 20), None, ("Chopper", 72, -15, 51),
+        ("Engineer", 80, 10, 3), None, ("Dozer", 88, 12, 66),
     )),
     ((24, 88, 136), (
         ("Plank", 64, -11, 49), ("Crates", 72, 10, 27), None,
-        # Bring each boar four pixels toward the pair's center. Their
-        # pace and phase relative to the other two lanes stay intact.
-        ("Herd", 96, -15, 6), ("Dozer", 64, 15, 45), ("Boar", 96, -15, 22),
+        # A short opposing flight cuts between the two westbound lanes.
+        ("Herd", 96, -16, 6), ("Vespa", 80, 16, 46), ("Tuskling", 96, -16, 22),
     )),
     ((24, 88, 120), (
-        ("Gondola", 88, -10, 20), None, ("Dispatch", 96, 11, 56), None,
-        ("Coach", 88, -12, 70), ("Courier", 80, 11, 24),
+        ("Canopy", 88, -10, 20), None, ("Giraffe", 96, 11, 56), None,
+        ("Wagon", 88, -15, 70), ("Lemur", 80, 10, 24),
     )),
     ((24, 72, 136), (
-        None, ("Handpair", 96, 11, 58), ("Train", 96, -16, 25), None,
-        ("Train", 88, 15, 66), ("Handcar", 80, -13, 20),
+        None, ("Drek", 96, 11, 58), ("Monorail", 96, -16, 25), None,
+        ("Train", 80, 16, 66), ("Jikininki", 88, -11, 20),
     )),
     ((40, 88, 136), (
-        ("Handcar", 96, 16, 44), ("Train", 72, -16, 52), ("Express", 96, 16, 32),
-        None, ("Handpair", 96, -16, 4), ("Train", 88, 11, 48),
+        ("Jikininki", 96, 16, 44), ("Monorail", 72, -16, 52), ("Express", 96, 16, 32),
+        None, ("Drek", 96, -16, 4), ("Train", 88, 11, 48),
     )),
     ((24, 72, 120), (
         ("Pontoon", 72, -11, 29), ("Crates", 80, 11, 4), None,
-        ("Pontoon", 80, -9, 35), None, ("Crab", 80, 12, 62),
+        ("Pontoon", 80, -9, 35), None, ("Biplane", 80, 12, 62),
     )),
     ((40, 72, 136), (
         ("Cargo", 80, 10, 26), ("Plank", 64, -12, 41), ("Pontoon", 80, 11, 8),
-        None, ("Submarine", 80, 16, 22), ("School", 96, -10, 88),
+        None, ("Jelly", 88, 16, 22), ("School", 96, -11, 88),
     )),
     ((24, 88, 136), (
         ("Plank", 72, -13, 38), ("Pontoon", 72, 11, 22), ("Cargo", 80, -12, 56),
-        None, ("Submarine", 88, -11, 9), ("Claws", 96, 16, 44),
+        None, ("Skiff", 88, -11, 9), ("Shoal", 96, 16, 44),
     )),
 )
 
@@ -272,6 +242,10 @@ def static_tiles(editor):
     ids.update(DonutUp=ids["DonutSide"] + 8, DonutDown=ids["DonutSide"] + 16)
     ids["Mongo"] = add(base[142])
     add(base[143])
+    for y, name in ((0, "Carl"), (8, "Tiara")):
+        ids[name] = len(TILE)
+        for x in (0, 8):
+            add([r[x:x + 8].replace(".", "0") for r in ART["Party"][0][y:y + 8]])
     # Keep the sight clear of the bright secondary rail at local y = 11.
     # Its two-pixel tip meets that rail on the next scanline.
     ids["Shadow"] = add(("00000000",) * 4 + ("00233200", "02111120", "00222200", "00000000"))
@@ -287,11 +261,11 @@ def static_tiles(editor):
                        "12333321", "01222210", "00133100", "00122100"))
     add(("00111100", "01222210", "12111121", "12133121",
          "12133121", "01222210", "00122100", "00111100"))
-    for title, art in (("Gate", ARCH), ("Taken", CLAIM)):
-        ids[title] = block(art)[0]
+    for x, title in ((0, "Gate"), (16, "Taken")):
+        ids[title] = block([r[x:x + 16] for r in ART["Doors"][0]])[0]
     ids["Cap"] = add(("22222222", "03333330", "00222200", "00000000") + ("00000000",) * 4)
     ids["Sill"] = add(("00000000",) * 4 + ("00000000", "00222200", "03333330", "22222222"))
-    ids["Spawn"] = block(ART["Landing"][0])[0]
+    ids["Spawn"] = SHARED_SLOTS + len(EFFECTS)
     ids["Dip"] = block([row.replace(".", "0") for row in ART["Dive"][0]])[0]
     ids.update((name, SHARED_SLOTS + i) for i, name in enumerate(EFFECTS))
     return glyphs, ids
@@ -310,27 +284,11 @@ def profile(name, shift):
         actor, width = PAIRS[name]
         body = profile(actor, shift)
         # A visible link occupies the entire tempting pocket.
-        if name == "Handpair":
-            joint = (("..........",) * 9 + ("1331..1331", "2332222332", "1221111221")
-                     + ("..........",) * 4)
-        else:
-            seam = "Spume" if name in ("Claws", "School") else "Dust"
-            bridge = profile(seam, shift)
-            n = (ACTORS[seam] - (width - 2 * ACTORS[actor] + 2)) // 2
-            joint = [row[n:-n] for row in bridge]
-            # Keep the dust and spray moving below the coupling. At no
-            # point in either stride should the center read as open ground.
-            if name in ("Herd", "Dispatch"):
-                joint[7:11] = ("11......11", "2211111122", "3322332233", "1222112221")
-            else:
-                joint[8:12] = ("..23...23.", ".233212332", "2322233222", "2212222122")
-        halves = [row[:-1] + link + row[1:] for row, link in zip(body, joint)]
-        # A raised tail or a lifted foot used to open a one-pixel seam.
-        # Let the inner crest meet the haunch or the toe in every stride.
-        x = width - ACTORS[actor] + 1
-        for y in {"Herd": (7, 8), "Claws": (10, 11)}.get(name, ()):
-            halves[y] = halves[y][:x] + "2" + halves[y][x + 1:]
-        return tuple(halves)
+        seam = "Spume" if name in ("Shoal", "School") else "Dust"
+        bridge = profile(seam, shift)
+        n = (ACTORS[seam] - (width - 2 * ACTORS[actor] + 2)) // 2
+        joint = [row[n:-n] for row in bridge]
+        return tuple(row[:-1] + link + row[1:] for row, link in zip(body, joint))
     poses = ART[name]
     return poses[(shift % 8) * len(poses) // 8]
 
@@ -347,7 +305,7 @@ def check_span(name, body, inset):
         return
     occupied = [x for x, col in enumerate(zip(*body)) if set(col) & set("123")]
     assert occupied == list(range(1, width - 1)), name
-    if name in PAIRS:
+    if name in PAIRS or name in ("Giraffe", "Drek"):
         # A single contact interval must read as a single silhouette.
         pending = {(x, y) for y, row in enumerate(body) for x, c in enumerate(row) if c in "123"}
         stack = [pending.pop()]
@@ -372,12 +330,12 @@ def scrolling(name, period, mirror, source):
     boat = name in RIDES
     inset = CRATE_INSET if name == "Crates" else 2
     width = hulls(name)[0][1]
-    ground = TRACK if name in TRAINS or base_actor(name) == "Handcar" else PATH
-    if name == "Gondola":
-        ground = ("11111111",) + ("00000000",) * 15
+    ground = TRACK if name in TRAINS or name in ("Jikininki", "Drek") else PATH
+    if name == "Canopy":
+        ground = ("00000000",) * 16
     elif boat:
         ground = tuple(RIPPLES[source].get(y, "00000000") for y in range(16))
-    elif base_actor(name) in ("Crab", "Submarine", "Fin"):
+    elif base_actor(name) in ("Fish", "Jelly", "Skiff", "OctoShark"):
         ground = ("00000000",) * 15 + ("11000111",)
     pages = []
     for phase in range(8):
@@ -388,7 +346,7 @@ def scrolling(name, period, mirror, source):
             for dx, value in enumerate(row[::-1] if mirror else row):
                 if value != ".":
                     rows[y][dx] = value
-        if boat and name != "Gondola":
+        if boat and name != "Canopy":
             leftward = name == "Plank" or mirror
             wake = profile("Wake", phase if leftward else -phase)
             offset = width if leftward else period - ACTORS["Wake"]
@@ -460,14 +418,26 @@ def stage(stops, lanes, number, glyphs, ids, streams):
     for name, effect in EFFECTS.items():
         slot = SHARED_SLOTS + add(effect, SET)
         assert ids[name] == slot
+    for y in (0, 8):
+        for x in (0, 8):
+            SET.append(pattern([r[x:x + 8] for r in ART["Landing"][0][y:y + 8]]))
     grid, attrs = bytearray(576), bytearray(576)
     grid[:20] = bytes(glyphs[ch] for ch in f"{number}/{len(STAGES)}*0000000HI0000000")
     attrs[:20] = bytes([1] * 4 + [0] * 7 + [2] * 9)
     grid[47:52] = bytes(glyphs[ch] for ch in "~+150")
     attrs[47:52] = bytes([1] * 5)
     source, stamps = SCENES[number - 1]
-    colors = list(COLORS[source])
+    colors = []
     profiles, labels = {}, {}
+
+    def palette(ramp):
+        # Shared materials can reuse arch and HUD palettes. The five
+        # board-specific inks go to the cast and the two bank materials.
+        if ramp in INKS[:3]:
+            return INKS.index(ramp)
+        if ramp not in colors:
+            colors.append(ramp)
+        return 3 + colors.index(ramp)
 
     def put(x, y, value, attr):
         grid[y * 32 + x], attrs[y * 32 + x] = value, attr
@@ -481,7 +451,7 @@ def stage(stops, lanes, number, glyphs, ids, streams):
                 # End posts, arch halves and pennants can share a tile.
                 # These bits are safe only on the fixed banks. Moving lanes
                 # change the tile number every tick under a constant attribute.
-                attr = 3 + CHUNKS[source][which] + (32 if mirror else 0)
+                attr = palette(COLORS[source][CHUNKS[source][which]]) | (32 if mirror else 0)
                 for flag, part in ((0, run), (32, [r[::-1] for r in run]),
                                    (64, run[::-1]), (96, [r[::-1] for r in run[::-1]])):
                     tile = pattern(part)
@@ -512,7 +482,7 @@ def stage(stops, lanes, number, glyphs, ids, streams):
         if lane:
             name, period, speed, phase = lane
             assert 0 <= phase < period and 0 < abs(speed) <= 16
-            mirror = name not in ("Gondola", "Plank") and speed < 0
+            mirror = name not in ("Canopy", "Plank") and speed < 0
             label = f"Strip{number}_{name}_{period}_{int(mirror)}"
             labels[r] = label, mirror
             if label not in profiles:
@@ -528,9 +498,7 @@ def stage(stops, lanes, number, glyphs, ids, streams):
         name, period, speed, phase = lane
         label, mirror = labels[r]
         for half, ramp in enumerate(COLORS[base_actor(name)]):
-            if ramp not in colors:
-                colors.append(ramp)
-            attr = 3 + colors.index(ramp) | banks[label][half] | (32 if mirror else 0)
+            attr = palette(ramp) | banks[label][half] | (32 if mirror else 0)
             start = (2 + 2 * r + half) * 32
             attrs[start:start + 20] = bytes([attr]) * 20
         kind = 2 if name in RIDES else 1
@@ -538,15 +506,6 @@ def stage(stops, lanes, number, glyphs, ids, streams):
         lines.append(f"    db {kind}, {phase}, 0, {speed}, {period}, HIGH({label}), 0, HIGH(wContacts) + {page}")
     lines.append(db(bytes(8)))  # The spawn row is always safe.
     assert len(colors) <= 5, (source, colors)
-    if source in REFLECTIONS:
-        colors[colors.index(COLORS["Crates"][0])] = REFLECTIONS[source]
-    if source == "Freight":
-        # Shared by the porter's headlamp and the stationary gantries.
-        colors[1] = ("151529", "543245", "c56b39", "ffd989")
-    if source == "Tangle":
-        colors[colors.index(COLORS["Train"][1])] = ("0e1422", "3b4550", "e7484b", "ffd07e")
-        colors[colors.index(COLORS["Train"][0])] = ("0e1422", "85294b", "f54750", "fff3b4")
-        colors[colors.index(COLORS["Express"][0])] = ("0e1422", "68403a", "ee852f", "ffdb85")
     colors.extend([colors[0]] * (5 - len(colors)))
     return "\n".join(lines + [db(grid), db(attrs)]), colors
 

@@ -117,6 +117,8 @@ wBubbleTime: ds 1
 wHopMute:   ds 1
 wHopNotes:  ds 3 ; pulse 2 in octave four
 wGateNotes: ds 4 ; pulse 1 an octave higher
+wFirst:     ds 1 ; one-hot gate bit, retained between crossings
+wOldOrder:  ds 1 ; restore neighboring bits too if a restart fails
 
     ds $c0fd - @
 wGates:     ds 3
@@ -515,6 +517,7 @@ ENDC
     xor a
     ld [wBits], a
     ld [wCount], a
+    ld [wFirst], a
     ld [wFalls], a
     ld [wLast], a
     ld [wBankTime], a
@@ -589,6 +592,7 @@ IF DEF(COLLECTION)
         call LightGate
 .off{d:gate}:
     ENDR
+    call ReadOrder
 ENDC
 
 Spawn:

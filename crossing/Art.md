@@ -1,76 +1,55 @@
-# Dungeon Crossing • sprite inventory and art direction
+# Princess Puddle Jumper · cast and surfaces
 
-Use the approved game atlas and frame anchors. Read at 160×144. Inspect the same poses at integer zoom. Paint deliberate clusters at native size. Keep the crown and Donut's eyes clear against quiet lanes. The first read is a warm threat, a mint ride, a cool full-width bank or a gold exit. Shape carries the same information without color. Light falls from the upper left. Keep the longest horizontal highlights on safe footing. Use an uneven roof, feet, claws, plow or wheel rims on threats.
+Read the 160 × 144 frame first. Gold arrows are open doors. The continuous mint line supports both paws. A broken shape, even a flying vessel or swimming creature, is traffic. An unbroken band across the screen is a resting bank. Let the silhouettes do most of the teaching.
 
-### Existing masters audited in Aseprite
+The 41 [Aseprite masters](art/) use indexed color at 16 pixels high. See the [editable index](../arcade/Masters.md) for dimensions, layers and frame counts and [the layout table](Boards.md) for the exact places and movement. The original masters remain available in the RC1 revision, 2bf3fbb. The books supply a cast and places. The crossings, carrier jobs, sizes, colors and positions are our staging.
 
-| Source | Use |
+## Lead the party
+
+| What | Source and reading |
 | --- | --- |
-| [Dungeon Tiles](../art/Dungeon-Tiles.aseprite) | Donut 80–103, the exact six 16×16 poses. Mirror the profile for left. Inherit copper and chocolate with cream lower body and crown gold. Mongo 142–143 animates inside a claimed gate. Use the shared letters and digits at 31–66. |
-| [Broadcast Mongo](../art/Broadcast-Mongo.aseprite), [Jikininki](../art/Jikininki.aseprite) | Large crest, beak and tail define the small marker. The hunched shoulders and leg separation are a scale reference for runners. |
-| [Hatchery Fittings](../art/Hatchery-Fittings.aseprite), [Menagerie Pests](../art/Menagerie-Pests.aseprite), [Pet Pens](../art/Keepers-Pet-Pens.aseprite) | Egg silhouette, feed, hoof dust, bars, worn trough and straw. Keep the feet off the back edge. |
-| [Murder Dozer](../art/Murder-Dozer.aseprite), [Freight Landing](../art/Keepers-Freight-Landing.aseprite) | Machine mass, projecting blade, rider above a broad wheel. Slatted cargo, chains and latches identify the air above the water. |
-| [Over City Sling](../art/Over-City-Sling.aseprite) | Suspended curve and opposite tension points. Preserve a clear top on the boarding surface. |
-| [Rail Fittings](../art/Rail-Fittings.aseprite), [Station 83 Map](../art/Station-83-Map.aseprite), [Red Line Service](../art/Red-Line-Service.aseprite) | The original girder informed the new station stamp. The train is redrawn in profile. Keep paired lit windows, a distinct blunt cab, rails, number plate, tail and approaching signal. |
-| [Air](../episodes/bubble/art/Air.aseprite), [Sea](../episodes/bubble/art/Sea.aseprite) | Upper-left skyline and links against cloud banks, square-riveted hull and dim water. Restrict detail to the stationary bank edges. |
+| Princess Donut | The [shared atlas](../art/Dungeon-Tiles.aseprite), tiles 80–103, and [shared inks](../art/royal_inks.py) keep the coat, crown and facial anchors. Three pairs of tucked paws in [tiles.py](tiles.py) replace duplicate head tiles at the top of a hop. Donut leads on every trip. |
+| Gold exit and sealed recess | [Doors](art/Doors.aseprite) gives an opening a broad lit sill, a deep interior and an arrow. The closed version has a cool frame, a flat top and a dark badge well. No extra opening in the side masonry. |
+| Carl, Mongo and Donut | [Party](art/Party.aseprite) has two 8-pixel heart boxer poses and two glints on the tiara. Mongo uses his own little pink crest and tail from the shared atlas, tiles 142–143. The [companion spell](https://www.dccfansite.com/entry/puddle-jumper/) motivates the relay. Carl’s [heart pattern](https://www.dccfansite.com/entry/boxers/) refers to the enchanted pair. The badges stand in for a party member. |
+| Paw pad | [Landing](art/Landing.aseprite) marks the start with dark negative space and four cool corners. It stays under Donut, separate from the score and the traffic. |
 
-### Moving cels and cue masters
+## Traffic
 
-All 31 native masters in [crossing/art](art/) are layered indexed Aseprite documents at a height of 16 pixels. These 22 provide the moving actors, surfaces and cues. Nine more provide scenery. The numbered board list and timing rules are in [Boards](Boards.md).
+| Boards | Visible tell and name | Story connection |
+| --- | --- | --- |
+| 1 | [Goblin scavenger](art/Goblin.aseprite) · swept ear, pointed grin, bag and running feet | Goblins share the [first-floor encounter](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31). The sack and running job are ours. |
+| 1, 3 | [Tuskling Knight](art/Tuskling.aseprite) · coral snout, white tusks, tuxedo and split stride | A formal [Tuskling](https://www.dccdatabase.com/wiki/tuskling/) like the one in Magic. Two raise a connected dust cloud in the pens. |
+| 1, 3 | [Brindle Grub](art/Grub.aseprite) and [Brindled Vespa](art/Vespa.aseprite) · flexing amber and brown segments, then pearl wings and a violet striped abdomen | The [janitor life cycle](https://www.dccdatabase.com/wiki/brindle_grub/) gives us a slow worm and a fast adult hornet. Colors echo their in-game relatives. |
+| 2 | [Goblin Murder Dozer](art/Dozer.aseprite) · pot helmet, rough red body and enormous bright front wheel. [Goblin Engineer](art/Engineer.aseprite) · the same pot, toolbox and spanner | The [opening chapters](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) put the engineer at the controls. We also let one run between machines. |
+| 2 | [Goblin Copper Chopper](art/Chopper.aseprite) · two big wheels, steam stack and little sidecar | [Carl’s ride](https://manatoastmedia.com/dcc-chopper/) runs away on our loading dock. |
+| 4 | [Circus Lemur](art/Lemur.aseprite) · ringed tail and skull paint. [Circus giraffe](art/Giraffe.aseprite) · long lowered neck and three little masked riders | The [Over City ambush](https://dcc.nospoilers.wiki/book-2) gives us both. The whole gallop occupies one lane opening. |
+| 4 | [Grimaldi wagon](art/Wagon.aseprite) · strawberry-striped roof, amber box, wheels and corner lights | [Circus grounds](https://www.dccfansite.com/entry/grimaldi-circus-grounds/) supply the tents and wagons. We chose the stripes. |
+| 5, 6 | [Jikininki](art/Jikininki.aseprite) · janitor’s cap and long white arms. [Drek pack](art/Drek.aseprite) · three gray heads with gaping teeth | Both board the [Iron Tangle trains](https://cdn.penguin.co.uk/dam-assets/books/9780241816240/9780241816240-sample.pdf#page=22). The compact Drek swarm is one continuous hazard. |
+| 5, 6 | [Red Line](art/Train.aseprite) · red commuter car. [Dismemberment Limited](art/Monorail.aseprite) · two pale cars and an angled nose. [Nightmare Express](art/Express.aseprite) on 6 · dark boiler, amber wheels, steam and a wedge | [Named and colored trains](https://dungeon-crawler-carl.fandom.com/wiki/Fourth_Floor) compressed for the crossing. The arrangement of services is invented. |
+| 7, 9 | [Gnomish biplane](art/Biplane.aseprite) · stacked wings and nose propeller. [Flying gnome skiff](art/Skiff.aseprite) · red cap over a curved boat and four propellers | The [biplane](https://manatoastmedia.com/dungeon-crawler-carl-book-4-summary/) and the [little flying rowboat](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=50) make low passes in our version. No mint top. |
+| 8 | [Young Octo-Sharks](art/OctoShark.aseprite) · high dorsal fins, teeth and trailing arms. [Big Boy Blue](art/Jelly.aseprite) · blue bell and coral tentacles | Both occur around [the Akula](https://manatoastmedia.com/creatures-and-bosses/). The jellyfish is a contact hazard. It never hunts Donut. |
+| 9 | [Level 29 fish monsters](art/Fish.aseprite) · gold spines, snapping jaws and broad tails | The [cargo hold](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19) supplies the fish monsters. The gold school and race are ours. |
 
-| Master | Width | Frames | Boards | What to preserve |
-| --- | ---: | ---: | --- | --- |
-| [Goblin](art/Goblin.aseprite) | 24 | 4 | 1 | Pointed hood and ear, light eye, sack, bent knees. Swing the near arm against the stride. |
-| [Boar](art/Boar.aseprite) | 24 | 4 | 1, 3 | High bristles, snout, tusks, extended and planted gallop. |
-| [Dozer](art/Dozer.aseprite) | 32 | 2 | 2, 3 | Murder Dozer driver, projecting blade, reflectors and moving tread. |
-| [Porter](art/Porter.aseprite) | 24 | 4 | 2 | Boots beneath a slatted load, bright eyes and hardhat. |
-| [Courier](art/Courier.aseprite) | 24 | 4 | 4 | Cyclist, satchel, scarf, pedaling legs and tire glints. |
-| [Coach](art/Coach.aseprite) | 32 | 2 | 4 | Domed cart roof, lamp, step, turning spokes. |
-| [Handcar](art/Handcar.aseprite) | 24 | 4 | 5, 6 | Bent pumper, alternating lever, bogies and tail light. |
-| [Train](art/Train.aseprite) | 32 | 2 | 5, 6 | Red body, cab lights, window stripe, unbroken curved roof. |
-| [Express](art/Express.aseprite) | 40 | 2 | 6 | Low amber roof, sloping windshield, paired windows and moving wheel pins. |
-| [Crab](art/Crab.aseprite) | 24 | 4 | 7, 9 | Giant pincers alternating over the scuttling legs, eye stalks and broad shell. |
-| [Fin](art/Fin.aseprite) | 24 | 2 | 8 | Teeth, eye, raised dorsal, low bow wave and trailing tail. |
-| [Submarine](art/Submarine.aseprite) | 32 | 2 | 8, 9 | Tall periscope above the long hull, warm portholes and moving rudder. |
-| [Crates](art/Crates.aseprite) | 40 | 2 | 2, 3, 7 | Cross-braces, flat mint lid, corner lugs and foam. |
-| [Plank](art/Plank.aseprite) | 32 | 2 | 3, 8, 9 | Joined wooden slats, lower ties and knotted ends. Shortest useful deck. |
-| [Gondola](art/Gondola.aseprite) | 48 | 2 | 4 | Cable above a long lip, curved suspended basket, rim and lamps. |
-| [Pontoon](art/Pontoon.aseprite) | 40 | 2 | 7, 8, 9 | High flat lip, twin floats, bands and visible end caps. |
-| [Cargo](art/Cargo.aseprite) | 40 | 2 | 8, 9 | Ribbed shipping container, hoist rail, lugs and keel. |
-| [Dust](art/Dust.aseprite) | 24 | 2 | 3, 4 | Two overlapping ochre puffs connect the galloping boars or fast bicycles. |
-| [Spume](art/Spume.aseprite) | 16 | 2 | 8, 9 | A six-pixel amber crest joins the paired fins and paired crabs. The curl alternates without revealing a gap. |
-| [Wake](art/Wake.aseprite) | 8 | 2 | All floating decks | A small trailing crest shows direction. Leave the lip clear. |
-| [Dive](art/Dive.aseprite) | 16 | 1 | 7, 9 | Four 8×8 cells contain the first and second lowered caps plus two bubble poses. Reflect the far end. |
-| [Landing](art/Landing.aseprite) | 16 | 1 | All | Quiet inset and four corners at the initial position keep Donut's outline distinct. |
+## Moving footholds and effects
 
-The first two ink groups are the four colors for the upper eight rows and the four for the lower eight. Index 8 is transparent. Leave transparency outside an actor. Draw the full lip on local row 3 from x2 through width minus 3. On crates the master itself extends from x1 through x38. Repeat both endpoints at row 11 just above the sight. The packer checks the lip and the endpoints on every pose. Only the two marked ends bound the usable span, including over moving foam. A player's two center pixels must both fit. Threats occupy columns 1 through width minus 2. Warm uneven tops, feet, wheels and pointed noses separate them from the rides even without color. Highlights on shoulders and vehicle roofs must break before they resemble a mint deck.
+| Boards | Name and tell | Adaptation |
+| --- | --- | --- |
+| 2, 3, 7 | [Freight crates](art/Crates.aseprite) · three brass cross-braced boxes | A dungeon supply load floats. The lower rail repeats the support width. |
+| 3, 8, 9 | [Lashed timber](art/Plank.aseprite) · two round logs and two pale ties | A short raft made from the pens or a wreck. |
+| 4 | [Circus canopy](art/Canopy.aseprite) · wide scalloped stripes and tassels | Grimaldi’s tent fabric as a moving awning. Its straight mint edge contrasts with the wagon roof. |
+| 7, 8, 9 | [Twin floats](art/Pontoon.aseprite) · two lavender drums and a bridge | Staging inspired by [boats lashed together](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19). [Diving cues](art/Dive.aseprite) retain the red end caps and bubbles on one in three floats on the two timed rows. |
+| 8, 9 | [Cargo ship](art/Cargo.aseprite) · pilot house, scarlet bow, portholes and keel | The cargo ship in the same passage, shortened to fit the lane. |
+| 3, 8, 9 | [Chalk dust](art/Dust.aseprite) behind the Knights and [spray](art/Spume.aseprite) behind the two sea pairs | The center ten pixels of each cel join the two halves. It is always one hit, even during a stride. |
+| All floating decks | [Wake](art/Wake.aseprite) · short trailing crest | A direction cue below the contact band. No support beyond the mint line. |
 
-Each gait completes in eight pixels of displacement. A four-pose runner changes every two pixels and a two-pose train every four. The compiler selects the pose before splitting it at scrolling tile boundaries. It mirrors directional actors while keeping the plank and gondola in their drawn orientation. The selected phase drives both the visible drawing and its contact table.
+## Places and signals
 
-Paired boars, handcars, couriers, crabs and fins each span 56 pixels. [The compiler](tiles.py) trims one outer transparent column from each inside edge and adds a striped coupling over the dust, a double crest over the spume or a rigid lit drawbar. The paired silhouette stays connected through each stride. Submarine reflections are broken into short diagonal stripes. No playable landing hides inside a pair. The moving silhouettes use background tiles. An entire lane may contain many figures without spending an object slot.
+[Hatchery](art/Hatchery.aseprite) uses eggs, food and bars. [Freight](art/Freight.aseprite) has hoist hooks and warning stripes. [Pens](art/Pens.aseprite) uses stall boards, a trough and a spigot. These are sets for the hatchling and goblin encounters. [City](art/City.aseprite) puts the crescent, roofs, lanterns and a circus stall below the end wall. [Station](art/Station.aseprite) has a clock and an 83 sign. [Tangle](art/Tangle.aseprite) has crossed rails and a gear. [Harbor](art/Harbor.aseprite) has an airship and turrets. [Akula](art/Akula.aseprite) puts the submarine silhouette, hatches and rivets in the bank. [Regatta](art/Regatta.aseprite) celebrates the finish with bunting, the crown and cup. Every bank chevron lines up with a gate.
 
-### Bank and skyline masters
+The paw sight, clock, score star, A prompt, landing shadow, scuff, bonus glint, splash, urgent edge marker, signal lamps and short card rules are HUD and motion cues drawn in [tiles.py](tiles.py). They describe the game. None is a collectible or a named relic from the books.
 
-All are one frame with foundation, materials and highlights layers. A 16×16 stamp belongs entirely to one four-color group. The strings below reproduce the stationary layout. Each character names a hexadecimal stamp from the left, starting at zero. Read the rows from the top at 0 to the starting bank at 7. Three arches replace skyline stamps, the dark inset replaces the fifth start stamp and the last bank stamp faces inward.
+## Editing and verification
 
-| Master | Width | Stamp rows | Skyline and bank cues |
-| --- | ---: | --- | --- |
-| [Hatchery](art/Hatchery.aseprite) | 192 | 0 `600110B106` · 2 `543A472A48` · 4 `84724A3945` · 7 `549A427345` | Eggs, straw, timber rails, amber arrows |
-| [Freight](art/Freight.aseprite) | 160 | 0 `0312101203` · 2 `7458656457` · 5 `7656458457` · 7 `7458656459` | Crane frames, stacked freight and striped edges |
-| [Pens](art/Pens.aseprite) | 160 | 0 `0302101300` · 3 `7546956457` · 7 `7568459457` | Flooded stalls, broken slats, mooring rings |
-| [City](art/City.aseprite) | 160 | 0 `1120918101` · 2 `7546354567` · 4 `3564756533` · 7 `7546354573` | Crescent moon, tower, lanterns and awnings |
-| [Station](art/Station.aseprite) | 160 | 0 `1100197001` · 1 `5423688245` · 4 `5488432345` · 7 `5432482845` | Station clock, 83 plate, truss and roundel |
-| [Tangle](art/Tangle.aseprite) | 160 | 0 `0103900102` · 4 `7654856457` · 7 `7456456857` | Tunnel mouths, brass wheels, crossed rails and bridge |
-| [Harbor](art/Harbor.aseprite) | 144 | 0 `3012201023` · 3 `7546584587` · 5 `7584568547` · 7 `7546584587` | Gnome Fortress skyline, moorings and chain links |
-| [Akula](art/Akula.aseprite) | 128 | 0 `3102010103` · 4 `7654546457` · 7 `7456544657` | Fish in an amber porthole and a riveted bulkhead |
-| [Regatta](art/Regatta.aseprite) | 112 | 0 `3010200130` · 4 `6544454456` · 7 `6544454456` | Trophy, harbor lights and crown brackets |
+Read [the board compiler](tiles.py) for placement. In the scenery sheets the first two stamps are the wall. The rest move local motifs to the banks. On moving cels the upper eight rows use palette indices 0–3, the lower eight 4–7, and index 8 is transparent. Fixed scenery uses a single four-color ramp for each 16-pixel stamp. A stage can share the three HUD and door palettes. The two VRAM banks hold the shared 96 patterns, up to 160 local patterns and 256 scroll patterns. The landing pad and four effects start the local patterns so the badges fit in shared space. Keep them there during prefetch.
 
-### Shared tiles and review
-
-[Dungeon Tiles](../art/Dungeon-Tiles.aseprite) is the only legacy source read by the current compiler. The other legacy masters above informed the drawings. Donut’s six poses, the two-frame Mongo marker and the alphabet retain their original source. [Royal inks](../art/royal_inks.py) supplies the two display palettes for the coat and crown. [tiles.py](tiles.py) holds the pixel grids for punctuation, clock, star, A button, both gate states, result rails, ground textures, aim, spark, burst, splash, edge alert, two lamp states and the paired handcar link. The aiming mark has a dark outline and a two-pixel tip. Six duplicate head tiles were recovered for three new pairs of tucked paws at the apex. The original takeoff, landing, crown and facial anchors stay fixed. Four small effects occupy a constant position at the start of each board’s local patterns. The 96 shared slots still fit.
-
-The new artwork repeats slats and crossbars on the long floating decks. Fixed stamps can reuse horizontal and vertical flips. Never deduplicate across flips in a moving lane with a stationary attribute map. Flooded Pens uses 219 and 231 tile slots in the two banks, down from 242 and 254. All nine bank and skyline sets have individual material ramps, and the water now follows the local light.
-
-[visibility.py](visibility.py) decodes the cartridge's own maps and patterns and compares 50,232 positions against the contact pages. Supply a prior ROM as its second argument to also compare contact, gate and lane records. The updated Aseprite masters keep the earlier cels in a hidden group.
-
-Review at 160×144 first, then zoom by an integer factor in Aseprite. Check the lead and tail during motion and keep the end marks visible on both sides of the rider. The Pens, Platform and Regatta frames also received a grayscale check. The warm and mint distinction falls away, but the long, straight lip still distinguishes a ride. The short plank is the most demanding target. The dark start cue and alignment tip made a larger difference there than another decorative color would.
+[Visibility](visibility.py) decodes the linked bytes. [Playtest](playtest.py) checks contact across the full pitch and every legal paw center. The compiler tests the three joined pairs, Drek pack and giraffe for eight-way connectivity through every pose. Inspect motion in the cartridge. Editor frame durations are for preview and the actual gait follows distance traveled.

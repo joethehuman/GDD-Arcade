@@ -1,3 +1,45 @@
+# Princess Puddle Jumper · cartridge playtest pass
+
+## What changed
+
+Keep a forgiving first board, then ask for a different skill. The median changes the player's relationship to moving objects as in [Frogger](https://www.technologyuk.net/computing/computer-gaming/gaming-landmarks-1960-1985/frogger.shtml). The crossing starts with traffic, goes through a timed rush, eases off in the circus, builds to a sprint, then teaches the disappearing deck in isolation. Only the last two boards require three consecutive rides. Keep the brief repeat on a hold, a fresh tap off a deck, the cues on both ends, and a reward for speed. Waiting won't kill the player.
+
+[Board notes](Boards.md) give all speeds and routes. [Art notes](Art.md) distinguish the books from our staging. The three openings now have exclusive bright edges. Donut leads Carl, Mongo and herself in that order. Gate position is free. The rescue briefly shows a single award that already includes time. Two formerly unused bytes in the River profile hold one tie-breaking bit per board. If an older two-gate save has no order, assign Carl to the leftmost occupied gate and Mongo to the other. Never infer or change progress from this order.
+
+## What made the cut
+
+The share of starts that clear a traffic group from a stationary bank is useful for comparing revisions. This uses the actual collision table and every starting phase at each grid column, restricted to exits when appropriate. It describes a straight held run through a particular stretch, not the odds of a human completing the board.
+
+| Stretch | Before | Now | Main reason to keep it |
+| --- | ---: | ---: | --- |
+| Hatchery entry | 45.4% | 45.4% | Learn a repeat and take a rest. |
+| Freight middle | 26.5% | 26.6% | Less waiting for the two lanes to separate. |
+| Pens entry | 13.7% | 21.0% | Three wider opportunities plus two quick cuts in 480 ticks. |
+| City entry | 32.0% | 32.1% | Keeps the respite while breaking up the near lockstep. |
+| Platform entry | 31.1% | 31.2% | A slow janitor contrasts with a fast train before the 18.6% stretch. |
+| Tangle entry, finish | 17.8%, 19.8% | 17.8%, 19.8% | Preserve the three-lane dash to the arch. |
+| Fortress entry | 56.3% | 56.3% | Introduce a sinking pair of floats between banks. |
+| Akula entry | 16.0% | 17.1% | Leave a beat between bells before three transfers. |
+| Regatta entry | 15.9% | 15.9% | Reverse both directions, add the timed float. |
+
+At x72 on the Pens, all 480 integrated starts matched the model. The share of starts still safe six frames early *and* six late rose from 20/1,024 to 47/480. For a fixed held burst, the maximum closed gap between these more tolerant starts fell from 605 ticks to 131 on Freight, 1,226 to 148 on City, 429 to 131 at the entrance to Platform 83 and 578 to 249 at the Akula. A narrower opening, a different pace or a sidestep can be useful sooner. This deliberately retains some tight launches.
+
+## Verification on the revision in this batch
+
+- Direct ROM SHA-256 085465dde49c22934a5ce4ee65f280dcea535725bf640832212d7b5e6dc71227. Cold replay cleared 27 gates in 11,243 frames for 10,400 points. Peak 11 objects, seven on one line. Both timed sinking cases passed, including the last legal escape and a loss, at a peak of eight objects per line. Five arrival lamps covered every required tick. All nine music loops, no-stall checks, 72 transfer pages, a score carry, saturation and the pause tests passed.
+- All six gate orders at nine starting delays, six orderings with intentional losses, and one continuous 32-round standalone run. The last one used 301,415 frames and a latest sampled logic line of 136. Full hold from the test start lost three times on each board. The stricter wait model covered 22,205,440 starts with spare clearance. The display checks decoded 517,752 full-pitch positions directly and 50,232 phase positions in the collection.
+- Collection run from empty in-memory RAM replayed through all 27 gates with no miss. 10,270 points. The 54 board and order cases included 108 power-cycle resumes, nine older two-gate slots, a real miss after the second rescue, a rollback with all boards in progress, and an interrupted restart. The primary test files are [check_party](check_party.py), [check_restart](check_restart.py), [probe](probe.py), [playtest](playtest.py) and [timing](timing.py).
+- Shifted 108 launches by up to 12 frames on either side, 2,700 controller probes. At six frames either way, 42/42 boardings, 35/36 deck transfers and 42/42 separate gate exits still worked. At twelve, only 12/36 transfers did. The high-scoring road line is deliberately less forgiving. A second set of 45 road approaches tested different pacing. All 45 had a held alternative with six ticks of leeway each way.
+- An extra screen-reading experiment took eight waiting times on each of 45 recorded approaches. With the route, parking column and lane group supplied, a blind hold cleared 163/360, waiting for a clear column in a still 228/360, and comparing silhouettes 12 ticks apart to anticipate motion 360/360. A ten-tick late start reduced the last result to 304/360. The earlier build gave 273/360 in that late case. The script reads colors, compares columns and knows the hop rhythm. It cannot measure human reaction, recognition, comfort or enjoyment.
+
+The gift still needs Joe's hands-on judgment. In particular, try the fast Pens cuts, the full-width monorail silhouette, a sideways correction on the last plank and the order emblems at 1×. There is no claim here of a physical test or another person's playthrough.
+
+---
+
+# Historical nine-board review
+
+The following text records the earlier direct build, including its superseded cast and measurements.
+
 # Dungeon Crossing review
 
 ## Revision

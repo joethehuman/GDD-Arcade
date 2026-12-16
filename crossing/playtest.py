@@ -484,12 +484,12 @@ def geometry(data, labels):
             boat = data[start] == 2
             page = labels[f"Board{number}Contacts"] + ((data[start+5] & 0x7f) - 0x40) * 256
             contact = labels[f"Board{number}Contacts"] + (data[start+7] - 0xc7) * 256
-            assert page == labels[f"Strip{number}_{kind}_{period}_{int(speed < 0 and kind not in ('Plank', 'Gondola'))}"]
+            assert page == labels[f"Strip{number}_{kind}_{period}_{int(speed < 0 and kind not in ('Plank', 'Canopy'))}"]
             attr = labels[f"Stage{number}"] + 67 + 576 + 64 * (index + 1)
             mirror = data[attr] & 32
             if boat:
                 lines = (3, 11) if kind == "Crates" else (3,)
-            elif kind in TRAINS or kind in ("Handcar", "Handpair"):
+            elif kind in TRAINS or kind in ("Jikininki", "Drek"):
                 lines = range(2, 13)
             else:
                 lines = range(15)
@@ -523,10 +523,10 @@ def geometry(data, labels):
 
 
 def openings(data, labels):
-    """Bound waits for straight runs into the Vault, including tight starts.
+    """Bound straight-run waits through the three-lane stampede in Flooded Pens.
 
     Each row has a hazard page at phase + two pages. Require two extra pixels
-    on both sides throughout contact. The first round repeats after 1024 ticks.
+    on both sides throughout contact. The first round repeats after 480 ticks.
     """
     lanes = []
     for row in (6, 5, 4):
@@ -549,7 +549,10 @@ def openings(data, labels):
     through = [straight(t) for t in range(cycle)]
     widths = [(through + through).index(False, i) - i for i in range(cycle)
               if through[i] and not through[i - 1]]
-    assert len(widths) == 10 and 12 <= min(widths) <= max(widths) <= 20, widths
+    assert cycle == 480 and sorted(widths) == [7, 11, 23, 27, 33], widths
+    # Give three windows per cycle where six ticks of error in either
+    # direction still get Donut through. The two quick cuts stay optional.
+    assert sum(max(0, n - 12) for n in widths) == 47
     print(f"Pens center openings: {sum(through)}/{cycle} launches, widths {widths}")
     patterns = ((16, 10, 10), (12,) * 3, (16,) * 3, (10,) * 3, (13,) * 3, (9,) * 3)
     worst = 0
@@ -572,7 +575,7 @@ def openings(data, labels):
         assert starts, x
         worst = max(worst, max(b - a for a, b in zip(starts, starts[1:] + [starts[0] + cycle])))
     # With the visually joined stampede there is one opening, not two,
-    # every 102.4 ticks. Allow one ordinary tap of slack. See timing.py
+    # every 96 ticks. Allow one ordinary tap of slack. See timing.py
     # for the shifted starts and the choice to sidestep before committing.
     assert worst <= 110, worst
     print(f"Pens timing model: {cycle} ticks, ten columns, longest interval {worst} ticks")

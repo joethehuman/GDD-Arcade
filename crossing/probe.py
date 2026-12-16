@@ -5,7 +5,7 @@ import hashlib
 import itertools
 import json
 
-from playtest import BUILD, CLEAR, Driver, PAUSE, PLAY, ROM, STAGES, cross, hulls, route
+from playtest import BUILD, CLEAR, Driver, PAUSE, PLAY, ROM, STAGES, TRAINS, cross, hulls, route
 
 
 class Observer(Driver):
@@ -62,7 +62,7 @@ class Observer(Driver):
             return
         assert not self["DiveRow"] and not self["Dive"]
         for i, lane in enumerate(STAGES[stage-1][1], 1):
-            if not lane or lane[0] not in ("Train", "Express"):
+            if not lane or lane[0] not in TRAINS:
                 continue
             name, pitch, speed, _ = lane
             width = hulls(name)[0][1]
@@ -164,7 +164,7 @@ def check_preload():
         route(d, [1, 0, 2])
         assert len(d.pages) == 8 * len(STAGES)
         assert all(set(range(1, 29)) <= set(lamps) for lamps in d.lamps.values())
-        assert len(d.lamps) == sum(row and row[0] in ("Train", "Express") or 0
+        assert len(d.lamps) == sum(row and row[0] in TRAINS or 0
                                   for _, lanes in STAGES for row in lanes)
         assert all(min(count) for count in d.water.values())
         assert all(d.rewards) and d.sights

@@ -19,9 +19,9 @@ The numbered items map to the eleven rows in the local RC1 audit’s Priorities 
 
 ### B. Princess Puddle Jumper
 
-- [ ] 6. Compare launch windows, long waits, taps, holds, side steps and transfers. Tune the first three lanes of Flooded Pens and the broader nine-board rhythm. Preserve red end-cap warnings, the deliberate tap off a ride and quicker scoring routes.
-- [ ] 5. Make three openings read as holes in a solid wall. Show progress for Carl, Mongo and Donut in any gate order without changing existing checkpoint meaning. Check both partial saves, return, misses, restarts and the result.
-- [ ] 9. Give each crossing role an identity and motion. Separate the ride profiles and materials while preserving recognizable safe tops. Recast the weak lanes, including Over City, repeated rail units and sea hazards. Recheck every edge, pair, surface, direction, bank and backdrop.
+- [x] 6. Compare launch windows, long waits, taps, holds, side steps and transfers. Tune the first three lanes of Flooded Pens and the broader nine-board rhythm. Preserve red end-cap warnings, the deliberate tap off a ride and quicker scoring routes.
+- [x] 5. Make three openings read as holes in a solid wall. Show progress for Carl, Mongo and Donut in any gate order without changing existing checkpoint meaning. Check both partial saves, return, misses, restarts and the result.
+- [x] 9. Give each crossing role an identity and motion. Separate the ride profiles and materials while preserving recognizable safe tops. Recast the weak lanes, including Over City, repeated rail units and sea hazards. Recheck every edge, pair, surface, direction, bank and backdrop.
 
 ### C. Royal Court Chaos
 
@@ -45,3 +45,9 @@ The primary checkout remains on the frozen build. The task worktree's first clea
 The [room notes](../magic/Rooms.md), [art inventory](../magic/Art.md) and [controller results](../magic/Verification.md) cover this pass. The four linked-star cases were a visibility problem as well as a level problem. The most useful improvement came from letting a trapped target gather toward its neighbors while keeping its first moment still. The star count now follows one connected group. A fresh landing, including a late incoming cast, can clear every room. Taking every target alone also works. The special Feed Run guard raises its drink, so it is possible to learn to wait for a rush. The revised goblin, Tuskling Knight, Brindled Vespa and Jikininki have matching seal faces.
 
 A second pass caught unwanted shelf landings after an orb rose, an unthreatening charge at the far end of Feed Run and a requested spell sharing a row with a rising score. Retested both heights, two no-damage tours, the packed row, burst notes, profiles and 1,026 varied inputs. Keep the Watchtower sprint challenging. The alternate sweep and a patient line are also playable. The complete collection will be replayed again after all three batches.
+
+### B · Princess Puddle Jumper
+
+Read the [route chart](../crossing/Boards.md), [visual directory](../crossing/Art.md) and [test report](../crossing/Review.md). One missed opportunity in the first plan was to check the *longest gap between good openings* in addition to their average share. Freight, the circus, the first station and the Akula all benefited. We kept the tight Pens launches alongside three more forgiving ones, preserved the last rail sprint and left both red warning poses in place.
+
+The broad Over City hazard became a circus giraffe carrying lemurs. Together with the life stages of the janitor grub, three recognizable trains and four very different late hazards, this gives individual lanes a story and silhouette. The five moving footholds share only the support rule. Solid walls and the order of rescues remain legible after returning to any checkpoint. Retested the older format and a failed write. A second look at the award frame removed the duplicate time amount. No new input or compulsory tutorial.

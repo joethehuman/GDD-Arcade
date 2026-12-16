@@ -84,10 +84,16 @@ IF DEF(COLLECTION)
     ld a, b
     and a
     jr z, .reset
+    call ClearOrder
+    ld a,b
+    ld [wOldOrder],a
     call CommitProfile
     ld a, [sRiver + P_ERROR]
     and a
     jr z, .reset
+    call OrderBit
+    ld a,[wOldOrder]
+    ld [hl],a
     call BoardSlot
     ld d, h
     ld e, l

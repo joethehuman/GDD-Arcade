@@ -81,10 +81,14 @@ DEF P_SLOT    EQU P_SIZE  ; active copy offset in WRAM only
 DEF P_ERROR   EQU P_SIZE+1 ; failed the last readback, never serialized
 DEF P_POWERS  EQU P_EXTRA ; one byte per wave, two bits per rank
 DEF P_GATES   EQU P_EXTRA ; four bytes per board (score, mask, misses, quick gates)
+; Two formerly empty River bytes. One bit per board with two claimed
+; doors, set if Carl is to the right of Mongo. A zero-filled RC1 slot
+; still describes exactly the same cleared gates, score and progress.
+DEF P_ORDER   EQU P_GATES + 9 * 4
 DEF POWER_DUE EQU $40
 DEF POWER_SET EQU $80
 ASSERT P_BESTS + 18 * ARCADE_SCORE_BYTES <= P_VERSION
-ASSERT P_GATES + 9 * 4 <= P_VERSION
+ASSERT P_ORDER + 2 <= P_VERSION
 
 ; The same award wording is encoded in the local character set of each
 ; game. One space on the left gives the 17-character double award room.

@@ -1,6 +1,6 @@
 # Arcade artwork · editable masters
 
-61 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
+71 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
 
 The [shared atlas](../art/Dungeon-Tiles.aseprite) supplies the approved player art and lettering. [Shared colors](../art/royal_inks.py) map the indexed coat and crown to the display. Edit the [result numerals](scorecards.py), [menu](menu.py), [caption font](../art/interface.py) and effect grids in [Magic](../magic/art.py), [Survival](../survival/assets.py) and [Crossing](../crossing/tiles.py).
 
@@ -59,38 +59,48 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 
 ## Dungeon Crossing
 
-[Art notes and sprite usage](../crossing/Art.md) · 31 masters
+[Art notes and sprite usage](../crossing/Art.md) · 41 masters
 
 | Source | Pixels | Frames | Layers, back to front |
 | --- | ---: | ---: | --- |
-| [Akula](../crossing/art/Akula.aseprite) | 128×16 | 1 | Foundation / Materials / Highlights |
-| [Boar](../crossing/art/Boar.aseprite) | 24×16 | 4 | Bristles, shoulder and snout / Gallop / Tusks and highlights |
-| [Cargo](../crossing/art/Cargo.aseprite) | 40×16 | 2 | Hoist rail / Container, ribs and keel / Safety lugs |
-| [City](../crossing/art/City.aseprite) | 160×16 | 1 | Foundation / Materials / Highlights |
-| [Coach](../crossing/art/Coach.aseprite) | 32×16 | 2 | Domed cab and lamp / Wheels and steps / Cab trim and spokes |
-| [Courier](../crossing/art/Courier.aseprite) | 24×16 | 4 | Cyclist, satchel and scarf / Pedals and tires / Mail and wheel gleam |
-| [Crab](../crossing/art/Crab.aseprite) | 24×16 | 4 | Pincers and feelers / Sidestepping legs / Eye glints and shell |
-| [Crates](../crossing/art/Crates.aseprite) | 40×16 | 2 | Freight and angled slats / Wake / Flat lip and lugs |
+| [Akula](../crossing/art/Akula.aseprite) | 128×16 | 1 | Riveted metal - no opening / Guides / Deck / Port and seal / Sunken Akula |
+| [Biplane](../crossing/art/Biplane.aseprite) | 24×16 | 4 | Pilot / Scarlet biplane / Wings / Propeller |
+| [Canopy](../crossing/art/Canopy.aseprite) | 48×16 | 2 | Flat mint span / Canvas / Stripes / Scallops / Cords / Tassels |
+| [Cargo](../crossing/art/Cargo.aseprite) | 40×16 | 2 | Flat mint span / Pilot house / Deck / Rake / Paint / Keel / Portholes / Bow / Whiskers / Glint |
+| [Chopper](../crossing/art/Chopper.aseprite) | 32×16 | 4 | Puff / Steam stack / Saddle / Handlebar / Wheels / Spokes / Sidecar |
+| [City](../crossing/art/City.aseprite) | 160×16 | 1 | Masonry - no opening / Guides / Over City / Stone / Grimaldi box office |
+| [Crates](../crossing/art/Crates.aseprite) | 40×16 | 2 | Flat mint span / Lugs / Lid / Cross bracing / Clasp / Glint |
 | [Dive](../crossing/art/Dive.aseprite) | 16×16 | 1 | Sinking end caps / Bubble stems / Rims and droplets |
-| [Dozer](../crossing/art/Dozer.aseprite) | 32×16 | 2 | Plated body, driver, blade / Drive and tread / Reflectors and visor |
-| [Dust](../crossing/art/Dust.aseprite) | 24×16 | 2 | Plume / Hoof dust / Sunlit cap |
-| [Express](../crossing/art/Express.aseprite) | 40×16 | 2 | Amber express, windshield / Running gear / Lightning stripe and lamp |
-| [Fin](../crossing/art/Fin.aseprite) | 24×16 | 2 | Dorsal and tail / Bow wave / Teeth and eye |
-| [Freight](../crossing/art/Freight.aseprite) | 160×16 | 1 | Foundation / Materials / Highlights |
-| [Goblin](../crossing/art/Goblin.aseprite) | 24×16 | 4 | Head and body / Footwork / Highlights |
-| [Gondola](../crossing/art/Gondola.aseprite) | 48×16 | 2 | Cable shoes and boarding rail / Suspended basket / Rim and lamps |
-| [Handcar](../crossing/art/Handcar.aseprite) | 24×16 | 4 | Pumper and lever / Bogies / Lamps and handholds |
-| [Harbor](../crossing/art/Harbor.aseprite) | 144×16 | 1 | Foundation / Materials / Highlights |
-| [Hatchery](../crossing/art/Hatchery.aseprite) | 192×16 | 1 | Foundation / Materials / Highlights |
+| [Doors](../crossing/art/Doors.aseprite) | 32×16 | 1 | Gold keystone and open sill / Arrow / Slate shutter and badge recess |
+| [Dozer](../crossing/art/Dozer.aseprite) | 32×16 | 4 | Smokestacks / Kitchen pot / Ear and chin / Cowl / Treads / Front wheel / Spokes |
+| [Drek](../crossing/art/Drek.aseprite) | 56×16 | 4 | Round head / Hands and claws / Tattered loincloth / Race |
+| [Dust](../crossing/art/Dust.aseprite) | 24×16 | 2 | Kicked chalk |
+| [Engineer](../crossing/art/Engineer.aseprite) | 24×16 | 4 | Kitchen pot / Ear and chin / Leather apron / Toolkit / Spanner / Trot |
+| [Express](../crossing/art/Express.aseprite) | 40×16 | 4 | Cab / Boiler / Stack / Fog / Wedge / Drivers / Side rod / Headlight |
+| [Fish](../crossing/art/Fish.aseprite) | 24×16 | 4 | Fin / Belly / Teeth / Tail |
+| [Freight](../crossing/art/Freight.aseprite) | 160×16 | 1 | Riveted metal - no opening / Guides / Shadows / Crane and crates |
+| [Giraffe](../crossing/art/Giraffe.aseprite) | 56×16 | 4 | Tossed tail / Piebald / Neck / Ossicones and muzzle / Lemurs / Hindlegs / Forelegs |
+| [Goblin](../crossing/art/Goblin.aseprite) | 24×16 | 4 | Bag / Greedy grin / Satchel / Feet |
+| [Grub](../crossing/art/Grub.aseprite) | 24×16 | 4 | Honey and bark / Arch / Tufts / Eyes / Feet |
+| [Harbor](../crossing/art/Harbor.aseprite) | 144×16 | 1 | Masonry - no opening / Guides / Fortress / Piers / Airship / Harbor turret |
+| [Hatchery](../crossing/art/Hatchery.aseprite) | 192×16 | 1 | Masonry - no opening / Rails and feeds / Paw lines / Hatchling / Feed trough |
+| [Jelly](../crossing/art/Jelly.aseprite) | 32×16 | 4 | Bell / Bell fringe / Frills / Stingers |
+| [Jikininki](../crossing/art/Jikininki.aseprite) | 24×16 | 4 | Peak / Torn jacket / Arms / Nails / Stride |
 | [Landing](../crossing/art/Landing.aseprite) | 16×16 | 1 | Seat / Base / Corner brackets |
-| [Pens](../crossing/art/Pens.aseprite) | 160×16 | 1 | Foundation / Materials / Highlights |
-| [Plank](../crossing/art/Plank.aseprite) | 32×16 | 2 | Split planks and grain / Lower cross ties, foam / Mint knots and top |
-| [Pontoon](../crossing/art/Pontoon.aseprite) | 40×16 | 2 | Buoyant step / Twin floats and bands / End caps and gloss |
-| [Porter](../crossing/art/Porter.aseprite) | 24×16 | 4 | Packing case and hardhat / Boots / Slats and eyes |
-| [Regatta](../crossing/art/Regatta.aseprite) | 112×16 | 1 | Foundation / Materials / Highlights |
-| [Spume](../crossing/art/Spume.aseprite) | 16×16 | 2 | Spray / Joined wave / Glint |
-| [Station](../crossing/art/Station.aseprite) | 160×16 | 1 | Foundation / Materials / Highlights |
-| [Submarine](../crossing/art/Submarine.aseprite) | 32×16 | 2 | Conning tower and periscope / Hull and rudder / Portholes |
-| [Tangle](../crossing/art/Tangle.aseprite) | 160×16 | 1 | Foundation / Materials / Highlights |
-| [Train](../crossing/art/Train.aseprite) | 32×16 | 2 | Carriage and cab / Running gear / Lamps and line |
-| [Wake](../crossing/art/Wake.aseprite) | 8×16 | 2 | Water / Foam / Crest |
+| [Lemur](../crossing/art/Lemur.aseprite) | 24×16 | 4 | Striped tail / Runner / Skull paint / Stride |
+| [Monorail](../crossing/art/Monorail.aseprite) | 32×16 | 2 | Two cars / Beams / Marker lights |
+| [OctoShark](../crossing/art/OctoShark.aseprite) | 24×16 | 4 | Dorsal / Fin / Eye / Teeth / Arms |
+| [Party](../crossing/art/Party.aseprite) | 16×16 | 1 | Carl - enchanted boxers / Red heart / Princess Donut - tiara / Glimmer |
+| [Pens](../crossing/art/Pens.aseprite) | 160×16 | 1 | Timber - no opening / Guides / Troughs and spigot / Fences |
+| [Plank](../crossing/art/Plank.aseprite) | 32×16 | 2 | Flat mint span / Logs / Endgrain / Rope / Knot |
+| [Pontoon](../crossing/art/Pontoon.aseprite) | 40×16 | 2 | Flat mint span / Deck / Tethers / Inflated floats / Bands / Glint |
+| [Regatta](../crossing/art/Regatta.aseprite) | 112×16 | 1 | Masonry - no opening / Guides / Bunting |
+| [Skiff](../crossing/art/Skiff.aseprite) | 32×16 | 4 | Bow / Red cap / Rotor stems / Propeller |
+| [Spume](../crossing/art/Spume.aseprite) | 16×16 | 2 | Whitecaps |
+| [Station](../crossing/art/Station.aseprite) | 160×16 | 1 | Riveted metal - no opening / Guides / Signs / Platforms |
+| [Tangle](../crossing/art/Tangle.aseprite) | 160×16 | 1 | Masonry - no opening / Guides / Track and entry / Cogs and junction |
+| [Train](../crossing/art/Train.aseprite) | 32×16 | 2 | Striped roof / Windows / Cab / Skirt / Bogie / Headlight |
+| [Tuskling](../crossing/art/Tuskling.aseprite) | 24×16 | 4 | Tailcoat / Cuffs and lapel / Swept ears / Coral snout / Ivory tusks / Stride |
+| [Vespa](../crossing/art/Vespa.aseprite) | 24×16 | 4 | Nearest wing / Abdomen / Feelers and eye / Tarsi / Wing on downstroke |
+| [Wagon](../crossing/art/Wagon.aseprite) | 32×16 | 4 | Fluted roof / Wagon sides / Wheels / Spokes / Lamp |
+| [Wake](../crossing/art/Wake.aseprite) | 8×16 | 2 | Lift |
