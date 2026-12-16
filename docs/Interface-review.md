@@ -14,13 +14,13 @@ First look at the complete 160 × 144 screen, then inspect details enlarged. Fol
 | Maps · first visit, locked, done, next, replay, pending rank, resume, old record | Keep first-use help specific, give current progress or a blocking reason priority. Preserve the map's visible state differences. | Revised in ROM |
 | Trophy room · goals, skills, unread stars, locked and earned | Repeated criteria, status, counts and a packed footer dilute focus. Let the shelf identify a trophy and the open card explain it. | Revised in ROM |
 | Trophy detail · all 18 before and after earning, multiple new items, final dedication | Keep personal text, unlock criteria, and unread navigation. Check long lines, locked progress and back actions. | Revised in ROM |
-| Shared pause · each game, mid-boss, final stage | Three totals and bonus lessons obscure the current game and resume action. Group stage and score, keep immediate controls. | Open |
-| Clear and final cards · 36 stages, first, higher, equal, lower, multi-trophy | The same score can appear three times amid arithmetic. Lead with the result, record context and one useful highlight. Keep visible award notices. | Open |
-| Loss and retry · hearts, clock, wave, crossing miss | Repeated explanations distract from recovery. A reason and next action should stand out. | Open |
-| Restart board · entry, cancel, confirm, interrupted/failed write | Group what is at risk. Preserve cancel default, release guard, protected best, error priority and exact restart logic. | Open |
-| Save and migration states · unrecorded result, map, picker, failed gate | Errors and earlier scores must survive simplification. Test under an induced failure on disposable data. | Open |
-| Court · first wave lesson, pending choice and next power | Several near-identical headings, ranks and rules compete. Keep the objective, the buttons and the selected benefit. | Open |
-| Court · replay allocation, spent, refunded, incomplete, full | Make the active row, remaining ranks, refund and play/cancel actions obvious. Preserve the allocation gate. | Open |
+| Shared pause · each game, mid-boss, final stage | Three totals and bonus lessons obscure the current game and resume action. Group stage and score, keep immediate controls. | Revised in ROM |
+| Clear and final cards · 36 stages, first, higher, equal, lower, multi-trophy | The same score can appear three times amid arithmetic. Lead with the result, record context and one useful highlight. Keep visible award notices. | Revised in ROM |
+| Loss and retry · hearts and waves | Repeated explanations distract from recovery. A reason and next action should stand out. | Revised in ROM |
+| Restart board · entry, cancel, confirm, interrupted/failed write | Group what is at risk. Preserve cancel default, release guard, protected best, error priority and exact restart logic. | Revised in ROM |
+| Save and migration states · failed gate, miss, unrecorded result, map, picker | Errors and earlier scores must survive simplification. Test under an induced failure on disposable data. | Open |
+| Court · first wave lesson, pending choice and next power | Several near-identical headings, ranks and rules compete. Keep the objective, the buttons and the selected benefit. | Revised in ROM |
+| Court · replay allocation, spent, refunded, incomplete, full | Make the active row, remaining ranks, refund and play/cancel actions obvious. Preserve the allocation gate. | Revised in ROM |
 | Magic live · opening, trapping, links, pop window, warnings, close | Seven score digits crowd hearts, multiplier and clock. Repeated captions compete with targets. Keep the active timing cues visible. | Open |
 | Court live · ready, recharge, refills, Surge, chains, bosses | Touching labels and repeated button text join into one string. Separate abilities and charge. Keep attack tells and vulnerability readable. | Open |
 | Puddle live · roads, rafts, diving, gates, misses, rescues | Two seven-digit scores and incidental point messages fill the sign. Prioritize party, rescue progress, current score and immediate hazards. | Open |
@@ -43,3 +43,13 @@ The original selector checks passed. Inspected the routes, both trophy shelves a
 - The active game owns one total next to a trophy count or new-prize notice. Stage segments, fractions, motion and pointer still identify the selected route. The archived high retains its own OLD label. A failed write takes priority.
 - The map's path already shows checks, diamonds, locks and saved flags. A first visit uses the free line for a single objective. Replays show the stage best. Unfinished boards and pending powers take precedence. A save warning can replace the status without silently renaming the action.
 - Each shelf now pairs its name with one count. The selected trophy and state sit above the same bottom action line as the maps. The opened case carries the goal, progress or personal inscription. New stars and Next retain their original meaning.
+
+## Cards and powers
+
+- A single score stands alone on a first clear or a tie. A lower replay shows its target. An improvement shows a changed total and any partial credit, including the case where a single board accounts for the entire total. The credit comes from the real saved-score calculation.
+- One performance highlight replaces the bonus table. The end-of-game laurels and messages remain. The cup, full trophy name and NEW or rotating counter share one row. A failed check uses that space for a cartridge warning.
+- The map names also identify pauses, retries and ordinary results. Pauses show the current attempt and an earned best. Court bosses retain an opening cue and live prize. Restarting Puddle still shows the stakes and requires separate confirmation.
+- Court's opening lesson, power choice, cold-boot pending choice and replay editor now use the same lettering and footer as the other cards. The editor shows the current split. A new pick previews the rank on offer. The cursor drives a single effect line.
+- During review a short restart amount covered the end of POINTS LOST. The corrected renderer writes the value before the label. The restart check reads both lines back from the signed map. The card checks also read the large score, best, total, credit, rotation and pause fields.
+
+Magic's clock affects its time bonus. Running it down does not end a room. The separate tool cartridges keep their own development-only flows. The complete shared menus are on the three-game cartridge.

@@ -209,9 +209,6 @@ ENDC
 
 FormatCard:
 IF DEF(COLLECTION)
-    ld a,[wSeconds]
-    call Decimal
-    ld c,a
     ld a,[wLongest]
     ld b,a
     ld a,[wPounces]

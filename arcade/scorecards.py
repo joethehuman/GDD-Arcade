@@ -33,7 +33,7 @@ def figures():
         for y, row in enumerate(rows):
             for x in range(8):
                 if row & (128 >> x):
-                    c.point(i*8+x, y+2, 3 if y < 11 else 2)
+                    c.point(i*8+x, y+1, 3 if y < 11 else 2)
     return c.patterns()
 
 
@@ -99,8 +99,10 @@ def scorecard_tiles(f, badges):
     for j, word in enumerate(("ROOM", "WAVE", "BOARD")):
         store(102 + 4*j, strip(word, 4))
     store(114, strip("CLEAR!", 5, center=False))
-    store(119, strip("GAME TOTAL", 5, small=True))
-    store(124, strip("CHAIN", 4))
+    icon(119, "........ ..2..... .22..... 2222222. .22..... ..2..... ........ ........")
+    icon(120, "........ .....2.. .....22. .2222222 .....22. .....2.. ........ ........")
+    icon(121, "...22... ...22... ...22... 22211222 22211222 ...22... ...22... ...22...")
+    icon(122, "...3.... ..232... .23332.. 2333332. .23332.. ..232... ...3.... ........")
     print('SECTION "Card lettering", ROMX, BANK[13], ALIGN[4]', file=f)
     emit("CardLetters", b"".join(tiles))
 
@@ -116,16 +118,13 @@ def scorecard_tiles(f, badges):
         ids = bytes(book.setdefault(c.tile(i, 0), 20 + len(book)) for i in range(c.w//8))
         rows[name] = ids
 
-    for name, text in (("Gain", "ADDED"), ("Held", "STAGE BEST")):
-        c = Canvas(40, 8)
-        c.text(40 - 4*len(text), 2, text, small=True)
-        save("Set" + name, c)
     # Align repeated button groups with the same tile boundaries.
     for name, items in (
         ("Advance", [(7, "A", "NEXT"), (52, "B", "RETRY"), (107, "START", "MAP")]),
         ("Pick", [(7, "A", "PICK"), (52, "B", "RETRY"), (107, "START", "MAP")]),
         ("Finish", [(27, "A", "MAP"), (92, "B", "RETRY")]),
         ("Retry", [(20, "A", "RETRY"), (83, "START", "MAP")]),
+        ("Board", [(8, "A", "CHOOSE"), (89, "SELECT", "GAMES")]),
         ("Resume", [(8, "START", "RESUME"), (89, "SELECT", "GAMES")]),
     ):
         c = Canvas(160, 8)
@@ -133,9 +132,19 @@ def scorecard_tiles(f, badges):
             c.button(x, 0, key)
             c.text(x + {"START": 27, "SELECT": 31}.get(key, 11), 1, label, narrow=True)
         save("Keys" + name, c)
-    c = Canvas(160, 8)
-    c.text(80, 0, "TOTAL = SUM OF STAGE BESTS", 2, center=True, narrow=True)
-    save("SetExplanation", c)
+    # The slash crosses the middle of a 16px pair. The two halves
+    # combine independently, so 1/4 through 4/4 use the same margins.
+    legend = Canvas(16, 8)
+    legend.text(0, 0, "NEW", narrow=True)
+    save("RibbonNew", legend)
+    halves = [bytearray(), bytearray()]
+    for n in range(1, 10):
+        pair = Canvas(16, 8)
+        pair.text(0, 0, f"{n}/{n}")
+        for x, table in enumerate(halves):
+            table.append(book.setdefault(pair.tile(x, 0), 20+len(book)))
+    rows["RibbonIndex"], rows["RibbonTotal"] = halves
+
     # The two laurel branches frame only a game finish. Use paired
     # columns and mirror the gold leaves around the display center.
     wreath = Canvas(32, 32)

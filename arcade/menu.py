@@ -14,7 +14,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from compile_art import CARD_PALETTES, encode_card, encode_tile, plate_footer, rgb
 from lettering import Canvas, Page, strip, width
-from routes import map_page
+from routes import NAMES, map_page
 from scorecards import scorecard_tiles
 from trophies import inscriptions, trophy_pages, trophy_words
 
@@ -343,7 +343,10 @@ def compile_menu(editor):
         emit(f, shelf, 31)
         emit(f, prize, 31)
         # Separate banks keep both sheets at their original resolution.
-        for bank, label, data in ((13, "TrophyWords", trophy_words()), (14, "Inscriptions", inscriptions())):
+        names = b"".join(name.center(20).encode("ascii") for group in NAMES for name in group)
+        assert len(names) == sum(LENGTHS) * 20
+        for bank, label, data in ((13, "TrophyWords", trophy_words()), (13, "CardNames", names),
+                                  (14, "Inscriptions", inscriptions())):
             print(f'SECTION "{label}", ROMX, BANK[{bank}]\n{label}:', file=f)
             for i in range(0, len(data), 16):
                 print("    db " + ",".join(map(str, data[i:i+16])), file=f)

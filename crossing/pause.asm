@@ -139,13 +139,10 @@ IF DEF(COLLECTION)
     ld [sLivePoints+1],a
     ld a,c
     ld [sLivePoints],a
-    call StageTitle
     ld a,[wCount]
     ld b,a
     ld a,[wChoice]
     ld c,a
-    ld a,[wFalls]
-    ld d,a
     ld a,[wPausePage]
     jp PuddlePause
 ELSE

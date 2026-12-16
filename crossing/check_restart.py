@@ -151,6 +151,10 @@ def interrupt(image, before):
         assert live(c, 2) == (370, 1150) and d["Falls"] == d["Quick"] == 1
         pause(d)
         confirm(d)
+        assert c.m[0xff40] == 0x89
+        for y, expected in ((6, b"GATES LOST     1"), (8, b"POINTS LOST  370")):
+            line = 0x9c00 + y*32 + 2
+            assert bytes(c.m[0, line:line+16]) == expected
         old = c.profile(2)
         cuts = []
 

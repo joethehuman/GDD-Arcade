@@ -35,27 +35,43 @@ def result(c, game, attempt, best, total, improved=True, gain=None):
     assert min(sum(c.records(game)), 9_999_990) == total
     base = 0x9c00 if c.m[0xff40] & 8 else 0x9800
     assert c.m[0xff40] == 0x89, "expected the signed scorecard page"
-    # The large attempt is split across two rows in tile bank one.
-    # The adjoining value is the increase or the previous record, never
-    # the full attempt credited a second time.
+    # The tall score stands alone on a first clear or tie. A replay
+    # shows its target, or a changed total and the exact partial gain.
+    credit = attempt if gain is None else gain
+    single = (attempt == total == credit) if improved else attempt == best
+    left = (10 if single else 6) - (len(str(attempt))+1)//2
     for j, offset in enumerate((0, 10)):
-        addr = base+32*(4+j)+2
+        row = base + 32*(4+j)
         expected = [offset+int(x) for x in str(attempt)]
-        assert c.m[0, addr:addr+len(expected)] == expected
-        assert all(attr & 8 for attr in c.m[1, addr:addr+len(expected)])
-        assert c.m[0, addr+len(expected)] == 32
-    row = base+6*32
-    assert bytes(c.m[0, row+11:row+18]) == f"{total:7d}".encode()
-    right = base+4*32+10
+        assert c.m[0, row+left:row+left+len(expected)] == expected
+        bank = [i for i, attr in enumerate(c.m[1, row:row+20]) if attr & 8]
+        assert bank == list(range(left, left+len(expected)))
+    label = bytes(c.m[0, base+3*32:base+3*32+20])
+    right = base + 4*32 + 11
+    extra = base + 5*32 + 10
+    if single:
+        assert bytes(c.m[0, right+3:right+7]) == b"    "
     if improved:
-        assert best == attempt and bytes(c.m[0, row+2:row+10]) == b"NEW BEST"
-        credit = attempt if gain is None else gain
+        assert best == attempt
+        pos = 6 if single else 2
+        assert label[pos:pos+8] == b"NEW BEST"
         assert points(c.m[SYM["sGain"]:SYM["sGain"]+3]) == credit
-        shown = bytes(c.m[0, right:right+8])
-        assert shown == f"+{credit}".rjust(8).encode(), (game, shown, credit)
+        if not single and total != attempt:
+            assert label[13:18] == b"TOTAL"
+            assert bytes(c.m[0, right:right+7]) == f"{total:7d}".encode()
+        if credit != attempt:
+            if total == attempt:
+                assert label[13:18] == b"ADDED"
+                extra -= 32
+            assert bytes(c.m[0, extra:extra+8]) == f"+{credit}".rjust(8).encode()
+        else:
+            assert 43 not in c.m[0, base+5*32:base+5*32+20]
+    elif single:
+        assert label.strip() == b"BEST TIED"
     else:
-        assert bytes(c.m[0, right:right+8]) == f"{best:8d}".encode()
-        assert bytes(c.m[0, row+2:row+11]) == b"NO CHANGE"
+        assert label[3:8] == b"SCORE" and label[14:18] == b"BEST"
+        assert bytes(c.m[0, right:right+7]) == f"{best:7d}".encode()
+    assert points(c.profile(game)[1:4]) == total
     c.copies(game)
 
 
@@ -66,13 +82,17 @@ def ribbon(c, trophies):
     for i, trophy in enumerate(trophies):
         if i:
             c.step(110)
-        label = 0x9c00 + 13*32
-        assert bytes(c.m[0, label+14:label+17]) == f"{i+1}/{len(trophies)}".encode()
+        label = 0x9c00 + 14*32
+        assert c.m[0, label+1] == 3
+        assert c.m[0, label+17] == rom[SYM["RibbonIndex"]+i]
+        assert c.m[0, label+18] == rom[SYM["RibbonTotal"]+len(trophies)-1]
+        assert all(attr & 8 for attr in c.m[1, label+17:label+19])
         start = 12*0x4000 + SYM["TrophyWords"] + 640*(trophy-1)
         assert bytes(c.m[1, 0x96c0:0x9800]) == rom[start:start+320], trophy
-        assert c.m[1, label+32:label+52] == [c.m[1, label+32]]*20
-        assert c.m[1, label+32] & 8
-        assert c.m[0, label+32:label+52] == list(range(108, 128))
+        assert not any(rom[start:start+48]+rom[start+272:start+320])
+        assert c.m[1, label+3:label+17] == [c.m[1, label+3]]*14
+        assert c.m[1, label+3] & 8
+        assert c.m[0, label+3:label+17] == list(range(111, 125))
         c.shot(f"award-{trophy:02}")
 
 
@@ -188,8 +208,7 @@ def magic(c):
         room(c, script)
         result(c, 0, score, 2390, 6370, False)
         assert c.ram() == newer
-        if score == 740:
-            c.shot("best-kept")
+        c.shot("best-kept" if score == 740 else "best-tied")
     c.tap("a", 75)
     room(c, "24:b 30:ra 8:a 18:ra 625:r")
     assert field(c, 0, "wMode") == 2 and live(c, 0) == (100, 3980)
@@ -695,11 +714,12 @@ def pause_cards(image, two):
             c.tap("start", 8)
             assert field(c, game, GAMES[game].mode) == (5, 5, 4)[game]
             assert c.m[0xff40] == 0x89
-            assert bytes(c.m[0, 0x9c28:0x9c2a]) == f"{stage:02}".encode()
-            numbers = (*live(c, game), sum(c.records(game)))
-            for j, value in enumerate(numbers):
-                addr = 0x9c00+32*(3+j)+11
+            num = str(stage).encode()
+            assert bytes(c.m[0, 0x9c28:0x9c28+len(num)]) == num
+            for row, value in zip((6, 8), live(c, game)):
+                addr = 0x9c00+32*row+11
                 assert bytes(c.m[0, addr:addr+7]) == f"{value:7d}".encode()
+            assert sum(c.records(game)) == points(c.profile(game)[1:4])
             c.shot(f"{GAMES[game].name}-last-pause")
             c.tap(("start", "a", "b")[game], 4)
             assert field(c, game, GAMES[game].mode) == GAMES[game].play

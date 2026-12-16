@@ -2,7 +2,7 @@
 The first shelf follows lifetime clears, the second follows skill records.
 """
 
-from lettering import Canvas, Page, strip, twinkle
+from lettering import Canvas, Page, strip, twinkle, width
 from routes import CHECK, CUP, CURTAIN, LOCK, SAIL, STAR
 
 # Title, goal, two lines from Donut after unlocking, palette.
@@ -568,6 +568,8 @@ def trophy_pages(base, atlas):
 
 
 def trophy_words():
+    # Result banners reserve three cells at each end of the title.
+    assert all(width(a[0]) <= 14 * 8 for a in AWARDS)
     return b"".join(strip(a[0]) + strip(a[1], ink=2, top=1) for a in AWARDS)
 
 

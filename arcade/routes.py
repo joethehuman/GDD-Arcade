@@ -588,7 +588,7 @@ def map_page(g, title, unit, base):
 
     # The first stop can teach the objective without displaying a
     # second, conflicting pair of A/B actions over the menu controls.
-    intro = ("TRAP AND POP EVERY MOB", "SURVIVE 20 SECONDS", "FILL THREE GOLD GATES")
+    intro = ("TRAP AND POP EVERY MOB", "DODGE THE SWARM", "FILL THREE GOLD GATES")
     notes = [
         strip("SAVE FAILED!", ink=3, top=1),
         strip(intro[g], ink=2, top=1),

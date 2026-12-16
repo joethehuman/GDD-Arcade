@@ -716,19 +716,8 @@ printPair:
     ld [hl+],a
     ret
 
-; Card scripts encode a row's starting address, color ramp and glyph string.
-MACRO ROW
-    ASSERT (\1)+STRLEN(\4) <= 20
-    dw cardMap+(\2)*32+\1
-    db \3,\4,0
-ENDM
-MACRO GLYPH
-    dw cardMap+(\2)*32+\1
-    db \3,\4,0
-ENDM
-
-makeCard:
 IF DEF(COLLECTION)
+makeCard:
     ; Shared result layouts. Pending powers still use the rank picker.
     ld a,[mode]
     cp DEAD
@@ -741,7 +730,7 @@ IF DEF(COLLECTION)
     cp NEXT
     jr z,.cleared
     cp CHOOSE
-    jr nz,.composeCard
+    jr nz,.other
     ld a,[sEdit]
     and a
     jr z,.cleared
@@ -767,8 +756,33 @@ IF DEF(COLLECTION)
     ld hl,upgrades
     ld a,[cursor]
     jp CourtPick
-.composeCard:
-ENDC
+.other:
+    cp PAUSED
+    jr z,.pause
+    cp POWERS
+    jp nz,CourtLesson
+    ld hl,upgrades
+    ld a,[editLeft]
+    ld b,a
+    ld a,[cursor]
+    jp CourtEditor
+.pause:
+    ld a,[bossPrize]
+    ld hl,score
+    jp CourtPause
+ELSE
+; Card scripts encode a row's starting address, color ramp and glyph string.
+MACRO ROW
+    ASSERT (\1)+STRLEN(\4) <= 20
+    dw cardMap+(\2)*32+\1
+    db \3,\4,0
+ENDM
+MACRO GLYPH
+    dw cardMap+(\2)*32+\1
+    db \3,\4,0
+ENDM
+
+makeCard:
     ld hl,cardMap
     ld bc,MAPLEN
     call clear
@@ -787,25 +801,12 @@ ENDC
     ld a,[mode]
     cp READY
     jp z,.ready
-IF DEF(COLLECTION)
-    cp POWERS
-    jp z,buildCard
-    cp WON
-    jp z,waveCard
-    cp CHOOSE
-    jp z,waveCard
-    cp NEXT
-    jp z,waveCard
-ELSE
     cp CHOOSE
     jp z,.choose
-ENDC
     cp PAUSED
     jp z,.pause
-IF !DEF(COLLECTION)
     cp NEXT
     jr z,.between
-ENDC
     cp DEAD
     jr nz,.finishRun
     ld hl,.lose
@@ -824,17 +825,12 @@ ENDC
     call writeCard
     ld hl,.results
     call writeCard
-IF DEF(COLLECTION)
-    CARD_SCORE score,cardMap+6*32+11,'0',' '
-    CARD_SCORE best,cardMap+8*32+11,'0',' '
-ELSE
     ld hl,cardMap+6*32+11
     ld de,score
     call printScore
     ld hl,cardMap+8*32+11
     ld de,best
     call printScore
-ENDC
     ld hl,cardMap+12*32+16
     ld a,[bestChain]
     ld e,a
@@ -851,7 +847,6 @@ ENDC
     ld a,[stars]
     call printPair
     jr .finish
-IF !DEF(COLLECTION)
 .between:
     ld hl,.upNext
     call writeCard
@@ -866,9 +861,7 @@ IF !DEF(COLLECTION)
     ld a,[wave]
     inc a
     jr .lesson
-ENDC
 .pause:
-IF !DEF(COLLECTION)
     ld a,[bossPrize]
     and a
     call nz,pausedPrize
@@ -877,7 +870,6 @@ IF !DEF(COLLECTION)
     ld a,[wave]
     add '1'
     ld [cardMap+4*32+12],a
-ENDC
     ld a,[wave]
 .lesson:
     add a
@@ -894,20 +886,9 @@ ENDC
 .compose:
     call writeCard
 .finish:
-IF DEF(COLLECTION)
-    ld a,[mode]
-    cp PAUSED
-    jr nz,.swap
-    ld a,[bossPrize]
-    ld de,cardMap+8*32
-    ld hl,score
-    jp CourtPause
-.swap:
-ENDC
     ld a,1
     ld [swapScene],a
     ret
-IF !DEF(COLLECTION)
 .choose:
     ld hl,.choices
     call writeCard
@@ -998,7 +979,6 @@ IF !DEF(COLLECTION)
     add '1'
     ld [cardMap+11*32+17],a
     jp .finish
-ENDC
 .trim:
     ROW 0,0,LILAC,"____________________"
     ROW 0,17,LILAC,"____________________"
@@ -1008,11 +988,7 @@ ENDC
     GLYPH 18,17,GOLD,42
     dw 0
 .help:
-IF DEF(COLLECTION)
-    ROW 1,1,GOLD,"ROYAL COURT CHAOS"
-ELSE
     ROW 2,1,GOLD,"ARCADE SURVIVAL"
-ENDC
     ROW 1,3,SPLIT,"SURVIVE 20 SECONDS"
     GLYPH 1,5,MINT,22
     ROW 3,5,MINT,"MOVE"
@@ -1027,13 +1003,8 @@ ENDC
     ROW 1,11,GOLD,"SURGE 2X CASTS+PTS"
     ROW 4,14,LILAC,"START PAUSES"
     GLYPH 4,16,GOLD,96
-IF DEF(COLLECTION)
-    ROW 6,16,GOLD,"PLAY WAVE 1"
-ELSE
     ROW 6,16,GOLD,"GREEN ROOM"
-ENDC
     dw 0
-IF !DEF(COLLECTION)
 .choices:
     ROW 3,1,GOLD,"WAVE 1 CLEAR!"
     ROW 3,4,SPLIT,"PICK A POWER"
@@ -1085,7 +1056,6 @@ IF !DEF(COLLECTION)
     GLYPH 4,16,GOLD,96
     ROW 6,16,GOLD,"PEN BREAK"
     dw 0
-ENDC
 .win:
     ROW 3,2,GOLD,"ARENA CHAMPION!"
     ROW 1,4,MINT,"ALL WAVES CLEARED"
@@ -1096,11 +1066,7 @@ ENDC
     ROW 4,2,ROSE,"WAVE 1 LOST"
     GLYPH 3,14,GOLD,96
     ROW 5,14,GOLD,"RETRY WAVE"
-IF DEF(COLLECTION)
-    ROW 5,16,SPLIT,"START MAP"
-ELSE
     ROW 3,16,SPLIT,"SELECT TO EXIT"
-ENDC
     dw 0
 .try:
     ROW 2,4,MINT,"NOVA STARTS READY"
@@ -1114,34 +1080,25 @@ ENDC
     ROW 3,10,MINT,"CRYSTALS"
     ROW 3,12,LILAC,"BEST CHAIN"
     dw 0
-IF !DEF(COLLECTION)
 .upNext:
     ROW 3,2,GOLD,"WAVE 1 CLEAR!"
     ROW 5,6,LILAC,"NEXT WAVE 1"
     GLYPH 5,14,GOLD,96
     ROW 7,14,GOLD,"CONTINUE"
     dw 0
-ENDC
-IF !DEF(COLLECTION)
 .pauseTitle:
     ROW 7,2,GOLD,"PAUSE"
     ROW 7,4,LILAC,"WAVE 1"
     GLYPH 6,16,GOLD,96
     ROW 8,16,GOLD,"RESUME"
     dw 0
-ENDC
 .briefs:
     dw .hintGreen,.hintFeeding,.hintDozer,.hintDock,.hintNight,.hintKeeper,.hintPens,.hintLast,.hintChampion
 .hintGreen:
     ROW 5,8,MINT,"GREEN ROOM"
     ROW 2,10,SPLIT,"A DASH    B NOVA"
     ROW 3,11,SPLIT,"6 REFILL NOVA"
-IF DEF(COLLECTION)
-    ROW 1,12,GOLD,"AND START A SURGE"
-    ROW 1,14,LILAC,"2X CASTS AND PTS"
-ELSE
     ROW 1,12,GOLD,"SURGE CASTS FASTER"
-ENDC
     dw 0
 .hintFeeding:
     ROW 4,8,MINT,"FEEDING TIME"
@@ -1252,3 +1209,4 @@ writeCard:
     ld d,a
     inc de
     jr .char
+ENDC
