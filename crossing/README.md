@@ -20,6 +20,8 @@ Let a running creature, machine or train clear the path, including its tail and 
 
 ## Score
 
+The top row shows the board, gates filled out of three and live score including the current climb. Check the best from pause or the map. A clock marks the remaining speed bonus. A rescue replaces the bonus with the full gate award, which includes the climb. A glint and chime signal a precision award without covering directions. A failed checkpoint stays visible on the starting bank until the next hop.
+
 A new furthest row earns 10. A close takeoff through traffic or a centered landing on a ride can earn 20 extra. The gate pays 100 plus a time award that starts at 150. It drops by 10 every 60 active ticks after the first hop. Light all three gates on the board without missing for another 100.
 
 A miss costs the current climb's provisional points and the clean-board bonus. The other gates and confirmed score survive. Each unfinished board has its own [automatic checkpoint](../arcade/Menu-review.md). Only the third distinct gate can improve a permanent board best. The standalone build updates a session best on each rescue and shifts the opening positions on the next run.

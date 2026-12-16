@@ -1046,13 +1046,27 @@ PowerList:
     ld [de],a
     jr .next
 .open:
+    ; An earned pick changes one rank (0→1 or 1→2). The free editor
+    ; instead shows the current allocation, including unspent zeroes.
+    sub c
     add '0'
     ld [de],a
     inc de
+    bit 0,c
+    jr z,.split
+    push af
+    ld a,120
+    ld [de],a
+    inc de
+    pop af
+    inc a
+    jr .value
+.split:
     ld a,'/'
     ld [de],a
     inc de
     ld a,'2'
+.value:
     ld [de],a
 .next:
     ; Advance two rows, crossing the page between rows six and eight.
@@ -1111,7 +1125,7 @@ PowerList:
     db "  TWO RAPTORS BITE  "
     db " + BURST AFTER DASH "
     db "  BURST AFTER DASH  "
-    db "   WIDER 2X BLAST   "
+    db " WIDER + 2X DAMAGE  "
     ASSERT @ - .descriptions == 9*20
 
 

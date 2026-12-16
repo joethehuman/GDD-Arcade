@@ -5,23 +5,25 @@ Jessie has one automatic profile. Every unlocked room, wave and board stays open
 | Screen | Controls and progress |
 | --- | --- |
 | Dedication and title | A or Start skips the dedication. Release, then press A or Start at the title to choose a game. B opens the trophy room. |
-| Choose a game | Each row shows stages cleared, a progress bar and **TOTAL**, the sum of that game's stage bests. A gold notice counts trophies waiting to be viewed. Move with the D-pad. A or Start opens the map, Select opens trophies and B returns to the title. |
+| Choose a game | Each row shows stages cleared and a progress bar. **TOTAL** belongs to the selected game and adds up its stage bests. The cup counts trophies across all three games. Gold **NEW** shows how many still need opening. Move with the D-pad. A or Start opens the map, Select opens trophies and B returns to the title. |
 | Map | Follow the winding path with the D-pad. The crown starts on the next open stop, or the final stop once all are clear. Checks mark completed stages. The diamond marks the next one. Locked stops flash when approached. Highlight a check to see its best and choose Replay. A flag marks each unfinished board, even on replay. Press A on a flag to resume. Hold a direction to cross a long row. |
 | Launch | A plays. Start opens powers on waves 2–9 and otherwise plays. Release to launch. B or Select returns to the picker. Select also cancels a held launch. |
-| Playing | Start pauses and resumes. The pause card shows this attempt, the stage best and the game total. Select returns to the same game in the picker. A retries a loss. A missed crossing keeps banked gates. |
+| Playing | Start pauses and resumes. The pause card shows the stage name, current score and any recorded best. The picker keeps the game total. Select returns to the same game in the picker. A retries a loss. A missed crossing keeps banked gates. |
 | Restart Board | Pause Princess Puddle Jumper with Start. Press Down, release and tap A to see the gates and points at risk. The choice starts on Cancel. Press Down again, release and tap A alone to restart. B backs out. Start resumes. |
-| Clear | The large **SCORE** is this attempt. **NEW BEST** shows the points **ADDED** to **GAME TOTAL**. A tie or lower score shows the standing **STAGE BEST** and **NO CHANGE**. Cups and laurels mark each finale. A advances or returns to the map after the last stage. B retries. Start goes to the map at this stage. |
+| Clear | The large number is this attempt. A first clear shows **NEW BEST**. A different total appears beside it. A partial improvement shows the increase with a plus sign. A tie says **BEST TIED**. A lower score shows the standing **BEST**. Cups and laurels mark each finale. A advances or returns to the map after the last stage. B retries. Start goes to the map at this stage. |
 | Trophy room | Use the D-pad to select, Start to switch between Goals and Skills, A to open a case, and Left or Right to browse cards. B steps back. Select returns to the title or picker. A new trophy notice leads to the latest prize. Stars mark unopened cases, including after a power cycle. A on a card jumps to the next new trophy until all have been viewed. |
 
 ## Scores and replays
 
 Only completed stage scores count. With 740 in Moon Court and 3,980 in Furnace, Magic’s total is 4,720. Improve Moon Court to 2,390 and the total becomes 6,370. The card credits **+1,650**. A later 740, a tie or a loss leaves it at 6,370. A lower score can still earn a new trophy.
 
-- **Magic Missile Mayhem** starts every room at zero with three hearts. Stars show one linked group that will pop on a landing. A gold timer keeps the scoring chain going across landings. Add 500 for clearing in one pounce and 10 per second left. The record commits on a surviving clear before the celebration.
-- **Royal Court Chaos** starts each wave with four hearts, fresh score, crystal meter and chain. DASH and NOVA mean A and B are ready. Each crystal shortens the wait for B. Six crystals refill Nova and start a temporary Surge. During Surge, Donut casts twice as fast and earns double points for ordinary kills and crystals. Only clears unlock ranks, after waves 1, 2, 4 and 6.
+- **Magic Missile Mayhem** starts every room at zero with three hearts. Stars show one linked group that will pop on a landing. The gold chain replaces the room number while its timer runs. It can span several landings. Add 500 for clearing in one pounce and 10 per second left. The record commits on a surviving clear before the celebration.
+- **Royal Court Chaos** starts each wave with four hearts, fresh score, crystal meter and chain. DASH and NOVA mean A and B are ready. Each crystal shortens the wait for B. Six crystals refill Nova and start a temporary Surge. During Surge, Donut casts twice as fast and earns double points for ordinary kills and crystals. A gold 2× marks that score bonus. In a duel, the bolt means faster casting and the multiplier near the boss bar refers to damage. The blast count borrows the wave position or appears beside the bolt during a duel.
+  - Clears of waves 1, 2, 4 and 6 grant a rank. The arrow previews the change for each power. Use the D-pad to choose one and A to accept. The setup editor shows current ranks as fractions.
   - On the map, A replays the remembered setup or reopens a pending pick. Start opens the editor on waves 2–9. Up and Down select a power, Left refunds and Right invests. Spend all points to play with A. B cancels. Each power caps at two. Waves 1–9 allow **0, 1, 2, 2, 3, 3, 4, 4, 4** ranks. Earlier clears preserve later setups. Advancing directly carries the chosen powers forward.
   - During a boss fight, crystals still fuel attacks. Reinforcements and pickups stop awarding points. Finish quickly for up to 4,500 points. Each time a star fades, the bonus drops by 500 to a minimum of 1,000. Pause to see the current bonus.
 - **Princess Puddle Jumper** banks each distinct gate and its actual points. Donut escorts Carl, Mongo and herself in that order. Fill any gold gate to see the next badge. A gate earns 100 plus up to 150 for speed. A clean board earns 100 extra. Each board can have its own unfinished attempt, including on replay. A miss discards only the climb and forfeits the clean bonus. Once a gate is banked, misses also persist. A lit gate cannot pay twice. The third gate replaces the checkpoint with a completed attempt in the same save. Only then can it change the board record.
+  - The top row shows the board, occupied gates and live points. The second row leads with the next crossing or a hazard. The number by the clock is the remaining speed bonus. A rescue replaces it with the whole award. Glints mark precision points.
   - Restart Board clears just this attempt, including gates, points, misses and quick rescues. All bests, trophies, unlocks and other boards’ checkpoints survive. A failed save keeps you paused with your attempt intact.
 
 ## All 18 trophies
@@ -47,7 +49,7 @@ Goals count unique stages. Skills can be earned on any attempt that meets the co
 | Court | Bite Club | Win a wave in which Mongo damages the boss. |
 | Puddle | Dry Clean Only | Rescue all three gates on a board without a miss. |
 | Puddle | Express Delivery | Rescue three different gates on one board, each before the third clock deduction. The clock starts on the first hop of each successful crossing and counts 180 active ticks. |
-| Puddle | Perfect Balance | Bank a gate after earning two or more CENTER bonuses on new rows during that crossing. |
+| Puddle | Perfect Balance | Land near the center of two rides on new rows and reach a gate on the same crossing. |
 
 ## One automatic save
 
@@ -55,7 +57,7 @@ Goals count unique stages. Skills can be earned on any attempt that meets the co
 
 Each slot holds an 80-byte payload, CRC-16/CCITT-FALSE and a final commit marker. The [layout](api.inc) includes a contiguous clear count, recomputed total, archived high, three skill records, per-stage bests, game-specific fields, format, game ID and wrapping generation. Court packs three ranks and a pending or chosen flag per wave. Puddle keeps the score, gate mask, miss count and number of fast gates per unfinished board. Payload bytes 73 and 74 hold nine order bits. In a two-gate save, a set bit puts Carl to the right of Mongo. An older zero-filled slot places him on the left. The order changes the badges only. [Unlock rules](pages.asm) derive both shelves from these fields. The current ribbon is temporary. An unread star never grants a trophy.
 
-The inactive copy is invalidated, written, read back and marked valid last. Only then is the other copy refreshed. An interrupted update leaves the prior or new complete record. Loading checks marker, format, game, bounds and CRC and chooses the newer valid generation. On a failed write, the result says **NOT SAVED** or the checkpoint screen warns **SAVE FAILED!**. The last verified save is still the safe point. Neither copy can protect against total loss of battery RAM.
+The inactive copy is invalidated, written, read back and marked valid last. Only then is the other copy refreshed. An interrupted update leaves the prior or new complete record. Loading checks marker, format, game, bounds and CRC and chooses the newer valid generation. On a failed write, the result says **NOT SAVED** or the checkpoint screen warns **SAVE FAILED!**. At the starting bank a failed gate or miss keeps its warning until the next hop. The last verified save is still the safe point. Neither copy can protect against total loss of battery RAM.
 
 ### Unread trophies
 
@@ -65,7 +67,7 @@ A power loss during this optional write can lose a star. A failed dismissal can 
 
 ### Older cartridges
 
-The approved `90b5613` format stores cumulative highs. The loader imports unlocks, progression trophies, pending powers, gate masks and misses. **OLD** shows the old high on the highlighted picker row. No historical high is divided among stages or included in the new total. A completed stop without a known score says **NO SCORE YET** until cleared again.
+The approved `90b5613` format stores cumulative highs. The loader imports unlocks, progression trophies, pending powers, gate masks and misses. **OLD** shows the selected game’s former high beside its total. No historical high is divided among stages or included in the new total. A completed stop without a known score says **NO SCORE YET** until cleared again.
 
 An unfinished first board has a known gate subtotal. On later old boards the prior boards' points cannot be separated, so only the remaining gates and any legitimate finish bonus count toward that first record. Replaying the board can replace it. The original bytes stay untouched. Import is per game and the new format is written only when progress changes.
 

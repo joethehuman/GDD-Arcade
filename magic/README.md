@@ -20,7 +20,7 @@ Clear all enemies to advance. Each room gives three hearts. A hit or an empty go
 
 ## Six sets of three
 
-The first three result cards teach a low hop, a held rebound and a deliberate drop in turn. Try each one in the following room. Tap Down directly above a blue seal for a shortcut.
+Start with a low hop, a held rebound and a deliberate drop. Tap Down directly above a blue seal for a shortcut. In the collection the room number briefly gives way to the scoring chain. The bottom line shows how many enemies are left or which landing is available. A clear card highlights one result. The development cartridge retains the first three end-of-room tips.
 
 | Rooms | Try this |
 | --- | --- |

@@ -8,7 +8,7 @@ First look at the complete 160 × 144 screen, then inspect details enlarged. Fol
 
 | Surface and variants | Finding and plan | Status |
 | --- | --- | --- |
-| Dedication, title, transition | The portrait, signatures, two clear actions and waiting crown already work. Preserve the art and timings. | Keep, compare |
+| Dedication, title, transition | The portrait, signatures, two clear actions and waiting crown already work. Preserve the art and timings. | Identical frames |
 | Game picker · all three selections, blank, progress, full, old record, unread awards, save fault | Three boxes compete with the highlight. Zeroes, totals and a formula take more space than the choice. Simplify the framing, retain distinct badges and progress, surface meaningful scores and any warnings. | Revised in ROM |
 | Three illustrated maps · all 36 stops | Art and navigation are clear. Instructions, a save note, the key, status and stage caption fill the bottom. Separate the destination, state and actions. | Revised in ROM |
 | Maps · first visit, locked, done, next, replay, pending rank, resume, old record | Keep first-use help specific, give current progress or a blocking reason priority. Preserve the map's visible state differences. | Revised in ROM |
@@ -24,8 +24,8 @@ First look at the complete 160 × 144 screen, then inspect details enlarged. Fol
 | Magic live · opening, trapping, links, pop window, warnings, close | Seven score digits crowd hearts, multiplier and clock. Repeated captions compete with targets. Keep the active timing cues visible. | Revised in ROM |
 | Court live · ready, recharge, refills, Surge, chains, bosses | Touching labels and repeated button text join into one string. Separate abilities and charge. Keep attack tells and vulnerability readable. | Revised in ROM |
 | Puddle live · roads, rafts, diving, gates, misses, rescues | Two seven-digit scores and incidental point messages fill the sign. Prioritize party, rescue progress, current score and immediate hazards. | Revised in ROM |
-| Manual handoff | Record moved scoring, bonuses, controls, symbols and save details against the current source. | Open |
-| Review and isolation | Rebuild the three direct cartridges and collection. Check real frames, input/release, audio, scores, saves, timing and unchanged art. Provide a local comparison and a playable copy with separate storage. | Open |
+| Manual handoff | Record moved scoring, bonuses, controls, symbols and save details against the current source. | Recorded below |
+| Review and isolation | Rebuild the three direct cartridges and collection. Check real frames, input/release, audio, scores, saves, timing and unchanged art. Provide a local comparison and a playable copy with separate storage. | Emulator checks passed, packaging locally |
 
 ## Layout rules
 
@@ -60,3 +60,25 @@ Magic's clock affects its time bonus. Running it down does not end a room. The s
 - Magic's lower line gives priority to break, drop, climb and lure cues. In the first three rooms Jump stays visible if a player holds Trap immediately. In Feed Run, holding Trap with three linked must still identify the knight. Checked both 18-room input routes, the full Feed Run alternatives, overflow, warnings, death and recovery.
 - Court separates the two button readouts. A solid key and name mean ready. Outlines and bars show recharge. A live chain replaces the wave number. The separate gold 2× chip now has space on both sides, even for a chain of 12. In duels, health and attack cues retain the whole top strip after the hearts. A bolt replaces the score chip for faster casts and any links share its location. All six refill cells remain visible. Tested the two builds, cooldown boundaries, wall feedback, pickups, alternate ranks, every boss and isolated high counts.
 - Puddle groups board, filled gates and the current attempt above the route. The clock and the full rescue award never appear together. A miss clears the lost bonus. Precision glints, chimes and score changes stay intact without replacing the route. The first ride, linked traffic, dipping decks and gate corrections still get words when useful. A failed write survives the short rescue animation and stays on the bank until the next hop. A failed miss keeps the retry action. Confirmed all 54 gate orders, both partial resumes for each, each separate warning priority, retries, failed verification and recovery with disposable data.
+
+## Second inspection
+
+The power offer originally previewed three simultaneous 1/2 values on a fresh wave. It now shows each possible change with an arrow. Setup alone uses fractions. MAX still skips selection. The Perfect Balance case describes the two centered rides and a gate now that score flashes no longer interrupt the route. The map test showed exactly one 8 × 8 lock lighting up per blocked tap. Dedication, title and the waiting crown matched the prior playtest.
+
+## Manual handoff
+
+See [the collection guide](../arcade/Menu-review.md) for the controls, all trophies, ranks, checkpoints and legacy behavior. These details have a permanent home off the playfield.
+
+| Topic | What to explain |
+| --- | --- |
+| Records | Only a completed stage can improve its best. Each game adds its own bests. A replay adds only the improvement. A trophy can still be new on a tie or a lower score. An older imported high is separate. |
+| [Magic](../magic/Rooms.md) | Stars mark the largest linked group. The 120-step gold meter can span separate landings. Points double from 100 through 6,400 on the seventh pop. A one-pounce room adds 500. Each remaining second adds 10. Zero on the clock is safe. |
+| [Court](../survival/Waves.md) | The nearest foe draws the automatic cast. A dashes and B triggers Nova. Crystals shorten its wait, six refill it and trigger Surge. Ordinary enemies pay 30 and crystals 20. Surge doubles both and halves the cast interval. A blast adds 20 for its second kill, 40 for the third, then another 20 per extra step. A clear pays 100 per remaining heart. |
+| Court duels | At the bell ordinary points stop. Crystals still refuel Nova and speed up casts. The multiplier by the boss bar applies to damage. A fast win pays 4,500. Each expired star costs 500 down to a minimum of 1,000. Start shows the current award. |
+| [Puddle](../crossing/README.md) | Donut escorts Carl, Mongo and finally herself into any open gold arch. New rows are worth 10. A close departure or centered landing can add 20. A gate pays 100 plus the remaining speed award, which starts at 150 and loses 10 per second after the first hop. Crossing all three without a miss adds 100. A fall forfeits the climb and the clean bonus. Gates already saved stay lit. |
+
+## Comparison method
+
+Use the December 15 playtest’s same five controller recordings on both images with fresh in-memory RAM. Sample each game at its own input read, before it changes simulation state. Separately compare the visible rectangle below the top eight pixels and above the bottom eight for Magic and Court, or all pixels below the two top rows for Puddle. Include the complete physical object table. Court changes display mode while the previous card is still on screen for one frame per wave. Count those 18 frames as outgoing menus in the visual comparison.
+
+The first integrated pass covered 64,030 display ticks, 61,732 game input reads, 49,973 matching playfield frames, 49,991 identical object tables and 63 stage clears. Tracked controls, positions, scores, timers, health, results, card arrival frames and final save bytes matched. Readable sound settings matched at the input checks. The instantaneous channel-on bit in PyBoy differed at three reads in Magic room 12. These are emulator measurements. Only Joe can judge the physical display and the final feel.

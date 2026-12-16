@@ -246,6 +246,19 @@ def powers(c):
     return tuple(field(c, 1, x) for x in ("rapid", "mongo", "impact"))
 
 
+def shown_ranks(c, pick):
+    """Read all ranks from the displayed card, including the selected row."""
+    assert c.m[0xff40] == 0x89
+    cursor = field(c, 1, "cursor")
+    for i, level in enumerate(powers(c)):
+        at = 0x9c00 + (6 + 2*i)*32
+        expected = f"{level}/2".encode()
+        if pick:
+            expected = b"MAX" if level == 2 else bytes([48+level, 120, 49+level])
+        assert bytes(c.m[0, at+15:at+18]) == expected
+        assert (c.m[0, at+1] == 4) == (cursor == i)
+
+
 def wave_start(c):
     assert live(c, 1)[0] == 0
     for key in ("stars", "bestChain", "xp", "surge", "chainSize", "bossBite"):
@@ -281,6 +294,8 @@ def court(c):
             result(c, 1, award, award, total)
             assert c["sArena"] == stage
             c.shot(f"wave-{stage:02}-clear")
+            if mode == 2:
+                shown_ranks(c, True)
             if stage == 1:
                 pending = c.ram()
         previous = mode
@@ -310,6 +325,7 @@ def allocate(c, target):
                 c.tap(button, 4)
                 assert sum(powers(c)) + field(c, 1, "editLeft") == budget
     assert powers(c) == target and field(c, 1, "editLeft") == 0
+    shown_ranks(c, False)
 
 
 def wave_replay(c):
@@ -391,7 +407,9 @@ def configurations(image, pending, boss, replay):
         c.launch()
         assert field(c, 1, "mode") == 2 and powers(c) == (0, 0, 0)
         c.shot("power-due")
+        shown_ranks(c, True)
         c.tap("down")
+        shown_ranks(c, True)
         # Clear Feeding Time with Mongo, then return via its map, change to
         # Fast Cast and improve it without playing the opening again.
         for i, (n, keys) in enumerate(json.loads(Path("survival/clear.json").read_text())[82:161]):
