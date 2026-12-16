@@ -1,0 +1,41 @@
+# After the cartridge playthrough
+
+Local review branch from v1.0-rc1, 2bf3fbb. Preserve that release. Stop for Joe's hands-on and art review before integration, distribution or cartridge work.
+
+## What success feels like
+
+A first attempt should make the next attempt better. The player gets a clear action, a perceptible consequence, and enough breathing space to make another choice. Let a good player take risks for records. Use a pattern of introduction, test, relief, then combination. Simple inputs may get a player started. Repetition alone should run out of answers. Detailed lessons belong in the booklet.
+
+## Work ledger
+
+The numbered items map to the eleven rows in the local RC1 audit’s Priorities and acceptance table. Reopen each game after a change. Compare a first encounter, a recovery and a deliberate scoring attempt on the revised ROM. Review adjacent effects on other levels, direct builds, frame time, the player's view and player records. Record what actually worked below.
+
+### A. Magic Missile Mayhem
+
+- [ ] 2. Replace impossible advice. Distinguish the local linked burst from a continuing score chain, including pause and result cards.
+- [ ] 4. Resolve low ceiling jumps, intentional climbs, the released bounce, drop-through recovery and repeated pounces. Measure the two different platform gaps.
+- [ ] 7. Study how arcade bubbles rise and gather. Make it possible to see and plan a group through movement. Test float timing, bounds, upper access, live threats and skill routes in every room. Revisit the narrow patrols and single-pixel Bell Tower setup. Avoid a single winning pattern.
+- [ ] 10. Rework the shared charging and flying families in motion and in the seal. Check player, scavenger, janitor, indicators and backgrounds against native footage. Reassess the opening, later climbs and finale.
+
+### B. Princess Puddle Jumper
+
+- [ ] 6. Compare launch windows, long waits, taps, holds, side steps and transfers. Tune the first three lanes of Flooded Pens and the broader nine-board rhythm. Preserve red end-cap warnings, the deliberate tap off a ride and quicker scoring routes.
+- [ ] 5. Make three openings read as holes in a solid wall. Show progress for Carl, Mongo and Donut in any gate order without changing existing checkpoint meaning. Check both partial saves, return, misses, restarts and the result.
+- [ ] 9. Give each crossing role an identity and motion. Separate the ride profiles and materials while preserving recognizable safe tops. Recast the weak lanes, including Over City, repeated rail units and sea hazards. Recheck every edge, pair, surface, direction, bank and backdrop.
+
+### C. Royal Court Chaos
+
+- [ ] 1. Make normal fire, dash and a ready Nova apparent before any crystals. Correct the lesson, loss, pause and refill cues. Check both buttons and buffers, the first build decision, six-crystal strategy and editor.
+- [ ] 3. Remove the payoff for repeated blocked dashes. Preserve genuine escapes. Compare idle, button loops, wall play, varied movement and active pickups across builds. Review nine waves as a sequence, including weak builds, easy fallbacks and score incentives.
+- [ ] 8. Give the three bosses distinct entry, attack, recovery and damage cues. Make the second lock and the rear opening legible. Test the stars, boss duration and strong upgrades before tuning durability.
+- [ ] 10. Revisit the 8-pixel cast, Keeper, both Dozers, shots, companions, drops and entry warnings. Inspect the fullest frames and each venue at speed.
+
+### D. Whole cartridge and handoff
+
+- [ ] 11. Preserve controls, retries, credits, names, portrait, personal ending, profile format, trophies, bests, map navigation and Select release. Check the collection and direct builds. Keep original masters available and all new art editable.
+- [ ] Compile an illustrated glossary with a name, visual tell, role, source and limits of the connection. Include signals and props. Distinguish book material from arcade interpretation. Record the detailed instructions for later manual writing without burdening the screen.
+- [ ] Rebuild from the committed local branch. Verify the exact review bytes, input routes, all 36 stages and 27 gates, difficult alternatives, audio, saves made only in emulators, budget and normal speed playback. Deliver a self-contained local player, review ROM, revision and checksum, before/after art, observations and open questions for Joe. No publishing, merging or flashing.
+
+## Evidence and decisions
+
+The primary checkout remains on the frozen build. The task worktree's first clean build matched SHA-256 42c77e23cd68fe1760bad8ad743edfb5bb69452cf2f4277616fcdd4ac21e8612. The previous illustrated analysis is under Review/RC1 - Cartridge audit in the outer project. New tests use private local tools, existing source artwork and disposable progress only. Emulator results establish behavior. Human play and panel judgments remain Joe's.
