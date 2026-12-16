@@ -414,7 +414,7 @@ def stage_art(i, stage, trims):
             else:
                 put(x, y//8, rivet if (x-l)%4 == 2 else span, 5)
     for x in range(20):
-        pal = 1 if x <= 2 or 14 <= x <= 16 else 2 if 3 <= x <= 5 else 3 if x >= 17 else 0
+        pal = 2 if x <= 2 else 1 if 4 <= x <= 6 else 3 if 8 <= x <= 10 else 0
         put(x, 0, 32, pal)
         put(x, 17, 32, 0)
     screen.write(f"stage{i}")

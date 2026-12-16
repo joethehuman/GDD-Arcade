@@ -165,7 +165,7 @@ def replay(g, pattern):
             # A fresh jump may retry as soon as the death prompt is
             # presented. The zero-heart picture remains for that frame
             # even if WRAM is already part-way through ResetStage.
-            lost = mode == DEAD or bytes(g.gb.memory[0x9803:0x9806]) == bytes((2, 2, 2))
+            lost = mode == DEAD or bytes(g.gb.memory[0x9800:0x9803]) == bytes((2, 2, 2))
             if mode == PLAY:
                 frame = read("Frame")
                 if last is not None:

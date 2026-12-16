@@ -287,8 +287,12 @@ class Audit:
                 self.arenas.append(frame)
                 self.room_kills = 0
             hud = bytes(game.gb.memory[0x9800:0x9814])
-            assert hud[0:3] == f"R{len(self.arenas):02}".encode(), (frame, hud)
-            assert hud[3:6] == bytes((1, 1, 1))
+            assert hud[:3] == bytes((1, 1, 1))
+            assert hud[8] == 3 and hud[9:11].isdigit()
+            if hud[4] == 4:
+                assert 8 <= hud[6] <= 15 and hud[5:6] in b"1234567"
+            else:
+                assert hud[4:7].strip() == f"R{len(self.arenas)}".encode(), (frame, hud)
             room = f"{len(self.arenas):02}"
             if frame == self.arenas[-1]+5:
                 self.snap(game, room + "-entry")
@@ -303,8 +307,9 @@ class Audit:
                     assert footer == b"ORBS BREAK SOON!", (frame, footer)
                 if frame - self.starts[-1] in (12, 55, 98, 115, 125, 145, 160, 172, 185, 194):
                     self.snap(game, room + f"-t{frame-self.starts[-1]:03}")
-            combo = int(hud[15:16])
-            score = int(hud[7:14])
+            combo = int(hud[5:6]) if hud[4] == 4 else 0
+            score = int(hud[13:20])
+            assert hud[13:20] == f"{score:7d}".encode()
             base = (0, *self.scores)[len(self.arenas)-1]
             # A single kill on the exact expiry frame changes the score
             # even when the visible combo goes straight from 1 to 1.
@@ -450,7 +455,7 @@ def guidance(rom):
 
     with Session(rom) as g:
         g.play("205 100:b")
-        assert g.read("Linked") == 2 and footer() == b"LAND ON *   2 LINKED"
+        assert g.read("Linked") == 2 and footer() == b"a JUMP  * 2 LINKED"
         g.play("83")
         assert footer() == b"ORBS BREAK SOON!"
 

@@ -54,7 +54,7 @@ def scenario(name, script, mode, hp, score, pounces, longest):
         if name == "hold":
             # The per-step hint flag may be between writes at LY 0.
             assert g.read("Actors", 49) == 152 and g.read("Actors", 55) < 64
-            assert bytes(g.gb.memory[0x9a20:0x9a2b]) == b"LURE KNIGHT"
+            assert bytes(g.gb.memory[0x9a20:0x9a34]) == b"LURE KNIGHT 3 LINKED"
         g.gb.screen.image.save(TRIAL / (name + ".png"))
         (TRIAL / (name + ".json")).write_text(json.dumps(g.inputs) + "\n")
     stats.pop("last", None)

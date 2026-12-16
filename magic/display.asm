@@ -293,7 +293,6 @@ ELSE
     call Number
     ld de,wBestText
     ld hl,wBest+SCORE_BYTES-1
-ENDC
 Number:
     REPT SCORE_BYTES
         ld a,[hld]
@@ -302,6 +301,7 @@ Number:
     ld a,'0'
     ld [de],a
     ret
+ENDC
 
 Digits:
     ld b,a
@@ -322,12 +322,7 @@ HUD:
     ld de,wHUD
     ld b,20
     call Copy
-    ld a,[wStage]
-    inc a
-    call Decimal
-    ld de,wHUD+1
-    call Digits
-    ld hl,wHUD+3
+    ld hl,wHUD
     ld a,[wHp]
     and a
     jr z,.score
@@ -338,24 +333,43 @@ HUD:
     dec b
     jr nz,.heart
 .score:
-    ld hl,wScore+SCORE_BYTES-1
-    ld de,wHUD+7
-    call Number
-    ld a,[wCombo]
-    add '0'
-    ld [wHUD+15],a
+    HUD_SCORE wScore,wHUD+13,'0',' '
+    ; The gold field normally identifies the room. Only a live chain
+    ; can borrow it, keeping the timer, hearts and score stationary.
     ld a,[wComboTime]
     and a
-    jr z,.time
+    jr z,.room
     dec a
     swap a
     and 7
     add 8
-    ld [wHUD+16],a
+    ld [wHUD+6],a
+    ld a,4
+    ld [wHUD+4],a
+    ld a,[wCombo]
+    add '0'
+    ld [wHUD+5],a
+    jr .time
+.room:
+    ld a,[wStage]
+    inc a
+    cp 10
+    jr nc,.tens
+    add '0'
+    ld [wHUD+6],a
+    ld a,'R'
+    ld [wHUD+5],a
+    jr .time
+.tens:
+    call Decimal
+    ld de,wHUD+5
+    call Digits
+    ld a,'R'
+    ld [wHUD+4],a
 .time:
     ld a,[wSeconds]
     call Decimal
-    ld de,wHUD+18
+    ld de,wHUD+9
     call Digits
     ld a,[wMode]
     cp READY
@@ -386,10 +400,11 @@ HUD:
     ld hl,Sweep
     jp .prompt
 .inPlay:
+    ; The burst itself carries the feedback. Avoid flashing a sentence
+    ; for the few frames between two members of the same group.
     ld a,[wFuses]
     and a
-    ld hl,Cascade
-    jp nz,.prompt
+    jp nz,.remaining
     ; E records an aligned drop. Check every other trap before using
     ; it so a faster warning cannot flicker as Donut crosses a shelf.
     ld hl,wActors
@@ -441,8 +456,8 @@ HUD:
     and a
     ld hl,DropOn
     jp nz,.prompt
-    ; Only the stars in the field count here. The top bar belongs to
-    ; the timed chain, which can span several landings.
+    ; A blue link count is a single landing. It is independent of the
+    ; gold scoring chain, which can span several landings.
     ld a,[wLure]
     cp 1
     jr nz,.links
@@ -453,84 +468,72 @@ HUD:
     and a
     ld hl,Lure
     jp z,.prompt
+    ; In Feed Run the missing knight is the important exception.
+    ; Keep the target visible while the front three are linked.
     ld hl,LureGroup
-    jr .size
-.links:
-    ld a,[wStage]
-    cp 3
-    jr nc,.short
-    ld a,[wLinked]
-    and a
-    ld hl,LandOn
-    jp z,.prompt
-    ld hl,Linked
-.size:
     call .prompt
-    jr .number
-.short:
-    ld a,[wLinked]
-    and a
-    ld hl,Sealed
-    jr z,.count
-    ld hl,PairReady
-    call .count
-.number:
     ld a,[wLinked]
     add '0'
     ld [wHUD+32],a
+    ret
+.links:
+    ld a,[wLinked]
+    and a
+    jr nz,.group
+    ld a,[wStage]
+    cp 3
+    ld hl,LandOn
+    jr c,.prompt
+    ld hl,Sealed
+    jr .count
+.group:
+    ; A player who immediately holds Trap may skip the single-orb
+    ; prompt. Keep Jump in sight up to the first pounce in rooms 1–3.
+    ld a,[wStage]
+    cp 3
+    jr nc,.later
+    ld a,[wPounces]
+    and a
+    jr nz,.later
+    ld hl,FirstPair
+    call .prompt
+    jr .size
+.later:
+    ld hl,PairReady
+    call .count
+.size:
+    ld a,[wLinked]
+    add '0'
+    ld [wHUD+31],a
     ret
 .idle:
     ld a,[wClimbTime]
     and a
     ld hl,Climb
     jr nz,.prompt
-    ld a,[wLeft]
-    cp 2
-    jr c,.learn
-    ld a,[wCombo]
-    cp 2
-    jr c,.learn
-    ld hl,Chain
-    ld a,[wComboTime]
-    cp 48
-    jr nc,.prompt
-.learn:
-    ; After the first three rooms let the persistent footer tell you
-    ; what is left. Timed warnings, drop and climb cues still win.
     ld a,[wStage]
     cp 3
+    jr nc,.remaining
+    ld a,[wPounces]
+    and a
+    jr nz,.remaining
+.learn:
     ld hl,Learn
-    jr c,.prompt
+    jr .prompt
+.remaining:
     ld hl,ToGo
-    call .count
-    ; The twelve middle cells contain the entire stage name. Remove
-    ; the decorative bookends if a short title brings them inside.
-    ld hl,wRoomName+4
-    ld de,wHUD+28
-    ld b,12
-.label:
-    ld a,[hl+]
-    cp '*'
-    jr nz,.put
-    ld a,' '
-.put:
-    ld [de],a
-    inc de
-    dec b
-    jr nz,.label
-    ret
 .count:
     call .prompt
     ld a,[wLeft]
     add '0'
-    ld [wHUD+20],a
+    ld [wHUD+21],a
     ret
 .prompt:
     ld de,wHUD+20
     ld b,40
     jp Copy
 
-Bar: db "R01",2,2,2," 0000000",4,"0 ",3,"40"
+Bar: db 2,2,2,"     ",3,"40         "
     ASSERT @ - Bar == 20
 SweepRow: db "ONE POUNCE  +500"
 EmptyRow: ds 16,' '
@@ -561,15 +564,14 @@ MACRO HINT
     ENDR
     ds 20 - (@ - .tints\@),0
 ENDM
-    HINT Learn,       " b TRAP a JUMP ON o ", 1,0, 1,1, 6,0, 1,1, 9,0, 1,3
+    HINT Learn,       "  a JUMP    b TRAP  ", 2,0, 1,1, 9,0, 1,1
     HINT Climb,       "  HOLD a TO CLIMB   ", 7,0, 1,1
-    HINT ToGo,        "0 LEFT              ", 6,1
-    HINT Sealed,      "0 LEFT  LAND ON BLUE", 6,1, 10,0, 4,3
-    HINT PairReady,   "0 LEFT    * 0 LINKED", 6,1, 4,0, 1,1, 1,0, 8,3
-    HINT Linked,      "LAND ON *   0 LINKED", 8,0, 1,1, 3,0, 8,3
-    HINT LandOn,      " LAND ON BLUE ORBS! ", 9,0, 10,3
+    HINT ToGo,        " 0 LEFT             "
+    HINT Sealed,      " 0 LEFT   LAND ON o ", 10,0, 9,3
+    HINT FirstPair,   " a JUMP  * 0 LINKED ", 1,0, 1,1, 7,0, 1,1, 1,0, 8,3
+    HINT PairReady,   " 0 LEFT  * 0 LINKED ", 9,0, 1,1, 1,0, 8,3
+    HINT LandOn,      " LAND ON BLUE ORBS  ", 9,0, 9,3
     HINT DropOn,      " TAP DOWN TO DROP!  ", 5,0, 4,1
-    HINT Chain,       "  POP AGAIN FOR MORE", 2,0, 9,1
 IF DEF(COLLECTION)
     HINT Retry,       " a RETRY  START MAP ", 1,0, 1,1, 8,0, 5,1
 ELSE
@@ -577,9 +579,8 @@ ELSE
 ENDC
     HINT Pause,       "   START RESUMES    ", 3,0, 5,1
     HINT Cleared,     "   * ALL CLEAR *    ", 20,1
-    HINT Sweep,       "  ONE POUNCE  +500  ", 20,1
-    HINT Cascade,     "  CHAIN REACTION!   ", 20,1
-    HINT Lure,        "LURE KNIGHT   b TRAP", 5,0, 6,2, 3,0, 1,1, 1,0, 4,3
+    HINT Sweep,       "    ONE POUNCE!     ", 20,1
+    HINT Lure,        "  LURE THE KNIGHT   ", 11,0, 6,2
     HINT LureGroup,   "LURE KNIGHT 0 LINKED", 5,0, 6,2, 1,0, 8,3
     HINT Escape,      "  ORBS BREAK SOON!  ", 2,0, 4,3, 1,0, 11,2
 

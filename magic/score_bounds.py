@@ -23,7 +23,7 @@ def probe():
         fixture(game, 99_990)
         game.play("10:b 25:r 12 1:a 21")
         assert game.points() == game.points("Best") == 100_090
-        assert digits(game, 0x9807) == "0100090"
+        assert digits(game, 0x980d) == " 100090"
         game.gb.screen.image.save(OUT / "score-carry.png")
     with Session(BUILT) as game:
         game.play("180")
@@ -40,7 +40,7 @@ def probe():
         game.play("3:a 30")
         assert game.read("Mode") == READY
         assert game.points() == 102_380 and game.points("Best") == 102_480
-        assert digits(game, 0x9807) == "0102380"
+        assert digits(game, 0x980d) == " 102380"
         game.gb.screen.image.save(OUT / "score-retry.png")
     with Session(BUILT) as game:
         game.play("180")

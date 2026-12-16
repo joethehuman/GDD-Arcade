@@ -21,7 +21,7 @@ First look at the complete 160 × 144 screen, then inspect details enlarged. Fol
 | Save and migration states · failed gate, miss, unrecorded result, map, picker | Errors and earlier scores must survive simplification. Test under an induced failure on disposable data. | Open |
 | Court · first wave lesson, pending choice and next power | Several near-identical headings, ranks and rules compete. Keep the objective, the buttons and the selected benefit. | Revised in ROM |
 | Court · replay allocation, spent, refunded, incomplete, full | Make the active row, remaining ranks, refund and play/cancel actions obvious. Preserve the allocation gate. | Revised in ROM |
-| Magic live · opening, trapping, links, pop window, warnings, close | Seven score digits crowd hearts, multiplier and clock. Repeated captions compete with targets. Keep the active timing cues visible. | Open |
+| Magic live · opening, trapping, links, pop window, warnings, close | Seven score digits crowd hearts, multiplier and clock. Repeated captions compete with targets. Keep the active timing cues visible. | Revised in ROM |
 | Court live · ready, recharge, refills, Surge, chains, bosses | Touching labels and repeated button text join into one string. Separate abilities and charge. Keep attack tells and vulnerability readable. | Open |
 | Puddle live · roads, rafts, diving, gates, misses, rescues | Two seven-digit scores and incidental point messages fill the sign. Prioritize party, rescue progress, current score and immediate hazards. | Open |
 | Manual handoff | Record moved scoring, bonuses, controls, symbols and save details against the current source. | Open |
@@ -53,3 +53,8 @@ The original selector checks passed. Inspected the routes, both trophy shelves a
 - During review a short restart amount covered the end of POINTS LOST. The corrected renderer writes the value before the label. The restart check reads both lines back from the signed map. The card checks also read the large score, best, total, credit, rotation and pause fields.
 
 Magic's clock affects its time bonus. Running it down does not end a room. The separate tool cartridges keep their own development-only flows. The complete shared menus are on the three-game cartridge.
+
+## Live play
+
+- The top row keeps a right-aligned score with one visible zero at the start. Seven digits still fit. Magic shows the room in the gold slot until the timed scoring chain takes over. The blue linked count below means a single landing can pop that group.
+- Magic's lower line gives priority to break, drop, climb and lure cues. In the first three rooms Jump stays visible if a player holds Trap immediately. In Feed Run, holding Trap with three linked must still identify the knight. Checked both 18-room input routes, the full Feed Run alternatives, overflow, warnings, death and recovery.

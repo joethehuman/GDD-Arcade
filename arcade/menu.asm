@@ -240,39 +240,6 @@ MenuNumber:
     ld [de],a
     ret
 
-; HL at the high BCD pair, DE destination, B zero tile, C blank tile.
-; Keep one visible zero but leave the rest of a short score uncluttered.
-; Returns HL at the first visible digit and D = number of digits minus one.
-ScoreDigits::
-    push de
-    REPT 3
-        ld a,[hl-]
-        push af
-        swap a
-        and 15
-        add b
-        ld [de],a
-        inc de
-        pop af
-        and 15
-        add b
-        ld [de],a
-        inc de
-    ENDR
-    ld a,b
-    ld [de],a
-    pop hl
-    ld d,6
-.trim:
-    ld a,[hl]
-    cp b
-    ret nz
-    ld [hl],c
-    inc hl
-    dec d
-    jr nz,.trim
-    ret
-
 ; The four original Channel-Badges poses occupy one dedicated tile quartet
 ; per game. On selection, settle the last icon before moving the highlight.
 Shine:

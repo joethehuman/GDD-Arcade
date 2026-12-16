@@ -379,6 +379,42 @@ WaitBlank:
 
 DirVec:
     db 0,-1, 0,1, -1,0, 1,0, -1,-1, 1,-1, -1,1, 1,1
+; HL at the high BCD pair, DE destination, B zero tile, C blank tile.
+; Keep one visible zero but leave the rest of a short score uncluttered.
+; Returns HL at the first visible digit and D = number of digits minus one.
+ScoreDigits::
+    push de
+    REPT 3
+        ld a,[hl-]
+        push af
+        swap a
+        and 15
+        add b
+        ld [de],a
+        inc de
+        pop af
+        and 15
+        add b
+        ld [de],a
+        inc de
+    ENDR
+    ld a,b
+    ld [de],a
+    pop hl
+; Crossing adds its pending climb before formatting. It enters with
+; HL at the left edge of the same seven-cell field.
+TrimScore::
+    ld d,6
+.trim:
+    ld a,[hl]
+    cp b
+    ret nz
+    ld [hl],c
+    inc hl
+    dec d
+    jr nz,.trim
+    ret
+
 INCLUDE "src/input.asm"
 IF !DEF(SOLO)
 INCLUDE "arcade/save.asm"

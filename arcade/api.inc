@@ -111,12 +111,13 @@ MACRO CARD_NOTICE
     add hl,de
 ENDM
 
-; Result cards share the picker's right-aligned, unpadded seven places.
+ENDC
+
+; A live score occupies the last seven columns of the top HUD row.
 ; Low score address, tile destination, digit zero, space.
-MACRO CARD_SCORE
+MACRO HUD_SCORE
     ld hl,(\1)+2
     ld de,\2
     ld bc,(\3)*256+(\4)
     call ScoreDigits
 ENDM
-ENDC
