@@ -8,11 +8,13 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 | Royal Court Chaos | 9 waves | [Waves](survival/Waves.md) | `make survival` |
 | Princess Puddle Jumper | 9 boards and 27 gates | [Boards](crossing/Boards.md) | `make crossing` |
 
-**[v1.0-rc1 · Private release candidate](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0-rc1)** is the approved Batch 4 collection from `2e8bd24`. The game is frozen for physical testing on the ModRetro Chromatic. The three games share one 512 KiB color-only ROM with MBC5 and 8 KiB of battery-backed RAM.
+**Local playtest** · The [three revision passes](docs/Playtest-plan.md) are ready for a first look. Gameplay commit `d9e31ae` builds the 512 KiB collection with SHA-256 `19cce58c873b0caa819e1e420140694261aa09cbf6d5e1baa7cb4aa0a7c3b7f6`. For Joe’s local review, open `Review/Playtest/index.html` in the outer project. It links the player, recordings, [sprite glossary](docs/Sprite-glossary.md) and native artwork. The guide and player are separate from the frozen release. No hardware approval is implied.
+
+**[v1.0-rc1 · Private release candidate](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0-rc1)** is the approved Batch 4 collection from `2e8bd24`. The tag remains frozen for physical testing on the ModRetro Chromatic. The three games share one 512 KiB color-only ROM with MBC5 and 8 KiB of battery-backed RAM.
 
 [Release notes](docs/Release-v1.0-rc1.md) · [Hardware checklist](docs/Hardware-checklist.md) · [Player guide](arcade/Menu-review.md) · [Roadmap and checkpoints](docs/Roadmap.md)
 
-## Play the candidate
+## Play the earlier candidate
 
 Download the `.gbc` and matching `.sha256` from the private release. Keep their filenames and run `shasum -a 256 -c goddamnit-donut-arcade-v1.0-rc1_*.sha256` in the download folder. For offline play, download and open the self-contained HTML preview. Use the arrow keys, **Z** for A, **X** for B, **Enter** for Start and **P** for Select. Use **Power cycle** to hear the opening from the beginning. The preview has separate, local test data.
 
@@ -39,11 +41,11 @@ make -j1 check-menus
 "$PYTHON" crossing/visibility.py build/arcade/arcade.gbc
 ```
 
-The report checks header, mapper, checksums, bank ownership and memory budgets. The inventory verifies all 61 editable masters. The controller route uses disposable data to exercise opening, records, 36 stages, 27 gates, 18 trophies, powers, restarts, migration and recovery. The visibility check compares rendered moving edges against their contact tables.
+The report checks header, mapper, checksums, bank ownership and memory budgets. The inventory verifies all 72 editable masters in this revision. The controller route uses disposable data to exercise opening, records, 36 stages, 27 gates, 18 trophies, powers, restarts, migration and recovery. The visibility check compares rendered moving edges against their contact tables.
 
 ### Reproduce from committed sources
 
-With the tag available locally, the following commands export only the committed source into an empty directory and check the resulting ROM against the approved SHA-256. This preserves existing builds and the toolchain under `build/`. If using GitHub’s source archive, run the build above from an empty extraction and check the same digest.
+For the local review, use the commands above in a clean archive of `d9e31ae` and the playtest hash at the top. For the original 61-master release, with its tag available locally, the following commands export only the committed source into an empty directory and check the resulting ROM against the approved SHA-256. This preserves existing builds and the toolchain under `build/`. If using GitHub’s source archive, run the build above from an empty extraction and check the same digest.
 
 ```sh
 (

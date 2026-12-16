@@ -4,7 +4,9 @@ A school of very small actors has to read in motion. The 160×144 screen is the 
 
 ## What stays
 
-These editable masters are in [art](../art). Review the [cast comparison](../art/Cast%20and%20fittings.png), [art bible](../art/Game%20Art%20Bible.md), [room inventory](../art/Room-catalog.md), [interface](../art/UI-catalog.md) and [strongholds](../episodes/bubble/art/Catalog.md) before replacing anything. During preproduction the team exported the relevant masters with Aseprite, inspected the artwork at native size and compared enlarged poses with the earlier ROM.
+Use [the master index](Masters.md) for the 72 editable files in this checkout. The [sprite glossary](../docs/Sprite-glossary.md) gives the booklet names and source connections. Preserve the approved shared [tile atlas](../art/Dungeon-Tiles.aseprite), personal [dedication](../art/Dedication.aseprite), [title](../art/Title.aseprite), [portrait](Princess-Donut.aseprite) and [badges](Channel-Badges.aseprite).
+
+Some names below describe older adventure reference art. The playable subjects and their current masters are in [Magic](../magic/Art.md), [Court](../survival/Art.md) and [Crossing](../crossing/Art.md).
 
 | Master | Read at display size | Decision |
 | --- | --- | --- |
@@ -14,9 +16,9 @@ These editable masters are in [art](../art). Review the [cast comparison](../art
 | Dungeon-Tiles, 31–66 and interface.py | Single tile letters and numbers and a separate narrow caption face. | Full-size names and values with a shared button convention. Keep small type off fast-moving targets. |
 | Hatchery-Fittings, Menagerie-Pests, Keepers-Freight-Landing, Menagerie-Feed-Room | Troughs, compact creatures, door frames and suspended cargo. | Borrow shapes for the new silhouettes. Let the ear, nose, feet and sack read ahead of any interior marks. Ground moving limbs on one baseline. |
 | Murder-Dozer, Dozer-Wheel | Rider above machinery, large scooped prow, large toothed hub. | Keep an asymmetric plow, dark wheel cutouts and a warm belly. A boss has a readable windup and damaged state. |
-| Jikininki, Over-City-Sling | Pale hunched shoulders and face. The sling is a narrow curved silhouette against a dark backing. | A dipped head, bent knee and release identify the dropper or runner. Keep the face attached to the shoulders. Use curved lines to suspend the Over City deck. |
+| Jikininki, Over-City-Sling | Pale hunched shoulders and face. The sling is a narrow curved silhouette against a dark backing. | A dipped head, bent knee and release identify the dropper or runner. Keep the face attached to the shoulders. Separate the scalloped Over City canopy from the rounded wagon roof. |
 | Rail-Fittings, Station-83-Map, Red-Line-Service | Paired windows, rivets, a numbered platform and a warning lamp. | Use a continuous body that stays dangerous to its tail. A lit signal precedes the nose. Restrict rail vehicles to the two Tangle boards. |
-| [Air and Sea scenery](../episodes/bubble/art), Stronghold-Fittings, Akula-Controls | Suspended chains and rings, pressure hatch and waterline. | Let skyline, bank surface and water texture identify the place. Keep long straight edges for supporting surfaces. |
+| Air and Sea scenery, Stronghold-Fittings, Akula-Controls | Suspended chains and rings, pressure hatch and waterline. | Let skyline, bank surface and water texture identify the place. Keep long straight edges for supporting surfaces. |
 | Best-in-Show and Broadcast-Donut | Cup and stars, lit forepaws and a curved tail. | Reserve trophy accents for a clear. Large expressions belong on quiet cards. |
 
 ## Collection display colors
@@ -35,9 +37,9 @@ The outer frame uses near-black aubergine, cream type and gold feedback. A singl
 
 | Game | Positive read | Danger | Environment |
 | --- | --- | --- | --- |
-| Magic | Ice-blue seal with visible occupant, link glint, clear upper lips on shelves, bright rebound. | Purple warning on imminent escape, lowered horns before speed, pale crouch above a drop. | Violet masonry, pen fittings, awnings, station steel, baked sand, theatrical gold. One defining architectural feature per room. |
-| Survival | Cyan crystals and a distinct six-step charge, pink assist, gold Surge. Leave the center open for the next choice. | Goblin sack, pointed bat wings, low armored keeper, hunched runner. Warn on the floor before adding a body. | Frame and corner details can change the venue. Preserve the arena floor’s contrast and consistent HUD. |
-| Crossing | Mint flat-topped decks with lit ends. Safe banks span the screen. Warm gold destination, pink marker. | Feet, tusks, wheels, uneven red roofs and hot lower edges on hazards. Mark every closed gap. A dipping deck warns across both ends before vanishing. | Bedding and hay, warehouse planks, canal edges, skyline, station lights, fortress chains and submarine hulls. Vary the setting as well as the palette. |
+| Magic | Ice-blue seal with visible occupant, link glint, clear upper lips on shelves, bright rebound. | Purple warning on imminent escape, raised glass before a rush, pale crouch above a drop. | Violet masonry, pen fittings, awnings, station steel, baked sand, theatrical gold. One defining architectural feature per room. |
+| Survival | Cyan crystals and a distinct six-step charge, pink assist, gold Surge. Leave the center open for the next choice. | Goblin sack, striped Vespa, coral tusks, capped runner, tower shield and two distinct Dozers. Warn on the floor before adding a body. | Frame and corner details can change the venue. Preserve the arena floor’s contrast and consistent HUD. |
+| Crossing | Mint flat-topped decks with lit ends. Safe banks span the screen. Gold openings against solid masonry. Heart boxers, pink Mongo and a tiara fill the recesses. | Running feet, tusks, wings, wheels, jaws and rooflines without a mint lip mark hazards. Mark every closed gap. A dipping deck warns across both ends before vanishing. | Bedding and hay, warehouse planks, canal edges, skyline, station lights, fortress chains and submarine hulls. Vary the setting as well as the palette. |
 
 ## Acceptance in the ROM
 

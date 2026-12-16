@@ -1,5 +1,11 @@
 # Arcade handoff
 
+## Local playtest after the cartridge trial
+
+**December 15, 2026 · Private review on `codex/arcade-playtest`.** The [work ledger](Playtest-plan.md) follows the eleven findings from the cartridge trial. The [cast directory](Sprite-glossary.md) maps play cues and subjects to their inspiration, including the separate arcade inventions. The gameplay and art revision is `d9e31ae`. Compare [low hops and group pops](../magic/Verification.md), [steering and the bosses](../survival/Playtest.md) and [crossing windows and rescues](../crossing/Review.md).
+
+Joe will review the art and play locally. Keep the RC1 tag, release files, physical game and personal save as they are. Any later integration or cartridge work is a separate decision.
+
 ## Release candidate
 
 **December 13, 2026 · [v1.0-rc1](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0-rc1)** is frozen for physical cartridge testing. Joe approved [Batch 4](Batch-4.md) at `2e8bd24` on top of `8d8a5ad`. The last change to game bytes was `9101469`. No gameplay, art, sound or save-format changes were needed for RC1.

@@ -17,6 +17,18 @@ The control, link, and actor changes are in [Rooms](Rooms.md). The commands and 
 - The opening sweep succeeded cleanly in 424 of 1,134 varied two-jump inputs, up from 295. In Bell Tower 27 of 30 individual changes of one, three or six ticks to the scoring route still worked. The corresponding Watchtower sprint is intentionally tight at 25 of 65. An alternate line succeeded in 44 of 71. The goal is a choice of pace. When reviewing, check the first jump through a moving Vespa, late shots from the side, turning over the middle of Watchtower and whether the link marks invite waiting for a third rather than an accidental pop.
 - A collection run from blank progress through the picker and back replayed from inputs alone with matching pictures at all 18 results and a 130,820 total. In Platform 83 and Transfer, genuine four-chains now get the rise and star cue. Sweeps are possible in both. Watch the gold bar during separate pounces to check that it reads differently from the blue group size.
 
+### Is it worth waiting for another catch?
+
+In a separate experiment a controller observed the current object table every 11–18 frames with 3–9 frames of delay. It could recognize a pose, a seal and a link star. It held B, steered and jumped. It could abandon a wait when an enemy was about to escape. Each preference ran 16 variations per room and version, 1,728 attempts in all. A trial ended at a clear, a loss or about 1,500 ticks. An independent replay grouped the actual bursts by landing. A high chain value alone did not count.
+
+| Preference | Clears, RC1 → now, out of 288 | Clears with a group of four or more | Whole room on one landing |
+| --- | ---: | ---: | ---: |
+| Take an early pop | 158 → 187 | 4 → 15 | 2 → 6 |
+| Look for three | 96 → 138 | 24 → 41 | 12 → 12 |
+| Look for four | 80 → 121 | 23 → 35 | 7 → 11 |
+
+An early pop is a good way to survive. A short wait makes the big group more likely. Waiting for four everywhere can be expensive. All twelve one-landing successes in the revised middle row came in Moon Court. The eighteen planned sweeps show how far practice can go. The simpler policy still had to learn a different approach elsewhere. These observations use perfect knowledge of displayed sprite coordinates and have no power to predict a person's success.
+
 The emulator runs use local joypad inputs, including searched sequences. Only the separate score-limit fixture writes a score. They establish that the routes work. Joe's first look, thumb timing, panel contrast and speaker balance remain open.
 
 ## Historical baseline before the cartridge trial

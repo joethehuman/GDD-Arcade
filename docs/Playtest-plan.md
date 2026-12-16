@@ -32,9 +32,9 @@ The numbered items map to the eleven rows in the local RC1 audit’s Priorities 
 
 ### D. Whole cartridge and handoff
 
-- [ ] 11. Preserve controls, retries, credits, names, portrait, personal ending, profile format, trophies, bests, map navigation and Select release. Check the collection and direct builds. Keep original masters available and all new art editable.
-- [ ] Compile an illustrated glossary with a name, visual tell, role, source and limits of the connection. Include signals and props. Distinguish book material from arcade interpretation. Record the detailed instructions for later manual writing without burdening the screen.
-- [ ] Rebuild from the committed local branch. Verify the exact review bytes, input routes, all 36 stages and 27 gates, difficult alternatives, audio, saves made only in emulators, budget and normal speed playback. Deliver a self-contained local player, review ROM, revision and checksum, before/after art, observations and open questions for Joe. No publishing, merging or flashing.
+- [x] 11. Preserve controls, retries, credits, names, portrait, personal ending, profile format, trophies, bests, map navigation and Select release. Check the collection and direct builds. Keep original masters available and all new art editable.
+- [x] Compile an illustrated glossary with a name, visual tell, role, source and limits of the connection. Include signals and props. Distinguish book material from arcade interpretation. Record the detailed instructions for later manual writing without burdening the screen.
+- [x] Rebuild from the committed local branch. Verify the exact review bytes, input routes, all 36 stages and 27 gates, difficult alternatives, audio, saves made only in emulators, budget and normal speed playback. Deliver a self-contained local player, review ROM, revision and checksum, before/after art, observations and open questions for Joe. No publishing, merging or flashing.
 
 ## Evidence and decisions
 
@@ -44,7 +44,7 @@ The primary checkout remains on the frozen build. The task worktree's first clea
 
 The [room notes](../magic/Rooms.md), [art inventory](../magic/Art.md) and [controller results](../magic/Verification.md) cover this pass. The four linked-star cases were a visibility problem as well as a level problem. The most useful improvement came from letting a trapped target gather toward its neighbors while keeping its first moment still. The star count now follows one connected group. A fresh landing, including a late incoming cast, can clear every room. Taking every target alone also works. The special Feed Run guard raises its drink, so it is possible to learn to wait for a rush. The revised goblin, Tuskling Knight, Brindled Vespa and Jikininki have matching seal faces.
 
-A second pass caught unwanted shelf landings after an orb rose, an unthreatening charge at the far end of Feed Run and a requested spell sharing a row with a rising score. Retested both heights, two no-damage tours, the packed row, burst notes, profiles and 1,026 varied inputs. Keep the Watchtower sprint challenging. The alternate sweep and a patient line are also playable. The complete collection will be replayed again after all three batches.
+A second pass caught unwanted shelf landings after an orb rose, an unthreatening charge at the far end of Feed Run and a requested spell sharing a row with a rising score. Retested both heights, two no-damage tours, the packed row, burst notes, profiles and 1,026 varied inputs. Keep the Watchtower sprint challenging. The alternate sweep and a patient line are also playable. The handoff below records the complete collection replay.
 
 ### B · Princess Puddle Jumper
 
@@ -54,8 +54,25 @@ The broad Over City hazard became a circus giraffe carrying lemurs. Together wit
 
 ### C · Royal Court Chaos
 
-Read the [balance and input record](../survival/Playtest.md), [cast](../survival/Art.md) and [wave notes](../survival/Waves.md). The slowest surprise was how much the landing effect paid when Donut never moved. Preserve the inward escape but spend A only when it can go somewhere. Pair the solo opening target with readable ready buttons, separate the two ring shapes, let the boss take the frozen score space and put the unusual rules in the booklet.
+Read the [balance and input record](../survival/Playtest.md), [cast](../survival/Art.md) and [wave notes](../survival/Waves.md). A blocked dash could pay for a full landing blast while Donut stood still. Preserve the inward escape but spend A only when it can go somewhere. Pair the solo opening target with readable ready buttons, separate the two ring shapes, let the boss take the frozen score space and put the unusual rules in the booklet.
 
 Playback includes all 48 map configurations, the first six-gem reset, both boss finishes, 7,488 steering and button probes, 135 variations on the planned route, all four walls and corners, and a second pass through the weaker configurations. A faster base spell made stationary play too successful in the first wave. Keep the current timing. Fast Cast is a friendly first choice. Moving with the two companions and steering the landing burst pays for practice. A nearly full row of effects and the fifth gem after the Keeper are good points for human review.
 
-The full Magic sprite bank initially added one launch frame. Reusing the map transfer interval for object colors restored the six-frame crown. The integrated checks passed 36 stages, 27 goals and 18 trophies with the new records and unchanged profile format. Repeat against the packaged bytes at handoff.
+The full Magic sprite bank initially added one launch frame. Reusing the map transfer interval for object colors restored the six-frame crown. The integrated checks passed 36 stages, 27 goals and 18 trophies with the new records and unchanged profile format. The packaged copy passed the same checks.
+
+### D · Ready for private play
+
+**Game source** `d9e31ae398c84941a4b1f5d90238f4ce2aabd08b` · 524,288 bytes · SHA-256 `19cce58c873b0caa819e1e420140694261aa09cbf6d5e1baa7cb4aa0a7c3b7f6`. The later documentation commit leaves the game bytes alone. The source build, clean Git archive rebuild, review cartridge file and player agree. Rebuild directions are in the [project guide](../README.md#build-and-verify). All three direct builds reproduced as well. Keep the frozen tag and the original editable sources in `2bf3fbb`.
+
+The outer project's `Review/Playtest/` holds the offline player, illustrated review, printable field guide, five recordings, Aseprite sources and review evidence. The raw ROM and its checksum are in `ROMs/Review/`. Use a fresh test profile. The convenience entrances are ordinary map visits or recorded input sequences with disposable progress. They leave the title's local profile separate.
+
+| Review question | What we observed | What Joe should judge |
+| --- | --- | --- |
+| Can I choose between surviving and setting up a burst? | All 18 rooms in one landing each for 130,820, or all 102 targets separately for 15,640. Waiting for three rewarded bigger groups. The quicker pop cleared more often. | Tap and hold under the two shelves. Watch the sentry and decide whether to wait. Try Watchtower at both speeds. |
+| Can I learn the traffic without one winning rhythm? | All 27 rescues at 10,270. The Pens now have five openings in a cycle. The two short ones can still punish a late start. Changing one column can bring a wider gap sooner. | Read the wall and party on sight. Try a sidestep, the Tangle finish and two different speeds of transfer on the water. |
+| Can I read my options in the crowd? | The two full builds finished at 82,060 and 84,110. One improved result takes the latter to 85,160. Button-only patterns still won 7 of 120 Pen Break trials and none of 120 on Last Call. | Spend B before the first crystal, again just before the sixth and notice the change. Check the Keeper's back and both locks in the Championship. |
+| Is the collection intact? | Replayed all 36 stages, both trophy shelves, 18 awards, checkpoints, power changes, wrong inputs, losses, failed saves and returns. Two emulator cores agreed on all 63 recorded result pictures. The busiest first crossing results still transferred in blank. | Review legibility, pacing, interesting failures, repeated play and sound. These need human judgment. Physical controls, panel and battery retention are untested. |
+
+The [booklet directory](Sprite-glossary.md) covers 76 subjects, adaptations, props and signals, plus the trophy key. The [master index](../arcade/Masters.md) tracks 72 Aseprite sources. The illustrated review pairs old and new pixels, lists all 54 lane positions and separates named source material from invented parts of the race or fight. Keep detailed rules in the [player notes](../arcade/Menu-review.md) and future manual. Do not add a compulsory demonstration.
+
+The button recordings, CSV definitions, cycle tests, screen comparison, decoded film and build checks are in the local review's `Evidence/` folder. The cartridge stays untouched pending Joe's own review.

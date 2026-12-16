@@ -28,7 +28,7 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 13–14 | Launch crown, trophy labels, progress text, inscriptions and the [signed card patterns](scorecards.py) |
 | 28–31 | Illustrated maps and trophy room art |
 
-Batch 4 links 282,772 bytes into a 512 KiB ROM. Home banks have 4,097 bytes free in Magic, 1,914 in Court and 7,141 in Puddle. Bank 31 has 1,106 bytes left. Fixed ROM has 4,669 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 1,113 bytes of WRAM bank 1 and 26 bytes of HRAM unallocated. Check `build/arcade/resources.json` after changes.
+The playtest links 291,346 bytes into a 512 KiB ROM. Home banks have 3,632 bytes free in Magic, 1,488 in Court and 6,883 in Puddle. Bank 31 has 1,106 bytes left. Fixed ROM has 4,636 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 1,113 bytes of WRAM bank 1 and 26 bytes of HRAM unallocated. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -45,11 +45,11 @@ Three little-endian packed decimal bytes store six digits in tens with an implie
 The [profile](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. The profile stays at `$d2`. Optional [unread markers](Menu-review.md#unread-trophies) use separate SRAM. The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
 
 - [Court](../survival/powers.asm) validates a byte per wave against its budget. The three ranks take two bits each. Bits 6 and 7 mark a pending or confirmed choice. The editor changes the selected wave only when the player confirms a complete allocation.
-- [Puddle](../crossing/play.asm) commits each distinct gate and retires the checkpoint on the third. [Restart Board](../crossing/pause.asm) backs up the current four-byte checkpoint, clears it and verifies the save before reloading the board. A failed write restores the checkpoint and leaves the attempt paused. A board with no stored progress can restart without a save.
+- [Puddle](../crossing/play.asm) commits each distinct gate and retires the checkpoint on the third. [Restart Board](../crossing/pause.asm) backs up the four-byte checkpoint and the order bits, clears just the current board and verifies the save before reloading the board. A failed write restores the checkpoint and leaves the attempt paused. A board with no stored progress can restart without a save.
 
 ### Score capacity
 
-Magic's [room bounds](../magic/Rooms.md) total 128,000. Puddle's [board bounds](../crossing/Boards.md) total 11,940. Two perfect gates fit in a single packed byte at 840 points.
+Magic's [room bounds](../magic/Rooms.md) total 131,200. Puddle's [board bounds](../crossing/Boards.md) total 11,940. Two perfect gates fit in a single packed byte at 840 points.
 
 Court also fits seven places. Allow 10,800 timed ticks, 36 opening attempts, six extra Dock calls and 38 reinforcements. A ten-tick blast can touch at most 14 ordinary enemies, a boss, ten new arrivals and two Dock extras. Even budgeting 620 points per foe (double kill and crystal plus the largest chain increment), 24 extra crystals at 40, three boss bonuses at 4,500 and 36 hearts at 100 gives under 6.8 million. During duels crystals only fuel abilities. Earlier records keep their full value.
 
@@ -63,9 +63,9 @@ The [menu tests](check_menus.py) check both signed planes and the complete Magic
 
 | Game | Unsigned tile span, banks 0 / 1 | Transfer constraints |
 | --- | --- | --- |
-| Magic | 178 / 207 | The collection streams 128 and 79 object tiles in separate blanks. The direct build uses a short routine in the empty room buffer. |
+| Magic | 178 / 256 | The collection streams two 128-tile object blocks in separate blanks and loads colors alongside the first map. The direct build uses a short routine in the empty room buffer. |
 | Court | 253 / 256 | The last object ends at $8fff. Keep the bank 5 call routine at $d240, directly above the 576-byte card attribute plane. Return to bank 2 before using the profile. |
-| Puddle | 240 / 247 | Royal Regatta leaves nine bank 1 slots. The 16 bytes after the quick-gate count hold landing and audio state. Banked gates and provisional points remain separate. |
+| Puddle | 251 / 251 | Iron Tangle leaves five unsigned slots in each bank. The 16 bytes after the quick-gate count hold landing and audio state. Banked gates and provisional points remain separate. |
 
 ## Timing and memory
 

@@ -111,4 +111,3 @@ if __name__ == "__main__":
     walls()
     pickup()
     print("A and B, six-tick buffers, all walls and corners, glancing dashes and live sixth-gem refills passed.")
-
