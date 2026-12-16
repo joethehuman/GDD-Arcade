@@ -16,10 +16,7 @@ class Observer(Driver):
         self.lamps = {}
         self.uploads = {}
         self.rewards = [0, 0]
-        self.prompts = {"RIDE MINT DECKS": 0, "TAP UP AT GOLD": 0, "BUBBLES = DIP": 0}
-        self.font = {line[9]: int(line.split(", ")[1])
-                     for line in (BUILD / "crossing.inc").read_text().splitlines()
-                     if line.startswith("CHARMAP ")}
+        self.prompts = {"RIDE MINT TOPS": 0, "TAP UP AT GOLD": 0, "BUBBLES = DIP": 0}
         self.sights = 0
         self.tiles = {line.split()[1]: int(line.split()[3])
                       for line in (BUILD / "crossing.inc").read_text().splitlines()
@@ -86,7 +83,7 @@ class Observer(Driver):
         # The first boat and first timed deck need to explain the move
         # even when a near miss or precision award is still flashing.
         if not (self["Count"] or self["Edge"] or self["Dive"]):
-            prompt = {(2, 2): "RIDE MINT DECKS", (2, 1): "TAP UP AT GOLD",
+            prompt = {(2, 2): "RIDE MINT TOPS", (2, 1): "TAP UP AT GOLD",
                       (7, 5): "BUBBLES = DIP"}.get((self["Stage"], self["Row"]))
             warning = self["Flash"] and self["Feedback"] >= 3
             if prompt and not warning:

@@ -9,8 +9,9 @@ from pathlib import Path
 import re
 
 from check_restart import boot, Crossing, confirm, cross, encode, EXTRA, pause, reset, ROM, SYM
-from playtest import STAGES
+from playtest import STAGES, hud_font
 
+FONT = hud_font()
 ORDER = EXTRA + 9 * 4
 TILES = {name: int(tile) for name, tile in re.findall(
     r"^DEF T(\w+) EQU (\d+)$", Path("build/crossing.inc").read_text(), re.M)}
@@ -40,9 +41,9 @@ class Party(Crossing):
             badges(self, self.expected)
             line = self.c.m[0, 0x9820:0x9834]
             who = ("CARL", "MONGO", "DONUT")[len(self.expected)-1]
-            assert line[2:2+len(who)] == [ord(ch)-64 for ch in who]
-            assert line[16:19] == [27+int(c) for c in f"{self['Last']:02}0"]
-            assert line[19] == 0
+            claim = f"{who+' SAFE':16}+{self['Last']*10}"
+            assert line == [FONT[ch] for ch in claim]
+            assert self.c.m[0, 0x9808] == FONT[str(len(self.expected))]
         return super().note(name)
 
 

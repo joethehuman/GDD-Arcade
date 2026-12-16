@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "arcade"))
 from check_menus import Crossing, cross, express, live
 from check_profiles import (BESTS, EXTRA, ROM, SKILL, SYM, TOTAL, bcd,
                             boot, encode)
-from playtest import Driver, PAUSE, PLAY, ROM as SOLO, run_tracks
+from playtest import DEAD, Driver, PAUSE, PLAY, ROM as SOLO, hud_font, run_tracks
 
 
 def play(c, stage=1):
@@ -219,6 +219,45 @@ def failed_write(image, before):
         c.copies(2)
 
 
+def missed_checkpoint(image):
+    # Fail the first gate and the next fall. The failure must outlast the
+    # short animation and must not cover new movement cues after a retry.
+    font = hud_font()
+    with boot(image) as c:
+        d = play(c)
+
+        def status(message):
+            assert c.m[0, 0x9820:0x9834] == [font[ch] for ch in message.ljust(20)]
+
+        def fault(_):
+            regs = c.p.register_file
+            if regs.B == 80:
+                c.m[(regs.D << 8) + regs.E] ^= 1
+
+        addr = SYM["CommitProfile.verify"]
+        c.p.hook_register(0, addr, fault, None)
+        cross(d, 0, board_records=True)
+        c.step(95)
+        status("SAVE FAILED!")
+        c.step(220, "up")
+        c.p.hook_deregister(0, addr)
+        assert d["Mode"] == DEAD and d["Count"] == 1
+        status("SAVE FAILED! @ RETRY")
+        with boot(image, c.ram()) as recovered:
+            assert not play(recovered)["Count"]
+        c.tap("a", 25)
+        status("SAVE FAILED!")
+        c.step(3, "up")
+        c.step(11)
+        status("LEAD MONGO     ~+150")
+        c.step(220, "up")
+        assert d["Mode"] == DEAD
+        c.tap("a", 25)
+        status("LEAD MONGO     ~+150")
+        with boot(image, c.ram()) as recovered:
+            assert play(recovered)["Count"] == 1
+
+
 def solo():
     d = Driver(SOLO)
     try:
@@ -245,5 +284,6 @@ if __name__ == "__main__":
     before = checkpoints(image)
     interrupt(image, before)
     failed_write(image, before)
+    missed_checkpoint(image)
     solo()
     print("Restart, cancellation, six interrupted writes, failed verification and replay OK", sha256(image).hexdigest())

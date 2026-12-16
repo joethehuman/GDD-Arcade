@@ -21,6 +21,12 @@ PICTURES = BUILD / "crossing-evidence"
 HOP = 8
 
 
+def hud_font():
+    return {line[9]: int(line.split(", ")[1])
+            for line in (BUILD / "crossing.inc").read_text().splitlines()
+            if line.startswith("CHARMAP ")}
+
+
 class Driver:
     def __init__(self, rom, detailed=False, screenshots=False):
         self.p = PyBoy(str(rom), window="null", log_level="ERROR", sound_emulated=True)
@@ -34,6 +40,7 @@ class Driver:
                 self.names[name] = ptr
                 if ptr < 0x8000:
                     self.rom[name] = ptr + max(bank - 1, 0) * 0x4000
+        self.font = hud_font()
         self.keys = set()
         self.record = []
         self.detailed = detailed
@@ -97,8 +104,15 @@ class Driver:
         self.line = max(self.line, self["LogicLY"])
         assert self.busy <= 10
         assert self.line < 144 and 144 <= self["UploadLY"] < 154
-        assert self.bg[4:11] == bytes(27 + int(c) for c in f"{min(999999, self.word('Score') + self['Pending']):06}0")
-        assert self.bg[13:20] == bytes(27 + int(c) for c in f"{self.word('Best'):06}0")
+        points = 10 * min(999999, self.word("Score") + self["Pending"])
+        heading = f"BOARD {self['Stage']} {self['Count']}/3  {points:7}"
+        assert self.bg[:20] == bytes(self.font[c] for c in heading), (p.frame_count, heading)
+        assert self.attr[:20] == bytes([1]*7 + [0] + [2]*3 + [0]*9)
+        if self["Mode"] == PLAY:
+            bonus = f"~+{10*self['Bonus']}".rjust(5)
+            assert self.bg[47:52] == bytes(self.font[c] for c in bonus)
+        elif self["Mode"] == DEAD:
+            assert self.bg[47:52] == bytes(5)
         if p.sound.ndarray.any():
             self.audio += 1
 

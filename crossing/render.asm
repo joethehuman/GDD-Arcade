@@ -37,7 +37,7 @@ Render:
     jp HUD
 
 ; Alert on the outgoing edge only, about half a second before a ride
-; runs out. A score toast must never obscure a decision about the next hop.
+; runs out. A score spark must never obscure a decision about the next hop.
 EdgeWarning:
     ld a, [wMode]
     and a
@@ -127,39 +127,21 @@ IF DEF(COLLECTION)
     cp CLEAR
     ret z
 ENDC
+    ld a, [wCount]
+    add TDigit
+    ld [wMap + 8], a
     ld hl, wScore
-    ld de, wMap + 4
+    ld de, wMap + 13
     ld a, [wPending]
     call Seven
-    ld hl, wBest
-    ld de, wMap + 13
-    xor a
-    call Seven
-    ; The gate award already includes time. Hide the separate ticking
-    ; amount on the banked frame and give the whole award the gold ink.
-    ld a, [wMode]
-    cp BANKED
-    jr z, .awardRow
-    ld de, wMap + 47
-    ld a, CHARVAL("~")
-    ld [de], a
-    inc de
-    ld a, CHARVAL("+")
-    ld [de], a
-    inc de
-    ld a, [wBonus]
-    call Three
-    jr .status
-.awardRow:
-    xor a
-    ld hl, wMap + 47
-    REPT 5
-        ld [hl+], a
-    ENDR
-.status:
+    ld hl, wMap + 13
+    ld bc, TDigit * 256
+    call TrimScore
+    ; One live status, with the ticking award at the right. A claim
+    ; already includes its time award. A miss forfeits it.
     xor a
     ld hl, wMap + 32
-    REPT 15
+    REPT 20
         ld [hl+], a
     ENDR
     ld de, wMap + 32
@@ -168,11 +150,55 @@ ENDC
     jp z, .miss
     cp BANKED
     jp z, .bank
+IF !DEF(COLLECTION)
     cp CLEAR
     jp z, .result
     ld hl, MsgPause
     cp PAUSE
     jp z, Text
+ELSE
+    ; A failed verification must outlast the short claim animation.
+    ; On the next hop, give movement and danger cues priority again.
+    ld a, [wStarted]
+    and a
+    jr nz, .bonus
+    ld a, [sRiver+P_ERROR]
+    and a
+    ld hl, MsgFailed
+    jp nz, Text
+ENDC
+.bonus:
+    ld de, wMap + 47
+    ld a, [wBonus]
+    cp 10
+    jr nc, .clock
+    inc de
+    and a
+    jr nz, .clock
+    inc de
+.clock:
+    ld b, a
+    ld a, CHARVAL("~")
+    ld [de], a
+    inc de
+    ld a, CHARVAL("+")
+    ld [de], a
+    inc de
+    ld a, b
+    cp 10
+    jr nc, .hundreds
+    and a
+    jr z, .zero
+    add TDigit
+    ld [de], a
+    inc de
+.zero:
+    call DigitZero
+    jr .promptRow
+.hundreds:
+    call Three
+.promptRow:
+    ld de, wMap + 32
     ld a, [wEdge]
     and a
     ld hl, MsgJump
@@ -235,18 +261,21 @@ ENDC
     and a
     jr z, .goal
     ld a, [wFeedback]
-    ld hl, MsgNear
-    cp EVT_NEAR
-    jp z, Text
-    ld hl, MsgCenter
-    cp EVT_CENTER
-    jp z, Text
-    ld hl, MsgAim
+    ; The existing glint, chime and score already acknowledge a
+    ; precision award. Keep the route visible during those flashes.
     cp EVT_AIM
+    jr c, .goal
+    ld hl, MsgAim
     jp z, Text
     ld hl, MsgTaken
     jp Text
 .miss:
+IF DEF(COLLECTION)
+    ld a, [sRiver+P_ERROR]
+    and a
+    ld hl, MsgFailedRetry
+    jp nz, Text
+ENDC
     ld a, [wMiss]
     ld hl, MsgCart
     cp MISS_CART
@@ -278,13 +307,16 @@ ENDC
     call Text
     ld a, [wLast]
     jp Three
+IF !DEF(COLLECTION)
 .result:
     ld a, [wStage]
     cp BOARD_COUNT
     ld hl, MsgClear
     jp nz, Text
     jr .venue
+ENDC
 .goal:
+IF !DEF(COLLECTION)
     ld a, [wIntro]
     and a
     jr z, .prompt
@@ -293,6 +325,7 @@ ENDC
     inc hl
     jp Text
 .prompt:
+ENDC
     ld a, [wRow]
     cp 5
     jr nz, .bankCue
@@ -339,14 +372,6 @@ ENDC
     jp Text
 .three:
     ld a, [wStage]
-    cp 8
-    jr nz, .yard
-    ld a, [wRow]
-    cp 5
-    ld hl, MsgFins
-    jp nc, Text
-    jr .all
-.yard:
     cp 3
     jr nz, .all
     ld a, [wRow]
@@ -412,16 +437,15 @@ Text:
     inc de
     jr Text
 
-MsgThree:  db "LEAD CARL  0/3", $ff
-MsgTwo:    db "LEAD MONGO 1/3", $ff
-MsgOne:    db "DONUT NOW  2/3", $ff
-MsgBoat:   db "RIDE MINT DECKS", $ff
+MsgThree:  db "LEAD CARL", $ff
+MsgTwo:    db "LEAD MONGO", $ff
+MsgOne:    db "DONUT'S TURN", $ff
+MsgBoat:   db "RIDE MINT TOPS", $ff
 MsgTap:    db "TAP UP AT GOLD", $ff
 MsgHerd:   db "WATCH THE PAIR", $ff
-MsgFins:   db "DODGE SEA MOBS", $ff
 MsgBank:   db "HOP TO BANK", $ff
 MsgRide:   db "HOP TO GOLD", $ff
-MsgSwitch: db "SWITCH DECKS", $ff
+MsgSwitch: db "TAP TO SWITCH", $ff
 MsgJump:   db "EDGE! HOP OFF", $ff
 MsgCart:   db "CRASH! @ RETRY", $ff
 MsgPool:   db "SPLASH @ RETRY", $ff
@@ -431,18 +455,19 @@ MsgSoon:   db "DIP IMMINENT!", $ff
 MsgLeave:  db "DIP! HOP OFF!", $ff
 MsgDive:   db "SUNK! @ RETRY", $ff
 MsgEdge:   db "SWEPT! @ RETRY", $ff
-MsgPause:  db "PAUSED", $ff
-MsgCarl:   db "  CARL SAFE    +", $ff
-MsgMongo:  db "  MONGO SAFE   +", $ff
-MsgDonut:  db "  DONUT SAFE   +", $ff
+MsgCarl:   db "CARL SAFE       +", $ff
+MsgMongo:  db "MONGO SAFE      +", $ff
+MsgDonut:  db "DONUT SAFE      +", $ff
 IF DEF(COLLECTION)
 MsgFailed: db "SAVE FAILED!", $ff
+MsgFailedRetry: db "SAVE FAILED! @ RETRY", $ff
 ENDC
-MsgNear:   db "SO CLOSE! +20", $ff
-MsgCenter: db "CENTER! +20", $ff
 MsgAim:    db "AIM FOR GOLD", $ff
-MsgTaken:  db "ALREADY LIT", $ff
+MsgTaken:  db "GATE TAKEN", $ff
+IF !DEF(COLLECTION)
+MsgPause:  db "PAUSED", $ff
 MsgClear:  db "ALL GATES LIT", $ff
+ENDC
 
 StageTitle:
     ld a, [wStage]
