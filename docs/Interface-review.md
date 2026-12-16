@@ -25,7 +25,7 @@ First look at the complete 160 × 144 screen, then inspect details enlarged. Fol
 | Court live · ready, recharge, refills, Surge, chains, bosses | Touching labels and repeated button text join into one string. Separate abilities and charge. Keep attack tells and vulnerability readable. | Revised in ROM |
 | Puddle live · roads, rafts, diving, gates, misses, rescues | Two seven-digit scores and incidental point messages fill the sign. Prioritize party, rescue progress, current score and immediate hazards. | Revised in ROM |
 | Manual handoff | Record moved scoring, bonuses, controls, symbols and save details against the current source. | Recorded below |
-| Review and isolation | Rebuild the three direct cartridges and collection. Check real frames, input/release, audio, scores, saves, timing and unchanged art. Provide a local comparison and a playable copy with separate storage. | Emulator checks passed, packaging locally |
+| Review and isolation | Rebuild the three direct cartridges and collection. Check real frames, input/release, audio, scores, saves, timing and unchanged art. Provide a local comparison and a playable copy with separate storage. | Verified locally, awaiting Joe’s review |
 
 ## Layout rules
 
@@ -82,3 +82,11 @@ See [the collection guide](../arcade/Menu-review.md) for the controls, all troph
 Use the December 15 playtest’s same five controller recordings on both images with fresh in-memory RAM. Sample each game at its own input read, before it changes simulation state. Separately compare the visible rectangle below the top eight pixels and above the bottom eight for Magic and Court, or all pixels below the two top rows for Puddle. Include the complete physical object table. Court changes display mode while the previous card is still on screen for one frame per wave. Count those 18 frames as outgoing menus in the visual comparison.
 
 The first integrated pass covered 64,030 display ticks, 61,732 game input reads, 49,973 matching playfield frames, 49,991 identical object tables and 63 stage clears. Tracked controls, positions, scores, timers, health, results, card arrival frames and final save bytes matched. Readable sound settings matched at the input checks. The instantaneous channel-on bit in PyBoy differed at three reads in Magic room 12. These are emulator measurements. Only Joe can judge the physical display and the final feel.
+
+## Local handoff · December 16
+
+The reviewed collection comes from `46f9acb023efb37cd66d3401edce2e992caf6cf1`. Its SHA-256 is `c3f213a27aec51a006e2f6885f10aa74983c36351b1b16ed9f34f948486e6747`. A clean source rebuild reproduced the collection and each of the three direct images. The delivered 512 KiB ROM and offline player contain identical cartridge bytes. The playtest branch stays local pending Joe’s review.
+
+The second core, Binjgb, ran all five controller recordings against both ROMs. Its 63 result checks, playfield comparison and final save digests agreed with the PyBoy findings. Binjgb also measured five differences in instantaneous sound channel status and three in sampled sound settings. Listening checks on recorded excerpts found no missed cues. Audio timing is not sample-identical. No audio source changed.
+
+The private review folder contains a 12-stop tour through 323 paired views, two comparison sheets, an offline player with separate progress, a normal-speed recording, draft booklet text and the comparison records. The 36 map stops each have a gameplay and result view. All 18 trophies have locked and earned shelf and card views. The player and gallery controls were checked with local command-line tests. Browser presentation and the physical device remain outside these checks.
