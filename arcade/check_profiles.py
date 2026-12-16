@@ -181,11 +181,11 @@ def migrate(image):
         c.launch()
         for n, keys in platform.decode(platform.ROUTES[2]):
             c.step(n, *keys)
-        assert c.records(0)[:3] == [0, 0, 13040]
+        assert c.records(0)[:3] == [0, 0, 13570]
         updated = c.copies(0)
         assert updated[:256] == old[:256] and without_stars(updated)[512:] == old[512:]
     with boot(image, updated) as c:
-        assert c.records(0)[2] == 13040 and points(c.profile(0)[OLD:SKILL]) == 17800
+        assert c.records(0)[2] == 13570 and points(c.profile(0)[OLD:SKILL]) == 17800
         c.picker(1)
         c.map(1)
         c.launch()

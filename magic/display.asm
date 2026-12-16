@@ -108,8 +108,11 @@ IF DEF(COLLECTION)
     ldh [rVBK],a
     BOOT_TILES Objects,$8000,128,MAGIC_ART
     DEF TAIL_TILES EQU (Objects.end-Objects)/16-128
-    ASSERT TAIL_TILES <= 84
     BOOT_TILES Objects+2048,$8800,TAIL_TILES,MAGIC_ART
+    ; The upper page now uses nearly the whole blank. Give its colors
+    ; a separate interval, keeping Select responsive during the load.
+    CHECK_EXIT wBest
+    call WaitBlank
     xor a
     ldh [rVBK],a
     ld a,$80
@@ -440,21 +443,20 @@ HUD:
     and a
     ld hl,DropOn
     jp nz,.prompt
+    ; Only the stars in the field count here. The top bar belongs to
+    ; the timed chain, which can span several landings.
+    ld a,[wLure]
+    cp 1
+    jr nz,.links
     ld a,[wPounces]
     and a
     jr nz,.links
-    ; Keep Moon Court's first instruction through a second cast.
-    ; A safe drop, imminent escape or successful pounce still takes over.
-    ld a,[wStage]
-    and a
-    ld hl,LandOn
-    jp z,.prompt
-    ; Read this once while setting up. The ram itself shows when to
-    ; shoot, without requiring a glance away from a short wind-up.
-    ld a,[wLure]
+    ld a,[wLinked]
     and a
     ld hl,Lure
-    jr nz,.prompt
+    jp z,.prompt
+    ld hl,LureGroup
+    jr .size
 .links:
     ld a,[wStage]
     cp 3
@@ -462,16 +464,23 @@ HUD:
     ld a,[wLinked]
     and a
     ld hl,LandOn
-    jr z,.prompt
+    jp z,.prompt
     ld hl,Linked
-    jr .prompt
+.size:
+    call .prompt
+    jr .number
 .short:
     ld a,[wLinked]
     and a
     ld hl,Sealed
     jr z,.count
     ld hl,PairReady
-    jr .count
+    call .count
+.number:
+    ld a,[wLinked]
+    add '0'
+    ld [wHUD+32],a
+    ret
 .idle:
     ld a,[wClimbTime]
     and a
@@ -558,11 +567,11 @@ ENDM
     HINT Climb,       "  HOLD a TO CLIMB   ", 7,0, 1,1
     HINT ToGo,        "0 LEFT              ", 6,1
     HINT Sealed,      "0 LEFT  LAND ON BLUE", 6,1, 10,0, 4,3
-    HINT PairReady,   "0 LEFT   o LINKED o ", 6,1, 5,3, 6,0, 3,3
-    HINT Linked,      "JUMP ON LINKED ORBS!", 8,0, 6,1, 6,3
+    HINT PairReady,   "0 LEFT    * 0 LINKED", 6,1, 4,0, 1,1, 1,0, 8,3
+    HINT Linked,      "LAND ON *   0 LINKED", 8,0, 1,1, 3,0, 8,3
     HINT LandOn,      " LAND ON BLUE ORBS! ", 9,0, 10,3
     HINT DropOn,      " TAP DOWN TO DROP!  ", 5,0, 4,1
-    HINT Chain,       " HOLD b TO LINK MORE", 6,0, 1,1
+    HINT Chain,       "  POP AGAIN FOR MORE", 2,0, 9,1
 IF DEF(COLLECTION)
     HINT Retry,       " a RETRY  START MAP ", 1,0, 1,1, 8,0, 5,1
 ELSE
@@ -572,7 +581,8 @@ ENDC
     HINT Cleared,     "   * ALL CLEAR *    ", 20,1
     HINT Sweep,       "  ONE POUNCE  +500  ", 20,1
     HINT Cascade,     "  CHAIN REACTION!   ", 20,1
-    HINT Lure,        "LURE RAM THEN b TRAP", 5,0, 3,2, 6,0, 1,1, 1,0, 4,3
+    HINT Lure,        "LURE KNIGHT   b TRAP", 5,0, 6,2, 3,0, 1,1, 1,0, 4,3
+    HINT LureGroup,   "LURE KNIGHT 0 LINKED", 5,0, 6,2, 1,0, 8,3
     HINT Escape,      "  ORBS BREAK SOON!  ", 2,0, 4,3, 1,0, 11,2
 
 Draw:
@@ -900,91 +910,82 @@ DrawLive:
     ; Four scavenger frames. The sack swings every eight steps.
     ld a,[hl]
     rrca
-    rrca
-    and 6
+    and 12
     add Goblin
     ld d,a
     ld e,2
     jp .facing
 .special:
     cp HOPPER
-    jr z,.bat
+    jr z,.vespa
     cp DROPPER
     jr z,.ghoul
     cp SENTRY
-    jr nz,.ram
+    jr nz,.knight
     ; Head-on guard at the gate. Turn sideways to telegraph the
     ; direction of the rush through the entire warning interval.
     ld a,[hl]
     and 127
     cp 80
-    jr nc,.ram
+    jr nc,.knight
     FIELD 1
     ld d,[hl]
     FIELD 4
     ld a,d
     cp [hl]
-    ld d,Ram+12
+    ld d,Knight+24
     ld e,4
     jp z,.coords
     FIELD 7
-.ram:
-    ld d,Ram
+.knight:
+    ld d,Knight
     ld e,4
     ld a,[hl]
     and 127
     cp 80
     jr c,.phase
     cp 102
-    ld d,Ram+8
+    ld d,Knight+16
     jr nc,.quick
-    ld d,Ram+4
+    ld d,Knight+8
     ld e,7
     jr .quick
-.bat:
+.vespa:
     ld e,6
     ld a,[hl]
     bit 5,a
     jr nz,.wings
-    ld d,BatFold
-    bit 3,a
-    jr z,.low
+    ld d,VespaRest
+    ld a,b
+    add 4
+    ld b,a
+    bit 3,[hl]
+    push af
+    call Place
     inc d
-    jr .low
+    pop af
+    jp z,.feet
+    inc d
+    jp .feet
 .wings:
-    ; If all four possible 16 px silhouettes converge under a shot,
-    ; show the vertical wing beat for its duration. Keep both eyes.
-    ld a,[wBoltTime]
-    and a
-    jr z,.spread
-    ld a,[wTuckWings]
-    and a
-    jr z,.spread
-    ld a,[wBoltY]
-    sub c
-    add 19
-    cp 23
-    ld d,BatTuck
-    jr c,.coords
-.spread:
     ld a,[hl]
     rrca
     and 12
-    add Bat
+    add Vespa
     ld d,a
-    jp Quad
+    jr .coords
 .ghoul:
     FIELD 14
     ld e,[hl]
     FIELD 7
     ld a,e
-    ld e,0
-    ld d,Ghoul
+    ld e,3
+    ld d,Janitor
     cp 1
     jr z,.crouch
     cp 2
     jr nz,.land
-    ld d,Ghoul+8
+    ld d,Janitor+16
     jr .coords
 .land:
     cp 3
@@ -992,10 +993,10 @@ DrawLive:
     ld a,[hl]
     cp 28
     jr nc,.crouch
-    ld d,Ghoul+10
+    ld d,Janitor+20
     jr .facing
 .crouch:
-    ld d,Ghoul+4
+    ld d,Janitor+8
     ld e,7
 .quick:
     bit 2,[hl]
@@ -1004,29 +1005,59 @@ DrawLive:
     bit 3,[hl]
 .animate:
     jr z,.facing
-    inc d
-    inc d
+    REPT 4
+        inc d
+    ENDR
 .facing:
     FIELD 5
     bit 0,[hl]
     jr z,.coords
     set 5,e
 .coords:
+    ld a,[wBoltTime]
+    and a
+    jp z,Quad
+    ld a,l
+    and $f0
+    inc a
+    ld hl,wNarrow
+    cp [hl]
+    jp nz,Quad
+    ld a,[wBoltY]
+    sub c
+    add 19
+    cp 23
+    jp nc,Quad
+    ; The first live actor on a packed tier folds in its arms or
+    ; wings during a crossing spell. The contact center stays put.
+    ld a,d
+    sub Goblin
+    rrca
+    rrca
+    add LOW(NarrowPose)
+    ld l,a
+    adc HIGH(NarrowPose)
+    sub l
+    ld h,a
+    ld d,[hl]
     ld a,b
     add 4
     ld b,a
     call Place
     inc d
     jr .feet
-.low:
-    ld a,b
-    add 4
-    ld b,a
 .feet:
     ld a,c
     add 8
     ld c,a
     jp Place
+
+NarrowPose:
+    db GoblinIn,GoblinIn+2,GoblinIn,GoblinIn+2
+    db KnightIn,KnightIn,KnightIn+2,KnightIn+2,KnightIn+4,KnightIn+4,KnightIn
+    db VespaIn,VespaIn,VespaIn,VespaIn
+    db JanitorIn,JanitorIn,JanitorIn+2,JanitorIn+2,JanitorIn,JanitorIn+2
+    ASSERT @ - NarrowPose == (GoblinIn - Goblin) / 4
 
 DrawTrap:
     FIELD 10
@@ -1044,8 +1075,9 @@ DrawTrap:
     ld d,Seal+4
 .linked:
     FIELD 12
-    bit 0,[hl]
-    jr z,SealFace
+    ld a,[wStarGroup]
+    cp [hl]
+    jr nz,SealFace
     ld a,d
     add 8
     ld d,a
@@ -1084,7 +1116,7 @@ DrawBurst:
     ld d,Burst+12
     cp 20
     jp nc,Quad
-    ; Each record gives the maximum lift of a label. A high bat or
+    ; Each record gives the maximum lift of a label. A high Vespa or
     ; busy shelf can thereby never push a number over a heart or foe.
     push hl
     push af

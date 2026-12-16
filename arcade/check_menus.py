@@ -167,7 +167,7 @@ def magic(c):
     c.tap("a", 75)
     assert live(c, 0) == (0, 0)
     room(c, platform.ROUTES[1])
-    result(c, 0, 3450, 3450, 4190)
+    result(c, 0, 3980, 3980, 4720)
     c.shot("second-clear")
     older = c.ram()
     c.step(38, "start")
@@ -179,26 +179,26 @@ def magic(c):
     c.launch()
     assert live(c, 0) == (0, 740)
     room(c, platform.ROUTES[0])
-    result(c, 0, 1870, 1870, 5320, gain=1130)
+    result(c, 0, 2390, 2390, 6370, gain=1650)
     c.shot("record")
     newer = c.ram()
-    for script, score in ((platform.SINGLES[0], 740), (platform.ROUTES[0], 1870)):
+    for script, score in ((platform.SINGLES[0], 740), (platform.ROUTES[0], 2390)):
         c.tap("b", 39)
-        assert live(c, 0) == (0, 1870)
+        assert live(c, 0) == (0, 2390)
         room(c, script)
-        result(c, 0, score, 1870, 5320, False)
+        result(c, 0, score, 2390, 6370, False)
         assert c.ram() == newer
         if score == 740:
             c.shot("best-kept")
     c.tap("a", 75)
     room(c, "24:b 30:ra 8:a 18:ra 625:r")
-    assert field(c, 0, "wMode") == 2 and live(c, 0) == (100, 3450)
+    assert field(c, 0, "wMode") == 2 and live(c, 0) == (100, 3980)
     assert c.ram() == newer
     c.shot("room-loss")
     c.tap("a", 12)
-    assert live(c, 0) == (0, 3450)
+    assert live(c, 0) == (0, 3980)
     c.exit()
-    assert c.picker_score(4) == 5320
+    assert c.picker_score(4) == 6370
     picker_segments(c, (2, 0, 0))
     c.map(0)
     assert c["sCursor"] == 3
@@ -219,7 +219,7 @@ def magic(c):
     c.tap("a", 42)
     assert c["sLimit"] == c["sCursor"] == 18 and not c["hArcadeGame"]
     c.tap("b")
-    assert c.picker_score(4) == 120470
+    assert c.picker_score(4) == 130820
     return older, newer
 
 
@@ -609,7 +609,7 @@ def gallery(image, data):
         assert not c["hFresh"] and not c["hUnread"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
-        for game, total in enumerate((120470, 87990, 10300)):
+        for game, total in enumerate((130820, 87990, 10300)):
             assert sum(c.records(game)) == total == c.picker_score(4+game*4)
         c.shot("picker")
         menu_press(c, "select")
@@ -811,7 +811,7 @@ def capped_gain(image, data):
             c.tap("left")
             c.launch()
             room(c, platform.ROUTES[0])
-            result(c, 0, 1870, 1870, 9_999_990, gain=credit)
+            result(c, 0, 2390, 2390, 9_999_990, gain=credit)
 
 
 def victory_exit(image):
@@ -824,7 +824,7 @@ def victory_exit(image):
                 c.step(1, *keys)
                 if field(c, 0, "wMode") == 3:
                     c.exit()
-                    assert c.picker_score(4) == 1870 and c["sMagic"] == 1
+                    assert c.picker_score(4) == 2390 and c["sMagic"] == 1
                     return
         raise AssertionError("no victory animation")
 
@@ -845,7 +845,7 @@ def check(image):
     pause_cards(image, two)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
-    print("36 stages, 27 gates and 18 earned trophies. Totals 120470 / 87990 / 10300.", flush=True)
+    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 87990 / 10300.", flush=True)
     configurations(image, pending, boss, replay)
     unfinished(image, gate, two)
     victory_exit(image)

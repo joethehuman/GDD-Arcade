@@ -42,15 +42,15 @@ MoveDonut:
     ld a,[wCoyote]
     and a
     jr z,.cut
-    ld a,-68
+    ld a,-52
     call Launch
     ld a,1
     ld [wJumpKind],a
     call JumpSound
 .cut:
-    ; Short hops must clear a seal without catching an overhead shelf.
-    ; On the first release choose a cap by ascent phase. A 1–5 frame
-    ; tap rises 18–23 pixels. Hold for a higher ledge or spring rebound.
+    ; Let the button choose a hop before crossing the lowest shelf.
+    ; The held arc still clears 32 px. A released pounce is a little
+    ; kick off the shell, with a full spring only if A stays down.
     ld a,[input_held]
     bit PAD_A,a
     jr nz,.fast
@@ -63,29 +63,32 @@ MoveDonut:
     ld a,[wVY]
     bit 7,a
     jr z,.fast
-    ld b,-48
+    ; A rising seal may have just 18 px of headroom left.
+    ; Leave a pixel under the catwalk after a released pounce.
+    ld b,-16
     bit 1,c
     jr nz,.cap
-    ; Remember an early release without changing the ascent cap.
-    cp -48+1
-    jr nc,.normal
+    ld b,-20
+    cp -26
+    jr nc,.cap
+    add 52
+    srl a
+    cp 9
+    jr nc,.higher
     ld hl,wLowHop
     ld [hl],1
-.normal:
-    ld b,-40
-    cp -60
-    jr c,.cap
-    ld b,-34
-    cp -56
-    jr c,.cap
-    ld b,-26
-    cp -52
-    jr c,.cap
-    ld b,-20
+.higher:
+    ld c,a
+    ld b,0
+    ld hl,HopCut
+    add hl,bc
+    ld a,[hl]
+    jr .clip
 .cap:
     cp b
     jr nc,.fast
     ld a,b
+.clip:
     ld [wVY],a
 .fast:
     ld a,[input_held]
@@ -186,6 +189,18 @@ Fall:
     call CountDown
 .gravity:
     ld a,[wVY]
+    ; A gentler initial impulse buys three extra steps of hop control.
+    ; Only a held jump has this arc. Fall, hurt and spring use +4.
+    cp -52
+    jr c,.normal
+    cp -26
+    jr nc,.normal
+    ld hl,wJumpKind
+    bit 0,[hl]
+    jr z,.normal
+    add 2
+    jr .velocity
+.normal:
     add 4
     bit 7,a
     jr nz,.velocity
@@ -195,6 +210,11 @@ Fall:
 .velocity:
     ld [wVY],a
     ret
+
+; Q4 caps on release at launch (buffered), then after steps 1..12.
+; A tap clears a grounded seal. Steps 6..8 coast just below 24 px.
+HopCut:
+    db -46,-42,-38,-36,-32,-27,-23,-16,-6,-14,-14,-14,-14
 
 ; A = initial upward velocity, Q4.
 Launch:

@@ -20,81 +20,90 @@ SYMBOLS = {
 }
 
 # Runs of complete held-button sets. Empty means release all inputs.
-MOON = ("205 12:b 25 14:b 27 27:ra 8 25:rb 15 11:a 3:lab 17 8:r 25 9:d 180")
-FURNACE = ("24:b 30:ra 8:a 14:ra 8:rb 22:b 11:ra 26 7:l 10:lb 15:b 11:lb "
-           "10:b 13:la 9:l 8 18:b 9:d 21:l 6:a 9 47:r 180")
-KEEP = ("55:b 62 21:a 7:b 20:r 3 7:db 30 7:a 3:lab 13:b 4:r 57:b 5:a 15 "
-        "24:r 15:b 17:ra 32 5:a 205")
-FEED = "43:b 48:r 24 4:b 12:a 34:l 5:d 185"
+MOON = "205 20:b 19:ab 14:rb 31:rab 7:bd 145"
+FURNACE = "19:rab 17:lb 11:rab 20:b 7:rab 25:lab 34:rab 145"
+KEEP = "32:rab 18:b 17:lab 17:b 18:rab 15:lab 16:r 17:rab 20:b 12:lb 145"
+FEED = "43:b 48:r 34 4:b 15:a 21:l 5:d 180"
 ROUTES = (
     MOON, FURNACE, KEEP, FEED,
-    "18:lab 18:l 18:rab 18:db 18:d 18:rdb 18:a 36:ra 150",
-    "12:b 24 12:rab 12:lb 12:rab 12:r 12:ra 12:rb 12 48:d 12:lb 12:ldb 12:la 12:r 48:db 150",
-    "36:rb 18 18:lab 18 36:rd 18:ra 18 18:lab 54:rd 150",
-    "6:lb 14:rb 14 26:b 2:lb 23:b 4:la 12:l 56 9:a 11:rb 22 12:a 150",
-    "18:r 18:rab 18:r 18:lb 18:a 18:rdb 18:d 18:la 18:rb 18:la 150",
-    "36:l 18:rb 36:ra 18:a 36:lb 18:rb 18:a 18:d 150",
-    "18:a 18:rb 18:la 18:b 8:lab 10:la 11 9:rb 5 6:ra 10:rab 10:r 13:rd 5 8:d 6 8:d 150",
-    "12:ab 12:ld 36:rab 12:d 12:ab 12:rb 12:lab 36 150",
-    "18:rb 36:ab 36:d 18:a 18:ra 18:db 150",
-    "10:b 7 3:lb 16 4:la 8:l 8 24:r 40:b 6 2:b 4 8:a 7:rb 14 28:lb 17 11:la 6:lb 6:d 3:a "
-    "12:d 150",
-    "36:rb 18:ra 18 18:ldb 18:rab 18:lb 18:rab 18:db 36:lab 150",
-    "18:r 18:rb 18:lb 18:ra 18:r 18:ld 18:ra 18:lb 18:rab 18:ld 18:rab 18:ld 150",
-    "18:a 18:rb 18:lab 18:ldb 18:rdb 18:b 18:lab 18 10:a 6:ra 6:rab 12 14:a 150",
-    "12:ab 12:d 24:rab 12:rd 12:ab 12:rb 24:la 12:db 12:a 12:r 36:ldb 150",
+    "17:lab 19 15:ra 20 17:bd 18:ab 17:rb 145",
+    "22:rb 16:ab 19:lb 12:ra 14 32:ab 38:rb 145",
+    "15:rb 19:ab 20:b 21:ab 17:rab 145",
+    "9:b 10:lb 9:lab 7:rab 14:b 10:ab 20:rb 7:ab 145",
+    "17:rab 36:b 17:lb 17:ra 20 28:ab 11:rb 145",
+    "32:r 10:rb 12:rab 17:r 11:ra 14:lb 13:b 25:lb 9:ab 14:lb 145",
+    "18:b 17:lb 13:la 15 18:rab 26 35:ab 17:lb 13:rb 7:bd 145",
+    "16:rb 12:rab 14:b 32:rab 19:lb 41:bd 22:rab 145",
+    "8:b 9:r 7:rab 10:ab 13:rb 13:ab 16:r 8:ra 15:lab 145",
+    "10:ra 11:r 6:ra 12:rb 40:lbd 10:lab 10:ld 11:a 13:rbd 10:ra 12:lab 145",
+    "36:rb 20:ab 15 19:ra 19 14:lab 45:ab 18:l 12:rbd 145",
+    "26:ab 14:b 18:rab 14:r 17:ab 10:rab 17:r 28:lbd 19:rab 145",
+    "17:lb 18:rb 19:rab 17:ra 17:lb 18:ab 14:lb 41:lab 145",
+    "18:ab 18:l 19:ra 18:rb 18:rbd 18:rab 18:lab 20:b 21:ab 21:b 145",
 )
 
-# One seal at a time. Each score meter runs out before the next pounce.
+# Take only one target at a time. Let the score bar run out between pounces.
 SINGLES = (
-    "205 16:ab 16:r 16:rd 16:d 16:b 64 16:a 16:rdb 16:r 96:a 16:d 16:l 32:lb 32 32:a 150",
-    "12:rab 4:ra 32:r 32:la 16 16:ab 48 16:a 16:l 16:rdb 80:a 16:rd 16:rdb 16:ra 80 32:ld 14:r "
-    "8:d 12:rb 46 3:a 150",
-    "16:rab 16:rd 16:d 16:b 64 16:a 16:rd 3:rdb 8 31:r 16:la 54 16:ld 16:lb 16:l 80:a 16:rd "
-    "16:rb 48 16:r 16:la 16:b 96:la 64:r 16:la 16:rb 48 16:a 150",
-    "16:ab 16:r 16:ld 32:r 16:db 64:a 16:d 16:l 16:ld 16:rab 64 16:rd 16 32:d 32:r 32:rab "
-    "150",
-    "16:rb 32:a 16:rd 32:l 16:lb 16:r 16:la 32 16:db 80:l 32:a 16 16:rb 32:ra 48 32:r "
-    "16:ldb 64:r 32:la 150",
-    "16:rab 32:rd 32:l 16:r 16:rb 32:a 16:db 96:r 16:a 32:ld 16:lab 16:l 48 16:l 16:rb 32:r "
-    "32:l 16:r 32:a 80:ra 32:lb 16:ra 150",
-    "16:b 16:a 16:r 32:ra 16:rdb 16:r 32:la 32:r 16:l 16:a 16:b 48 16:a 32:ld 16 16:ld 16:r "
-    "48:ab 16:d 150",
-    "16:l 16:ab 16:l 16:rd 16 5:ld 5:d 8:rb 72 4:a 20 20:r 39 12:rb 30 4:a 76 7:a 12:lb 37 "
-    "4:a 34 16:r 9:d 6 12:d 12:rb 38 3:a 150",
-    "32:rab 32:rd 64 32:a 32:d 16:lab 80 32:ld 16:l 16:rab 64 32:ld 16:r 16:b 16:ra 48 16:d "
-    "16:l 16:ra 80:b 16:a 150",
-    "16:rb 32:ra 32:lab 16:r 32:ra 16:l 32:la 32:d 16:b 48 16:a 16:ld 16:r 16:b 16:r 48 "
-    "16:a 32:d 16:rab 80 16:d 150",
-    "16:lb 16:a 16:l 16:rd 16:lb 16 16:ra 64 16:d 20:r 14:rb 64 15:a 10 10:lb 102 10:a 35 "
-    "14:d 12 9:rb 44 3:a 150",
-    "16:b 16:a 16:r 16:d 16:r 16:b 32 16:ra 32 16:db 16:r 64 32:a 16:ld 16:la 16:b 80 32:la "
-    "16:db 64 16:la 16:rd 16:ld 16:rab 16 64:a 16:rd 32:r 16 16:lb 16 32:a 150",
-    "16:ab 16:r 64:rd 16:lab 32:l 16:r 16:ldb 16:rdb 64 16:d 32:a 16:lb 80:d 16:a 32:ld 16 "
-    "16:rb 16:l 16 32:a 150",
-    "16:ab 32:r 32:a 16:ld 16:lab 32 16:l 16 16:r 16:rab 50 10:a 13:rb 46 15:a 13 7:d 37:l "
-    "9:lb 57 5:a 40 13:d 13:lb 56 3:a 23 11:l 12:d 3 14:d 8:rb 50 3:a 150",
-    "16:rab 16 16:rd 16:ld 16:rb 16:ra 64 16:d 16:rdb 96:ra 16:ldb 16:r 48:l 16:ra 32 16:db "
-    "80 16:a 16:r 16:lab 96 16:a 32:l 16:r 16:lb 16:a 16:rd 16:la 16 150",
-    "16:rab 16:r 16:rd 16:db 16:r 64 16:a 16:d 16:lb 32:l 16:la 16:r 16 48:a 16:rb 64 16:ra "
-    "16:l 16:rb 96 32:ra 32:l 16:r 32:d 16:ab 16:d 150",
-    "16:lab 16:l 16:rdb 32 16:r 16:a 16:l 32 32:rd 16:rb 48:r 48:a 16:l 16:db 80:a 32:ld "
-    "16:rab 64 16:r 32:ldb 16:l 64 16:la 16:rd 30:a 10 2:a 16:b 8:r 44 18:a 150",
-    "16:rab 48:rd 16:lb 32 32:a 16:db 16 32:l 48 16:a 16:rb 32:r 64:a 16:l 16:rdb 96 16:r "
-    "32:l 16:lab 16 32:ld 16:ra 16 32:rdb 80 16:a 150",
+    "205 15:rab 14:rd 15:r 30:lbd 38:rbd 15:l 15:la 18:r 30:rb 30:lb 19:ra 15:lb 15:ra "
+     "15:b 15:bd 30:lab 38:ab 15:b 15:ab 17:a 130",
+    "15:rab 14:r 15:d 30:ra 34:b 15:la 15:a 17:r 15:lb 66:b 15:lab 15:d 13:a 15 15:ld 36:b "
+     "30:a 15:r 18:ab 15:l 30:a 38:ab 15:b 15:lb 19 10:a 130",
+    "15:rab 14:rbd 30:d 30:b 27:rab 15:a 19:lb 15:rd 30:lab 36:a 15:lb 15:ab 11:b 15:rb "
+     "30:a 53:bd 15:a 16:rb 30:l 15:rd 49:rb 15:l 32:a 15:lb 32 30:ab 15:lb 18:rab 15:d 30 "
+     "34:lab 15:r 15:rb 19:rab 4:r 130",
+    "15:ab 14:r 15:bd 66 15:rab 15:lab 17:a 15:rbd 30:rab 38:la 15:bd 15:ra 19:b 15:rbd "
+     "30:rd 38:lab 15:r 15:rd 11:a 5:ld 130",
+    "15:lab 14:a 15:ld 30:r 51:b 15:l 15:rab 15:bd 30:ab 38:bd 15:ra 15:rb 19:a 45:lb 34:l "
+     "15:ra 15:r 15:a 15:rb 15:ld 38:a 30:lab 15:b 14:rab 144",
+    "30:rab 15:la 30:d 36:ab 15:la 15:r 17:l 15:rd 30:d 38:r 15:ab 15:rd 11:l 15:bd 30:ld "
+     "36:rab 15 29:la 15:bd 30:a 34:ab 15:r 15:ab 31:lb 30:bd 32:ra 30 14:rab 4:l 130",
+    "15:ab 14:r 15:rd 30:la 36:ld 15:rab 15:rd 17:b 15:rbd 30:rab 36:lbd 15:ra 15:bd 17:rb "
+     "15:a 30:lb 13:a 30:rbd 15:bd 17:lab 6:ld 130",
+    "15:lab 16:l 15:bd 30:r 36:lab 15 15:rb 17:r 15 30:bd 38:r 15:ab 15:lab 16:rab 15:ld "
+     "30:lb 38:bd 15:b 15:ab 14:rab 15:ab 30:rbd 28:rab 15:lb 15:l 17:a 6:l 130",
+    "15:rab 34:rd 30:r 34:a 15 15:lab 16 15:rbd 66:lab 15:rbd 15:ab 18:a 45:d 36:bd 15:a "
+     "15:d 18:rb 15:lbd 30:b 34:l 15:r 15:ra 17:l 15:rab 30:b 36:ab 15:d 15:ra 14:bd 10:a "
+     "130",
+    "15:ab 19:bd 15:rab 15:rd 38:ra 30:l 15:rab 14:rb 15:l 15:lb 38:a 30:rd 15:lbd 16:la "
+     "15 15:la 38:rab 30:a 15:b 19:a 15 15:lbd 38:b 30:l 15:b 19:a 8:ld 130",
+    "15:lab 16:l 15:rd 30:b 34:d 15:ra 15:d 18:ra 15:lbd 30:ra 38:lbd 15:la 15:rb 12:ab 15 "
+     "30:lab 38 15:a 15:rbd 18:rab 15:ld 30:ra 38:b 15:r 15:d 19:lab 15:ab 30:lb 17:bd "
+     "30:la 15:rbd 14:rab 139",
+    "15:la 11:a 15:rbd 30:b 36:ld 15:rbd 15:la 17:r 15:rd 30:ra 38:ld 15:rab 15:r 16:b "
+     "15:rd 30:lbd 36:ra 15:r 15:rb 19:la 15:d 15:ab 38:l 15:rab 15:bd 13 15:ra 15:lbd "
+     "38:ab 30:lab 15:ra 16:rab 15:a 15:rbd 32:lb 30:b 15:rab 19:ab 15:lab 2:ld 130",
+    "15:ab 15:rbd 15 15:rbd 30:ab 30:ld 15:rbd 17 15:a 15:d 34:r 30:d 15:rb 16:rd 15:a "
+     "15:r 17:lab 30:lbd 30:b 19:bd 15:rd 15:ra 11:lab 15 30:lab 34:rbd 15:a 15:lb 15:ab "
+     "8:l 130",
+    "15:rab 17:rd 30:lbd 30:ld 19:rbd 15:bd 15:la 17:r 15:rbd 30:rd 38:la 15:rb 15:lab "
+     "15:rb 15:rab 30:d 38:ab 15:bd 15:lab 19:ra 15:lbd 30:ld 38:la 15:ab 15:rb 11:lab "
+     "15:rd 30:rb 38:bd 15:lab 15:d 19:a 4:ld 130",
+    "15:rab 19 15:ld 30:rd 34:rab 15:lbd 15:la 16:a 15:rd 64:rb 15:l 29:ab 15:bd 66:a "
+     "15:lb 15 11:lab 15:d 30:rab 38:d 15 15:rab 17:la 30:a 30:lb 19:ab 15:l 15:la 17:rb "
+     "15:lbd 30:ab 36:a 15:rb 15:ra 19 13:a 130",
+    "15:rab 19:rb 15:bd 64:b 15:ld 15:rb 17:rab 15:ld 30:bd 38:lbd 15:r 15:ra 17:lab "
+     "15:rab 30:a 38:rb 15:lab 15:ld 19:ra 15:bd 30:l 38:rb 15:r 15:la 13:lb 45 38:lab "
+     "15:rab 15 11:rb 1:ld 130",
+    "15:lab 16:l 15:rd 30:a 38:lbd 30:ra 18:lab 15:rbd 30:bd 32:a 15:ld 15:rb 15:a 15:rd "
+     "30 18:ab 30:rd 15:ab 19:ld 15:b 15:rbd 38:bd 30:ra 15:l 15:la 15:ra 15:d 36:lab 30:a "
+     "15 11:ab 30:ra 38:lbd 30:r 15:ab 19:ld 13:ra 130",
+    "15:rab 18:rbd 30:b 15:rbd 34:lb 15:bd 15:ra 14:r 15:ab 30 34:rab 15:lbd 15:a 14 15:a "
+     "30:l 36:lab 15:ra 15:ld 16:la 15:rb 68:rbd 15:la 15:lbd 16:ra 15:ld 30:la 38 15:rab "
+     "15 17:ra 15:lb 15:l 28:bd 30 15:l 19:ab 6:rd 130",
 )
+
 NEXT = "15:a 60"
 CLEAR = f" {NEXT} ".join(ROUTES)
 SCORES = (
-    1870, 5320, 18360, 20730, 24210, 31370, 33240, 36710, 43390,
-    46860, 50340, 63920, 67400, 74070, 87140, 93810, 106890, 120470,
+    2390, 6370, 19940, 22320, 26300, 33480, 35870, 39860, 47040,
+    51020, 58190, 71760, 75750, 82930, 96500, 103670, 117250, 130820,
 )
 SINGLE_SCORES = (
-    740, 1560, 2540, 3280, 4090, 4990, 5730, 6540, 7430,
-    8250, 9060, 10030, 10850, 11740, 12720, 13610, 14580, 15560,
+    740, 1560, 2540, 3280, 4090, 4990, 5730, 6550, 7440,
+    8250, 9140, 10120, 10930, 11820, 12790, 13690, 14660, 15640,
 )
-LONGEST = (4, 5, 7, 4, 5, 6, 4, 5, 6, 5, 5, 7, 5, 6, 7, 6, 7, 7)
-FAST_MOON = "180 32:b 24:ra 12 21:rb 7:b 13:a 7:ab 10:b 8:d 119"
+LONGEST = (4, 5, 7, 4, 5, 6, 4, 5, 6, 5, 6, 7, 5, 6, 7, 6, 7, 7)
+FAST_MOON = "180 20:b 15:ab 10:b 30:ab 150:rb"
 
 
 def decode(script):
@@ -148,7 +157,7 @@ class Audit:
         self.air_frames = 0
         self.drops = [0] * len(ROUTES)
         self.landed = set()
-        self.ram_warning = 0
+        self.charge_warning = 0
         self.crowded_rooms = []
         self.apex = False
         self.tiles = {k.split()[1]: int(k.split()[3]) for k in
@@ -232,12 +241,12 @@ class Audit:
                     self.landed.add((room, i))
                     self.drops[room] += 1
             if room == 3:
-                # The 22-frame warning is entirely visible on the ram,
+                # The 22-frame warning is entirely visible on the knight,
                 # without needing text changes or audio.
-                first = self.tiles["Ram"] + 4
-                if any(oam[a*4] and t in (first, first+2) and (oam[a*4+3] & 7) == 7
+                first = self.tiles["Knight"] + 8
+                if any(oam[a*4] and t in (first, first+4, self.tiles["KnightIn"]+2) and (oam[a*4+3] & 7) == 7
                        for a, t in enumerate(oam[2::4])):
-                    self.ram_warning += 1
+                    self.charge_warning += 1
             if game.read("MissedShot") and room+1 not in self.crowded_rooms:
                 self.crowded_rooms.append(room+1)
             if (room == 16 and self.singles and
@@ -290,7 +299,7 @@ class Audit:
                 # past two fresher targets. Keep one steady alert until
                 # the burst, even directly above a still-blue seal.
                 footer = bytes(game.gb.memory[0x9800+17*32:0x9800+17*32+20]).strip()
-                if not self.singles and 139 <= game.read("Ticks") <= 169:
+                if not self.singles and not game.read("Fuses") and 165 <= game.read("Ticks") <= 166:
                     assert footer == b"ORBS BREAK SOON!", (frame, footer)
                 if frame - self.starts[-1] in (12, 55, 98, 115, 125, 145, 160, 172, 185, 194):
                     self.snap(game, room + f"-t{frame-self.starts[-1]:03}")
@@ -344,12 +353,12 @@ def tour(rom, singles=False):
             # Even simultaneous arrivals must each get a note.
             assert audit.pop_notes == [(stage, n) for stage, count in enumerate(LONGEST)
                                        for n in range(1, count+1)]
-            assert audit.saw_drop and audit.pounces[3] == 1 and audit.ram_warning == 22, (
-                audit.saw_drop, audit.pounces, audit.ram_warning)
-            assert audit.drops[6] and audit.drops[7] == 2
-            assert audit.pounces[-1] == 1 and audit.pounces[11] == 1
+            assert audit.saw_drop and audit.pounces[3] == 1 and audit.charge_warning == 22, (
+                audit.saw_drop, audit.pounces, audit.charge_warning)
+            assert audit.drops[8] and audit.drops[13] == 2
+            assert audit.pounces == [1] * len(ROUTES)
         else:
-            assert audit.apex
+            assert audit.apex and audit.drops[6] and audit.drops[7] == 2
         assert not audit.crowded_rooms, audit.crowded_rooms
         inputs = game.inputs.copy()
         script = f" {NEXT} ".join(routes)
@@ -367,20 +376,20 @@ def tour(rom, singles=False):
 
 def controls(rom):
     heights = []
-    for frames in (1, 5, 6, 8, 9, 12):
+    for frames in (1, 5, 6, 8, 9, 11, 12, 15):
         with Session(rom) as game:
             game.play("175")
             y = []
             game.play(f"{frames}:a 45", lambda game: y.append(game.read("Y")))
             heights.append(128-min(y))
-            assert game.read("Y") == (128 if frames < 9 else 96)
-    assert heights == [18, 23, 26, 31, 33, 39]
+            assert game.read("Y") == (128 if frames < 12 else 96)
+    assert heights == [19, 22, 23, 23, 27, 31, 33, 39]
     with Session(rom) as game:
         game.play("180 8:a")
         assert game.read("VY") > 128
         assert list(game.gb.memory[0xfe02:0xfe12:4]) == [8, 9, 10, 11]
     with Session(rom) as game:
-        game.play("180 20:a 4 3:a")
+        game.play("180 20:a 6 4:a")
         assert game.read("Y") < 96 and game.read("VY") > 128  # buffered jump
     with Session(rom) as game:
         game.play("180 20:a 11 19:r")
@@ -409,21 +418,21 @@ def controls(rom):
         target = game.read("Actors", 1)
         assert game.read("Actors") == 2
         game.play("140")
-        assert game.read("Actors", 1) == target
-        game.play("65")
-        assert game.read("Actors") == 1 and game.read("Actors", 1) != target
+        assert game.read("Actors", 1) > target and game.read("Actors", 2) == 114
+        game.play("67")
+        assert game.read("Actors") == 1 and game.read("Actors", 2) == 128
         assert game.points() == 0
     return heights
 
 
 def warning(rom):
     """Advise a safe drop. Retire the advice before the purple release cue."""
-    for wait in (0, 139):
+    for wait in (0, 158):
         with Session(rom) as game:
-            game.play(f"180 1:r 80 10:b 10:ra 22 {wait+1}")
+            game.play(f"180 1:r 80 10:b 12:ra 22 {wait+1}")
             assert game.read("Ground") and game.read("Y") == 96
-            assert game.read("Actors") == 2 and game.read("Actors", 1) == 39
-            assert game.read("Actors", 10) == 140-wait
+            assert game.read("Actors") == 2 and game.read("Actors", 1) >= 39
+            assert game.read("Actors", 10) == 166-wait
             prompt = bytes(game.gb.memory[0x9800+17*32:0x9800+17*32+20]).strip()
             if wait:
                 assert prompt == b"ORBS BREAK SOON!", prompt
@@ -441,21 +450,19 @@ def guidance(rom):
 
     with Session(rom) as g:
         g.play("205 100:b")
-        assert g.read("Linked") and footer() == b"LAND ON BLUE ORBS!"
-        g.play("58")
+        assert g.read("Linked") == 2 and footer() == b"LAND ON *   2 LINKED"
+        g.play("83")
         assert footer() == b"ORBS BREAK SOON!"
 
     with Session(rom) as g:
-        g.play(" ".join(x+" "+NEXT for x in ROUTES[:8]))
-        sweep = "4:rab 22:rb " * 3 + "4:lab 22:lb " * 3
-        g.play(sweep + "4:rab 22:rb " * 3 + "4:lab 22:lb " * 2)
+        g.play("205 20:b 10:ab 15:b 30:ab 150:rb 4:a 32")
         assert g.read("Left") == g.read("ClimbMisses") == 1
         assert not g.read("ClimbTime")
-        g.play("4:lab 22:lb 4:rab 22:rb 4:rab 18:rb")
+        g.play("4:a 32")
         assert footer() == b"HOLD a TO CLIMB"
-        g.play("16:la 28")
-        assert g.read("Y") == 72 and g.read("Ground") and not g.read("ClimbTime")
-        g.play("10:a 10:rb 20 16:a 90")
+        g.play("16:a 24")
+        assert g.read("Y") == 96 and g.read("Ground") and not g.read("ClimbTime")
+        g.play("12:lb 22:lab 19:lb 6:a 115")
         assert g.read("Mode") == RESULTS and g.read("Hp") == 3
         g.play(NEXT)
         assert not g.read("ClimbMisses")
@@ -467,20 +474,20 @@ def recovery(rom):
         game.play("15:a 60 24:b 30:ra 8:a 18:ra 625:r")
         assert game.read("Mode") == DEAD and game.read("Hp") == 0
         assert not (game.gb.memory[0xff1a] & 0x80)
-        assert game.points() == 1970
+        assert game.points() == 2490
         # The last goblin reached the actual paw lane. Holding A after the
         # retry must not start moving or start the clock.
         assert game.read("Actors", 18) == game.read("Y")
         assert abs(game.read("Actors", 17) - game.read("X")) <= 7
         game.play("12:b 3 10:b 1")
         assert game.read("Mode") == DEAD and game.read("Stage") == 1
-        assert game.points() == 1970 and game.points("Checkpoint") == 1870
+        assert game.points() == 2490 and game.points("Checkpoint") == 2390
         game.play("3:a")
         assert game.read("Mode") == READY and game.read("Hp") == 3
         game.play("50:a 15")
         assert game.read("Stage") == 1 and game.read("Left") == 5
         assert game.read("Ticks") == 0 and game.read("X") == 24
-        assert game.points() == 1870 and game.points("Best") == 1970
+        assert game.points() == 2390 and game.points("Best") == 2490
         game.play("30:b 10:s")
         assert game.read("Mode") == PAUSED
         assert not (game.gb.memory[0xff26] & 15)
@@ -495,7 +502,7 @@ def recovery(rom):
     with Session(rom) as game:
         game.play(f"{FAST_MOON} 2:a 18 {FURNACE} 2:a 20 {KEEP}")
         assert game.read("Mode") == RESULTS and game.read("Stage") == 2
-        assert game.points() == 18370 and game.read("Hp") == 3
+        assert game.points() == 19940 and game.read("Hp") == 3
     with Session(rom) as game:
         # A six-digit checkpoint, natural defeat, late casts and
         # single-frame retry in the last room. No WRAM fixtures.
@@ -527,27 +534,27 @@ def firing_lanes(rom):
     """Put a held cast on a physically full row, then fire across two towers."""
     with Session(rom) as g:
         g.play(" ".join(x+" "+NEXT for x in ROUTES[:9]))
-        g.play("10:a 22 6:a 24:b 25:rb 35:b")
+        g.play("13:a 18 6:a 3:ab 28:b 27:rb 50:b")
         assert [g.read("Actors", i) for i in range(0, 80, 16)] == [1, 2, 2, 2, 2]
         assert g.read("Y") == 80 and g.read("Hp") == 3
         assert not (g.read("CastWait") or g.read("BoltTime") or g.read("MissedShot"))
         rows = g.gb.memory[0xfe00:0xfea0][0::4]
-        assert rows.count(80) == rows.count(88) == 10
+        assert max(sum(y <= u < y+8 for u in rows) for y in rows if y) == 10
+        assert g.read("Linked") == 4
         g.gb.screen.image.save(OUT / "evidence" / "10-full.png")
-        g.play("8:ab")
+        g.play("9:ab")
         assert g.read("BoltTime") and not g.read("MissedShot")
         g.play("20:b")
         assert g.read("Pounces") == 1
     with Session(rom) as g:
         g.play(" ".join(x+" "+NEXT for x in ROUTES[:13]))
-        # Catch the right dropper mid-fall, the left one on its deck,
-        # then send a bolt below the remaining bat's spread wings.
-        g.play("10:b 7 4:lb 7 13:r 10 10:a 27 2:a 12:ab 28:lb 23:l 16:r 12:lb 10 17:rb")
+        # Step up into the towers, then send a bolt under the hornet.
+        g.play("16:a 15 7:a 9:ab")
         assert g.read("Hp") == 3 and g.read("BoltTime") and not g.read("MissedShot")
         tiles = Audit().tiles
         oam = g.gb.memory[0xfe00:0xfea0]
         ids = [oam[i+2] for i in range(0, 160, 4) if oam[i]]
-        assert tiles["BatTuck"] in ids and tiles["BatTuck"]+1 in ids
+        assert tiles["VespaIn"] in ids and tiles["VespaIn"]+1 in ids
         assert any(t in (tiles["Bolt"], tiles["Bolt"]+1) for t in ids)
         g.gb.screen.image.save(OUT / "evidence" / "14-tuck.png")
 
@@ -556,15 +563,15 @@ def dropper(rom):
     """Read the actual tiles while baiting a drop in Bell Tower."""
     prefix = " ".join(x+" "+NEXT for x in ROUTES[:6])
     poses = []
-    ghoul = Audit().tiles["Ghoul"]
+    janitor = Audit().tiles["Janitor"]
     with Session(rom) as g:
         g.play(prefix)
         assert g.read("Mode") == READY and g.read("Stage") == 6
 
         def frame(g):
             oam = g.gb.memory[0xfe00:0xfea0]
-            tops = [(oam[i+2]-ghoul, oam[i+3]&7) for i in range(0, 160, 4)
-                    if oam[i] and oam[i+2] in range(ghoul, ghoul+12, 2)]
+            tops = [(oam[i+2]-janitor, oam[i+3]&7) for i in range(0, 160, 4)
+                    if oam[i] and oam[i+2] in range(janitor, janitor+24, 4)]
             assert len(tops) == 1
             poses.append(tops[0])
             if len(poses) in (20, 34, 56, 66, 98):
@@ -572,11 +579,11 @@ def dropper(rom):
 
         g.play("9:b 27:r 11:l 65", frame)
         assert g.read("Hp") == 3 and g.read("Actors", 46) == 4
-        assert set(poses) == {(0, 0), (2, 0), (4, 7), (6, 7), (8, 0), (10, 0)}
+        assert set(poses) == {(0, 3), (4, 3), (8, 7), (12, 7), (16, 3), (20, 3)}
         assert sum(p == 7 for _, p in poses) == 22+8  # windup and wake-up
-        assert poses.count((8, 0)) == 10 and poses.count((10, 0)) == 28
+        assert poses.count((16, 3)) == 10 and poses.count((20, 3)) == 28
     with Session(rom) as g:
-        g.play(prefix+" 9:b 27:r 22")
+        g.play(prefix+" 9:b 27:r 28")
         assert g.read("Hp") == 2 and g.read("Actors", 46) == 2
 
 

@@ -12,10 +12,10 @@ The numbered items map to the eleven rows in the local RC1 audit’s Priorities 
 
 ### A. Magic Missile Mayhem
 
-- [ ] 2. Replace impossible advice. Distinguish the local linked burst from a continuing score chain, including pause and result cards.
-- [ ] 4. Resolve low ceiling jumps, intentional climbs, the released bounce, drop-through recovery and repeated pounces. Measure the two different platform gaps.
-- [ ] 7. Study how arcade bubbles rise and gather. Make it possible to see and plan a group through movement. Test float timing, bounds, upper access, live threats and skill routes in every room. Revisit the narrow patrols and single-pixel Bell Tower setup. Avoid a single winning pattern.
-- [ ] 10. Rework the shared charging and flying families in motion and in the seal. Check player, scavenger, janitor, indicators and backgrounds against native footage. Reassess the opening, later climbs and finale.
+- [x] 2. Replace impossible advice. Distinguish the local linked burst from a continuing score chain, including pause and result cards.
+- [x] 4. Resolve low ceiling jumps, intentional climbs, the released bounce, drop-through recovery and repeated pounces. Measure the two different platform gaps.
+- [x] 7. Study how arcade bubbles rise and gather. Make it possible to see and plan a group through movement. Test float timing, bounds, upper access, live threats and skill routes in every room. Revisit the narrow patrols and single-pixel Bell Tower setup. Avoid a single winning pattern.
+- [x] 10. Rework the shared charging and flying families in motion and in the seal. Check player, scavenger, janitor, indicators and backgrounds against native footage. Reassess the opening, later climbs and finale.
 
 ### B. Princess Puddle Jumper
 
@@ -39,3 +39,9 @@ The numbered items map to the eleven rows in the local RC1 audit’s Priorities 
 ## Evidence and decisions
 
 The primary checkout remains on the frozen build. The task worktree's first clean build matched SHA-256 42c77e23cd68fe1760bad8ad743edfb5bb69452cf2f4277616fcdd4ac21e8612. The previous illustrated analysis is under Review/RC1 - Cartridge audit in the outer project. New tests use private local tools, existing source artwork and disposable progress only. Emulator results establish behavior. Human play and panel judgments remain Joe's.
+
+### A · Magic Missile Mayhem
+
+The [room notes](../magic/Rooms.md), [art inventory](../magic/Art.md) and [controller results](../magic/Verification.md) cover this pass. The four linked-star cases were a visibility problem as well as a level problem. The most useful improvement came from letting a trapped target gather toward its neighbors while keeping its first moment still. The star count now follows one connected group. A fresh landing, including a late incoming cast, can clear every room. Taking every target alone also works. The special Feed Run guard raises its drink, so it is possible to learn to wait for a rush. The revised goblin, Tuskling Knight, Brindled Vespa and Jikininki have matching seal faces.
+
+A second pass caught unwanted shelf landings after an orb rose, an unthreatening charge at the far end of Feed Run and a requested spell sharing a row with a rising score. Retested both heights, two no-damage tours, the packed row, burst notes, profiles and 1,026 varied inputs. Keep the Watchtower sprint challenging. The alternate sweep and a patient line are also playable. The complete collection will be replayed again after all three batches.

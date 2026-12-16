@@ -10,6 +10,8 @@ ENDC
 ENDM
 
 MoveFoes:
+    ld a,[wFuses]
+    ld [wHoldOrbs],a
     xor a
     ld [wLure],a
     ld [wFuses],a
@@ -21,6 +23,8 @@ MoveFoes:
     push hl
     cp ACTIVE
     jr z,.active
+    cp TRAPPED
+    jr z,.trapped
     ld b,a
     cp FUSE
     jr nz,.tick
@@ -35,14 +39,23 @@ MoveFoes:
     ld a,b
     cp FUSE
     jr z,.detonate
-    cp BURSTING
-    jr z,.gone
+    ld [hl],0
+    jr .done
+.trapped:
+    ; A displayed connection cannot break midway down its fuse.
+    ld a,[wHoldOrbs]
+    and a
+    jr nz,.done
+    FIELD 10
+    dec [hl]
+    jr z,.release
+    call FloatOrb
+    jr .done
+.release:
+    FIELD 0
     ld [hl],ACTIVE
     ld a,1
     ld [wLinksDirty],a
-    jr .done
-.gone:
-    ld [hl],0
     jr .done
 .detonate:
     call PopSeal
@@ -57,6 +70,82 @@ MoveFoes:
     ld l,a
     cp ACTOR_END
     jr c,.each
+    ret
+
+; Give a nearby player time for a straight hop. Then rise and drift
+; inwards within the patrol, first slowly, then one pixel per four
+; ticks. The violet shell comes to rest on its original plane before
+; release. Never re-aim the hands of a committed dropper.
+FloatOrb:
+    ld a,[hl]
+    cp 17
+    jr c,.settle
+    cp 169
+    ret nc
+    cp SEAL_WARNING
+    ret c
+    bit 2,a
+    jr z,.beat
+    cp 136
+    ret nc
+.beat:
+    and 3
+    ret nz
+    FIELD 11
+    ld b,[hl]
+    FIELD 2
+    ld a,[hl]
+    cp b
+    jr z,.carry
+    ld h,wCatchPage
+    ld a,[hl]
+    ld h,HIGH(wActors)
+    sub [hl]
+    cp 16
+    jr nc,.carry
+    dec [hl]
+    ld a,1
+    ld [wLinksDirty],a
+.carry:
+    FIELD 14
+    ld a,[hl]
+    dec a
+    cp 2
+    ret c
+    FIELD 1
+    ld a,[hl]
+    cp 80
+    ret z
+    ld b,a
+    jr c,.right
+    inc l
+    inc l
+    cp [hl]
+    ret z
+    dec b
+    jr .move
+.right:
+    inc l
+    inc l
+    inc l
+    cp [hl]
+    ret z
+    inc b
+.move:
+    FIELD 1
+    ld [hl],b
+    jr .changed
+.settle:
+    FIELD 2
+    ld h,wCatchPage
+    ld a,[hl]
+    ld h,HIGH(wActors)
+    cp [hl]
+    ret z
+    inc [hl]
+.changed:
+    ld a,1
+    ld [wLinksDirty],a
     ret
 
 Patrol:
@@ -74,7 +163,7 @@ Patrol:
     jp z,.sentry
     cp DROPPER
     jp z,Dropper
-    ; A bat stays at floor height for half the cycle, then hops.
+    ; A Vespa stays at floor height for half the cycle, then hops.
     push hl
     ld a,c
     and 63
@@ -87,7 +176,7 @@ Patrol:
     FIELD 8
     ld a,[hl]
     ; A high perch leaves an eight-pixel wing beat. At y40 the top
-    ; of a frozen bat is still two pixels below Donut's ceiling.
+    ; of a trapped Vespa is still two pixels below Donut's ceiling.
     cp 56
     jr nc,.full
     srl c
@@ -99,7 +188,7 @@ Patrol:
     ld b,11
     jr .slide
 .sentry:
-    ; The ram at the far end of a pen watches until Donut approaches
+    ; The knight at the far end of a pen watches until Donut approaches
     ; at floor height. It plants its feet before committing left. A
     ; miss is recoverable: it walks back to the post and watches again.
     ld b,10
@@ -374,6 +463,10 @@ Magic:
     call Abs
     cp 8
     jr nc,.skip
+    ld a,[hl]
+    ld h,wCatchPage
+    ld [hl],a
+    ld h,HIGH(wActors)
     FIELD 0
     ld [hl],TRAPPED
     FIELD 10
@@ -394,10 +487,10 @@ Magic:
     ret
 
 ; Keep one real object available for a live bolt throughout its flight.
-; The eight shot rows are [paws-8, paws). D counts stationary effects
-; covering them. Labels cannot create a new full row by construction.
-; B counts additional bats
-; that could spread their wings here during flight. E marks a live foe.
+; The eight shot rows are [paws-8, paws). D counts effects that could
+; cover them. Include the future lift of each score label within a
+; crowded tier as well as moving orbs. B counts wide live actors.
+; E marks a live foe.
 ; No other change can add a seal until this shot itself is consumed.
 FiringLane:
     ld a,[wY]
@@ -405,6 +498,8 @@ FiringLane:
     ld d,0
     ld b,0
     ld e,0
+    xor a
+    ld [wNarrow],a
     ld hl,wActors
 .each:
     ld a,[hl]
@@ -412,15 +507,44 @@ FiringLane:
     jr z,.next
     cp ACTIVE
     jr z,.live
+    cp TRAPPED
+    jr z,.moving
     FIELD 15
     bit 7,[hl]
     jr z,.next
-    FIELD 2
     ld a,[hl]
-    sub c
+    and 15
+    add c
+    add 15
+    push af
+    FIELD 2
+    pop af
+    cp [hl]
+    jr c,.next
+    ld a,[hl]
     add 7
-    cp 23
-    jr nc,.bat
+    cp c
+    jr c,.next
+    inc d
+    jr .next
+.moving:
+    FIELD 15
+    bit 7,[hl]
+    jr z,.next
+    FIELD 11
+    ld a,c
+    add 15
+    ; A trapped target may enter the fuse and start showing its
+    ; score during this shot. Build-time envelope checks rule out
+    ; labels creating another group above this crowded depth.
+    cp [hl]
+    jr c,.next
+    inc l
+    inc l
+    ld a,[hl]
+    add 7
+    cp c
+    jr c,.next
     inc d
     jr .next
 .live:
@@ -428,19 +552,16 @@ FiringLane:
     FIELD 15
     bit 7,[hl]
     jr z,.next
-.bat:
-    FIELD 6
-    ld a,[hl]
-    cp HOPPER
-    jr nz,.next
-    inc l
-    inc l
-    ld a,[hl]
-    sub c
-    add 7
-    cp 39
-    jr nc,.next
+    ; A cast can only turn a live actor into a wide seal by ending
+    ; the shot. One live actor can thus tuck for its whole flight.
     inc b
+    ld a,[wNarrow]
+    and a
+    jr nz,.next
+    ld a,l
+    and $f0
+    inc a
+    ld [wNarrow],a
 .next:
     ld a,l
     and $f0
@@ -458,11 +579,10 @@ FiringLane:
 .check:
     add b
     cp 4
-    ld a,0
-    jr c,.room
-    inc a
+    jr nc,.room
+    xor a
+    ld [wNarrow],a
 .room:
-    ld [wTuckWings],a
     ld a,e
     and a
     ret
@@ -618,8 +738,9 @@ InReach:
     and a
     ret
 
-; Seals stay where they were hit. Only a catch, escape or burst can
-; change their links, so cache the sparkle until the next such event.
+; Build the connected components of the live orbs. Mark exactly one
+; largest component with stars. Its size in the footer predicts a single
+; landing, independent of the running score chain in the top bar.
 RefreshLinks:
     ld a,[wLinksDirty]
     and a
@@ -627,47 +748,106 @@ RefreshLinks:
     xor a
     ld [wLinksDirty],a
     ld [wLinked],a
-    ld hl,wActors
-.source:
+    ld [wStarGroup],a
+    ld hl,wActors+12
+.clear:
+    ld [hl],0
+    ld a,l
+    add ACTOR_SIZE
+    ld l,a
+    cp ACTOR_END
+    jr c,.clear
+    ld l,LOW(wActors)
+.seed:
     ld a,[hl]
     cp TRAPPED
-    jr nz,.advance
-    ld c,l
+    jp nz,.advance
+    FIELD 12
+    ld a,[hl]
+    and a
+    jp nz,.advance
+    FIELD 0
+    push hl
+    ld a,l
+    ld [wPending],a
+    inc a
+    ld [wGroup],a
+    ld b,a
+    FIELD 12
+    ld [hl],b
+    ld a,LOW(wPending)
+    ld [wScan],a
+    inc a
+    ld [wQueued],a
+.search:
+    ld a,[wScan]
+    ld l,a
+    ld h,HIGH(wPending)
+    inc a
+    ld [wScan],a
+    ld a,[hl]
+    ld l,a
+    ld h,HIGH(wActors)
     inc l
     ld d,[hl]
     inc l
     ld e,[hl]
-    FIELD 12
-    ld [hl],0
     ld l,LOW(wActors)
-.target:
-    ld a,l
-    cp c
-    jr z,.skip
+.check:
+    ld a,[hl]
+    cp TRAPPED
+    jr nz,.next
+    FIELD 12
+    ld a,[hl]
+    and a
+    jr nz,.next
+    FIELD 0
     call InReach
-    jr c,.found
-.skip:
+    jr nc,.next
+    ld c,l
+    FIELD 12
+    ld a,[wGroup]
+    ld [hl],a
+    ld a,[wQueued]
+    ld l,a
+    ld h,HIGH(wPending)
+    ld [hl],c
+    inc a
+    ld [wQueued],a
+    ld h,HIGH(wActors)
+    ld l,c
+.next:
     ld a,l
+    and $f0
     add ACTOR_SIZE
     ld l,a
     cp ACTOR_END
-    jr c,.target
-    jr .restore
-.found:
-    ld l,c
-    FIELD 12
-    ld [hl],1
-    ld a,1
+    jr c,.check
+    ld a,[wScan]
+    ld hl,wQueued
+    cp [hl]
+    jr nz,.search
+    sub LOW(wPending)
+    pop hl
+    cp 2
+    jr c,.advance
+    ld b,a
+    ld a,[wLinked]
+    cp b
+    jr nc,.advance
+    ld a,b
     ld [wLinked],a
-.restore:
-    ld l,c
+    ld a,[wGroup]
+    ld [wStarGroup],a
 .advance:
     ld a,l
+    and $f0
     add ACTOR_SIZE
     ld l,a
     cp ACTOR_END
-    jr c,.source
+    jp c,.seed
     ret
+    ASSERT HIGH(wPending) == HIGH(wPending+ACTOR_COUNT)
 
 Hurt:
     ld a,[wGuard]

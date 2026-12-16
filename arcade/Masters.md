@@ -27,7 +27,7 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 | [Backstage](../magic/art/Backstage.aseprite) | 160×128 | 1 | 01 • stage, ropes and footlights / 02 • gathered velvet / 03 • scalloped pelmet / 04 • cymbal lights |
 | [Bell-Tower](../magic/art/Bell-Tower.aseprite) | 160×128 | 1 | 01 • river and distant spires / 02 • belfry and hinges / 03 • cast bell and clapper / 04 • clapper rope and side lanterns |
 | [Best-in-Show](../magic/art/Best-in-Show.aseprite) | 160×128 | 1 | 01 • plum starfield and scalloped hall / 02 • crown and jewels / 03 • inner proscenium / 04 • wing lights and golden stars |
-| [Cast](../magic/art/Cast.aseprite) | 112×64 | 1 | 01 • Scavenger, right profile / 02 • Ram, walk, paw, charge, sentry / 03 • Bat, fold, climb, glide, fall / 04 • Jikininki, creep, crouch, dive, recover |
+| [Cast](../magic/art/Cast.aseprite) | 160×64 | 1 | Goblin - Stolen loot / Goblin - Ears and grin / Goblin - Pouches / Goblin - Scramble / Goblin - Tucked under magic / Tuskling Knight - Swept tusks / Tuskling Knight - Evening dress / Tuskling Knight - Hooves / Tuskling Knight - Raised goblet / Tuskling Knight - Tucked under magic / Brindled Vespa - Resting wings / Brindled Vespa - Perched / Brindled Vespa - Wing stroke / Brindled Vespa - Eyes and sting / Brindled Vespa - Tucked under magic / Jikininki - Janitor cap and teeth / Jikininki - Ragged tails / Jikininki - Long fingers / Jikininki - Hands poised / Jikininki - Dropping / Jikininki - Crumpled / Jikininki - Tucked under magic |
 | [Feed-Run](../magic/art/Feed-Run.aseprite) | 160×128 | 1 | 01 • masonry and ventilation / 02 • vaulted animal pens / 03 • brass feed hopper / 04 • hopper supports |
 | [Furnace](../magic/art/Furnace.aseprite) | 160×128 | 1 | 01 • copper wall and struts / 02 • copper pipework / 03 • furnace vault and firebox / 04 • red-hot vents and coke bins |
 | [Hatchery](../magic/art/Hatchery.aseprite) | 160×128 | 1 | 01 • boilers and incubator vents / 02 • warmer lamps / 03 • shattered shell and nest / 04 • vent trim |
@@ -39,7 +39,7 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 | [Platform-83](../magic/art/Platform-83.aseprite) | 160×128 | 1 | 01 • tiled station wall / 02 • waiting carriage / 03 • enamel platform number / 04 • platform lights |
 | [Rooftops](../magic/art/Rooftops.aseprite) | 160×128 | 1 | 01 • evening skyline / 02 • copper sun / 03 • ridged roof tiles / 04 • tower and weather vane |
 | [Sand-Castle](../magic/art/Sand-Castle.aseprite) | 160×128 | 1 | 01 • desert sky and dune horizon / 02 • sand gate and stairs / 03 • split obelisks / 04 • sun crest and pennants |
-| [Seals](../magic/art/Seals.aseprite) | 64×64 | 1 | Ice / Four faces / Paired glints / Link spark |
+| [Seals](../magic/art/Seals.aseprite) | 64×64 | 1 | Tint / Blue glass / Goblin / Refraction / Linked group / Tuskling / Vespa / Janitor |
 | [Sky-Market](../magic/art/Sky-Market.aseprite) | 160×128 | 1 | 01 • sunset above docks / 02 • fluted market posts / 03 • scalloped market awnings / 04 • wind lanterns and side stalls |
 | [Surfaces](../magic/art/Surfaces.aseprite) | 48×48 | 1 | 01 • moonstone / 02 • brass angle / 03 • curved eaves / 04 • rail girders / 05 • carved stone / 06 • gold filigree |
 | [Transfer](../magic/art/Transfer.aseprite) | 160×128 | 1 | 01 • lift shaft / 02 • cross braces / 03 • amber signal housings / 04 • route arrows and switch marks |

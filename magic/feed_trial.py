@@ -6,17 +6,16 @@ branches from an emulator checkpoint created with the very same image.
 from io import BytesIO
 from hashlib import sha256
 import json
-from check import BUILT, OUT, FEED, ROUTES, NEXT, Session, READY, PLAY, DEAD, RESULTS
+from check import BUILT, OUT, FEED, ROUTES, SINGLES, NEXT, Session, READY, PLAY, DEAD, RESULTS
 
 TRIAL = OUT / "feed"
 INTRO = f" {NEXT} ".join(ROUTES[:3]) + " " + NEXT
-SINGLE = ("9:b 13:r 1:a 155 10:d 8:b 13:r 1:a 155 10:d 8:b "
-          "14:r 1:a 155 10:d 7:b 28:r 1:a 90")
-EARLY = "40:rb 19:b 1:a 18 40:r 9:d 60"
+SINGLE = SINGLES[3]
+EARLY = "40:rb 19:b 1:a 18 40:r 9:d 20 10:lb 6:a 140"
 APPROACH = "34:rb 17:r 16"
 SHORT = APPROACH + " 1:a 24"
 TALL = APPROACH + " 14:a 17"
-SHELF = TALL + " 10:db 3 10:b 1:a 11:l 102"
+SHELF = TALL + " 6:d 18:b 6:a 140"
 
 
 def clock_and_objects(g, stats):
@@ -53,7 +52,9 @@ def scenario(name, script, mode, hp, score, pounces, longest):
         if name == "tall":
             assert g.read("Y") == 96 and g.read("Ground")
         if name == "hold":
-            assert g.read("Actors", 49) == 145 and g.read("Lure") == 1
+            # The per-step hint flag may be between writes at LY 0.
+            assert g.read("Actors", 49) == 152 and g.read("Actors", 55) < 64
+            assert bytes(g.gb.memory[0x9a20:0x9a2b]) == b"LURE KNIGHT"
         g.gb.screen.image.save(TRIAL / (name + ".png"))
         (TRIAL / (name + ".json")).write_text(json.dumps(g.inputs) + "\n")
     stats.pop("last", None)
@@ -61,39 +62,41 @@ def scenario(name, script, mode, hp, score, pounces, longest):
 
 
 def window():
-    # Neutralize the pad at the final step toward the ram. Vary only the
+    # Neutralize the pad at the final step toward the knight. Vary only the
     # wait before firing. The jump, return path and drop remain fixed.
     with Session(BUILT) as g:
-        g.play(INTRO + " 43:b 48:r 1")
-        assert not g.held and g.read("Lure") == 2
+        g.play(INTRO + " 43:b 48:r 2")
+        assert not g.held and g.read("Actors", 55) == 80
         snapshot = BytesIO()
         g.gb.save_state(snapshot)
         wins = []
-        for n in range(1, 61):
+        for n in range(2, 62):
             snapshot.seek(0)
             g.gb.load_state(snapshot)
             g.held.clear()
-            if n > 1:
-                g.play(str(n-1))
-            g.play("4:b 12:a 34:l 5:d 140")
+            if n > 2:
+                g.play(str(n-2))
+            g.play("4:b 15:a 21:l 5:d 140")
             if g.read("Mode") == RESULTS and g.read("Pounces") == 1 and g.read("Hp") == 3:
                 wins.append(n)
-        assert len(wins) >= 18 and 24 in wins
+        # Anchor the leading and trailing misses too. A cast at the
+        # first glint should still leave a gap, and a late cast costs HP.
+        assert wins == list(range(33, 46)), wins
         return wins
 
 
 def main():
     TRIAL.mkdir(exist_ok=True)
     runs = dict(
-        isolated=scenario("single", SINGLE, RESULTS, 3, 19060, 4, 1),
-        early=scenario("early", EARLY, RESULTS, 3, 20250, 2, 4),
-        lure=scenario("lure", FEED, RESULTS, 3, 20730, 1, 4),
-        short=scenario("short", SHORT, PLAY, 2, 18360, 0, 0),
-        tall=scenario("tall", TALL, PLAY, 3, 18360, 0, 0),
-        counter=scenario("counter", SHELF, RESULTS, 3, 20740, 1, 4),
-        hold=scenario("hold", "350:b", PLAY, 3, 18360, 0, 0),
-        death=scenario("death", "43:b 52:r 495", DEAD, 0, 18360, 0, 0),
-        retry=scenario("retry", "43:b 52:r 495 45:a 20", READY, 3, 18360, 0, 0))
+        isolated=scenario("single", SINGLE, RESULTS, 3, 20680, 4, 1),
+        early=scenario("early", EARLY, RESULTS, 3, 21820, 2, 4),
+        lure=scenario("lure", FEED, RESULTS, 3, 22320, 1, 4),
+        short=scenario("short", SHORT, PLAY, 2, 19940, 0, 0),
+        tall=scenario("tall", TALL, PLAY, 3, 19940, 0, 0),
+        counter=scenario("counter", SHELF, RESULTS, 3, 22320, 1, 4),
+        hold=scenario("hold", "350:b", PLAY, 3, 19940, 0, 0),
+        death=scenario("death", "43:b 54:r 515", DEAD, 0, 19940, 0, 0),
+        retry=scenario("retry", "43:b 54:r 515 45:a 20", READY, 3, 19940, 0, 0))
     assert runs["lure"]["score"] > runs["early"]["score"]
     data = dict(sha256=sha256(BUILT.read_bytes()).hexdigest(), runs=runs,
                 successful_waits_of_60=window())

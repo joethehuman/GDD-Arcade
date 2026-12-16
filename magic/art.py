@@ -29,7 +29,7 @@ OBJ = [
     ("000000", "503030", "b86838", "ffd048"),
     ("000000", "213434", "72ce61", "cfff8e"),
     ("000000", "582050", "c85088", "ffa8c8"),
-    ("000000", "4b203e", "f76751", "ffdb85"),
+    ("000000", "351329", "ff685c", "fff6cc"),
     ("000000", "3a8bbd", "56e8f3", "ebffff"),
     ("000000", "653288", "c47def", "ffefff"),
     ("000000", "a4514a", "ffb73e", "fff9b6"),
@@ -41,8 +41,9 @@ OBJ = [
 LIT = list(OBJ)
 LIT[:2] = DONUT
 LIT[2] = ("000000", "10252a", "67cf65", "e1ff97")
-LIT[4] = ("000000", "49132c", "fb5541", "ffea98")
-LIT[5] = ("000000", "1b426c", "40beda", "b6f5ff")
+LIT[3] = ("000000", "211933", "8697bc", "fff6e5")
+LIT[4] = OBJ[4]
+LIT[5] = ("000000", "133761", "3ec7e7", "f5fffd")
 LIT[6] = ("000000", "4b2473", "c077ff", "fff2ff")
 LIT[7] = ("000000", "592043", "ff9e36", "fff5ac")
 
@@ -94,40 +95,45 @@ def define(name, *frames):
         OBJECTS.extend(metatile(frame) if len(frame) == 16 else [frame])
 
 
-def poses(name, width, ramps, counts):
+def poses(name, ramps, counts):
     """Every 16×16 slot is an explicitly drawn pose, right-facing at rest."""
     output = BUILD / (name + ".png")
     with Image.open(output) as exported:
         assert exported.size == (16*max(counts), 16*len(counts))
         sheet = exported.convert("RGBA")
-    for row, (ramp, w, count) in enumerate(zip(ramps, width, counts, strict=True)):
+    for row, (ramp, count) in enumerate(zip(ramps, counts, strict=True)):
         frames = []
         colors = {(0, 0, 0, 0): "0"} | {
-            (*bytes.fromhex(c), 255): str(i) for i, c in enumerate(OBJ[ramp]) if i}
-        margin = (16-w)//2
+            (*bytes.fromhex(c), 255): str(i) for i, c in enumerate(ramp) if i}
         for n in range(count):
             pose = tuple("".join(colors[sheet.getpixel((16*n+x, 16*row+y))]
                                   for x in range(16)) for y in range(16))
-            # The 8-pixel bodies leave the side columns free to save OAM.
-            if margin:
-                assert all(set(r[:margin]+r[-margin:]) == {"0"} for r in pose)
-                pose = tuple(r[margin:16-margin] for r in pose)
-                frames.extend((pose[:8], pose[8:]))
-            else:
-                frames.append(pose)
+            frames.append(pose)
         yield frames
 
 
 def actors():
-    live = poses("Cast", [8, 8, 16, 8], [2, 4, 6, 0], [4, 7, 7, 6])
-    for name, frames in zip(("Goblin", "Ram", "Bat", "Ghoul"), live, strict=True):
-        if name == "Bat":
-            define("BatFold", *(tuple(r[4:12] for r in frame[8:]) for frame in frames[:2]))
-            tuck = tuple(row[4:12] for row in frames.pop())
-            define("BatTuck", tuck[:8], tuck[8:])
-            frames = frames[2:]
-        define(name, *frames)
-    define("Seal", *(pose for actor in poses("Seals", [16]*4, [5]*4, [4]*4)
+    goblin, knight, vespa, janitor = poses(
+        "Cast", [OBJ[2], OBJ[4], OBJ[6], LIT[3]], [6, 10, 7, 8])
+    # The four banks of full figures are contiguous for NarrowPose.
+    define("Goblin", *goblin[:4])
+    define("Knight", *knight[:7])
+    define("Vespa", *vespa[2:6])
+    define("Janitor", *janitor[:6])
+    for name, frames in (("GoblinIn", goblin[4:]), ("KnightIn", knight[7:]),
+                         ("VespaIn", vespa[6:]), ("JanitorIn", janitor[6:]),
+                         ("VespaRest", vespa[:2])):
+        tiles = []
+        for frame in frames:
+            assert all(set(row[:4]+row[12:]) == {"0"} for row in frame)
+            pose = tuple(row[4:12] for row in frame)
+            if name == "VespaRest" and tiles:
+                assert pose[:8] == tiles[0]
+            else:
+                tiles.append(pose[:8])
+            tiles.append(pose[8:])
+        define(name, *tiles)
+    define("Seal", *(pose for actor in poses("Seals", [OBJ[5]]*4, [4]*4)
                       for pose in actor))
 
 
@@ -467,6 +473,7 @@ def compile_all():
     for name, tiles in (("bg", BG), ("objects", OBJECTS)):
         (BUILD / f"{name}.2bpp").write_bytes(b"".join(map(pack_tile, tiles)))
     (BUILD / "objects.pal").write_bytes(pack_palettes(LIT))
+    (BUILD / "mongo.pal").write_bytes(pack_palettes([OBJ[3]]))
     titles = [f'* {stage["name"].upper()} *' for stage in STAGES]
     assert all(len(t) <= 16 for t in titles)  # middle 12 cells hold the bare name
     (BUILD / "stages.inc").write_text("".join(

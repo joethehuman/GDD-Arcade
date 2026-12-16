@@ -1,4 +1,10 @@
-# Feed Run · Expansion checkpoint
+# Feed Run · At the end of the pen
+
+Three goblins gather in the low lane. The Tuskling Knight waits at the end. Approach with B released until it raises the goblet. Fire when it closes the distance. Jump over, drop from the catwalk or stay below it with a short tap. A violet seal gives little time to finish the setup.
+
+The direct [trial](feed_trial.py) starts with 19,940 from the opening three rooms. Four singles reach 20,680. Firing early and taking two pounces reaches 21,820. The lure and the escape over the knight both reach 22,320 with one pounce. The lure waits 34 frames between releasing Right and pressing B. In the otherwise fixed route, waits of 33 through 45 all finish without damage. That window measures one particular counter. It is possible to fire from another position or choose a different landing. Buttons stay live for the whole 22-step windup.
+
+## Four-room development history
 
 This is the original four-room checkpoint. The [eighteen-room report](Verification.md) records the rerun with the final cast, room art and music.
 

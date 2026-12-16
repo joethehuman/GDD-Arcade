@@ -667,7 +667,7 @@ MagicClear::
     dec a
     ld hl,.link
     jp z,CardLines
-    ld hl,.sweep
+    ld hl,.drift
     jp CardLines
 .show:
     push de
@@ -728,9 +728,9 @@ MagicClear::
     CENTER 10,PAPER,"TAP DOWN TO DROP"
     CENTER 11,PAPER,"ONTO AN ORB"
     db $ff
-.sweep:
-    CENTER 10,PAPER,"CLEAR IN 1 POUNCE"
-    CENTER 11,HONEY,"FOR 500 EXTRA"
+.drift:
+    CENTER 10,PAPER,"LET THE ORBS RISE"
+    CENTER 11,ICE,"STARS POP TOGETHER"
     db $ff
 .ribbon:
     CENTER 10,HONEY,"BRAVO, JESSIE!"
@@ -755,11 +755,11 @@ MagicBreak::
     ld hl,.loss
     jp CardLines
 .pause:
-    CENTER 8,ICE,"TRAP NEARBY FOES"
-    CENTER 9,PAPER,"LAND ON ONE ORB"
-    CENTER 10,PAPER,"TO POP THE REST"
-    CENTER 12,HONEY,"ONE POUNCE +500"
-    CENTER 13,ICE,"EACH SECOND +10"
+    CENTER 8,ICE,"STARS POP TOGETHER"
+    CENTER 9,PAPER,"POP AGAIN IN TIME"
+    CENTER 10,PAPER,"TO KEEP THE CHAIN"
+    CENTER 12,HONEY,"ONE POUNCE CLEAR"
+    CENTER 13,HONEY,"EARNS 500 EXTRA"
     db $ff
 .loss:
     CENTER 1,BLUSH,"HEARTS GONE!"

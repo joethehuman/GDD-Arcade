@@ -64,7 +64,7 @@ DEF RUSHER EQU 1
 DEF HOPPER EQU 2
 DEF SENTRY EQU 3
 DEF DROPPER EQU 4
-DEF SEAL_LIFE EQU 180
+DEF SEAL_LIFE EQU 208
 DEF SEAL_WARNING EQU 48 ; final 47 steps flash purple
 DEF CHAIN_WINDOW EQU 120
 DEF TIMER_START EQU 40
@@ -77,7 +77,8 @@ wOAM: ds 160
 wActors: ds ACTOR_COUNT * ACTOR_SIZE
 ; Offsets +0..+10 are state, center, feet, patrol left, patrol right,
 ; facing left, kind, clock, home row, 4-bit fraction and state lifetime.
-; +11 remembers the multiplier as the burst rises. +12 marks linked ice.
+; +11 sets the orb's top travel limit, then the multiplier on a burst.
+; +12 identifies a connected group by its first actor's address plus one.
 ; +13 specifies the lower landing. +14 records the dropper's current
 ; movement. +15 limits the lift of the burst numeral under crowded tiers,
 ; with bit 7 marking an actor that can share a four-actor scanline.
@@ -122,6 +123,12 @@ wFraction: ds 1
 wLeft: ds 1
 wLinksDirty: ds 1
 wLinked: ds 1
+wStarGroup: ds 1
+wPending: ds ACTOR_COUNT
+wScan: ds 1
+wQueued: ds 1
+wGroup: ds 1
+wHoldOrbs: ds 1
 wFreeze: ds 1
 wTicks: ds 1
 wHp: ds 1
@@ -139,7 +146,7 @@ wBuffered: ds 1
 wCastBuffer: ds 1
 wLiftFrom: ds 1
 wJumpKind: ds 1
-wLowHop: ds 1       ; ordinary jump cut within five steps
+wLowHop: ds 1       ; ordinary jump cut within eight steps
 wClimbMisses: ds 1  ; two failed hops give one cue per attempt
 wClimbTime: ds 1
 wSoftLanding: ds 1
@@ -150,7 +157,7 @@ wBoltTime: ds 1
 wBoltX: ds 1
 wBoltY: ds 1
 wBoltDir: ds 1
-wTuckWings: ds 1
+wNarrow: ds 1
 wMissedShot: ds 1 ; set if an attempt ever exhausts all ten slots under a bolt
 wCastWait: ds 1
 wNote: ds 1
@@ -179,6 +186,9 @@ wRowsEnd:
 ; Its last 64 bytes keep the palette through both phases of a transition.
     ds $c400 - @
 wRoomBuffer: ds 2 * 576
+; Map decompression is finished before play. Save each catch height
+; here with the same low byte as its live Y for an exact re-entry.
+DEF wCatchPage EQU HIGH(wRoomBuffer)
 wPalette: ds 64
 wRoomBufferEnd:
 ASSERT wRoomBufferEnd <= $cf00

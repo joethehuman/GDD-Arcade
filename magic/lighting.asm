@@ -1,7 +1,24 @@
 ; Only the brightest ink in the room's accent ramp can change. The
-; transfer is two bytes during VBlank, with no writes on the scorecard.
+; BG transfer is two bytes during VBlank. The direct card also
+; selects Mongo’s object inks in place of the active janitor.
 ; Raise the lanterns with a pop. Decay over 16 steps or the closing leap.
 LightRoom:
+IF !DEF(COLLECTION)
+    ; Only the direct game's scorecard uses Mongo's little portrait.
+    ; During play its palette slot gives the janitor a cold white face.
+    ld hl,ObjColors+3*8
+    ld a,[wMode]
+    cp RESULTS
+    jr nz,.ink3
+    ld hl,MongoColors
+.ink3:
+    ld a,$80+3*8
+    ldh [rOBPI],a
+    REPT 8
+        ld a,[hli]
+        ldh [rOBPD],a
+    ENDR
+ENDC
     ld a,[wMode]
     cp RESULTS
     ret z
@@ -67,3 +84,7 @@ Lanterns:
     INCBIN "build/magic/lamps.pal"
 .end:
     ASSERT .end - Lanterns == ROOM_COUNT * 24
+
+IF !DEF(COLLECTION)
+MongoColors: INCBIN "build/magic/mongo.pal"
+ENDC

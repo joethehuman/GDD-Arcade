@@ -1,6 +1,6 @@
 # Magic Missile Mayhem
 
-Trap a moving enemy with B, jump with A and land on top of the blue seal. A little star means the burst can jump to another seal. Take an easy pair now or try to connect a whole room before the first trap breaks.
+Trap a moving enemy with B, jump with A and land on top of the blue seal. A fresh catch waits for your jump, then floats up and in. Stars pick out the biggest group that will burst together. The blue number below counts that group. The gold meter above counts down to your next scoring pop. Take an easy pair now or try to connect a whole room before the first trap breaks.
 
 | Control | What it does |
 | --- | --- |
@@ -14,7 +14,7 @@ Trap a moving enemy with B, jump with A and land on top of the blue seal. A litt
 | Results | A advances or returns to the map after room 18. B retries. Start opens the map. |
 | Select | Return to the arcade selector. The direct development ROM reopens Moon Court after button release. |
 
-Take a moment to read each room. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. If the last enemy is high above you, two short hops that miss the climb can bring up a brief reminder to hold A. A horned ram plants its feet before charging. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.
+Take a moment to read each room. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. If the last enemy is high above you, two short hops that miss the climb can bring up a brief reminder to hold A. The Tuskling Knight raises its goblet and braces before charging. The purple Brindled Vespa takes off in short arcs. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.
 
 Clear all enemies to advance. Each room gives three hearts. A hit or an empty gold meter breaks the combo. The first pop pays 100, then 200, 400 and so on through 6,400 for the seventh. Separate quick landings can earn the same rising combo. Bursting the entire room in one pounce pays another 500. Each second left is worth 10. Play continues at zero. Each room keeps its [best clear](../arcade/Menu-review.md). The game total adds those 18 records. The direct build keeps its cumulative session score, restores the entry score on retry and starts another run after the last card.
 
@@ -25,13 +25,13 @@ The first three result cards teach a low hop, a held rebound and a deliberate dr
 | Rooms | Try this |
 | --- | --- |
 | 01–03 · Moon Court to High Keep | Hold B for the floor pair. Learn when to release A to stay under the next shelf. |
-| 04–06 · Hatchery | Stop casting before the last ram. Walk close, wait for the rush and drop onto the linked seals. |
+| 04–06 · Hatchery | Stop casting before the knight. Walk close, wait for the rush and drop onto the linked seals. |
 | 07–09 · Over City | Pull enemies down from the balconies or catch them early to keep the lower path open. |
 | 10–12 · Iron Tangle | Race above a whole platform of traps, then use a falling enemy to connect two tiers. |
-| 13–15 · Sand Castle | Use a bat for a shortcut. Leave yourself a way out of the bowl. |
+| 13–15 · Sand Castle | Use a Vespa for a shortcut. Leave yourself a way out of the bowl. |
 | 16–18 · Broadcast finale | Choose your flank. A seven-link finish can cascade down both sides of the crown. |
 
-[Room specifications](Rooms.md) · [Art direction and inventory](Art.md) · [Verification and limits](Verification.md) · [Original four-room experiment](Feed%20Run.md)
+[Room specifications](Rooms.md) · [Art direction and inventory](Art.md) · [Verification and limits](Verification.md) · [Feed Run timing and original experiment](Feed%20Run.md)
 
 ## Build and replay
 

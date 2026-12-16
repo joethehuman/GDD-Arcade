@@ -1,4 +1,27 @@
-# Magic Platformer · Eighteen-room verification
+# Magic Missile Mayhem · Local review
+
+## What changed after the cartridge trial
+
+The control, link, and actor changes are in [Rooms](Rooms.md). The commands and the separation of direct scores from stage records are in the [game guide](README.md). The [art inventory](Art.md) describes the current packing. This check used PyBoy 2.7.0 and the direct image with SHA-256 `9fa9c1512edb725d222df2c0b94ef4b93f408cbda4dff714fc910e8776923b0d`. Rebuild before replaying any trace. The collection has a different image and card timing.
+
+| Direct power-on run | Landing rule | Points | Frames including cards | Peak objects / row | Latest sampled LY |
+| --- | --- | ---: | ---: | --- | ---: |
+| Burst | One landing per room | 130,820 | 6,748 | 36 / 10 | 98 |
+| Isolated | Every foe separately, wait out each chain | 15,640 | 15,188 | 34 / 10 | 78 |
+| Repeated inputs | Four patterns from each room start | varies | 48,661 | 36 / 10 | 89 |
+
+- All 18 rooms finish with full hearts on both complete routes. The 102 targets are 42 scavengers, 25 patrolling knights, one sentry, 21 Vespas and 13 Jikininki. In Hump Town and Best in Show, the last catch can join the traveling burst. Other runs clear each enemy individually. Each approach preserves the high Vespa catch in Backstage where applicable.
+- The direct pressure test separately reads the complete groups at the frame boundary. It checks the moving stars, crowded score labels, casting under wings, 52 A lengths and two recovery drops. Test each shelf with a recent catch. Hold A for 1–8 steps below a 24 px shelf or 1–11 below a 32 px shelf to pop and stay low. Holding 9 or 12 respectively climbs in those setups. Time still matters once an orb rises. Down from the shelf can save a miss. The release after a pop rises 3 px above the top of the orb. Holding can rise another 34 px from the same spot.
+- Holding B, continuous sweeps and two jumps per sweep cleared no room inside 720 frames. The short-hop pattern cleared only Feed Run. Two routes through Best in Show kept the meter across seven separate catches for 130,320 points including the earlier rooms. The arithmetic-only test covers 99,990 to 100,090, retry, and saturation at 9,999,990.
+- Separate emulator comparisons on the collection used the same controller policies on release and revision. A controller that moved toward trapped targets went from 105 to 150 clears out of 216. A controller that favored live targets went from 61 to 115. Moving in simple back-and-forth sweeps made 7 of 216 on the revision. Stationary tapping and a held run made zero. These are diagnostics of the rules, never estimates of player success.
+- The opening sweep succeeded cleanly in 424 of 1,134 varied two-jump inputs, up from 295. In Bell Tower 27 of 30 individual changes of one, three or six ticks to the scoring route still worked. The corresponding Watchtower sprint is intentionally tight at 25 of 65. An alternate line succeeded in 44 of 71. The goal is a choice of pace. When reviewing, check the first jump through a moving Vespa, late shots from the side, turning over the middle of Watchtower and whether the link marks invite waiting for a third rather than an accidental pop.
+- A collection run from blank progress through the picker and back replayed from inputs alone with matching pictures at all 18 results and a 130,820 total. In Platform 83 and Transfer, genuine four-chains now get the rise and star cue. Sweeps are possible in both. Watch the gold bar during separate pounces to check that it reads differently from the blue group size.
+
+The emulator runs use local joypad inputs, including searched sequences. Only the separate score-limit fixture writes a score. They establish that the routes work. Joe's first look, thumb timing, panel contrast and speaker balance remain open.
+
+## Historical baseline before the cartridge trial
+
+The following earlier measurements and limits apply to the named development image. The current figures above and the linked art inventory supersede them for playtest work.
 
 The direct-boot build at `9c0da0c8b939c74b2484a440cdde6b0fcc8f82d2` includes the teaching pass at `06e6e1af42112b056a2c5d1965183f725c4b5770` on `arcade/magic-18`. An independent player had trouble predicting the short rebound and held Down through a landing. The first three result cards now teach a low hop, holding A on a pounce and tapping Down. The contextual drop prompt also specifies a tap. There is no additional input, timer or card. Both full routes verify each hint and the transition back to clear results after room 3.
 

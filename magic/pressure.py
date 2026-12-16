@@ -11,7 +11,7 @@ import json
 
 from check import (
     BUILT, CELEBRATE, DEAD, NEXT, OUT, PLAY, READY, RESULTS, ROUTES, SCORES,
-    Session, decode,
+    Session, SYMBOLS, decode,
 )
 
 PATTERNS = {
@@ -21,22 +21,21 @@ PATTERNS = {
     "short hops": (("4:rab 22:rb " * 3 + "4:lab 22:lb " * 3) * 5),
 }
 
-# Room 15. Stepping the actual controls, the first attempt jumped directly
-# under the scavenger. Backing off a few steps made the same ascent safe.
-BOWL_HIGH = "54:b 33:rb 6:b 12:b 10:ab 20:b"
+# Room 15. Let the middle goblin catch Donut as she comes back down.
+# Then bring that same foe into the middle of a seven-step streak.
+BOWL_HIGH = "54:b 33:rb 18 17:a 25"
 BOWL_SIDE = (
-    "54:b 33:rb 6:b 9:l 14:ab 18:b 3:rb 9:b 6:d 10:a 5:ra 18:rb 17:r 7:a 2:l "
-    "19 4:a 3:rab 13:a 5:l 11:lb 8:l 4:l 2:a 16 23:l 5:d 8:b 4:la 3:l 71"
+    "12:rb 9:lab 12:ra 12:bd 10:ra 24:rbd 11:ra 12:rd 24:lab 12:ra 12:rbd "
+    "10:la 12:d 12:lbd 15:lab 12:lbd 10:bd 130"
 )
 
-# Room 18. Separate route search with 15-frame holds. Clear the floor pair,
-# then climb left or lure the Jikininki onto the right shelf. Require a
-# distinct landing on every enemy, even when a quick turn connects the score.
+# Room 18. Climb left or trigger the Jikininki on the right. Require
+# a distinct pounce on every enemy even when the streak carries over.
 FINALE = {
-    "left": ("15:rab 30:rd 15:lb 15:ldb 15:l 15 15:ra 15:la 30:rb 30:rd "
-             "15:lab 15:r 15:la 30:r 15:lb 150", [0, 1, 2, 4, 6, 5, 3]),
-    "right": ("15:rb 15:ra 15:ld 15:rd 15:rab 15:l 15:ra 15:db 30:ra 30:lb "
-              "15:la 15:db 15:lb 15:ldb 15:ld 15:rab 15 15:d 150", [0, 1, 5, 3, 6, 4, 2]),
+    "left": ("12:rab 12:rbd 12:lab 12:ld 12:rd 12:rb 12:rab 10:r 12:a 12:rab 9:lab "
+             "12:ab 12:la 10:lab 12:ld 12:la 10:rbd 12:lab 6:rd 130", [0, 2, 1, 3, 5, 6, 4]),
+    "right": ("12:rab 15:r 12:d 12:rab 10:bd 24:ra 14:rb 12:lab 12:lbd 16:lb "
+              "12:la 12:lab 12:a 12:ab 12:rd 8:ra 12:rab 4:r 130", [0, 1, 3, 5, 2, 4, 6]),
 }
 
 
@@ -46,10 +45,71 @@ def restore(g, checkpoint):
     g.held.clear()
 
 
+def shelf(g, room, checkpoint):
+    """Compare a recently caught goblin under both sizes of one-way shelf."""
+    offset, extra, high, plane = {4: (9, 6, 12, 96), 13: (22, 26, 9, 104)}[room]
+    for length in range(1, 27):
+        g.play(f"16:b {offset}:r {extra}")
+        assert g.read("Actors") == 2 and abs(g.read("Actors", 1) - g.read("X")) <= 4
+        g.play(f"{length}:a {75-length}")
+        assert g.read("Ground") and g.read("Hp") == 3
+        assert g.read("Y") == (128 if length < high else plane), (room, length)
+        assert g.read("Pounces") == (length < high)
+        restore(g, checkpoint)
+    # Drop while still over the moving target.
+    g.play(f"16:b {offset}:r {extra} 12:a 22")
+    assert g.read("Ground") and g.read("Y") == plane
+    g.play("1:d 40")
+    assert g.read("Pounces") == 1 and g.read("Hp") == 3
+    restore(g, checkpoint)
+
+
+def check_links(g):
+    """Independently group captured actors from their post-update positions."""
+    if g.read("Mode") != PLAY:
+        return
+    ice = {}
+    for i in range(0, 7*16, 16):
+        if g.read("Actors", i) == 2:
+            x, y = g.read("Actors", i+1), g.read("Actors", i+2)
+            assert g.read("Actors", i+3) <= x <= g.read("Actors", i+4)
+            assert g.read("Actors", i+11) <= y <= g.read("Actors", i+13)
+            ice[i] = x, y
+    groups = []
+    for i, (x, y) in ice.items():
+        joins = {i}
+        for j, (u, v) in ice.items():
+            dx, dy = abs(x-u), abs(y-v)
+            if dx <= 48 and dy <= 32 and dx+dy <= 60:
+                joins.add(j)
+        touched = [a for a in groups if a & joins]
+        groups = [a for a in groups if not a & joins] + [joins.union(*touched)]
+    main = max(groups, key=lambda a: (len(a), -min(a)), default=set())
+    marked = {i for i in ice if g.read("Actors", i+12) == g.read("StarGroup")}
+    assert marked == (main if len(main) >= 2 else set())
+    assert len(marked) == g.read("Linked")
+
+
+def crowded(g, checkpoint):
+    # A later cast used to lose its core under the rising burst
+    # numbers. This is a field trace of approach, retreat and return.
+    g.play("47:br 11:ab 12:bl 17:br 10:abl 18:b 6:br 17:b 15:ab 8:abl 10:b 12:bl "
+           "11:abl 10:ab 24:b 11:abl 9:abr 29:b 17:br 29:abr 11:bl 8:bd 8:abr 11:ab "
+           "12:b 12:br 7:bdl 8:abl 13:abr 29:br 8:abr 9:bl 9:b 12:abr 17:bl 7:br "
+           "18:abr 11:ab 21:bl 19:abl 30:bl 25:br 12:abl 10:ab 11:b 12:bd 11:ab "
+           "20:b 8:bd 9:br 19:bl 7:bd 10:b")
+    assert not g.read("MissedShot")
+    restore(g, checkpoint)
+
+
 def alternatives(g, checkpoint):
     evidence = OUT / "evidence"
     evidence.mkdir(exist_ok=True)
     samples = {}
+    if g.read("Stage")+1 in (4, 13):
+        shelf(g, g.read("Stage")+1, checkpoint)
+    if g.read("Stage") == 9:
+        crowded(g, checkpoint)
     if g.read("Stage") == 14:
         g.play(BOWL_HIGH)
         assert g.read("Mode") == PLAY and g.read("Hp") == 2
@@ -57,7 +117,7 @@ def alternatives(g, checkpoint):
         restore(g, checkpoint)
         g.play(BOWL_SIDE)
         assert g.read("Mode") == RESULTS and g.read("Hp") == 3
-        assert g.read("Longest") == 7 and g.read("Pounces") == 5 and g.points() == 87120
+        assert g.read("Longest") == 7 and g.read("Pounces") == 7 and g.points() == SCORES[13]+13070
         g.gb.screen.image.save(evidence / "15-side.png")
         samples["bowl"] = dict(points=g.points(), pounces=g.read("Pounces"))
         restore(g, checkpoint)
@@ -77,7 +137,7 @@ def alternatives(g, checkpoint):
             g.play(route, watch)
             assert order == expected
             assert g.read("Mode") == RESULTS and g.read("Hp") == 3
-            assert g.read("Longest") == g.read("Pounces") == 7 and g.points() == 119950
+            assert g.read("Longest") == g.read("Pounces") == 7 and g.points() == SCORES[16]+13070
             g.gb.screen.image.save(evidence / f"18-{name}.png")
             samples[name] = dict(points=g.points(), pounces=g.read("Pounces"), order=order)
             restore(g, checkpoint)
@@ -133,6 +193,9 @@ def run():
         g.play("205 15:a 2450")
         assert g.read("Mode") == PLAY and not g.read("Seconds") and g.read("Hp") == 3
     with Session(BUILT) as g:
+        # Observe only at the end of an update. At LCD line zero a
+        # partly advanced group may not have been reclassified yet.
+        g.gb.hook_register(1, SYMBOLS["Boot.frame"], check_links, g)
         for room, route in enumerate(ROUTES):
             g.play(NEXT if room else "205")
             assert g.read("Mode") == READY and g.read("Stage") == room and not g.held

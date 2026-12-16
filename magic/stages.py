@@ -2,9 +2,12 @@
 
 Ledges use [left, right), and stand on the row's first pixel. Enemies use
 (center, feet), inclusive patrol limits, initial direction, kind and clock.
+Lift gives each orb a high-water mark in pixels above the patrol. Keep
+room for a released rebound under a shelf. At Platform 83 the long lower
+run has a full lift into range of the upper four.
 """
 
-GOBLIN, RAM, BAT, SENTRY, JIKININKI = range(5)
+GOBLIN, KNIGHT, VESPA, SENTRY, JIKININKI = range(5)
 LEFT, RIGHT = 1, 0
 HOP = (0,)*32 + (
     0, 2, 4, 6, 8, 10, 11, 12, 13, 14, 15, 15, 16, 16, 16, 16,
@@ -15,13 +18,14 @@ STAGES = [
     {
         "name": "Moon Court",
         "set": "Moon-Court",
+        "lift": (14, 14, 14, 14),
         "start": 21,
         "ledges": [(64, 32, 128), (96, 0, 48), (96, 96, 160), (128, 0, 160)],
         "foes": [
             (70, 128, 8, 76, LEFT, GOBLIN, 0),
             (112, 128, 92, 152, LEFT, GOBLIN, 32),
             (130, 96, 102, 150, LEFT, GOBLIN, 6),
-            (72, 64, 43, 117, RIGHT, GOBLIN, 16),
+            (62, 64, 43, 117, RIGHT, GOBLIN, 16),
         ],
         "colors": [
             ("211f3a", "2a2945", "343454", "43436d"),
@@ -33,14 +37,15 @@ STAGES = [
     {
         "name": "Furnace",
         "set": "Furnace",
+        "lift": (14, 6, 14, 14, 0),
         "start": 24,
         "ledges": [(40, 0, 64), (40, 104, 160), (72, 32, 128), (96, 0, 56),
                     (96, 104, 160), (128, 0, 160)],
         "foes": [
-            (105, 128, 8, 152, LEFT, RAM, 102),
+            (105, 128, 8, 152, LEFT, KNIGHT, 102),
             (116, 96, 110, 152, RIGHT, GOBLIN, 22),
             (50, 72, 38, 73, RIGHT, GOBLIN, 6),
-            (113, 72, 89, 122, LEFT, RAM, 29),
+            (113, 72, 89, 122, LEFT, KNIGHT, 29),
             (27, 40, 7, 57, RIGHT, GOBLIN, 16),
         ],
         "colors": [
@@ -53,17 +58,18 @@ STAGES = [
     {
         "name": "High Keep",
         "set": "High-Keep",
+        "lift": (14, 6, 16, 14, 14, 16, 0),
         "start": 20,
         "ledges": [(40, 0, 40), (40, 112, 160), (64, 40, 80), (72, 80, 120),
                     (96, 0, 56), (104, 88, 152), (128, 0, 160)],
         "foes": [
             (67, 128, 8, 74, LEFT, GOBLIN, 5),
-            (135, 128, 90, 151, LEFT, RAM, 82),
-            (27, 96, 7, 48, RIGHT, BAT, 0),
-            (96, 104, 92, 148, RIGHT, RAM, 0),
+            (135, 128, 90, 151, LEFT, KNIGHT, 82),
+            (27, 96, 7, 48, RIGHT, VESPA, 0),
+            (96, 104, 92, 148, RIGHT, KNIGHT, 0),
             (58, 64, 46, 74, LEFT, GOBLIN, 40),
-            (105, 72, 90, 114, RIGHT, BAT, 35),
-            (124, 40, 118, 153, RIGHT, RAM, 33),
+            (105, 72, 90, 114, RIGHT, VESPA, 35),
+            (124, 40, 118, 153, RIGHT, KNIGHT, 33),
         ],
         "colors": [
             ("102840", "14324a", "18405a", "245273"),
@@ -75,13 +81,14 @@ STAGES = [
     {
         "name": "Feed Run",
         "set": "Feed-Run",
+        "lift": (14, 14, 14, 14),
         "start": 16,
         "ledges": [(96, 16, 144), (128, 0, 160)],
         "foes": [
-            (42, 128, 30, 43, LEFT, GOBLIN, 0),
-            (67, 128, 59, 69, RIGHT, GOBLIN, 16),
-            (90, 128, 85, 93, LEFT, GOBLIN, 32),
-            (145, 128, 109, 145, LEFT, SENTRY, 0),
+            (35, 128, 20, 35, LEFT, GOBLIN, 0),
+            (62, 128, 51, 65, RIGHT, GOBLIN, 16),
+            (90, 128, 81, 94, LEFT, GOBLIN, 32),
+            (152, 128, 110, 152, LEFT, SENTRY, 0),
         ],
         "colors": [
             ("102338", "143346", "1a4957", "286071"),
@@ -93,14 +100,15 @@ STAGES = [
     {
         "name": "Open Cages",
         "set": "Open-Cages",
+        "lift": (14, 14, 16, 16, 8),
         "start": 80,
         "ledges": [(48, 16, 56), (48, 104, 144), (72, 56, 104),
                     (96, 0, 56), (96, 104, 160), (128, 0, 160)],
         "foes": [
             (36, 128, 9, 62, RIGHT, GOBLIN, 0),
-            (130, 128, 94, 152, LEFT, RAM, 36),
-            (40, 96, 8, 46, RIGHT, BAT, 12),
-            (120, 96, 114, 152, LEFT, BAT, 44),
+            (130, 128, 94, 152, LEFT, KNIGHT, 36),
+            (40, 96, 8, 46, RIGHT, VESPA, 12),
+            (120, 96, 114, 152, LEFT, VESPA, 44),
             (75, 72, 62, 98, RIGHT, GOBLIN, 8),
         ],
         "colors": [
@@ -113,15 +121,16 @@ STAGES = [
     {
         "name": "Hatchery",
         "set": "Hatchery",
+        "lift": (6, 6, 14, 16, 8, 8),
         "start": 18,
         "ledges": [(48, 96, 152), (72, 24, 104), (96, 0, 48),
                     (104, 80, 160), (128, 0, 160)],
         "foes": [
             (56, 128, 8, 70, LEFT, GOBLIN, 0),
-            (125, 128, 86, 152, LEFT, RAM, 38),
+            (125, 128, 86, 152, LEFT, KNIGHT, 38),
             (113, 104, 86, 152, RIGHT, GOBLIN, 16),
-            (21, 96, 7, 42, RIGHT, BAT, 13),
-            (75, 72, 58, 98, LEFT, RAM, 66),
+            (21, 96, 7, 42, RIGHT, VESPA, 13),
+            (75, 72, 58, 98, LEFT, KNIGHT, 66),
             (132, 48, 103, 146, LEFT, GOBLIN, 8),
         ],
         "colors": [
@@ -134,13 +143,14 @@ STAGES = [
     {
         "name": "Bell Tower",
         "set": "Bell-Tower",
+        "lift": (14, 14, 14, 14),
         "start": 16,
         "ledges": [(64, 72, 144), (96, 40, 120), (128, 0, 160)],
         "foes": [
-            (52, 128, 8, 52, LEFT, GOBLIN, 0),
-            (128, 128, 108, 152, RIGHT, GOBLIN, 8),
-            (78, 96, 68, 92, LEFT, JIKININKI, 0, 128),
-            (99, 64, 78, 138, RIGHT, GOBLIN, 16),
+            (52, 128, 8, 56, LEFT, GOBLIN, 0),
+            (116, 128, 104, 152, LEFT, GOBLIN, 8),
+            (82, 96, 72, 88, LEFT, JIKININKI, 0, 128),
+            (106, 64, 78, 138, LEFT, GOBLIN, 16),
         ],
         "colors": [
             ("1a2240", "233358", "374679", "535889"),
@@ -152,15 +162,16 @@ STAGES = [
     {
         "name": "Sky Market",
         "set": "Sky-Market",
+        "lift": (14, 14, 6, 6, 16),
         "start": 80,
         "ledges": [(48, 0, 48), (48, 112, 160), (72, 48, 112),
                     (96, 0, 64), (96, 96, 160), (128, 0, 160)],
         "foes": [
             (25, 128, 8, 27, RIGHT, GOBLIN, 0),
             (132, 128, 132, 152, LEFT, GOBLIN, 8),
-            (57, 96, 48, 57, LEFT, JIKININKI, 0, 128),
-            (107, 96, 103, 116, LEFT, JIKININKI, 0, 128),
-            (76, 72, 54, 106, RIGHT, BAT, 23),
+            (57, 96, 43, 60, LEFT, JIKININKI, 0, 128),
+            (107, 96, 99, 116, LEFT, JIKININKI, 0, 128),
+            (76, 72, 54, 106, RIGHT, VESPA, 23),
         ],
         "colors": [
             ("272044", "3d2a56", "59356a", "79507b"),
@@ -172,15 +183,16 @@ STAGES = [
     {
         "name": "Rooftops",
         "set": "Rooftops",
+        "lift": (14, 6, 6, 14, 14, 0),
         "start": 16,
-        "ledges": [(40, 64, 96), (72, 48, 112), (96, 0, 64),
-                    (96, 96, 160), (128, 0, 160)],
+        "ledges": [(40, 64, 96), (72, 40, 120), (96, 0, 72),
+                    (96, 88, 160), (128, 0, 160)],
         "foes": [
-            (98, 128, 8, 152, LEFT, RAM, 22),
-            (39, 96, 8, 39, RIGHT, GOBLIN, 6),
-            (134, 96, 124, 152, LEFT, RAM, 55),
-            (58, 72, 55, 60, RIGHT, JIKININKI, 0, 96),
-            (104, 72, 100, 108, LEFT, JIKININKI, 0, 96),
+            (98, 128, 8, 152, LEFT, KNIGHT, 22),
+            (36, 96, 8, 36, RIGHT, GOBLIN, 6),
+            (134, 96, 124, 152, LEFT, KNIGHT, 55),
+            (58, 72, 52, 68, RIGHT, JIKININKI, 0, 96),
+            (104, 72, 92, 108, LEFT, JIKININKI, 0, 96),
             (76, 40, 69, 91, RIGHT, GOBLIN, 18),
         ],
         "colors": [
@@ -193,15 +205,16 @@ STAGES = [
     {
         "name": "Platform 83",
         "set": "Platform-83",
+        "lift": (16, 6, 6, 6, 6),
         "start": 16,
         "ledges": [(56, 0, 40), (56, 120, 160), (80, 16, 144),
                     (104, 0, 32), (104, 128, 160), (128, 0, 160)],
         "foes": [
-            (122, 128, 8, 152, LEFT, RAM, 30),
-            (37, 80, 23, 40, RIGHT, GOBLIN, 0),
-            (65, 80, 56, 68, LEFT, GOBLIN, 12),
-            (95, 80, 84, 98, RIGHT, GOBLIN, 24),
-            (127, 80, 114, 137, LEFT, GOBLIN, 36),
+            (122, 128, 8, 152, LEFT, KNIGHT, 30),
+            (37, 80, 19, 38, RIGHT, GOBLIN, 0),
+            (65, 80, 54, 72, LEFT, GOBLIN, 12),
+            (95, 80, 88, 106, RIGHT, GOBLIN, 24),
+            (127, 80, 122, 140, LEFT, GOBLIN, 36),
         ],
         "colors": [
             ("142139", "1d314b", "244a60", "396884"),
@@ -213,15 +226,17 @@ STAGES = [
     {
         "name": "Transfer",
         "set": "Transfer",
+        "lift": (14, 14, 16, 16, 0, 6),
         "start": 78,
         "ledges": [(40, 56, 104), (64, 24, 64), (72, 96, 136),
                     (96, 8, 64), (96, 96, 152), (128, 0, 160)],
         "foes": [
-            (28, 128, 8, 70, RIGHT, RAM, 15),
-            (133, 128, 90, 152, LEFT, RAM, 67),
-            (36, 96, 15, 57, RIGHT, BAT, 18),
-            (125, 72, 101, 131, LEFT, BAT, 50),
+            (28, 128, 8, 70, RIGHT, KNIGHT, 15),
+            (133, 128, 90, 152, LEFT, KNIGHT, 67),
+            (36, 96, 15, 57, RIGHT, VESPA, 18),
+            (125, 72, 101, 131, LEFT, VESPA, 50),
             (80, 40, 62, 98, LEFT, GOBLIN, 7),
+            (55, 64, 28, 60, LEFT, GOBLIN, 29),
         ],
         "colors": [
             ("101d32", "192840", "263e57", "405c74"),
@@ -233,17 +248,18 @@ STAGES = [
     {
         "name": "Iron Tangle",
         "set": "Iron-Tangle",
+        "lift": (6, 14, 16, 16, 14, 14, 0),
         "start": 16,
         "ledges": [(40, 16, 80), (72, 32, 128), (96, 88, 160),
                     (104, 0, 72), (128, 0, 160)],
         "foes": [
-            (53, 128, 9, 72, LEFT, GOBLIN, 0),
-            (132, 128, 88, 152, LEFT, RAM, 39),
-            (30, 104, 8, 64, RIGHT, BAT, 4),
-            (126, 96, 126, 152, LEFT, BAT, 36),
-            (93, 72, 89, 110, LEFT, RAM, 76),
-            (43, 72, 38, 50, RIGHT, GOBLIN, 16),
-            (66, 40, 66, 73, LEFT, JIKININKI, 0, 72),
+            (53, 128, 9, 72, RIGHT, GOBLIN, 0),
+            (132, 128, 88, 152, LEFT, KNIGHT, 39),
+            (30, 104, 8, 64, LEFT, VESPA, 37),
+            (126, 96, 126, 152, LEFT, VESPA, 36),
+            (93, 72, 89, 110, LEFT, KNIGHT, 76),
+            (43, 72, 35, 46, RIGHT, GOBLIN, 16),
+            (66, 40, 62, 73, LEFT, JIKININKI, 0, 72),
         ],
         "colors": [
             ("20192d", "33243d", "533751", "785462"),
@@ -255,13 +271,14 @@ STAGES = [
     {
         "name": "Sand Castle",
         "set": "Sand-Castle",
+        "lift": (5, 5, 16, 16, 14),
         "start": 16,
         "ledges": [(56, 64, 96), (80, 40, 120), (104, 16, 144), (128, 0, 160)],
         "foes": [
             (61, 128, 8, 72, LEFT, GOBLIN, 0),
             (122, 128, 88, 152, LEFT, GOBLIN, 18),
-            (35, 104, 22, 62, RIGHT, BAT, 12),
-            (133, 104, 98, 138, LEFT, BAT, 44),
+            (35, 104, 22, 62, RIGHT, VESPA, 12),
+            (133, 104, 98, 138, LEFT, VESPA, 44),
             (83, 56, 69, 91, LEFT, GOBLIN, 5),
         ],
         "colors": [
@@ -274,14 +291,15 @@ STAGES = [
     {
         "name": "Watchtower",
         "set": "Watchtower",
+        "lift": (6, 6, 16, 16, 8, 8),
         "start": 80,
         "ledges": [(48, 8, 56), (48, 104, 152), (80, 8, 72), (80, 120, 160),
                     (104, 48, 120), (128, 0, 160)],
         "foes": [
-            (32, 128, 8, 72, RIGHT, RAM, 37),
-            (130, 128, 88, 152, LEFT, RAM, 3),
-            (57, 80, 48, 68, LEFT, BAT, 14),
-            (135, 80, 130, 153, RIGHT, BAT, 46),
+            (32, 128, 8, 72, RIGHT, KNIGHT, 37),
+            (130, 128, 88, 152, LEFT, KNIGHT, 3),
+            (57, 80, 48, 68, LEFT, VESPA, 14),
+            (135, 80, 130, 153, RIGHT, VESPA, 46),
             (31, 48, 15, 32, RIGHT, JIKININKI, 0, 80),
             (112, 48, 107, 114, LEFT, JIKININKI, 0, 104),
         ],
@@ -295,16 +313,17 @@ STAGES = [
     {
         "name": "Hump Town",
         "set": "Hump-Town",
+        "lift": (6, 6, 6, 14, 16, 16, 8),
         "start": 16,
         "ledges": [(48, 56, 104), (72, 16, 64), (72, 96, 144), (96, 0, 40),
                     (96, 120, 160), (104, 48, 112), (128, 0, 160)],
         "foes": [
-            (49, 128, 8, 52, RIGHT, RAM, 2),
-            (85, 128, 68, 98, LEFT, RAM, 45),
-            (132, 128, 114, 152, LEFT, RAM, 88),
+            (49, 128, 8, 52, RIGHT, KNIGHT, 2),
+            (85, 128, 68, 98, LEFT, KNIGHT, 45),
+            (132, 128, 114, 152, LEFT, KNIGHT, 88),
             (81, 104, 54, 106, RIGHT, GOBLIN, 18),
-            (41, 72, 22, 44, LEFT, BAT, 8),
-            (117, 72, 116, 138, RIGHT, BAT, 40),
+            (41, 72, 22, 44, LEFT, VESPA, 8),
+            (117, 72, 116, 138, RIGHT, VESPA, 40),
             (76, 48, 60, 100, RIGHT, GOBLIN, 12),
         ],
         "colors": [
@@ -317,14 +336,15 @@ STAGES = [
     {
         "name": "Trophy Hall",
         "set": "Trophy-Hall",
+        "lift": (14, 16, 6, 16, 0, 0),
         "start": 16,
         "ledges": [(40, 88, 152), (56, 0, 96), (80, 64, 160),
                     (104, 0, 88), (128, 0, 160)],
         "foes": [
             (72, 128, 70, 86, LEFT, GOBLIN, 6),
-            (116, 128, 102, 152, LEFT, BAT, 23),
+            (116, 128, 102, 152, LEFT, VESPA, 23),
             (50, 104, 20, 54, RIGHT, JIKININKI, 0, 128),
-            (132, 80, 104, 152, LEFT, BAT, 55),
+            (132, 80, 104, 152, LEFT, VESPA, 55),
             (76, 56, 68, 88, LEFT, JIKININKI, 0, 80),
             (115, 40, 94, 146, LEFT, GOBLIN, 9),
         ],
@@ -338,17 +358,18 @@ STAGES = [
     {
         "name": "Backstage",
         "set": "Backstage",
+        "lift": (6, 6, 14, 14, 8, 8, 8),
         "start": 80,
         "ledges": [(48, 40, 120), (72, 16, 64), (72, 96, 144),
                     (104, 0, 64), (104, 96, 160), (128, 0, 160)],
         "foes": [
             (34, 128, 8, 70, RIGHT, GOBLIN, 0),
-            (131, 128, 90, 152, LEFT, RAM, 27),
-            (43, 104, 43, 59, RIGHT, RAM, 70),
+            (131, 128, 90, 152, LEFT, KNIGHT, 27),
+            (48, 104, 48, 60, RIGHT, KNIGHT, 70),
             (129, 104, 129, 154, LEFT, GOBLIN, 15),
-            (27, 72, 20, 27, RIGHT, JIKININKI, 0, 104),
+            (27, 72, 19, 32, RIGHT, JIKININKI, 0, 104),
             (113, 72, 100, 113, LEFT, JIKININKI, 0, 104),
-            (93, 48, 47, 113, RIGHT, BAT, 37),
+            (93, 48, 47, 113, RIGHT, VESPA, 37),
         ],
         "colors": [
             ("171735", "281f49", "3e2c61", "5f3f7f"),
@@ -360,17 +381,18 @@ STAGES = [
     {
         "name": "Best in Show",
         "set": "Best-in-Show",
+        "lift": (6, 14, 16, 16, 6, 6, 8),
         "start": 21,
         "ledges": [(48, 48, 112), (72, 16, 64), (72, 96, 144),
                     (96, 104, 160), (104, 0, 56), (128, 0, 160)],
         "foes": [
             (66, 128, 8, 78, LEFT, GOBLIN, 5),
-            (118, 128, 94, 152, LEFT, RAM, 68),
-            (36, 104, 8, 50, RIGHT, BAT, 7),
-            (132, 96, 132, 152, RIGHT, BAT, 39),
-            (48, 72, 22, 58, RIGHT, RAM, 32),
+            (118, 128, 94, 152, LEFT, KNIGHT, 68),
+            (24, 104, 8, 50, RIGHT, VESPA, 7),
+            (132, 96, 132, 152, RIGHT, VESPA, 39),
+            (32, 72, 22, 58, LEFT, KNIGHT, 57),
             (108, 72, 107, 116, LEFT, JIKININKI, 0, 96),
-            (80, 48, 54, 106, RIGHT, GOBLIN, 19),
+            (80, 48, 54, 106, RIGHT, KNIGHT, 19),
         ],
         "colors": [
             ("211d3f", "362651", "55336a", "764a88"),
@@ -394,7 +416,8 @@ def compile_stage(stage):
     records = bytearray()
     rows = [0] * 144
     actors = []
-    for x, y, lo, hi, facing, kind, phase, *target in stage["foes"]:
+    for lift, (x, y, lo, hi, facing, kind, phase, *target) in zip(
+            stage["lift"], stage["foes"], strict=True):
         assert lo <= x <= hi and 4 <= lo and hi < 157, (stage["name"], x)
         assert patrol(y, lo, hi), (stage["name"], x, y, lo, hi)
         landing = y
@@ -403,7 +426,9 @@ def compile_stage(stage):
             assert y < landing and patrol(landing, lo, hi)
         else:
             assert not target
-        peak = y - ((8 if y < 56 else 16) if kind == BAT else 0)
+        assert 0 <= lift <= 16
+        assert kind != VESPA or lift >= (8 if y < 56 else 16)
+        peak = y - lift
         assert peak >= 40, (stage["name"], "seal under ceiling", peak)
         # Include the full 16 px width of a spell seal at both ends
         # of every patrol. Even two cornered enemies remain distinct.
@@ -418,15 +443,16 @@ def compile_stage(stage):
     assert max(rows) + 2 <= 10, stage["name"]
     for peak, landing, x, y, lo, hi, facing, kind, phase in actors:
         # Let the number rise 13 px if it won't create a four-wide row.
-        # A moving label can never close the last slot under a live bolt.
+        # The shot test also reserves the space between a burst and
+        # its highest possible label inside an existing four-wide row.
         rise = 0
         for row in range(peak-17, max(7, peak-30), -1):
             if rows[row] >= 6:
                 break
             rows[row] += 2
             rise += 1
-        feet = y - ((HOP[phase % 64] >> (y < 56)) if kind == BAT else 0)
-        records += bytes((1, x, feet, lo, hi, facing, kind, phase, y, 0, 0, 0, 0,
+        feet = y - ((HOP[phase % 64] >> (y < 56)) if kind == VESPA else 0)
+        records += bytes((1, x, feet, lo, hi, facing, kind, phase, y, 0, 0, peak, 0,
                           landing, 0, rise))
     # Mark just the actors that can share a four-wide scanline. Their
     # full seals together with Donut would use every OAM slot there.
