@@ -111,6 +111,13 @@ LoadStage:
     ld hl,wRoomBuffer
     ld de,$9800
     call CopyPage
+IF DEF(COLLECTION)
+    ; Only the first map needs the cast colors. Two map planes cost
+    ; 72 x 32 dots and the palette 64 x 20, leaving 976 for setup.
+    ld a,[wMode]
+    and a
+    call z,LoadObjectPalette
+ENDC
     pop hl
     CHECK_EXIT wBest
     ld de,$8800

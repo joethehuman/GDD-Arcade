@@ -109,12 +109,13 @@ IF DEF(COLLECTION)
     BOOT_TILES Objects,$8000,128,MAGIC_ART
     DEF TAIL_TILES EQU (Objects.end-Objects)/16-128
     BOOT_TILES Objects+2048,$8800,TAIL_TILES,MAGIC_ART
-    ; The upper page now uses nearly the whole blank. Give its colors
-    ; a separate interval, keeping Select responsive during the load.
-    CHECK_EXIT wBest
-    call WaitBlank
     xor a
     ldh [rVBK],a
+    ret
+
+; The full upper OBJ page needs its entire blank. Keep the launch
+; length by sharing the shorter map transfer on the following frame.
+LoadObjectPalette:
     ld a,$80
     ldh [rOBPI],a
     ld hl,ObjColors
