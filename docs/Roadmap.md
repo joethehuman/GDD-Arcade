@@ -1,6 +1,10 @@
 # Arcade handoff
 
-## Local playtest after the cartridge trial
+## Challenge review
+
+**December 17, 2026 · Local work on `codex/arcade-playtest`.** The [challenge review](Challenge-review.md) follows Joe’s notes on `62c83fd`. It preserves the three games, familiar maps, per-game totals, permanent unlocks, unlimited retries and original art. Read the [current player guide](../arcade/Menu-review.md) for the new controls and stage-only Puddle saves. The remaining review is on the handheld. Joe decides gameplay acceptance, any cartridge work and publication.
+
+## Earlier local playtest after the cartridge trial
 
 **December 15, 2026 · Private review on `codex/arcade-playtest`.** The [work ledger](Playtest-plan.md) follows the eleven findings from the cartridge trial. The [cast directory](Sprite-glossary.md) maps play cues and subjects to their inspiration, including the separate arcade inventions. The gameplay and art revision is `d9e31ae`. Compare [low hops and group pops](../magic/Verification.md), [steering and the bosses](../survival/Playtest.md) and [crossing windows and rescues](../crossing/Review.md).
 

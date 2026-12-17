@@ -2,11 +2,11 @@
 
 [Player guide and automatic saves](Menu-review.md) · [Design decisions](Design.md) · [Art direction](Art%20direction.md) · [Editable artwork](Masters.md)
 
-A advances from dedication to title, picker, map and game. On the Court map, Start edits ranks for waves 2–9. Start during play pauses the game and offers Restart Board in Puddle. Select returns from a game to the same picker row.
+A advances from dedication to title, picker, map and game. On the Court map, Start edits ranks for stages 2–9. During play, Start pauses. B from Court pause shows powers. Puddle pause offers Restart Stage. Select returns from a game to the same picker row.
 
-- [Magic Missile Mayhem](../magic/README.md) · [18 rooms](../magic/Rooms.md)
-- [Royal Court Chaos](../survival/README.md) · [9 waves](../survival/Waves.md)
-- [Princess Puddle Jumper](../crossing/README.md) · [9 boards](../crossing/Boards.md)
+- [Magic Missile Mayhem](../magic/README.md) · [18 stages](../magic/Rooms.md)
+- [Royal Court Chaos](../survival/README.md) · [9 stages](../survival/Waves.md)
+- [Princess Puddle Jumper](../crossing/README.md) · [9 stages](../crossing/Boards.md)
 
 ## Build and verify
 
@@ -28,7 +28,7 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 13–14 | Launch crown, trophy labels, progress text, inscriptions and the [signed card patterns](scorecards.py) |
 | 28–31 | Illustrated maps and trophy room art |
 
-The playtest links 291,346 bytes into a 512 KiB ROM. Home banks have 3,632 bytes free in Magic, 1,488 in Court and 6,883 in Puddle. Bank 31 has 1,106 bytes left. Fixed ROM has 4,636 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 1,113 bytes of WRAM bank 1 and 26 bytes of HRAM unallocated. Check `build/arcade/resources.json` after changes.
+The challenge build links 283,989 bytes into a 512 KiB ROM. Home banks have 3,062 bytes free in Magic, 4,128 in Court and 7,935 in Puddle. Bank 31 has 2,228 bytes left. Fixed ROM has 4,366 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 1,113 bytes of WRAM bank 1 and 19 bytes of HRAM unallocated. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -36,7 +36,7 @@ Check the map for the banks that actually contain sections. The size limit for e
 
 ## Transition contract
 
-Cold boot loads signed type and ornaments, reads the automatic profile and shows the dedication. The menu draws into the other map and pattern bank before every page turn. On neutral input [the dispatcher](main.asm) resets the stack and workspaces, preserving the three profile pages at `$d400–$d6ff`. The launch note decays until the game initializes sound. Select can cancel even during tile uploads. The picker requires release on return. Magic and Puddle run at normal speed and Court at double speed. Direct builds skip the launcher.
+Cold boot loads signed type and ornaments, reads the automatic profile and shows the dedication. [Nine Lives at the Midway](title_music.asm) opens there and loops under the title. The picker stops the theme. The menu draws into the other map and pattern bank before every page turn. On neutral input [the dispatcher](main.asm) resets the stack and workspaces, preserving the three profile pages at `$d400–$d6ff`. The launch note decays until the game initializes sound. Select can cancel even during tile uploads. The picker requires release on return. Magic and Puddle run at normal speed and Court at double speed. Direct builds skip the launcher.
 
 [The transition](screen.asm) uses the signed crown and rules at `$9c00` with objects hidden. Each game uploads only unsigned patterns before switching the display. `BOOT_TILES` asserts alignment, the `$9000` boundary and a maximum of 128 blocks. The largest transfer starts immediately after waiting for VBlank. Reserve the signed patterns in both VRAM banks even when a game has the entire screen.
 
@@ -44,7 +44,7 @@ Three little-endian packed decimal bytes store six digits in tens with an implie
 
 The [profile](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. The profile stays at `$d2`. Optional [unread markers](Menu-review.md#unread-trophies) use separate SRAM. The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
 
-- [Court](../survival/powers.asm) validates a byte per wave against its budget. The three ranks take two bits each. Bits 6 and 7 mark a pending or confirmed choice. The editor changes the selected wave only when the player confirms a complete allocation.
+- [Court](../survival/powers.asm) validates a byte per stage against its budget. The three ranks take two bits each. Bits 6 and 7 mark a pending or confirmed choice. The editor changes the selected wave only when the player confirms a complete allocation.
 - [Puddle](../crossing/play.asm) commits on the third gate. The first two rescues, order, misses and quick crossings belong to the active attempt. [Restart Stage](../crossing/pause.asm) abandons that attempt without writing to SRAM.
 
 ### Score capacity

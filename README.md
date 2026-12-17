@@ -4,11 +4,11 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 
 | Game | Scope | Guide | Build |
 | --- | --- | --- | --- |
-| Magic Missile Mayhem | 18 rooms | [Rooms](magic/Rooms.md) | `make magic` |
-| Royal Court Chaos | 9 waves | [Waves](survival/Waves.md) | `make survival` |
-| Princess Puddle Jumper | 9 boards and 27 gates | [Boards](crossing/Boards.md) | `make crossing` |
+| Magic Missile Mayhem | 18 stages | [Stages](magic/Rooms.md) | `make magic` |
+| Royal Court Chaos | 9 stages | [Stages](survival/Waves.md) | `make survival` |
+| Princess Puddle Jumper | 9 stages and 27 gates | [Stages](crossing/Boards.md) | `make crossing` |
 
-**Local playtest** · The [three revision passes](docs/Playtest-plan.md) are ready for a first look. Gameplay commit `d9e31ae` builds the 512 KiB collection with SHA-256 `19cce58c873b0caa819e1e420140694261aa09cbf6d5e1baa7cb4aa0a7c3b7f6`. For Joe’s local review, open `Review/Playtest/index.html` in the outer project. It links the player, recordings, [sprite glossary](docs/Sprite-glossary.md) and native artwork. The guide and player are separate from the frozen release. No hardware approval is implied.
+**Challenge review · December 17, 2026.** Local gameplay commit `c74e2eb` builds the 512 KiB collection with SHA-256 `796c8eff19a50ef3a419265a362c5fecd7d596cffdb86d7bdf057512f11a3020`. The [player guide](arcade/Menu-review.md) covers the new stage rules, retries and permanent unlocks. See the [review notes](docs/Challenge-review.md) for difficulty comparisons and the remaining handheld checks. The private keyboard player and booklet live in `Review/Challenge Review/` in the outer project. The [earlier playtest](docs/Playtest-plan.md) and [sprite glossary](docs/Sprite-glossary.md) remain available.
 
 **[v1.0-rc1 · Private release candidate](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0-rc1)** is the approved Batch 4 collection from `2e8bd24`. The tag remains frozen for physical testing on the ModRetro Chromatic. The three games share one 512 KiB color-only ROM with MBC5 and 8 KiB of battery-backed RAM.
 
@@ -20,7 +20,7 @@ Download the `.gbc` and matching `.sha256` from the private release. Keep their 
 
 Release between presses. A opens the picker, map and stage in turn. Start pauses live play. Select leaves a game. B from the title or Select from the picker opens the trophy room. Clearing all 36 stages unlocks the personal ending regardless of remaining skill trophies.
 
-One profile saves automatically. Each game's total is the sum of its stage bests. Returning to a checked stop lets you improve a record. Flags resume unfinished boards. Batch 1–3 records load directly. Earlier cumulative highs remain separate. Unread stars persist independently of earned trophies.
+One profile saves automatically. Each game's total is the sum of its stage bests. Returning to a checked stop lets you improve a record. In this earlier candidate, flags resume unfinished boards. In the new playtest, gate progress lasts only for the current attempt. Batch 1–3 records load directly. Earlier cumulative highs remain separate. Unread stars persist independently of earned trophies.
 
 ## Build and verify
 
@@ -45,7 +45,7 @@ The report checks header, mapper, checksums, bank ownership and memory budgets. 
 
 ### Reproduce from committed sources
 
-For the local review, use the commands above in a clean archive of `d9e31ae` and the playtest hash at the top. For the original 61-master release, with its tag available locally, the following commands export only the committed source into an empty directory and check the resulting ROM against the approved SHA-256. This preserves existing builds and the toolchain under `build/`. If using GitHub’s source archive, run the build above from an empty extraction and check the same digest.
+For the local review, use the commands above in a clean archive of `c74e2eb` and the playtest hash at the top. For the original 61-master release, with its tag available locally, the following commands export only the committed source into an empty directory and check the resulting ROM against the approved SHA-256. This preserves existing builds and the toolchain under `build/`. If using GitHub’s source archive, run the build above from an empty extraction and check the same digest.
 
 ```sh
 (

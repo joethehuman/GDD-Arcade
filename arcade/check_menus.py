@@ -1021,7 +1021,7 @@ def check(image):
     configurations(image, pending, boss, replay)
     unfinished(image, gate, two)
     victory_exit(image)
-    print("Pauses, replays, losses, rank combinations, input release and unfinished boards passed.", flush=True)
+    print("Pauses, replays, losses, rank combinations, input release and unfinished stages passed.", flush=True)
     migrate(image)
     recover(image, before, after)
     boundaries(image, full)

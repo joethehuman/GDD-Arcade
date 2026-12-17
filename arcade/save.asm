@@ -28,7 +28,7 @@ DEF MIRROR EQU $80
 DEF SRAM_PAGE EQU $a1
 ASSERT P_SIZE + 3 <= MIRROR
 
-; CRC-16/CCITT-FALSE. Two aligned tables keep gate commits bounded.
+; CRC-16/CCITT-FALSE. Two aligned tables keep profile commits bounded.
 SECTION "Save CRC", ROM0, ALIGN[8]
 CrcTable:
     FOR SHIFT_BITS, 0, 16, 8
@@ -483,7 +483,7 @@ DEF TROPHY_COUNT EQU 18
 ASSERT HIGH(STAR_PAGE) >= SRAM_PAGE + 3 && LOW(STAR_PAGE) == 0
 
 ; SRAM is still enabled after a verified profile write. Only visit this
-; attempt's awards. An earlier gate may already have recorded its star.
+; attempt's awards. Earlier awards keep their own unread state.
 RememberPrizes:
     ldh a,[hResult]
     and a
@@ -647,7 +647,7 @@ GetStageBest::
     ld b,3
     jp CopyLine
 
-; Update an achievement metric only from a legitimate clear or gate.
+; A crossing can improve a local metric. Only a clear publishes it.
 ImproveSkill::
     cp [hl]
     ret c
