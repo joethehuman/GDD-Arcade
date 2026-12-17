@@ -666,14 +666,14 @@ MagicClear::
     ret
 .final:
     CENTER 1,HONEY,"ALL 18 STAGES"
-    CENTER 8,ICE,"BRAVO, JESSIE!"
+    CENTER 8,ICE,"BRAVO, CHAMPION!"
     db $ff
 .one:
     CENTER 10,HONEY,"ONE POUNCE!"
     CENTER 12,ICE,"+500"
     db $ff
 .perfect:
-    CENTER 10,HONEY,"TAKE A BOW, JESSIE"
+    CENTER 10,HONEY,"TAKE A BOW!"
     CENTER 12,ICE,"ONE POUNCE +500"
     db $ff
 .chain:

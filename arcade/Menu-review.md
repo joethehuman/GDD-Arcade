@@ -1,6 +1,6 @@
 # Playing Goddamnit Donut Arcade
 
-Jessie has one automatic profile and unlimited retries. Finish a stage to open the next one for good. Pick any open stage to try for a new best or earn a trophy.
+Everyone shares one automatic profile and has unlimited retries. Finish a stage to open the next one for good. Pick any open stage to try for a new best or earn a trophy.
 
 | Screen | Controls and progress |
 | --- | --- |
@@ -41,7 +41,7 @@ Each new highest row earns 10. A close departure or centered landing can add 20.
 
 ## All 18 trophies
 
-Goals count unique stages. Earn skills by meeting the condition and finishing the stage, including on replay. A locked case shows the best progress so far. When one clear earns several prizes, their names cycle on the result card. You can leave immediately and still find them all in the trophy room. Opening one card clears just its star. A power cycle restores the remaining stars without repeating the unlock chime. Clearing all 36 still reveals Jessie's original message, independent of skill trophies.
+Goals count unique stages. Earn skills by meeting the condition and finishing the stage, including on replay. A locked case shows the best progress so far. When one clear earns several prizes, their names cycle on the result card. You can leave immediately and still find them all in the trophy room. Opening one card clears just its star. A power cycle restores the remaining stars without repeating the unlock chime. Clear all 36 stages to open Grand Champion and see who gets the crown. You can earn any remaining skill trophies later.
 
 | Shelf | Trophy | Unlock |
 | --- | --- | --- |
