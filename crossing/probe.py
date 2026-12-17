@@ -16,7 +16,7 @@ class Observer(Driver):
         self.lamps = {}
         self.uploads = {}
         self.rewards = [0, 0]
-        self.prompts = {"RIDE MINT TOPS": 0, "TAP UP AT GOLD": 0, "BUBBLES = DIP": 0}
+        self.prompts = {"RIDE MINT TOPS": 0, "TAP A AT GOLD": 0, "BUBBLES = DIP": 0}
         self.sights = 0
         self.tiles = {line.split()[1]: int(line.split()[3])
                       for line in (BUILD / "crossing.inc").read_text().splitlines()
@@ -83,7 +83,7 @@ class Observer(Driver):
         # The first boat and first timed deck need to explain the move
         # even when a near miss or precision award is still flashing.
         if not (self["Count"] or self["Edge"] or self["Dive"]):
-            prompt = {(2, 2): "RIDE MINT TOPS", (2, 1): "TAP UP AT GOLD",
+            prompt = {(2, 2): "RIDE MINT TOPS", (2, 1): "TAP A AT GOLD",
                       (7, 5): "BUBBLES = DIP"}.get((self["Stage"], self["Row"]))
             warning = self["Flash"] and self["Feedback"] >= 3
             if prompt and not warning:
@@ -122,12 +122,12 @@ class Observer(Driver):
         lane = self.names["wLanes"] + 8 * row
         pitch = self.p.memory[lane + 4]
         assert x < 3 * pitch and (self.p.memory[lane + 1] + x) % pitch == 0
-        if 54 <= x <= 80:
+        if 54 <= x <= (80 if stage == 7 else 98):
             expected = 3
         elif stage == 7 and 81 <= x <= 103:
             expected = 1 if x >= 92 else 2
-        elif stage == 9 and 28 <= x <= 53:
-            expected = 1 if x <= 40 else 2
+        elif stage == 9 and 18 <= x <= 53:
+            expected = 1 if x <= 35 else 2
         else:
             expected = 0
         assert cue == expected, (self.p.frame_count, x, cue)

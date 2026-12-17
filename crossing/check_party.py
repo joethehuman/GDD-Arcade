@@ -1,14 +1,14 @@
-"""Confirm every gate order and both partial saves with disposable RAM only.
+"""Verify all 54 gate orders on the exact cartridge with disposable RAM.
 
-Run after building crossing and the collection. The controller earns the
-unlocks. The old-checkpoint check zeros just the formerly unused bytes and
-reseals the two copies. No player saves or emulator state files are used.
+Only complete stages survive power cycles. The order and score remain intact
+on a miss. Previous release partials must never cover a completed stage.
 """
 from itertools import permutations
 from pathlib import Path
 import re
 
-from check_restart import boot, Crossing, confirm, cross, encode, EXTRA, pause, reset, ROM, SYM
+from check_restart import boot, Crossing, cross, ROM
+from check_profiles import encode, EXTRA
 from playtest import STAGES, hud_font
 
 FONT = hud_font()
@@ -58,94 +58,56 @@ def enter(c, stage):
 
 
 def sequence(image, seed, stage, order):
-    ram = seed
-    score = 0
-    for j, gate in enumerate(order):
-        with boot(image, ram) as c:
-            d = enter(c, stage)
-            badges(d, order[:j])
-            assert d.word("Score") == score
+    with boot(image, seed) as c:
+        d = enter(c, stage)
+        badges(d, ())
+        before = c.ram()
+        assert not d.word("Score")
+        for j, gate in enumerate(order):
             d.expected = order[:j+1]
             cross(d, gate, board_records=True)
-            score = d.word("Score")
-            bit = 1 << (stage-1) if j == 1 and order[0] > order[1] else 0
-            assert int.from_bytes(c.profile(2)[ORDER:ORDER+2], "little") == bit
             if j < 2:
                 badges(d, d.expected)
-            ram = c.copies(2)
-            if j < 2:
-                c.exit()
-                assert c.ram() == ram
-                if bit and order == (2, 0, 1):
-                    old = bytearray(ram)
-                    data = bytearray(c.profile(2))
-                    data[ORDER:ORDER+2] = bytes(2)
-                    for start in (768, 896):
-                        old[start:start+83] = encode(data)
-                    with boot(image, old) as legacy:
-                        ld = enter(legacy, stage)
-                        badges(ld, (0, 2))
-                        assert ld.word("Score") == score and legacy.ram() == bytes(old)
+                assert c.ram() == before and c["sRiver"] == stage-1
             else:
-                assert c["sRiver"] == stage and c.records(2)[stage-1] == score * 10
-    return ram
+                assert c["sRiver"] == stage and c.records(2)[stage-1] == d.word("Score") * 10
+        return c.copies(2)
 
 
 def interrupt(image, cleared):
-    # Make all nine boards active at once. The ninth uses the next byte.
-    ram = cleared
-    for stage in range(9, 0, -1):
-        with boot(image, ram) as c:
-            c.picker(2)
-            c.map(2)
-            row, col = divmod(stage-1, 3)
-            for _ in range(2-row):
-                c.tap("up")
-            for _ in range(col if row == 1 else 2-col):
-                c.tap("left")
-            assert c["sCursor"] == stage
-            c.launch()
-            d = Crossing(c)
-            for g in (2, 1):
-                cross(d, g, board_records=True)
-            ram = c.copies(2)
-    with boot(image, ram) as c:
+    # Recreate RC1-style partials in every slot, including the final order bit.
+    old = bytearray(cleared)
+    data = old[768:768+80]
+    data[EXTRA:ORDER] = bytes.fromhex("6506 0102") * 9
+    data[ORDER:ORDER+2] = bytes([255, 1])
+    for start in (768, 896):
+        old[start:start+83] = encode(data)
+    with boot(image, old) as c:
         d = enter(c, 9)
-        badges(d, (2, 1))
-        # A held run that survives traffic stops on a ride. Let Donut
-        # drift off if necessary. Both the miss and retry keep the order.
-        c.step(340, "up")
-        assert d["Miss"] and d["Falls"] == 1
+        badges(d, ())
+        assert c.profile(2)[:EXTRA] == data[:EXTRA]
+        assert c.ram() == old and not d["Falls"] and not d.word("Score")
+        for j, g in enumerate((2, 1)):
+            d.expected = (2, 1)[:j+1]
+            cross(d, g, board_records=True)
+        score = d.word("Score")
+        c.step(600)
+        assert d["Miss"] == 5 and d["Falls"] == 1
         c.tap("a", 16)
         badges(d, (2, 1))
-        ram = c.copies(2)
-    with boot(image, ram) as c:
-        d = enter(c, 9)
-        badges(d, (2, 1))
-        assert d["Falls"] == 1
-        old = c.profile(2)
-        assert old[ORDER:ORDER+2] == b"\xff\x01"
-        pause(d)
-        confirm(d)
-
-        def fault(_):
-            regs = c.p.register_file
-            if regs.B == 80:
-                c.m[(regs.D << 8) + regs.E] ^= 1
-
-        addr = SYM["CommitProfile.verify"]
-        c.p.hook_register(0, addr, fault, None)
-        c.tap("a", 6)
-        c.p.hook_deregister(0, addr)
-        assert d["PausePage"] == 2 and c.profile(2) == old
-        confirm(d)
-        reset(d)
-        c.step(48)
+        assert d.word("Score") == score
+        c.exit()
+        assert c.ram() == old
+        c.map(2)
+        c.launch()
         badges(d, ())
-        new = c.profile(2)
-        assert new[:ORDER-4] == old[:ORDER-4]
-        assert new[ORDER-4:ORDER+2] == bytes(4) + b"\xff\x00"
-        c.copies(2)
+        assert d["Stage"] == 9 and not d.word("Score")
+        assert c.profile(2)[:EXTRA] == data[:EXTRA]
+    with boot(image, old) as c:
+        d = enter(c, 9)
+        badges(d, ())
+        assert c.records(2)[8] == d.word("Best") * 10
+        assert c.ram() == old and not d["Falls"]
 
 
 def main():
@@ -156,7 +118,7 @@ def main():
             earned = sequence(image, ram, stage, order)
         ram = earned
     interrupt(image, ram)
-    print("54 gate orders, 108 partial resumes, 9 earlier slots and failed restart OK")
+    print("54 gate orders, 108 unsaved partials, timeout retry and 9 legacy slots OK")
 
 
 if __name__ == "__main__":

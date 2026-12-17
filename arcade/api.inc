@@ -50,6 +50,15 @@ MACRO BANK_COPY
 ENDM
 
 IF DEF(COLLECTION)
+; A = fresh card buttons. Ignore repeated gameplay B taps until a short
+; release. Each game keeps its own button addresses and action bindings.
+MACRO RESULT_KEYS
+    ld a,[input_held]
+    ld b,a
+    ld a,[input_pressed]
+    call ResultKeys
+ENDM
+
 ; Cold game entry from an active map. Advance at most 128 aligned
 ; patterns per VBlank. The home bank is always back before returning.
 ; A = ROM bank on entry, or supply the bank as argument 4.
@@ -80,15 +89,11 @@ DEF P_SIZE    EQU 80
 DEF P_SLOT    EQU P_SIZE  ; active copy offset in WRAM only
 DEF P_ERROR   EQU P_SIZE+1 ; failed the last readback, never serialized
 DEF P_POWERS  EQU P_EXTRA ; one byte per wave, two bits per rank
-DEF P_GATES   EQU P_EXTRA ; four bytes per board (score, mask, misses, quick gates)
-; Two formerly empty River bytes. One bit per board with two claimed
-; doors, set if Carl is to the right of Mongo. A zero-filled RC1 slot
-; still describes exactly the same cleared gates, score and progress.
-DEF P_ORDER   EQU P_GATES + 9 * 4
+; River bytes P_EXTRA..P_VERSION-1 are reserved. Gates live in the current attempt only.
 DEF POWER_DUE EQU $40
 DEF POWER_SET EQU $80
 ASSERT P_BESTS + 18 * ARCADE_SCORE_BYTES <= P_VERSION
-ASSERT P_ORDER + 2 <= P_VERSION
+ASSERT P_POWERS + 9 <= P_VERSION
 
 ENDC
 

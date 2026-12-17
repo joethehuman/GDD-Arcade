@@ -62,6 +62,18 @@ HopPitch:
     ldh [$ff18], a
     ret
 
+; Three short dry taps in the final seconds. Leave the dive voice free.
+TickSound:
+    ld a, $38
+    ldh [rNR41], a
+    ld a, $71
+    ldh [rNR42], a
+    ld a, $28
+    ldh [rNR43], a
+    ld a, $c0
+    ldh [rNR44], a
+    ret
+
 LandSound:
     ld a, $38
     ldh [rNR41], a
@@ -272,9 +284,12 @@ MissSound:
     ld [wReplyLive], a
     ldh [$ff17], a
     ld a, [wMiss]
+    cp MISS_TIME
+    jr z, .expired
     cp MISS_CART
     jr nz, .water
     call sfx_hurt
+.expired:
     ld a, $67
     jr .down
 .water:

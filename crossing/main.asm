@@ -33,6 +33,7 @@ DEF MISS_CART  EQU 1
 DEF MISS_POOL  EQU 2
 DEF MISS_EDGE  EQU 3
 DEF MISS_DIVE  EQU 4
+DEF MISS_TIME  EQU 5
 DEF EVT_NEAR   EQU 1
 DEF EVT_CENTER EQU 2
 DEF EVT_AIM    EQU 3
@@ -81,7 +82,7 @@ wDive:      ds 1
 wIntro:     ds 1 ; stage name until the first hop or ninety ticks
 wPausePage: ds 1
 wChoice:    ds 1 ; 0 is always safe (resume or cancel)
-wBefore:    ds 4 ; collection: checkpoint rollback. Solo: score on board entry.
+wBefore:    ds 3 ; solo score on stage entry
 wAlive:
 wPending:   ds 1 ; provisional points, lost on a miss
 wStarted:   ds 1
@@ -99,7 +100,9 @@ wFarthest:  ds 1
 wGate:      ds 1
 wClose:     ds 1
 wBonus:     ds 1
-wClock:     ds 1
+wClock:     ds 1 ; speed bonus starts with the first hop
+wSeconds:   ds 1 ; crossing deadline starts on spawn
+wDeadline:  ds 1
 wFeedback:  ds 1
 wFlash:     ds 1
 wMiss:      ds 1
@@ -118,7 +121,8 @@ wHopMute:   ds 1
 wHopNotes:  ds 3 ; pulse 2 in octave four
 wGateNotes: ds 4 ; pulse 1 an octave higher
 wFirst:     ds 1 ; one-hot gate bit, retained between crossings
-wOldOrder:  ds 1 ; restore neighboring bits too if a restart fails
+wMostCenters: ds 1 ; best completed crossing this attempt
+wClean:     ds 1 ; claims before the first miss
 
     ds $c0fd - @
 wGates:     ds 3
@@ -568,31 +572,13 @@ IF DEF(COLLECTION)
     ld a,[wStage]
     ld hl,wBest
     call GetStageBest
-    call BoardSlot
     xor a
+    ld [wScore],a
     ld [wScore+1],a
     ld [wScore+2],a
-    ld a,[hl+]
-    ld [wScore],a
-    ld a,[hl+]
-    ld [wBits],a
-    ld a,[hl+]
-    ld [wFalls],a
-    ld a,[hl]
     ld [wQuick],a
-    ; The mask is authoritative. Never store a second, divergent count.
-    FOR gate,3
-        ld a,[wBits]
-        bit gate,a
-        jr z,.off{d:gate}
-        ld hl,wCount
-        inc [hl]
-        ld a,[wGates+gate]
-        ld [wAim],a
-        call LightGate
-.off{d:gate}:
-    ENDR
-    call ReadOrder
+    ld [wClean],a
+    ld [wMostCenters],a
 ENDC
 
 Spawn:
@@ -615,7 +601,20 @@ Spawn:
     ld [wBonus], a
     ld a, 60
     ld [wClock], a
+    ld [wDeadline], a
+    ld a, [wStage]
+    dec a
+    ld c, a
+    ld b, 0
+    ld hl, CrossingTimes
+    add hl, bc
+    ld a, [hl]
+    ld [wSeconds], a
     ret
+
+CrossingTimes:
+    db 22, 20, 18, 16, 15, 14, 13, 11, 9
+    ASSERT @ - CrossingTimes == BOARD_COUNT
 
 Update:
     ld a, [wMode]
@@ -633,7 +632,7 @@ Update:
     jp Spawn
 .card:
 IF DEF(COLLECTION)
-    ld a,[input_pressed]
+    RESULT_KEYS
     bit 7,a
     jp nz,ArcadeMap
     bit 5,a

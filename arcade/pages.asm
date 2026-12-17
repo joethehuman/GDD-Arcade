@@ -16,7 +16,6 @@ DEF CompletedTile EQU 60
 DEF NextTile EQU 61
 DEF LockTile EQU 62
 DEF CrownTile EQU 63
-DEF SavedTile EQU 64
 
 SECTION "Map screen", ROM0
 Slot:
@@ -256,28 +255,6 @@ DrawPath:
     ld a,NextTile
     ld c,1
 .node:
-    ; An unfinished replay remains distinct from every other check.
-    push af
-    ldh a,[hArcadeChoice]
-    cp CROSSING_BANK
-    jr nz,.ordinary
-    ld a,b
-    dec a
-    add a
-    add a
-    add P_GATES+1
-    ld l,a
-    ld h,HIGH(sRiver)
-    ld a,[hl]
-    and a
-    jr z,.ordinary
-    pop af
-    ld a,SavedTile
-    ld c,1
-    jr .place
-.ordinary:
-    pop af
-.place:
     ld hl,Plane
     add hl,de
     ld [hl],a
@@ -383,7 +360,7 @@ CaptionText:
     call Blocks
     ; Status 0 = next, 1 = migrated without a record, 2 = best.
     ; The first strip is reserved for a failed cartridge readback.
-    ; The court can have a pending pick. Each crossing owns its own mask.
+    ; Only Court can have a pending upgrade.
     ld bc,0
     call Slot
     ldh a,[sCursor]
@@ -407,34 +384,7 @@ CaptionText:
 .special:
     ldh a,[hArcadeChoice]
     cp 2
-    jr z,.powers
-    cp 3
     jr nz,.context
-    ldh a,[sCursor]
-    dec a
-    add a
-    add a
-    add P_GATES+1
-    ld l,a
-    ld h,HIGH(sRiver)
-    ld a,[hl]
-    and a
-    jr z,.context
-    ; With one or two set bits, mask & (mask - 1) separates the counts.
-    dec a
-    and [hl]
-    ld a,3
-    jr z,.count
-    inc a
-.count:
-    inc c
-    bit 1,b
-    jr z,.partial
-    add 2
-.partial:
-    ld b,a
-    jr .context
-.powers:
     ldh a,[sCursor]
     dec a
     jr z,.context
@@ -453,8 +403,8 @@ CaptionText:
     cp 2
     jr nc,.pending
     ldh a,[hArcadeChoice]
-    cp 1
-    jr nz,.replay
+    cp 2
+    jr z,.replay
     ld c,1
     jr .action
 .replay:
@@ -518,13 +468,8 @@ CaptionText:
     call Blocks
     pop bc
     ld a,b
-    cp $ff
-    ret z
     cp 2
-    jr z,.best
-    cp 5
-    ret c
-.best:
+    ret nz
     ld hl,ScoreBuffer
     ld de,Caption+320+12*16
     ld c,7

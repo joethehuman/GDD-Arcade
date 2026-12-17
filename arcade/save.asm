@@ -123,6 +123,18 @@ LoadChannel:
     ld [hl],a
     call ImportOld
 .valid:
+    ; A prior release kept unfinished replays here. Leave both cartridge
+    ; copies alone on load. Retire only the obsolete fields on a future save.
+    ld a,h
+    cp HIGH(sRiver)
+    jp nz,TotalBests
+    ld l,P_EXTRA
+    ld b,P_VERSION-P_EXTRA
+    xor a
+.reserve:
+    ld [hl+],a
+    dec b
+    jr nz,.reserve
     jp TotalBests
 
 ; Check marker, format, channel and bounds before using any byte as an
@@ -279,35 +291,8 @@ ImportOld:
     ret nc
     ld a,c
     cp 2
-    jr z,.arena
-    ; A partial first board has an unambiguous score. Later v1 scores
-    ; include all prior boards. Keep the actual gates and miss count only.
-    ld a,b
-    add a
-    add a
-    add P_GATES
-    ld l,a
-    inc e
-    ld a,b
-    and a
-    jr nz,.mask
-    ld a,[de]
-    ld [hl],a
-.mask:
-    inc l
-    inc e
-    inc e
-    inc e
-    ld a,[de]
-    and 7
-    cp 7
-    ret z
-    ld [hl+],a
-    inc e
-    inc e
-    ld a,[de]
-    ld [hl],a
-    ret
+    ; Crossing has no persistent partial stages. Keep its clears and old best.
+    ret nz
 .arena:
     ld a,b
     add P_POWERS

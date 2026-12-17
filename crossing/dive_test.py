@@ -42,6 +42,7 @@ def regatta(d):
     Require a route to the upper plank with time for a full hop on the last
     dry tick. All predictions are checked by playing the resulting buttons.
     """
+    d.slide(88)  # arrive for the first warned pontoon before the deadline
     run_tracks(d, [6, 5], "entry")
     _, _, top = projected(d, 1)
     _, mid, _ = projected(d, 2)
@@ -50,7 +51,7 @@ def regatta(d):
     choices = []
     for x in range(40, 153, 16):
         walk = abs(x - d["X"]) // 16 * 12 + 5
-        for wait in range(10, 780):
+        for wait in range(10, 360):
             first = walk + wait + HOP
             if center(x, first) > 10:
                 continue
@@ -60,7 +61,7 @@ def regatta(d):
                     break
                 land = first + ride + HOP
                 left = (start + mid(land)) % 216
-                if not (4 <= left <= 22 and 10 <= dest - left <= 30):
+                if not (4 <= left <= 13 and 10 <= dest - left <= 30):
                     continue
                 jump = land
                 while (start + mid(jump + 1)) % 216 <= 53:
@@ -97,9 +98,9 @@ def immersion(stage, escape):
         d.p.screen.image.save(folder / f"{stage}-warning.png")
         d.tick(1, "start")
         assert d["Mode"] == PAUSE
-        frozen = [d[k] for k in ("X", "DiveX", "Dive", "Clock")]
+        frozen = [d[k] for k in ("X", "DiveX", "Dive", "Clock", "Deadline", "Seconds")]
         d.tick(41)
-        assert frozen == [d[k] for k in ("X", "DiveX", "Dive", "Clock")]
+        assert frozen == [d[k] for k in ("X", "DiveX", "Dive", "Clock", "Deadline", "Seconds")]
         d.tick(1, "start")
         d.tick(lead - 7)
         assert d["Mode"] == PLAY and d["Dive"] == 2

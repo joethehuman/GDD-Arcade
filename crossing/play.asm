@@ -23,10 +23,34 @@ PlayFrame:
     jr z, .read
     dec [hl]
 .read:
+    ; Give an eight-tick hop its landing if it left before time ran out.
+    ; The separate speed award still counts from the first legal move.
+    ld a, [wSeconds]
+    and a
+    jr nz, .time
+    ld a, [wHop]
+    and a
+    ld b, MISS_TIME
+    jp z, Miss
+    jr .travel
+.time:
+    ld hl, wDeadline
+    dec [hl]
+    jr nz, .buttons
+    ld [hl], 60
+    ld hl, wSeconds
+    dec [hl]
+    ld a, [hl]
+    and a
+    jr z, .buttons
+    cp 4
+    call c, TickSound
+.buttons:
     call ReadHop
     ld a, [wHop]
     and a
     call z, TryHop
+.travel:
     ; Departure uses the position just shown. A successful vertical hop
     ; leaves that track immediately, even on its last safe pixel.
     call MoveLanes
@@ -56,9 +80,25 @@ PlayFrame:
 
 ; A fresh direction wins over repeats. Retain just one requested turn so a
 ; thumb roll cannot build an unseen sequence. Tap and hold have distinct delays.
+HopDirection:
+    ; Explicit D-pad turns take priority. Two face buttons cancel.
+    ld c, a
+    and 15
+    ret nz
+    ld a, c
+    and $30
+    cp $30
+    jr z, .both
+    srl a
+    srl a
+    ret
+.both:
+    xor a
+    ret
+
 ReadHop:
     ld a, [input_pressed]
-    and 15
+    call HopDirection
     jr z, .held
     bit 2, a
     jr nz, .up
@@ -88,6 +128,7 @@ ReadHop:
     ret z
     ld b, a
     ld a, [input_held]
+    call HopDirection
     and b
     jr nz, .wait
     ld [wHold], a
@@ -451,8 +492,14 @@ IF DEF(COLLECTION)
     inc [hl]
 .precision:
     ld a,[wCenters]
-    ld hl,sRiver+P_SKILL+2
+    ld hl,wMostCenters
     call ImproveSkill
+    ld a,[wFalls]
+    and a
+    jr nz,.rescued
+    ld hl,wClean
+    inc [hl]
+.rescued:
 ENDC
     ld hl, wBits
     ld a, [wGate]
@@ -514,115 +561,26 @@ ENDC
     ld a, 32
     ld [wBankTime], a
 IF DEF(COLLECTION)
-    ld hl,sRiver+P_SKILL
-    ld a,[wFalls]
-    and a
-    jr nz,.fast
     ld a,[wCount]
-    call ImproveSkill
-.fast:
-    inc l
-    ld a,[wQuick]
-    call ImproveSkill
-    call SaveBoard
+    cp 3
+    call z,FinishCrossing
 ENDC
     call LightGate
     jp Chime
 
 IF DEF(COLLECTION)
-; Progress always comes from the original gate mask. Only two occupied
-; gates need a tie breaker to keep their emblems in place after resume.
-; HL = byte containing this board's bit, C = mask.
-OrderBit:
-    ld a,[wStage]
-    dec a
-    ld hl,sRiver+P_ORDER
-    cp 8
-    jr c,.here
-    inc hl
-    xor a
-.here:
-    ld c,1
-    and a
-    ret z
-.shift:
-    sla c
-    dec a
-    jr nz,.shift
-    ret
-
-ReadOrder:
-    call OrderBit
-    ld a,[wBits]
-    ld b,a
-    cpl
-    inc a
-    and b
-    ld [wFirst],a
-    cp b
-    ret z
-    ld a,[hl]
-    and c
-    ret z
-    ld a,[wFirst]
-    xor b
-    ld [wFirst],a
-    ret
-
-ClearOrder:
-    call OrderBit
-    ld b,[hl]
-    ld a,c
-    cpl
-    and b
-    ld [hl],a
-    ret
-
-BoardSlot:
-    ld a,[wStage]
-    dec a
-    add a
-    add a
-    add P_GATES
-    ld l,a
-    ld h,HIGH(sRiver)
-    ret
-SaveBoard:
-    call ClearOrder
-    ld a,[wCount]
-    cp 2
-    jr nz,.mask
-    ld a,[wFirst]
-    add a
-    ld b,a
-    ld a,[wBits]
-    cp b
-    jr nc,.mask
-    ld a,[hl]
-    or c
-    ld [hl],a
-.mask:
-    call BoardSlot
-    ld a,[wCount]
-    cp 3
-    jr z,.done
-    ; Even two perfect gates fit in one BCD pair (2 * 420).
-    ld a,[wScore]
-    ld [hl+],a
-    ld a,[wBits]
-    ld [hl+],a
-    ld a,[wFalls]
-    ld [hl+],a
+; Publish all three skill marks, the stage record and the next unlock
+; in the same verified write. A miss, restart or exit writes nothing.
+FinishCrossing:
+    ld hl,sRiver+P_SKILL
+    ld a,[wClean]
+    call ImproveSkill
+    inc l
     ld a,[wQuick]
-    ld [hl],a
-    call CountAwards
-    jp CommitProfile
-.done:
-    ; Retire this checkpoint in the very same write as the board record.
-    xor a
-    REPT 4
-        ld [hl+],a
-    ENDR
+    call ImproveSkill
+    inc l
+    ld a,[wMostCenters]
+    call ImproveSkill
     ld hl,wScore
     ld de,wBest
     jp CompleteStage
@@ -644,13 +602,6 @@ Miss:
     cp 99
     jr nc, .sound
     inc [hl]
-IF DEF(COLLECTION)
-    ; Nothing to resume until the first gate. After that, a power cycle
-    ; must never buy back the clean-board bonus.
-    ld a,[wBits]
-    and a
-    call nz,SaveBoard
-ENDC
 .sound:
     jp MissSound
 

@@ -137,8 +137,7 @@ ENDC
     ld hl, wMap + 13
     ld bc, TDigit * 256
     call TrimScore
-    ; One live status, with the ticking award at the right. A claim
-    ; already includes its time award. A miss forfeits it.
+    ; Give danger and travel cues the left side. Keep the deadline fixed.
     xor a
     ld hl, wMap + 32
     REPT 20
@@ -156,47 +155,20 @@ IF !DEF(COLLECTION)
     ld hl, MsgPause
     cp PAUSE
     jp z, Text
-ELSE
-    ; A failed verification must outlast the short claim animation.
-    ; On the next hop, give movement and danger cues priority again.
-    ld a, [wStarted]
-    and a
-    jr nz, .bonus
-    ld a, [sRiver+P_ERROR]
-    and a
-    ld hl, MsgFailed
-    jp nz, Text
 ENDC
-.bonus:
-    ld de, wMap + 47
-    ld a, [wBonus]
-    cp 10
-    jr nc, .clock
-    inc de
-    and a
-    jr nz, .clock
-    inc de
-.clock:
-    ld b, a
+    ld de, wMap + 48
     ld a, CHARVAL("~")
     ld [de], a
     inc de
-    ld a, CHARVAL("+")
+    ld a, [wSeconds]
+    call Two
+    ld a, CHARVAL("S")
     ld [de], a
-    inc de
-    ld a, b
-    cp 10
-    jr nc, .hundreds
-    and a
-    jr z, .zero
-    add TDigit
-    ld [de], a
-    inc de
-.zero:
-    call DigitZero
-    jr .promptRow
-.hundreds:
-    call Three
+    ld a, [wSeconds]
+    cp 4
+    jr nc, .promptRow
+    ld a, CHARVAL("!")
+    ld [wMap + 47], a
 .promptRow:
     ld de, wMap + 32
     ld a, [wEdge]
@@ -270,13 +242,10 @@ ENDC
     ld hl, MsgTaken
     jp Text
 .miss:
-IF DEF(COLLECTION)
-    ld a, [sRiver+P_ERROR]
-    and a
-    ld hl, MsgFailedRetry
-    jp nz, Text
-ENDC
     ld a, [wMiss]
+    ld hl, MsgTime
+    cp MISS_TIME
+    jp z, Text
     ld hl, MsgCart
     cp MISS_CART
     jp z, Text
@@ -290,10 +259,14 @@ ENDC
     jp Text
 .bank:
 IF DEF(COLLECTION)
+    ld a, [wCount]
+    cp 3
+    jr nz, .safe
     ld a, [sRiver+P_ERROR]
     and a
     ld hl, MsgFailed
     jp nz, Text
+.safe:
 ENDC
     ld a, [wCount]
     ld hl, MsgCarl
@@ -372,6 +345,14 @@ ENDC
     jp Text
 .three:
     ld a, [wStage]
+    cp 1
+    jr nz, .later
+    ld a, [wStarted]
+    and a
+    ld hl, MsgKeys
+    jp z, Text
+    jr .all
+.later:
     cp 3
     jr nz, .all
     ld a, [wRow]
@@ -441,12 +422,14 @@ MsgThree:  db "LEAD CARL", $ff
 MsgTwo:    db "LEAD MONGO", $ff
 MsgOne:    db "DONUT'S TURN", $ff
 MsgBoat:   db "RIDE MINT TOPS", $ff
-MsgTap:    db "TAP UP AT GOLD", $ff
+MsgTap:    db "TAP A AT GOLD", $ff
 MsgHerd:   db "WATCH THE PAIR", $ff
 MsgBank:   db "HOP TO BANK", $ff
 MsgRide:   db "HOP TO GOLD", $ff
 MsgSwitch: db "TAP TO SWITCH", $ff
 MsgJump:   db "EDGE! HOP OFF", $ff
+MsgTime:   db "TIME UP! @ RETRY", $ff
+MsgKeys:   db "A UP   B DOWN", $ff
 MsgCart:   db "CRASH! @ RETRY", $ff
 MsgPool:   db "SPLASH @ RETRY", $ff
 MsgBubbles: db "BUBBLES = DIP", $ff
@@ -460,7 +443,6 @@ MsgMongo:  db "MONGO SAFE      +", $ff
 MsgDonut:  db "DONUT SAFE      +", $ff
 IF DEF(COLLECTION)
 MsgFailed: db "SAVE FAILED!", $ff
-MsgFailedRetry: db "SAVE FAILED! @ RETRY", $ff
 ENDC
 MsgAim:    db "AIM FOR GOLD", $ff
 MsgTaken:  db "GATE TAKEN", $ff
@@ -706,6 +688,8 @@ Actors:
     ; Every facing shares its first two tiles across all three poses.
     ld hl, wOAM
     ld a, [wMiss]
+    cp MISS_TIME
+    jr z, .body
     cp MISS_POOL
     jr c, .body
     ; A splash used to leave Donut standing over the very edge she
@@ -921,6 +905,8 @@ Sparks:
     ld b, a
     ld a, [wMiss]
     ld de, (TBurst << 8) | 4
+    cp MISS_TIME
+    jr z, .impact
     cp MISS_CART
     jr z, .impact
     ld de, (TWake << 8) | 5

@@ -159,28 +159,28 @@ STAGES = (
         ("Herd", 96, -16, 6), ("Vespa", 80, 16, 46), ("Tuskling", 96, -16, 22),
     )),
     ((24, 88, 120), (
-        ("Canopy", 88, -10, 20), None, ("Giraffe", 96, 11, 56), None,
-        ("Wagon", 88, -15, 70), ("Lemur", 80, 10, 24),
+        ("Canopy", 96, -13, 20), None, ("Giraffe", 80, 14, 56), None,
+        ("Wagon", 64, -15, 52), ("Lemur", 72, 15, 24),
     )),
     ((24, 72, 136), (
-        None, ("Drek", 96, 11, 58), ("Monorail", 96, -16, 25), None,
-        ("Train", 80, 16, 66), ("Jikininki", 88, -11, 20),
+        None, ("Drek", 88, 14, 58), ("Monorail", 72, -16, 25), None,
+        ("Train", 72, 16, 66), ("Jikininki", 56, -16, 20),
     )),
     ((40, 88, 136), (
-        ("Jikininki", 96, 16, 44), ("Monorail", 72, -16, 52), ("Express", 96, 16, 32),
-        None, ("Drek", 96, -16, 4), ("Train", 88, 11, 48),
+        ("Jikininki", 80, 16, 44), ("Monorail", 64, -16, 52), ("Express", 80, 16, 32),
+        None, ("Drek", 80, -16, 4), ("Train", 96, 16, 48),
     )),
     ((24, 72, 120), (
-        ("Pontoon", 72, -11, 29), ("Crates", 80, 11, 4), None,
-        ("Pontoon", 80, -9, 35), None, ("Biplane", 80, 12, 62),
+        ("Pontoon", 96, -14, 29), ("Crates", 88, 13, 4), None,
+        ("Pontoon", 80, -9, 35), None, ("Biplane", 48, 15, 31),
     )),
     ((40, 72, 136), (
-        ("Cargo", 80, 10, 26), ("Plank", 64, -12, 41), ("Pontoon", 80, 11, 8),
-        None, ("Jelly", 88, 16, 22), ("School", 96, -11, 88),
+        ("Cargo", 88, 14, 26), ("Plank", 80, -15, 41), ("Pontoon", 88, 13, 8),
+        None, ("Jelly", 64, 16, 22), ("School", 88, -15, 74),
     )),
     ((24, 88, 136), (
-        ("Plank", 72, -13, 38), ("Pontoon", 72, 11, 22), ("Cargo", 80, -12, 56),
-        None, ("Skiff", 88, -11, 9), ("Shoal", 96, 16, 44),
+        ("Plank", 88, -16, 46), ("Pontoon", 72, 15, 22), ("Cargo", 96, -14, 56),
+        None, ("Skiff", 96, -16, 9), ("Shoal", 80, 16, 44),
     )),
 )
 
@@ -427,7 +427,6 @@ def stage(stops, lanes, number, glyphs, ids, streams):
     assert len(heading) == 20
     grid[:20] = bytes(glyphs[ch] for ch in heading)
     attrs[:20] = bytes([1] * 7 + [0] + [2] * 3 + [0] * 9)
-    grid[47:52] = bytes(glyphs[ch] for ch in "~+150")
     attrs[47:52] = bytes([1] * 5)
     source, stamps = SCENES[number - 1]
     colors = []

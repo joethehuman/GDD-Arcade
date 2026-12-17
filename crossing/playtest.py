@@ -6,6 +6,7 @@ then replay them in a fresh emulator. Nothing writes to emulator memory.
 import argparse
 import hashlib
 import itertools
+import io
 import json
 import math
 from pathlib import Path
@@ -29,7 +30,7 @@ def hud_font():
 
 class Driver:
     def __init__(self, rom, detailed=False, screenshots=False):
-        self.p = PyBoy(str(rom), window="null", log_level="ERROR", sound_emulated=True)
+        self.p = PyBoy(io.BytesIO(rom.read_bytes()), window="null", log_level="ERROR", sound_emulated=True)
         self.p.set_emulation_speed(0)
         self.names = {}
         self.rom = {}
@@ -105,14 +106,14 @@ class Driver:
         assert self.busy <= 10
         assert self.line < 144 and 144 <= self["UploadLY"] < 154
         points = 10 * min(999999, self.word("Score") + self["Pending"])
-        heading = f"BOARD {self['Stage']} {self['Count']}/3  {points:7}"
+        heading = f"STAGE {self['Stage']} {self['Count']}/3  {points:7}"
         assert self.bg[:20] == bytes(self.font[c] for c in heading), (p.frame_count, heading)
         assert self.attr[:20] == bytes([1]*7 + [0] + [2]*3 + [0]*9)
         if self["Mode"] == PLAY:
-            bonus = f"~+{10*self['Bonus']}".rjust(5)
-            assert self.bg[47:52] == bytes(self.font[c] for c in bonus)
+            timer = ("!" if self["Seconds"] < 4 else " ") + f"~{self['Seconds']:02}S"
+            assert self.bg[47:52] == bytes(self.font[c] for c in timer)
         elif self["Mode"] == DEAD:
-            assert self.bg[47:52] == bytes(5)
+            assert self.bg[48:52] == bytes(4)
         if p.sound.ndarray.any():
             self.audio += 1
 
@@ -267,14 +268,14 @@ def rides(d, rows, gate):
     """Pilot a chain using safe decks, visible movement and buffered inputs.
 
     The first hop starts on an ordinary bank. Look for a comfortable landing,
-    at least a quarter second on each deck and room for a correction before
+    over a fifth of a second on each deck and room for a correction before
     the edge. On diving lanes usually choose the solid neighbor. The dedicated
     immersion tests deliberately ride through the bubbles.
     """
     clocks = [projected(d, r) for r in rows]
     dipping = d["DiveRow"]
     dive_x = d["DiveX"]
-    steps = [18, 23, 29, 35, 41, 48, 56, 64, 74, 86, 98, 112, 127]
+    steps = [15, 18, 21, 24, 28, 32, 36, 41, 48, 56, 64, 74, 86, 98, 112, 127]
     found = []
 
     def choose(i, x, landing, cost, legs):
@@ -282,9 +283,9 @@ def rides(d, rows, gate):
         _, drift, center = clocks[i]
         miss = center(x, landing)
         width = hulls(STAGES[d["Stage"]-1][1][row-1][0])[0][1]
-        if miss > min(12, width // 2 - 7):
+        if miss > min(12, width // 2 - 6):
             return
-        cost += 3 * miss
+        cost += 2 * miss
         start = drift(landing)
         if row == dipping:
             pitch = 80 if d["Stage"] == 7 else 72
@@ -292,9 +293,9 @@ def rides(d, rows, gate):
             if (x - left) % (pitch * 3) < width:
                 return
         if i == len(rows)-1 and gate is not None:
-            for t in range(15, 182):
+            for t in range(13, 182):
                 target = x + drift(landing + t) - start
-                if abs(target - gate) <= 2:
+                if abs(target - gate) <= 4:
                     found.append((cost + t // 3, legs + [t]))
                     return
                 if target < 8 or target > 152:
@@ -305,7 +306,7 @@ def rides(d, rows, gate):
             takeoff = x + drift(go) - start
             if takeoff < 8 or takeoff > 152:
                 break
-            price = cost + abs(ride - 36) // 2 + ride // 5
+            price = cost + abs(ride - 28) // 2 + ride // 2
             if i == len(rows)-1:
                 found.append((price + abs(takeoff - 72) // 2, legs + [ride]))
             else:
@@ -313,7 +314,7 @@ def rides(d, rows, gate):
 
     for launch in range(8, 153, 16):
         walk = abs(d["X"] - launch) // 16 * 12 + 5
-        for wait in range(16, 204, 3):
+        for wait in range(15, 204, 2):
             choose(0, launch, walk + wait + HOP, walk + wait, [launch, wait])
     assert found, ("no transfer", d["Stage"], gate, d.p.frame_count)
     _, (x, wait, *rests) = min(found)
@@ -397,7 +398,7 @@ def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False)
     extra = d["Last"] - 17 - d["Bonus"] - clean
     assert 0 <= extra <= 10 and extra % 2 == 0
     if board_records:
-        # In the collection, one and two gates are resumable, not records.
+        # In the collection, only a full stage can set a record.
         expected = max(previous, d.word("Score")) if d["Count"] == 3 else previous
         assert d.word("Best") == expected
     else:

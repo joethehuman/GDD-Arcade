@@ -71,8 +71,8 @@ MoveDive:
     jp c, BubbleSound
     ret
 
-; The cues last 23px at 9/16 px per tick in the fortress, or 26px at
-; 11/16 on the regatta. The same 27px interval under water closes either.
+; The cues last 23px at 9/16 px per tick in the fortress, or 36px at
+; 15/16 on the regatta. The finale also stays underwater 18px longer.
 DivePhase:
     ld c, a
     ld a, [wDiveRow]
@@ -89,13 +89,13 @@ DivePhase:
     jr c, .early
     jr .clear
 .east:
-    cp 28
+    cp 18
     jr c, .clear
-    cp 41
+    cp 36
     jr c, .early
     cp 54
     jr c, .late
-    cp 81
+    cp 99
     jr c, .gone
 .clear:
     xor a

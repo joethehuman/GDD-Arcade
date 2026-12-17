@@ -1,4 +1,29 @@
-# Princess Puddle Jumper · cartridge playtest pass
+# Princess Puddle Jumper · challenge review
+
+The crossing clock starts on spawn. A and B mirror Up and Down. Unlimited retries preserve successful gates during the current attempt. On exit, the last completed stage stays checked and unfinished gates disappear. Old saves retain unlocks, records and earned trophies. [Layout, contact rules and transfer windows](Boards.md) describe this build.
+
+## The late stages
+
+The figures below describe the share of starting ticks when holding Up from a bank gets through the named traffic group. Each uses all ten columns and a complete cycle of that group at the normal opening offset. These are movement opportunities. They cannot predict a person's success rate.
+
+| Stretch | Previous playtest | Challenge review | What to watch |
+| --- | ---: | ---: | --- |
+| Hatchery entry | 45.4% | 45.4% | Read the two directions. |
+| Freight middle | 26.6% | 26.6% | Time two lanes before the first floating crate. |
+| Pens entry | 21.0% | 21.0% | Commit to three straight hops. |
+| City entry | 32.1% | 19.3% | Use the landing to plan the next sprint. |
+| Platform entry | 31.2% | 15.5% | Wait for the entire train to pass. |
+| Tangle entry | 17.8% | 11.3% | Get into the gate column on the last bank. |
+| Fortress entry | 56.3% | 24.0% | One short flight introduces a longer water section and a diving pontoon. |
+| Akula entry | 17.1% | 8.6% | Plan a three-deck transfer. |
+| Regatta entry | 15.9% | 7.7% | Use a shorter top plank, a diving middle ride and a nine-second crossing. |
+
+Check a physical Chromatic for the last-stage warning, screen readability, comfort of the hop repeats and perceived difficulty. The remaining entries below are historical records of previous cartridges.
+
+---
+
+## Previous cartridge playtest
+
 
 ## What changed
 

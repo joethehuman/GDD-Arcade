@@ -14,7 +14,7 @@ from crossing.playtest import cross, CLEAR
 # Order indexes are left, center, right. All six permutations are used.
 ORDERS = ((0,1,2), (1,2,0), (2,1,0), (2,0,1), (0,2,1), (1,0,2),
           (2,1,0), (2,0,1), (0,1,2))
-GATES = (1140, 2280, 3440, 4540, 5660, 6830, 7960, 9150, 10270)
+GATES = (1140, 2240, 3430, 4520, 5660, 6820, 7950, 9130, 10270)
 FAST_CAST = (4470, 13400, 21910, 32200, 42640, 51210, 61040, 74260, 84110)
 
 

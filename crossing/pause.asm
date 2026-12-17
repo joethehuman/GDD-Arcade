@@ -1,11 +1,9 @@
 ; PAUSE owns the twelve central tile rows. Leave the clock, the claimed
 ; gates and the dock in place. Neither menu advances a crossing.
 DEF PAUSE_CONFIRM EQU 1
-DEF PAUSE_ERROR   EQU 2
-DEF PAUSE_RELOAD  EQU 3
+DEF PAUSE_RELOAD  EQU 2
 
 PauseInput:
-    ; The successful write and the ordinary board load each get a frame.
     ld a, [wPausePage]
     cp PAUSE_RELOAD
     jr nz, .buttons
@@ -66,44 +64,7 @@ SetPausePage:
     ret
 
 RestartBoard:
-IF DEF(COLLECTION)
-    ; Keep the live crossing untouched until a whole copy verifies. A
-    ; miss before the first gate only needs the in-memory reset.
-    call BoardSlot
-    ld de, wBefore
-    ld b, 0
-    REPT 4
-        ld a, [hl]
-        ld [de], a
-        inc de
-        or b
-        ld b, a
-        xor a
-        ld [hl+], a
-    ENDR
-    ld a, b
-    and a
-    jr z, .reset
-    call ClearOrder
-    ld a,b
-    ld [wOldOrder],a
-    call CommitProfile
-    ld a, [sRiver + P_ERROR]
-    and a
-    jr z, .reset
-    call OrderBit
-    ld a,[wOldOrder]
-    ld [hl],a
-    call BoardSlot
-    ld d, h
-    ld e, l
-    ld hl, wBefore
-    ld bc, 4
-    call Copy
-    ld a, PAUSE_ERROR
-    jr SetPausePage
-ENDC
-.reset:
+    ; No cartridge transaction. Reset this attempt on the next frame.
     ld a, PAUSE_RELOAD
     ld [wPausePage], a
     ret
@@ -130,7 +91,7 @@ PauseCard:
     ret z
 IF DEF(COLLECTION)
     ; Reuse the exact running score from the HUD. The card has no
-    ; effect on the board map, checkpoint, lanes or confirm guard.
+    ; effect on the stage map, gates, lanes or confirm guard.
     ld hl,wScore
     ld a,[wPending]
     call RunningScore
@@ -186,14 +147,7 @@ ELSE
     ld a, [wCount]
     add TDigit
     ld [wMap + 7 * 32 + 7], a
-    ld a, [wPausePage]
     ld hl, PauseStart
-IF DEF(COLLECTION)
-    cp PAUSE_ERROR
-    jr nz, .normal
-    ld hl, MsgFailed
-.normal:
-ENDC
     ld de, wMap + 9 * 32 + 4
     call Text
     ld hl, PauseResume

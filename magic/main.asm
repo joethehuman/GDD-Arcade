@@ -398,8 +398,8 @@ ELSE
 ENDC
 
 NextStage:
-    ld a,[input_pressed]
 IF DEF(COLLECTION)
+    RESULT_KEYS
     bit PAD_START,a
     jp nz,ArcadeMap
     bit PAD_B,a
@@ -413,6 +413,7 @@ IF DEF(COLLECTION)
     ld [wStage],a
     jp LoadStage
 ELSE
+    ld a,[input_pressed]
     bit PAD_A,a
     ret z
     ld a,[wStage]

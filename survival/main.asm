@@ -170,9 +170,8 @@ advance:
     and a
     jr z,.ready
     dec [hl]
-    ; Keep a trailing turn or dash off the new upgrade card. A fresh
-    ; retry or map press works immediately. input_update excludes held
-    ; buttons and Select was already polled above.
+    ; Keep a trailing turn or dash off the upgrade card. Start and
+    ; Select stay immediate. The shared clear card guards B separately.
 IF DEF(COLLECTION)
     ld a,[input_pressed]
     and B_PRESS | $80
@@ -196,7 +195,7 @@ IF DEF(COLLECTION)
     cp NEXT
     jr nz,.ordinary
 .result:
-    ld a,[input_pressed]
+    RESULT_KEYS
     bit 7,a
     jp nz,ArcadeMap
     bit 5,a

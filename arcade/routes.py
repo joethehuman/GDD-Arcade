@@ -419,9 +419,6 @@ DIAMOND = """
 CHECK = """
 ..3333.. .333333. 33333003 30330033 30000332 23003332 .233332. ..2222..
 """
-SAVED = """
-.333333. .32232.. .3222... .33333.. .3...... .3...... .3...... 131.....
-"""
 CROWN = """
 ...33... 2..32..2 32.22.32 23222222 .233322. .111111. .332222. ........
 """
@@ -533,7 +530,7 @@ def map_page(g, title, base):
         ],
     )
     p.add(*(bytes(16) for _ in range(60)))
-    for expected, icon in enumerate((CHECK, DIAMOND, LOCK, CROWN, SAVED), 60):
+    for expected, icon in enumerate((CHECK, DIAMOND, LOCK, CROWN), 60):
         cell = Canvas(8, 8)
         cell.stamp(0, 0, icon)
         index = p.unique(cell.patterns())
@@ -564,7 +561,7 @@ def map_page(g, title, base):
     # by the replay variants and a pending power on Court only.
     actions = (("PLAY", "REPLAY"),
                ("PLAY", "PLAY", "REPLAY", "REPLAY", "PICK"),
-               ("PLAY", "RESUME", "REPLAY"))[g]
+               ("PLAY", "REPLAY"))[g]
     for index, action in enumerate(actions):
         row = Canvas(160, 8)
         row.button(5, 0, "A")
@@ -576,19 +573,14 @@ def map_page(g, title, base):
         row.text(131, 0, "BACK")
         prompts.append(row.patterns())
 
-    def record(gates=0):
+    def record():
         row = Canvas(160, 8)
-        if gates:
-            row.text(5, 1, f"{gates}/3 SAVED", 2, narrow=True)
-        else:
-            row.text(5, 1, "BEST", 2)
-        if gates:
-            row.text(65, 1, "BEST", 2)
+        row.text(5, 1, "BEST", 2)
         return row.patterns()
 
     # The first stop can teach the objective without displaying a
     # second, conflicting pair of A/B actions over the menu controls.
-    intro = ("TRAP AND POP EVERY MOB", "DODGE THE SWARM", "FILL THREE GOLD GATES")
+    intro = ("TRAP THEN LAND ON TOP", "DODGE THE SWARM", "FILL THREE GOLD GATES")
     notes = [
         strip("SAVE FAILED!", ink=3, top=1),
         strip(intro[g], ink=2, top=1),
@@ -596,10 +588,7 @@ def map_page(g, title, base):
         record(),
     ]
     if g == 1:
-        notes.append(strip("NEW POWER", ink=2, top=1))
-    if g == 2:
-        notes.extend(strip(f"{i}/3 GATES SAVED", ink=2, top=1) for i in (1, 2))
-        notes.extend(record(i) for i in (1, 2))
+        notes.append(strip("PICK AN UPGRADE", ink=2, top=1))
     p.extras[name + "Actions"] = b"".join(prompts)
     p.extras[name + "Info"] = b"".join(notes)
     p.extras[name + "Labels"] = b"".join(captions(g))

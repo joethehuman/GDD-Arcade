@@ -200,7 +200,7 @@ def migrate(image):
         c.map(2)
         c.launch()
         v = VARS[GAMES[2]]
-        assert [c.m[v["w"+s]] for s in ("Bits", "Count", "Falls", "Score")] == [4, 1, 2, 0]
+        assert [c.m[v["w"+s]] for s in ("Bits", "Count", "Falls", "Score")] == [0, 0, 0, 0]
     old[0:64] = legacy(255, 120470, 10) + legacy(18, 106890, 9)
     old[64:96] = legacy(255, 76580, 1)
     old[128:160] = legacy(255, 10300, 4)
@@ -212,7 +212,7 @@ def migrate(image):
     old[128:160] = legacy(1, 350, 4, bcd(350)+bytes([2, 1, 0])+bytes(5))
     with boot(image, old) as c:
         assert c["sMagic"] == 17 and c["sRiver"] == 0
-        assert c.profile(2)[EXTRA:EXTRA+4] == bytes([0x35, 2, 0, 0])
+        assert c.profile(2)[EXTRA:EXTRA+4] == bytes(4)
 
 
 def recover(image, before, after):

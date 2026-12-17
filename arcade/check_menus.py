@@ -1,4 +1,4 @@
-"""Controller routes, stage records, checkpoints and cold boots. Run make check-menus.
+"""Controller routes, stage records, local retries and cold boots. Run make check-menus.
 
 An optional path must be a byte-identical review copy of the linked ROM.
 Every boot uses an in-memory cartridge. Only synthetic or play-earned
@@ -15,7 +15,7 @@ from check import GAMES, ROM, VARS, platform
 from check_profiles import (BESTS, EXTRA, SKILL, SYM, bcd, boot, boundaries,
                             encode, migrate, points, recover, STARS, without_stars)
 from check_routes import FAST_CAST, ORDERS
-from crossing.playtest import Driver, cross, run_tracks
+from crossing.playtest import Driver, cross, projected, run_tracks
 
 
 def field(c, game, name):
@@ -391,8 +391,13 @@ def court_retry(image):
                 c.step(20, *held)
                 assert field(c, 1, "mode") == 2 and not field(c, 1, "cursor")
                 c.step(2)
-            # A fresh B works on the first card, yet holding it through
-            # the restart spends neither Nova nor the pending rank.
+            # Even a series of new Nova taps cannot restart the stage.
+            # A later deliberate B replays without spending the upgrade.
+            for _ in range(8):
+                c.step(2, "b")
+                c.step(10)
+                assert field(c, 1, "mode") == 2
+            c.step(18)
             c.step(2, "b")
             assert field(c, 1, "mode") == 1 and not field(c, 1, "wave")
             c.step(16, "b")
@@ -516,7 +521,7 @@ def boards(c):
     assert c["sCursor"] == 1
     c.launch()
     d = Crossing(c)
-    totals = (1150, 2250, 3440, 4550, 5670, 6840, 7970, 9150, 10270)
+    totals = (1150, 2250, 3440, 4530, 5670, 6830, 7960, 9140, 10280)
     for stage, order in enumerate(ORDERS, 1):
         if stage > 1:
             c.tap("a", 94)
@@ -528,7 +533,7 @@ def boards(c):
                 assert c["sRiver"] == stage-1
                 assert sum(c.records(2)) == (totals[stage-2] if stage > 1 else 0)
                 if stage == 1 and d["Count"] == 1:
-                    gate = c.copies(2)
+                    gate = c.ram()
         c.step(70)
         value = totals[stage-1]-(totals[stage-2] if stage > 1 else 0)
         result(c, 2, value, value, totals[stage-1])
@@ -540,7 +545,7 @@ def boards(c):
     assert c["hUnread"] == c["sAwards"] == 17
     assert c.profile(2)[SKILL:SKILL+3] == bytes([3, 2, 3])
     c.exit()
-    assert c["hFresh"] == 9 and c.picker_score() == 10270
+    assert c["hFresh"] == 9 and c.picker_score() == 10280
     c.shot("grand-picker")
     menu_press(c, "select")
     assert c["sCursor"] == 8 and not c["hFresh"]
@@ -578,10 +583,13 @@ def board_replay(c):
     d = first_board(c)
     express(c, d)
     assert c["sAwards"] == 18 and c["hFresh"] == 17 and c["hUnread"] == 17
-    assert live(c, 2) == (1140, 1150) and sum(c.records(2)) == 10270
+    assert live(c, 2) == (1140, 1150) and sum(c.records(2)) == 10280
     full = c.copies(2)
-    # One frame of B while the next board is being staged. The retry
-    # needs the current patterns and no gates, even after all nine clears.
+    # Rapid B must never trigger another replay. A deliberate retry
+    # after the buttons settle needs this stage's original graphics.
+    c.step(1, "b")
+    c.step(22)
+    assert d["Mode"] == 3
     c.step(1, "b")
     c.step(28)
     assert d["Stage"] == 1 and d["Count"] == 0 and live(c, 2) == (0, 1150)
@@ -594,7 +602,7 @@ def board_replay(c):
     assert d["Stage"] == 9 and d["Bits"] == 0
     cross(d, 2, board_records=True)
     second = c.copies(2)
-    assert second[768+EXTRA:768+EXTRA+4] == first[768+EXTRA:768+EXTRA+4]
+    assert second == first == full
     return full, second
 
 
@@ -605,6 +613,8 @@ def unfinished(image, data, two):
         c.shot("gate-map")
         c.launch()
         d = Crossing(c)
+        assert d["Bits"] == d["Count"] == 0 and live(c, 2) == (0, 0)
+        cross(d, 0, board_records=True)
         assert d["Bits"] == d["Count"] == 1 and live(c, 2) == (330, 0)
         # Return to the same gold arch by following the first-board lanes.
         d.tick(13)
@@ -613,18 +623,18 @@ def unfinished(image, data, two):
         d.slide(40)
         run_tracks(d, [3], "mid")
         d.slide(24)
-        run_tracks(d, [1], "taken")
+        # A taken gate won't save a close departure from this lane.
+        gap = projected(d, 1)[0]
+        d.tick(next(t for t in range(1, 220) if min(gap(24, t+k) for k in range(8, 26)) >= 2))
+        d.tap("up", 12)
+        d.tap("up", 12)
         assert d["Feedback"] == 4 and d["Bits"] == d["Count"] == 1
         assert live(c, 2) == (330, 0) and c.ram() == data
         c.shot("duplicate")
         d.tick(240)
         assert d["Mode"] == 1 and not d["Pending"]
-        miss = c.copies(2)
-    with boot(image, miss) as c:
-        c.picker(2)
-        c.map(2)
-        c.launch()
-        d = Crossing(c)
+        assert c.ram() == data
+        c.tap("a", 12)
         assert d["Falls"] == 1 and d["Bits"] == 1 and not d["Pending"]
         cross(d, 1, board_records=True)
         assert not any(c.records(2))
@@ -658,12 +668,12 @@ def unfinished(image, data, two):
     with boot(image, two) as c:
         c.picker(2)
         d = first_board(c)
-        assert d["Bits"] == 2 and live(c, 2) == (370, 1150)
+        assert d["Bits"] == 0 and live(c, 2) == (0, 1150)
         c.exit()
         c.map(2)
         c.shot("board-map")
         c.launch()
-        assert d["Stage"] == 9 and d["Bits"] == 4 and d["Count"] == 1
+        assert d["Stage"] == 9 and d["Bits"] == d["Count"] == 0
         assert c.ram() == two
 
 
@@ -673,7 +683,7 @@ def gallery(image, data):
         assert not c["hFresh"] and not c["hUnread"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
-        for game, total in enumerate((130820, 85160, 10270)):
+        for game, total in enumerate((130820, 85160, 10280)):
             assert c["hArcadeChoice"] == game + 1
             assert sum(c.records(game)) == total == c.picker_score()
             picker_segments(c, (18, 9, 9))
@@ -913,7 +923,7 @@ def check(image):
     pause_cards(image, two)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
-    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 85160 / 10270.", flush=True)
+    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 85160 / 10280.", flush=True)
     configurations(image, pending, boss, replay)
     unfinished(image, gate, two)
     victory_exit(image)

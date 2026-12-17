@@ -45,11 +45,11 @@ Three little-endian packed decimal bytes store six digits in tens with an implie
 The [profile](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. The profile stays at `$d2`. Optional [unread markers](Menu-review.md#unread-trophies) use separate SRAM. The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
 
 - [Court](../survival/powers.asm) validates a byte per wave against its budget. The three ranks take two bits each. Bits 6 and 7 mark a pending or confirmed choice. The editor changes the selected wave only when the player confirms a complete allocation.
-- [Puddle](../crossing/play.asm) commits each distinct gate and retires the checkpoint on the third. [Restart Board](../crossing/pause.asm) backs up the four-byte checkpoint and the order bits, clears just the current board and verifies the save before reloading the board. A failed write restores the checkpoint and leaves the attempt paused. A board with no stored progress can restart without a save.
+- [Puddle](../crossing/play.asm) commits on the third gate. The first two rescues, order, misses and quick crossings belong to the active attempt. [Restart Stage](../crossing/pause.asm) abandons that attempt without writing to SRAM.
 
 ### Score capacity
 
-Magic's [room bounds](../magic/Rooms.md) total 131,200. Puddle's [board bounds](../crossing/Boards.md) total 11,940. Two perfect gates fit in a single packed byte at 840 points.
+Magic's [room bounds](../magic/Rooms.md) total 131,200. Puddle's [board bounds](../crossing/Boards.md) total 11,940. The speed award and per-crossing deadline use independent clocks.
 
 Court also fits seven places. Allow 10,800 timed ticks, 36 opening attempts, six extra Dock calls and 38 reinforcements. A ten-tick blast can touch at most 14 ordinary enemies, a boss, ten new arrivals and two Dock extras. Even budgeting 620 points per foe (double kill and crystal plus the largest chain increment), 24 extra crystals at 40, three boss bonuses at 4,500 and 36 hearts at 100 gives under 6.8 million. During duels crystals only fuel abilities. Earlier records keep their full value.
 

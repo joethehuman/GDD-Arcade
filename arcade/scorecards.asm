@@ -11,6 +11,7 @@ ASSERT @ <= $dc00  ; end of the launch reset in ArcadeReset
 
 SECTION "Result state", HRAM
 hCardKind:: ds 1             ; 0 ordinary game, 1 clear, 2 pause/loss
+hRetryGuard: ds 1
 hRibbonIndex: ds 1
 hRibbonClock: ds 1
 hRibbonTiles: ds 2          ; aligned in TrophyWords, high byte zero when idle
@@ -19,6 +20,7 @@ SECTION "Collection scorecards", ROM0
 LoadCardTiles:
     xor a
     ldh [hCardKind],a
+    ldh [hRetryGuard],a
     ldh [hRibbonTiles+1],a
     ldh [rVBK],a
     ld a,BANK(CardLetters)
@@ -477,10 +479,31 @@ LargeScore:
     jr nz,.large
     ret
 
+; Swallow only B until it has been up for a quarter second. A and
+; Start keep their normal timing, including during the Puddle prefetch.
+DEF RETRY_RELEASE EQU 15
+ResultKeys::
+    ld hl,hRetryGuard
+    ld c,a
+    ld a,[hl]
+    and a
+    ld a,c
+    ret z
+    bit 5,b
+    jr z,.quiet
+    ld [hl],RETRY_RELEASE
+    res 5,a
+    ret
+.quiet:
+    dec [hl]
+    ret
+
 ; The two fields never change meaning. A tie or a lower replay still
 ; shows this attempt beside the game's unchanged total. A failed save
 ; gets its own warning instead of implying the record was committed.
 ClearCard:
+    ld a,RETRY_RELEASE
+    ldh [hRetryGuard],a
     push hl
     ld a,1
     call CardFrame
@@ -1117,19 +1140,11 @@ PuddlePause::
     push bc
     cp 1
     jr z,.confirm
-    push af
     ld hl,sLivePoints
     call CardBase
     call PauseHeading
     ld hl,.normal
     call CardLines
-    pop af
-    cp 2
-    jr nz,.ready
-    ; Replace the whole score row. Never leave digits behind the error.
-    ld hl,.failed
-    call CardLines
-.ready:
     ld hl,KeysBoard
     ld de,sCard+16*32
     ld a,HONEY
@@ -1200,9 +1215,6 @@ PuddlePause::
 .release:
     db "TAP ",40," ONLY  ",41," BACK"
     ASSERT @ - .release == 18
-.failed:
-    LINE 6,2,HONEY,"  SAVE FAILED!  "
-    db $ff
 .keys:
     db 40," CHOOSE  ",41," BACK"
     ASSERT @ - .keys == 16
