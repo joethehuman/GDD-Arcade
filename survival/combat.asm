@@ -277,7 +277,8 @@ cast:
 .ready:
     ld [fireWait],a
     jp shootSound
-.cadence: db 20,14,10
+.cadence:
+    COURT_CAST_INTERVALS
 
 missiles:
     ld hl,rockets
@@ -642,7 +643,7 @@ collect:
     and a
     ld a,23
     jr nz,.radius
-    ld a,16
+    ld a,11 ; walking needs a close pass. A still sweeps a wider lane.
 .radius:
     ld [reach],a
     ld hl,drops

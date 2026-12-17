@@ -59,7 +59,7 @@ def enter(g, first, second):
     sweep(g, 5)
     assert g("mode") == CHOOSE
     g.choose(second)
-    sweep(g, 9 if first == second == 2 else 5)
+    sweep(g, 5)
     assert g("mode") == NEXT
     g.step(32)
     g.step(2, "a")
@@ -114,9 +114,9 @@ def timing():
     evidence.mkdir(exist_ok=True)
     with Crowd() as g:
         g.monitor = True
-        snapshots = {4180: "next", 4263: "opening", 4574: "warning",
-                     4620: "turn", 4670: "return", 4694: "surge",
-                     4750: "vent", 4776: "guards", 5099: "crowd", 5580: "result"}
+        snapshots = {4260: "next", 4360: "opening", 4680: "warning",
+                     4715: "turn", 4765: "return", 4840: "vent",
+                     4870: "guards", 5240: "crowd", 5690: "result"}
         for n, keys in CLEAR:
             for _ in range(n):
                 g.step(1, keys)

@@ -253,7 +253,7 @@ def shown_ranks(c, pick):
     """Read all ranks from the displayed card, including the selected row."""
     assert c.m[0xff40] == 0x89
     cursor = field(c, 1, "cursor")
-    compact = c["hCardKind"] == 1
+    compact = c["hCardKind"] in (1, 3)
     for i, level in enumerate(powers(c)):
         at = 0x9c00 + (8+i if compact else 6+2*i)*32
         assert c.m[0, at+2] == (5, 30, 31)[i]
@@ -261,7 +261,7 @@ def shown_ranks(c, pick):
         assert bytes(c.m[0, at+4:at+15]).rstrip() == name
         expected = f"{level}/2".encode()
         if pick:
-            expected = b"MAX" if level == 2 else bytes([48+level, 120, 49+level])
+            expected = (b"NEW", b"LV2", b"MAX")[level]
         assert bytes(c.m[0, at+15:at+18]) == expected
         assert (c.m[0, at+1] == 4) == (cursor == i)
 
@@ -307,7 +307,7 @@ def court(c):
                 pending = c.ram()
         previous = mode
     assert len(shown) == 9 and c["sArena"] == 9
-    result(c, 1, 9850, 9850, FAST_CAST[-1])
+    result(c, 1, 8890, 8890, FAST_CAST[-1])
     c.shot("wave-09-clear")
     assert c.profile(1)[SKILL:SKILL+3] == bytes([6, 4, 0])
     c.exit()
@@ -346,20 +346,20 @@ def wave_replay(c):
     assert powers(c) == (2, 0, 0)
     allocate(c, (0, 1, 1))
     c.shot("powers")
-    # Play the hand-steered Dozer segment with Mongo and Dash Blast.
+    # Play the recorded Dozer segment with Mongo and Dash Blast.
     # A single press commits the build and starts at the same tick.
-    for i, (n, keys) in enumerate(json.loads(Path("survival/clear.json").read_text())[165:232]):
+    for i, (n, keys) in enumerate(json.loads(Path("survival/clear.json").read_text())[180:274]):
         c.step(n, *keys)
         if i == 0:
             wave_start(c)
-    result(c, 1, 9560, 9560, 85160, gain=1050)
+    result(c, 1, 9820, 9820, 88010, gain=1170)
     assert c.profile(1)[SKILL+2] == 1 and c["hFresh"] == 15
     c.shot("bite-club-replay")
     c.tap("b", 4)
     wave_start(c)
     c.step(1600)
     assert field(c, 1, "mode") == 3
-    assert live(c, 1)[1] == 9560 and sum(c.records(1)) == 85160
+    assert live(c, 1)[1] == 9820 and sum(c.records(1)) == 88010
     c.shot("wave-loss")
     c.tap("start", 45)
     assert c["sCursor"] == 3
@@ -404,8 +404,47 @@ def court_retry(image):
             assert not field(c, 1, "novaWait") and c.profile(1)[EXTRA+1] == 0x40
 
 
+def court_guide(image, saved):
+    """The pause guide is read-only and every illustrated power is live."""
+    with boot(image, saved) as c:
+        c.picker(1)
+        c.map(1)
+        c.launch()
+        c.step(80, "left")
+        c.tap("start", 8)
+        assert field(c, 1, "mode") == 5
+        original = bytes(c.m[0, 0x9c00:0x9e40])
+        def state():
+            return (c.ram(), powers(c), live(c, 1),
+                    tuple(field(c, 1, f) for f in ("time", "heart", "px", "py", "dashWait",
+                                                  "novaWait", "xp", "seconds", "subsecond")))
+        frozen = state()
+        c.tap("b", 6)
+        for i in range(3):
+            assert c["hCardKind"] == 3 and field(c, 1, "cursor") == i
+            shown_ranks(c, False)
+            frames = set()
+            for _ in range(16):
+                c.step(4)
+                frames.add(tuple(t for row in (11, 12, 13)
+                                 for t in c.m[0, 0x9c01+32*row:0x9c06+32*row]))
+            if i != 1 or powers(c)[1]:
+                assert len(frames) > 1, i
+            assert state() == frozen
+            c.shot(f"court-guide-{i}")
+            c.tap("down", 8)
+        c.tap("b", 8)
+        assert bytes(c.m[0, 0x9c00:0x9e40]) == original and state() == frozen
+        c.tap("b", 8)
+        c.step(12, "a")
+        assert field(c, 1, "mode") == 1 and not field(c, 1, "dashWait")
+        assert c.ram() == frozen[0]
+        c.exit()
+
+
 def configurations(image, pending, boss, replay):
     court_retry(image)
+    court_guide(image, replay)
     with boot(image, pending) as c:
         c.picker(1)
         c.map(1)
@@ -420,37 +459,37 @@ def configurations(image, pending, boss, replay):
         c.launch()
         assert field(c, 1, "mode") == 2 and powers(c) == (0, 0, 0)
         c.shot("power-due")
-        check_heading(c, 2, 107)
+        assert bytes(c.m[0, 0x9c24:0x9c30]) == b"PICK A POWER"
         shown_ranks(c, True)
         c.tap("down")
         shown_ranks(c, True)
         # Clear Feeding Time with Mongo, then return via its map, change to
         # Fast Cast and improve it without playing the opening again.
-        for i, (n, keys) in enumerate(json.loads(Path("survival/clear.json").read_text())[82:161]):
+        for i, (n, keys) in enumerate(json.loads(Path("survival/clear.json").read_text())[82:175]):
             c.step(n, *keys)
             if i == 0:
                 wave_start(c)
                 assert field(c, 1, "wave") == 1 and powers(c) == (0, 1, 0)
-                assert c.records(1)[:2] == [4470, 0]
-        result(c, 1, 8360, 8360, 12830)
+                assert c.records(1)[:2] == [4350, 0]
+        result(c, 1, 9640, 9640, 13990)
         # Moving the cursor on a scored pick must leave both numbers,
         # the record announcement and the underlying save intact.
         earned = c.ram()
         for _ in range(3):
             c.tap("down")
             shown_ranks(c, True)
-            result(c, 1, 8360, 8360, 12830)
+            result(c, 1, 9640, 9640, 13990)
             assert c.ram() == earned
         due = c.profile(1)[EXTRA+2]
         c.tap("start", 40)
         c.launch("start")
         allocate(c, (1, 0, 0))
-        for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[80:230]:
+        for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[80:179]:
             c.step(n, *keys)
-        result(c, 1, 8930, 8930, 13400, gain=570)
+        result(c, 1, 9670, 9670, 14020, gain=30)
         assert c.profile(1)[EXTRA+2] == due
     with boot(image, boss) as c:
-        assert c["sArena"] == 3 and c.records(1)[2] == 8510
+        assert c["sArena"] == 3 and c.records(1)[2] == 8650
     with boot(image, replay) as c:
         # The Fast Cast II replay is lower scoring. Save the
         # chosen ranks, keep the record and leave every other slot alone.
@@ -462,9 +501,9 @@ def configurations(image, pending, boss, replay):
         before = c.profile(1)[EXTRA:EXTRA+9]
         c.launch("start")
         allocate(c, (2, 0, 0))
-        for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[230:363]:
+        for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[180:315]:
             c.step(n, *keys)
-        result(c, 1, 8510, 9560, 85160, False)
+        result(c, 1, 8650, 9820, 88010, False)
         c.shot("wave-best-kept")
         after = c.profile(1)[EXTRA:EXTRA+9]
         assert after == before[:2] + bytes([0x82]) + before[3:]
@@ -683,7 +722,7 @@ def gallery(image, data):
         assert not c["hFresh"] and not c["hUnread"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
-        for game, total in enumerate((130820, 85160, 10280)):
+        for game, total in enumerate((130820, 88010, 10280)):
             assert c["hArcadeChoice"] == game + 1
             assert sum(c.records(game)) == total == c.picker_score()
             picker_segments(c, (18, 9, 9))
@@ -923,7 +962,7 @@ def check(image):
     pause_cards(image, two)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
-    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 85160 / 10280.", flush=True)
+    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 88010 / 10280.", flush=True)
     configurations(image, pending, boss, replay)
     unfinished(image, gate, two)
     victory_exit(image)

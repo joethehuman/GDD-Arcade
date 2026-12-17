@@ -72,7 +72,7 @@ def campaign(order, pressure=None):
     choices = iter((third, fourth))
     with Game(ROM) as g:
         enter(g, first, second)
-        sweep(g, 9 if {first, second} == {1, 2} else 5)
+        sweep(g, 8 if {first, second} == {1, 2} else 5)
         report = {}
         for wave in range(5, 10):
             if g("mode") == CHOOSE:
@@ -87,8 +87,8 @@ def campaign(order, pressure=None):
                     table[ranks] = test_patterns(g)
             # A different turning rhythm on these legs keeps the crystal
             # route open. The controller still follows the nearest drop.
-            rhythm = {(5, "012"): 7, (6, "120"): 8, (6, "102"): 7,
-                      (7, "022"): 11, (9, "220"): 7, (9, "112"): 7}
+            rhythm = {(5, "021"): 9, (6, "021"): 7, (6, "111"): 8,
+                      (7, "022"): 8, (7, "112"): 7, (9, "022"): 7}
             sweep(g, rhythm.get((wave, ranks), 5))
             assert g("mode") in (NEXT, CHOOSE, WON), (order, wave, g("mode"))
             report[wave] = dict(ranks=ranks, hearts=g("heart"),

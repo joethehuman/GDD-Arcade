@@ -3,7 +3,7 @@
 Usage from the source checkout:
     python survival/check.py [--rom PATH] [--variants]
 
-RGBDS symbols are used only for observation. The hand-steered tape plays
+RGBDS symbols are used only for observation. The recorded tape plays
 without them and contains the duration and complete held set of each segment.
 """
 
@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from io import BytesIO
 
 from pyboy import PyBoy
 
@@ -31,7 +32,7 @@ SYMS = {
 
 class Game:
     def __init__(self, path, sound=False):
-        self.gb = PyBoy(str(path), window="null", sound_emulated=sound, log_level="ERROR")
+        self.gb = PyBoy(BytesIO(path.read_bytes()), window="null", sound_emulated=sound, log_level="ERROR")
         self.gb.set_emulation_speed(0)
         self.mem = self.gb.memory
         self.held = set()
@@ -156,26 +157,26 @@ def clear_run(path):
                     objects, line = check_oam(g.mem[0xfe00:0xfea0], hit)
                     peak_count, peak_line = max(peak_count, objects), max(peak_line, line)
                     assert g.gb.screen.image.size == (160, 144)
-        assert events == [(223, PLAY, 1, 0), (1423, CHOOSE, 1, 4470),
-                          (1578, PLAY, 2, 4470), (3018, CHOOSE, 2, 12830),
-                          (3205, PLAY, 3, 12830), (4096, VICTORY, 3, 22190),
-                          (4123, NEXT, 3, 22390), (4255, PLAY, 4, 22390),
-                          (5575, CHOOSE, 4, 32690), (5715, PLAY, 5, 32690),
-                          (7155, NEXT, 5, 42710), (7328, PLAY, 6, 42710),
-                          (8490, VICTORY, 6, 51740), (8517, CHOOSE, 6, 51840),
-                          (8704, PLAY, 7, 51840), (10264, NEXT, 7, 60990),
-                          (10429, PLAY, 8, 60990), (12109, NEXT, 8, 72910),
-                          (12262, PLAY, 9, 72910), (13470, VICTORY, 9, 81760),
-                          (13497, WON, 9, 82060)], events
-        assert dozer and sound and hits == 14 and g("heart") == 3
-        assert g.decimal("stars") == 681 and g("bestChain") == 5
+        assert events == [(223, PLAY, 1, 0), (1423, CHOOSE, 1, 4350),
+                          (1537, PLAY, 2, 4350), (2977, CHOOSE, 2, 13990),
+                          (3143, PLAY, 3, 13990), (4196, VICTORY, 3, 23610),
+                          (4223, NEXT, 3, 23810), (4350, PLAY, 4, 23810),
+                          (5670, CHOOSE, 4, 35520), (5792, PLAY, 5, 35520),
+                          (7232, NEXT, 5, 46810), (7354, PLAY, 6, 46810),
+                          (8512, VICTORY, 6, 55810), (8539, CHOOSE, 6, 56110),
+                          (8691, PLAY, 7, 56110), (10251, NEXT, 7, 67550),
+                          (10373, PLAY, 8, 67550), (12053, NEXT, 8, 80940),
+                          (12175, PLAY, 9, 80940), (13841, VICTORY, 9, 88980),
+                          (13868, WON, 9, 89380)], events
+        assert dozer and sound and hits == 7 and g("heart") == 4
+        assert g.decimal("stars") == 787 and g("bestChain") == 8
         assert (g("rapid"), g("mongo"), g("impact")) == (1, 2, 1)
         print(f"{g.frame} frames, {events}")
         print(f"OAM {peak_count}/40, scanline {peak_line}/10, latest active LY {latest}, {hits} contacts")
         g.step(3, "a")
         g.step(3)
         assert g("mode") == PLAY and g("wave") == 0 and g.decimal("score") == 0
-        assert g.decimal("best") == 8206 and not any(g(n) for n in ("rapid", "mongo", "impact"))
+        assert g.decimal("best") == 8938 and not any(g(n) for n in ("rapid", "mongo", "impact"))
 
 
 def controls(path):
@@ -237,7 +238,7 @@ def controls(path):
         g.step(3, "a")
         g.step(2)
         assert g("wave") == 1 and g("heart") == 4 and g("mongo") == 1
-        assert g.decimal("score") == 447 and g.decimal("stars") == 39
+        assert g.decimal("score") == 435 and g.decimal("stars") == 34
         assert g.decimal("best") == record
         g.step(1500)
         g.step(3, "b")
@@ -319,10 +320,10 @@ def no_final_xp(path):
             assert g("mode") != DEAD
             # The wave index changes before the checkpoint copy completes.
             if g("wave") == 2 and g("mode") in (PLAY, NEXT):
-                assert g.decimal("stars") == 108 and not g("surge")
+                assert g.decimal("stars") == 116 and not g("surge")
         g.step(38)
-        assert g("mode") == NEXT and g.decimal("score") == 1884
-        assert g("heart") == 2 and g("rapid") == g("mongo") == 1
+        assert g("mode") == NEXT and g.decimal("score") == 2119
+        assert g("heart") == 3 and g("rapid") == 0 and g("mongo") == 2
     print("Dozer defeated without collecting any crystals in wave three")
 
 
@@ -345,13 +346,13 @@ def fast_cast(path):
                     mode = g("mode")
                     if mode in (CHOOSE, NEXT, WON):
                         settled.append((g.frame, g("wave")+1, g.decimal("score")*10))
-        assert settled == [(1423, 1, 4470), (3127, 2, 13400), (4675, 3, 21910),
-                           (6160, 4, 32200), (7984, 5, 42640), (9398, 6, 51210),
-                           (11288, 7, 61040), (13130, 8, 74260), (14532, 9, 84110)], settled
+        assert settled == [(1423, 1, 4350), (2955, 2, 14020), (4300, 3, 22670),
+                           (5751, 4, 33270), (7335, 5, 44130), (8613, 6, 53210),
+                           (10326, 7, 64210), (12128, 8, 77950), (13691, 9, 86840)], settled
         assert bosses == {3, 6, 9} and mode == WON and g("heart") == 4
         assert (g("rapid"), g("mongo"), g("impact")) == (2, 0, 2)
-        assert g.decimal("stars") == 761 and g("bestChain") == 6
-        assert g.decimal("best") == 8411
+        assert g.decimal("stars") == 773 and g("bestChain") == 6
+        assert g.decimal("best") == 8684
         print(f"Fast Cast II and Dash Blast II in {g.frame} frames, {settled}")
 
 
@@ -363,12 +364,12 @@ def variants(path):
                 g.choose(first)
                 sweep(g, 5)
                 g.choose(second)
-                sweep(g, 9 if first == second == 2 else 5)
+                sweep(g, 5)
                 assert g("mode") == NEXT, (first, second)
                 g.step(32)
                 g.step(2, "a")
                 g.step(3)
-                sweep(g, 9 if {first, second} == {1, 2} else 5)
+                sweep(g, 8 if {first, second} == {1, 2} else 5)
                 assert g("mode") == CHOOSE, (first, second)
                 print(f"Upgrades {first}/{second} cleared the Dock with {g('heart')} HP")
 

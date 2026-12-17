@@ -10,8 +10,10 @@ sRamp: ds 4                  ; cream, gold, cool, accent in this game
 ASSERT @ <= $dc00  ; end of the launch reset in ArcadeReset
 
 SECTION "Result state", HRAM
-hCardKind:: ds 1             ; 0 ordinary game, 1 clear, 2 pause/loss
+hCardKind:: ds 1             ; 0 gameplay, 1 clear, 2 pause/loss, 3 Court guide
 hRetryGuard: ds 1
+hPowerKind: ds 1            ; selected power × 3 + displayed rank
+hPowerClock: ds 1
 hRibbonIndex: ds 1
 hRibbonClock: ds 1
 hRibbonTiles: ds 2          ; aligned in TrophyWords, high byte zero when idle
@@ -855,10 +857,13 @@ CourtPending::
     call CardFrame
     call CardHeader
     call CardName
-    ld a,107 ; POWER
-    call StageHeading
+    ld hl,.title
+    call CardLines
     ld hl,.buttons
     jp ChoiceKeys
+.title:
+    CENTER 1,HONEY,"PICK A POWER"
+    db $ff
 .buttons:
     db 40," PICK     ",41," MAP"
     ASSERT @ - .buttons == 16
@@ -870,22 +875,58 @@ CourtLesson::
     ld hl,.intro
     call CardLines
     ld a,121
-    ld [sCard+6*32+7],a
+    ld [sCard+6*32+1],a
     ld a,40
+    ld [sCard+8*32+1],a
     ld [sCard+16*32+6],a
-    ld de,sCard+10*32
-    call CourtButtons
+    inc a
+    ld [sCard+10*32+1],a
     ld a,122
     ld [sCard+12*32+4],a
     ret
 .intro:
     CENTER 1,HONEY,"GREEN ROOM"
     CENTER 4,PAPER,"SURVIVE 20 SECONDS"
-    LINE 6,7,ICE,"  MOVE"
-    CENTER 8,PAPER,"AUTO AIM AND FIRE"
+    LINE 6,1,ICE,"  MOVE   AUTO FIRE"
+    LINE 8,1,PAPER,"  DASH PAST FOES"
+    LINE 10,1,PAPER,"  NOVA HITS NEARBY"
     LINE 12,2,ICE,"6   REFILL NOVA"
     LINE 16,6,HONEY,"  PLAY"
     db $ff
+
+; Read-only. The live ranks and encounter stay frozen behind this page.
+CourtGuide::
+    push af
+    push hl
+    ld a,3
+    call CardFrame
+    call CardHeader
+    ld hl,.controls
+    call CardLines
+    ld a,121
+    ld [sCard+3*32+1],a
+    ld a,40
+    ld [sCard+4*32+1],a
+    inc a
+    ld [sCard+5*32+1],a
+    ld a,122
+    ld [sCard+6*32+3],a
+    ld hl,.buttons
+    call ChoiceKeys
+    pop hl
+    pop af
+    ld c,0
+    jp PowerList
+.controls:
+    CENTER 1,HONEY,"HOW TO PLAY"
+    LINE 3,1,ICE,"  MOVE   AUTO FIRE"
+    LINE 4,1,PAPER,"  DASH PAST FOES"
+    LINE 5,1,PAPER,"  NOVA HITS NEARBY"
+    LINE 6,1,ICE,"6   NOVA+FAST FIRE"
+    db $ff
+.buttons:
+    db 41," BACK  ",40," RESUME"
+    ASSERT @ - .buttons == 16
 
 ; The map editor previews the current split. An earned choice previews
 ; one additional rank. Both draw the selected effect only once.
@@ -971,21 +1012,30 @@ PowerList:
     ld [de],a
     jr .next
 .open:
-    ; An earned pick changes one rank (0→1 or 1→2). The free editor
-    ; instead shows the current allocation, including unspent zeroes.
+    ; A new ability or an improvement. The editor shows the actual split.
     sub c
+    bit 0,c
+    jr z,.current
+    push hl
+    and a
+    ld hl,.new
+    jr z,.label
+    ld hl,.second
+.label:
+    push bc
+    ld b,3
+    call CopyLine
+    pop bc
+    pop hl
+    jr .next
+.new:
+    db "NEW"
+.second:
+    db "LV2"
+.current:
     add '0'
     ld [de],a
     inc de
-    bit 0,c
-    jr z,.split
-    push af
-    ld a,120
-    ld [de],a
-    inc de
-    pop af
-    inc a
-    jr .value
 .split:
     ld a,'/'
     ld [de],a
@@ -1017,31 +1067,175 @@ PowerList:
     ld a,HONEY
     call CardPaint
     pop af
+    ldh [hPowerKind],a
     ld hl,.descriptions
-    ld bc,20
+    ld bc,12
     call Strip
-    ld de,sCard+12*32
+    ld de,sCard+12*32+7
     ld a,ICE
-    ld b,20
+    ld b,12
     call CardPaint
-    ld b,20
-    jp CopyLine
+    ld b,12
+    call CopyLine
+    ld de,sCard+11*32+1
+    REPT 3
+        ld b,5
+        ld a,HONEY
+        call CardPaint
+        ld hl,32
+        add hl,de
+        ld d,h
+        ld e,l
+    ENDR
+    xor a
+    ldh [hPowerClock],a
+    jp PowerExample.draw
 .names:
     db 5, " FAST CAST  "
     db 30," MONGO      "
     db 31," DASH BLAST "
     ASSERT @ - .names == 3*13
 .descriptions:
-    db "  3 CASTS PER SEC   "
-    db "  4 CASTS PER SEC   "
-    db "  6 CASTS PER SEC   "
-    db "  + ORBITING BITES  "
-    db "  ORBITS AND BITES  "
-    db "  TWO RAPTORS BITE  "
-    db " + BURST AFTER DASH "
-    db "  BURST AFTER DASH  "
-    db " WIDER + 2X DAMAGE  "
-    ASSERT @ - .descriptions == 9*20
+    db "3 SHOTS/SEC "
+    db "4 SHOTS/SEC "
+    db "6 SHOTS/SEC "
+    db "NO GUARD    "
+    db "AUTO BITES  "
+    db "TWINS BITE  "
+    db "DASH ONLY   "
+    db 40," DASH+BOOM "
+    db 40," WIDE X2   "
+    ASSERT @ - .descriptions == 9*12
+
+; A five-tile illustration lives between the names and the footer. Only
+; change the card buffer. Never touch actor slots or a trophy ribbon.
+PowerExample::
+    ld hl,hPowerClock
+    inc [hl]
+    ldh a,[hPowerKind]
+    cp 3
+    jr c,.draw
+    ld a,[hl]
+    and 7
+    ret nz
+.draw:
+    ld hl,sCard+11*32+1
+    ld de,32-5
+    ld a,' '
+    REPT 3
+        REPT 5
+            ld [hl+],a
+        ENDR
+        add hl,de
+    ENDR
+    ldh a,[hPowerClock]
+    rrca
+    rrca
+    rrca
+    and 7
+    ld c,a
+    ld b,0
+    ldh a,[hPowerKind]
+    cp 3
+    jr c,.bolt
+    cp 6
+    jr nc,.dash
+    ld hl,sCard+12*32+3
+    ld [hl],112
+    cp 3
+    ret z
+    push af
+    call .orbit
+    pop af
+    cp 5
+    ret c
+    ld a,c
+    xor 4
+    ld c,a
+.orbit:
+    ld hl,.ring
+    add hl,bc
+    ld a,[hl]
+    ld hl,sCard+11*32+1
+    add l
+    ld l,a
+    ld [hl],30
+    ret
+.ring:
+    db 2,3,36,67,66,65,32,1
+.bolt:
+    ; The miniature fires at the base cadence of the displayed rank.
+    ld e,a
+    ld d,0
+    ld hl,.cadence
+    add hl,de
+    ld b,[hl]
+    ld a,112
+    ld [sCard+12*32+1],a
+    ldh a,[hPowerClock]
+    cp b
+    jr c,.shot
+    xor a
+    ldh [hPowerClock],a
+.shot:
+    ld c,a
+    ld hl,sCard+12*32+2
+.flight:
+    cp 5
+    jr c,.spark
+    inc hl
+    sub 5
+    jr .flight
+.spark:
+    ld [hl],5
+    ld a,c
+    add b
+    cp 20
+    jr c,.shot
+    ret
+.cadence:
+    COURT_CAST_INTERVALS
+.dash:
+    ld d,a
+    ld a,c
+    cp 2
+    ld hl,sCard+12*32+1
+    jr c,.cat
+    cp 3
+    jr nz,.land
+    ld [hl],113
+    inc hl
+    jr .cat
+.land:
+    inc hl
+    inc hl
+    ld [hl],112
+    ld a,d
+    cp 6
+    ret z
+    ld a,c
+    cp 6
+    ret nc
+    ld [hl],31
+    ld a,c
+    cp 4
+    ret c
+    ld a,d
+    cp 8
+    jr nz,.small
+    ld a,2
+    ld [sCard+12*32+1],a
+    ld [sCard+12*32+5],a
+.small:
+    ld a,113
+    ld [sCard+11*32+2],a
+    ld [sCard+11*32+4],a
+    ld [sCard+13*32+2],a
+    ld [sCard+13*32+4],a
+    ret
+.cat:
+    ld [hl],112
+    ret
 
 ; A = power index. DE returns its pointer cell. On a clear, the
 ; record line occupies row 6. Group all three choices on rows 8–10
@@ -1049,9 +1243,9 @@ PowerList:
 PowerRow:
     ld b,a
     ldh a,[hCardKind]
-    dec a
+    bit 0,a
     ld a,b
-    jr z,.earned
+    jr nz,.earned
     add a
     add 6
     jr .at
@@ -1095,6 +1289,10 @@ CourtPause::
     push af
     call CardBase
     call PauseHeading
+    ld hl,.guide
+    call CardLines
+    ld a,41
+    ld [sCard+14*32+3],a
     pop af
     and a
     ld de,sCard+11*32
@@ -1107,11 +1305,11 @@ CourtPause::
     ld b,a
     jr nc,.write
     ld a,'5'
-    ld [sCard+13*32+14],a
+    ld [sCard+12*32+14],a
 .write:
     ld a,b
     add '0'
-    ld [sCard+13*32+13],a
+    ld [sCard+12*32+13],a
     ldh a,[sCursor]
     cp 3
     ld hl,.dozer
@@ -1121,17 +1319,20 @@ CourtPause::
     jp z,CardLines
     ld hl,.champ
     jp CardLines
+.guide:
+    LINE 14,3,ICE,"  HOW TO PLAY"
+    db $ff
 .bonus:
-    LINE 13,3,HONEY,"BOSS NOW +0000"
+    LINE 12,3,HONEY,"BOSS NOW +0000"
     db $ff
 .dozer:
-    CENTER 11,ICE,"HIT AFTER A CRASH"
+    CENTER 10,ICE,"HIT AFTER A CRASH"
     db $ff
 .keeper:
-    CENTER 11,ICE,"HIT FROM BEHIND"
+    CENTER 10,ICE,"HIT FROM BEHIND"
     db $ff
 .champ:
-    CENTER 11,ICE,"DODGE BOTH RUSHES"
+    CENTER 10,ICE,"DODGE BOTH RUSHES"
     db $ff
 
 ; A = pause page, B = banked gates, C = choice. Use the same live

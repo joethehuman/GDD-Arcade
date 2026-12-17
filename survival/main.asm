@@ -187,7 +187,10 @@ ENDC
     jp z,bossFinish
 IF DEF(COLLECTION)
     cp POWERS
-    jp z,editPowers
+    jr nz,.pickCard
+    call PowerExample
+    jp editPowers
+.pickCard:
     cp CHOOSE
     jr z,.result
     cp WON
@@ -215,9 +218,9 @@ IF DEF(COLLECTION)
 .ordinary:
 ENDC
     cp CHOOSE
-    jr z,.upgrade
+    jp z,.upgrade
     cp PAUSED
-    jr z,.resume
+    jp z,.resume
     cp NEXT
     jr z,.continue
     cp DEAD
@@ -239,8 +242,45 @@ ENDC
     ld a,[input_pressed]
     and CONFIRM
     ret z
-    jr .advance
+    jp .advance
 .resume:
+IF DEF(COLLECTION)
+    ldh a,[hCardKind]
+    cp 3
+    jr z,.guide
+    ld a,[input_pressed]
+    bit 5,a
+    jr z,.continueGame
+    xor a
+    jr .inspect
+.guide:
+    call PowerExample
+    ld a,[input_pressed]
+    bit 5,a
+    jp nz,makeCard
+    bit 3,a
+    jr nz,.next
+    bit 2,a
+    jr z,.continueGame
+    ld a,[cursor]
+    and a
+    jr nz,.previous
+    ld a,3
+.previous:
+    dec a
+    jr .inspect
+.next:
+    ld a,[cursor]
+    inc a
+    cp 3
+    jr c,.inspect
+    xor a
+.inspect:
+    ld [cursor],a
+    ld hl,upgrades
+    jp CourtGuide
+.continueGame:
+ENDC
     ld a,[input_pressed]
     and CONFIRM
     ret z
@@ -251,6 +291,9 @@ ENDC
     call wakeBass
     ret
 .upgrade:
+IF DEF(COLLECTION)
+    call PowerExample
+ENDC
     ld a,[input_pressed]
     and CONFIRM
     jr nz,.accept

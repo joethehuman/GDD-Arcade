@@ -224,15 +224,15 @@ def observe(twins):
             enter(g, 1, 1)
             sweep(g, 5)
             g.choose(2)
-            sweep(g, 5)
+            sweep(g, 9)
             g.advance()
-            sweep(g, 5)
+            sweep(g, 7)
             g.choose(2)
-            sweep(g, 11)  # let the pair pass in Pen Break
+            sweep(g, 8)  # let the pair pass in Pen Break
             g.advance()
             sweep(g, 5)
             g.advance()
-            sweep(g, 5)
+            sweep(g, 7)
         else:
             g.play(0, sum(frames for frames, keys in CLEAR))
         if failures:
@@ -252,7 +252,7 @@ def observe(twins):
 
 if __name__ == "__main__":
     report = dict(sha256=sha256(ROM.read_bytes()).hexdigest(),
-                  hand=observe(False), twins=observe(True))
+                  mixed=observe(False), twins=observe(True))
     (BUILD / "visibility.json").write_text(json.dumps(report, indent=2)+"\n")
     print("All live enemies represented in physical OAM at the expected coordinates.")
     print("Monitored updates", sum(v["ticks"] for key in ("hand", "twins")

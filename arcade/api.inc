@@ -13,6 +13,12 @@ DEF MENU_ART        EQU 7
 ; Best scores hold six packed decimal digits in tens, low pair first.
 ; All games keep three contiguous bytes and add a zero on display.
 DEF ARCADE_SCORE_BYTES EQU 3
+
+; Ticks between automatic shots, by Fast Cast rank. The pause preview
+; and the actual caster draw from the same progression.
+MACRO COURT_CAST_INTERVALS
+    db 20,14,10
+ENDM
 MACRO RESTORE_BEST
 IF !DEF(COLLECTION)
     ld hl,\1
