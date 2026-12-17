@@ -383,7 +383,7 @@ hud:
     add '0'
     jr .number
 .wave:
-    ld a,'W'
+    ld a,'S'
     ld [hl+],a
     ld a,[wave]
     add '1'
@@ -1003,7 +1003,7 @@ makeCard:
     ROW 6,16,GOLD,"GREEN ROOM"
     dw 0
 .choices:
-    ROW 3,1,GOLD,"WAVE 1 CLEAR!"
+    ROW 2,1,GOLD,"STAGE 1 CLEAR!"
     ROW 3,4,SPLIT,"PICK A POWER"
     GLYPH 3,5,LILAC,105
     ROW 5,5,MINT,"FAST CAST"
@@ -1055,14 +1055,14 @@ makeCard:
     dw 0
 .win:
     ROW 3,2,GOLD,"ARENA CHAMPION!"
-    ROW 1,4,MINT,"ALL WAVES CLEARED"
+    ROW 1,4,MINT,"ALL STAGES CLEARED"
     GLYPH 5,14,GOLD,96
     ROW 7,14,GOLD,"NEW RUN"
     dw 0
 .lose:
-    ROW 4,2,ROSE,"WAVE 1 LOST"
+    ROW 3,2,ROSE,"STAGE 1 LOST"
     GLYPH 3,14,GOLD,96
-    ROW 5,14,GOLD,"RETRY WAVE"
+    ROW 5,14,GOLD,"RETRY STAGE"
     ROW 3,16,SPLIT,"SELECT TO EXIT"
     dw 0
 .try:
@@ -1078,14 +1078,14 @@ makeCard:
     ROW 3,12,LILAC,"BEST CHAIN"
     dw 0
 .upNext:
-    ROW 3,2,GOLD,"WAVE 1 CLEAR!"
-    ROW 5,6,LILAC,"NEXT WAVE 1"
+    ROW 2,2,GOLD,"STAGE 1 CLEAR!"
+    ROW 4,6,LILAC,"NEXT STAGE 1"
     GLYPH 5,14,GOLD,96
     ROW 7,14,GOLD,"CONTINUE"
     dw 0
 .pauseTitle:
     ROW 7,2,GOLD,"PAUSE"
-    ROW 7,4,LILAC,"WAVE 1"
+    ROW 6,4,LILAC,"STAGE 1"
     GLYPH 6,16,GOLD,96
     ROW 8,16,GOLD,"RESUME"
     dw 0

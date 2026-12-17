@@ -297,11 +297,11 @@ ENDC
 PauseStats:   db "GATES 0/3 MISSES ", $ff
 PauseStart:   db "START RESUMES", $ff
 PauseResume:  db "RESUME", $ff
-PauseTitle:   db "RESTART BOARD ", $ff
+PauseTitle:   db "RESTART STAGE ", $ff
 PauseLoss:    db "GATES LOST", $ff
 PauseLost:    db "POINTS LOST", $ff
 PauseKeep:    db "BESTS ARE SAFE", $ff
 PauseCancel:  db "CANCEL", $ff
-PauseRestart: db "RESTART BOARD", $ff
+PauseRestart: db "RESTART STAGE", $ff
 PauseHelp:    db "A CHOOSE  B BACK", $ff
 PauseReady:   db "A ALONE   B BACK", $ff

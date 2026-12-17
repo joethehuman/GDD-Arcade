@@ -58,7 +58,7 @@ def inspect_cues(g, report):
         if xp == 5:
             report["last_gem"] += 1
     if not g("boss") and not g("bossDown"):
-        place = [38, *str(n).encode()] if g("chainTime") else [ord("W"), 49+g("wave")]
+        place = [38, *str(n).encode()] if g("chainTime") else [ord("S"), 49+g("wave")]
         assert g.mem[0x9804:0x9808] == [0]*(3-len(place)) + place + [0]
     expected = [0, boost, 0]
     if g("bossPrize") and g("chainTime"):

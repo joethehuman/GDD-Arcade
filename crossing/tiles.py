@@ -423,7 +423,7 @@ def stage(stops, lanes, number, glyphs, ids, streams):
             SET.append(pattern([r[x:x + 8] for r in ART["Landing"][0][y:y + 8]]))
     grid, attrs = bytearray(576), bytearray(576)
     # Place, party progress, current score. Only the latter two move.
-    heading = f"BOARD {number} 0/3        0"
+    heading = f"STAGE {number} 0/3        0"
     assert len(heading) == 20
     grid[:20] = bytes(glyphs[ch] for ch in heading)
     attrs[:20] = bytes([1] * 7 + [0] + [2] * 3 + [0] * 9)

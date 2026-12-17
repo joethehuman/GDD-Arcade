@@ -198,6 +198,66 @@ FindPrize:
     jr nz,.find
     dec hl
     ret
+DEF SIGNATURE_START EQU 156
+DEF SIGNATURE_ANSWER EQU 118
+; Three notes, then the quieter answering chime. Pulse 1 has the bell
+; and pulse 2 the short supporting interval. All pitches are native APU.
+StationID:
+    ld a,c
+    cp SIGNATURE_START
+    ld hl,.first
+    jr z,.chord
+    cp 147
+    ld hl,.second
+    jr z,.chord
+    cp 138
+    ld hl,.third
+    jr z,.chord
+    cp SIGNATURE_ANSWER
+    ret nz
+    ld hl,.answer
+.chord:
+    xor a
+    ldh [$ff10],a
+    ld a,$40
+    ldh [$ff11],a
+    ld a,[hl+]
+    ldh [$ff12],a
+    ld a,[hl+]
+    ldh [$ff13],a
+    ld a,[hl+]
+    ldh [$ff14],a
+    ld a,$80
+    ldh [$ff16],a
+    ld a,[hl+]
+    ldh [$ff17],a
+    ld a,[hl+]
+    ldh [$ff18],a
+    ld a,[hl]
+    ldh [$ff19],a
+    ret
+
+.first:
+    db $82
+    dw $8000+1849 ; E5
+    db $52
+    dw $8000+1253 ; E3
+.second:
+    db $82
+    dw $8000+1899 ; A5
+    db $52
+    dw $8000+1452 ; A3
+.third:
+    db $84
+    dw $8000+1930 ; C#6
+    db $65
+    dw $8000+1650 ; E4
+.answer:
+    db $43
+    dw $8000+1899
+    db $44
+    dw $8000+1750 ; A4
+
 ReadPrize:
     call FindPrize
     ret c
@@ -212,7 +272,7 @@ ReadPrize:
     ld hl,hUnread
     dec [hl]
     call DismissPrize
-    ; First viewing gets the title's quiet answering chord. For Grand
+    ; First viewing gets the quiet answering chord. For Grand
     ; Champion, play the whole signature over the personal inscription.
     ldh a,[sCursor]
     cp 8
@@ -521,16 +581,14 @@ PrizeCard:
     dec a
     jr .change
 .pad:
-    ld b,a
-    and 15
+    and 3 ; the open card only advertises horizontal browsing
     jr nz,.browse
     call PrizeTick
     call MedalState
     call nz,SceneTick
     jr .wait
 .browse:
-    ld a,b
-    and 9
+    and 1
     ldh a,[sCursor]
     jr z,.prev
     inc a

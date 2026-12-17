@@ -424,14 +424,14 @@ def stage_art(i, stage, trims):
 
 def results():
     page = Page()
-    page.line(4, "*  ROOM 01 CLEAR  *", 1)
+    page.line(4, "* STAGE 01 CLEAR   *", 1)
     page.line(7, "TIME BONUS  +000", 3)
     page.line(8, " ", 1)
     page.line(9, "TOP CHAIN     X0", 0)
     page.line(11, "SCORE    0000000", 1)
     page.line(12, "BEST     0000000", 0)
     page.line(14, " ", 0)
-    page.line(16, "a NEXT ROOM", 3)
+    page.line(16, "a NEXT STAGE", 3)
     rule = "00000000 00000000 00000000 11111111 00000000 00000000 00000000 00000000"
     for y in (5, 13):
         for x in range(2, 18):

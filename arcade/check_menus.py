@@ -151,6 +151,9 @@ def opening(c):
     assert c["sCursor"] == 17 and c["sPage"] == 9
     menu_press(c, "a")
     c.shot("skill-goal")
+    for key in ("up", "down"):
+        menu_press(c, key)
+        assert c["sCursor"] == 17
     menu_press(c, "right")
     assert c["sCursor"] == 0
     menu_press(c, "b")

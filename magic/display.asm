@@ -357,14 +357,14 @@ HUD:
     jr nc,.tens
     add '0'
     ld [wHUD+6],a
-    ld a,'R'
+    ld a,'S'
     ld [wHUD+5],a
     jr .time
 .tens:
     call Decimal
     ld de,wHUD+5
     call Digits
-    ld a,'R'
+    ld a,'S'
     ld [wHUD+4],a
 .time:
     ld a,[wSeconds]
@@ -542,10 +542,10 @@ MACRO PROMPT
 \1: db \2
     ASSERT @ - \1 == 20, "HUD width"
 ENDM
-    PROMPT Header,      "*  ROOM 01 CLEAR  * "
+    PROMPT Header,      "* STAGE 01 CLEAR   *"
     PROMPT FinalHeader, " *   ALL CLEAR!   * "
 IF !DEF(COLLECTION)
-    PROMPT Advance,     "    a NEXT ROOM     "
+    PROMPT Advance,     "    a NEXT STAGE    "
     PROMPT Replay,      "    a PLAY AGAIN    "
 ENDC
     PROMPT HopTip,      "  TAP a TO HOP LOW  "

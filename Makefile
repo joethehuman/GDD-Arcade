@@ -70,7 +70,7 @@ build/arcade/menu.inc: $(MENU_ART) | build/arcade
 	"$(PYTHON)" arcade/menu.py "$(ASEPRITE)"
 
 build/arcade/main.o: $(BOOT_DEPS) arcade/menu.asm arcade/screen.asm arcade/awards.asm \
-                     arcade/save.asm arcade/pages.asm arcade/opening.asm arcade/scorecards.asm \
+                     arcade/save.asm arcade/pages.asm arcade/opening.asm arcade/title_music.asm arcade/scorecards.asm \
                      build/arcade/menu.inc
 	"$(RGBDS)rgbasm" $(ARCADE_FLAGS) -D COLLECTION -o "$@" arcade/main.asm
 

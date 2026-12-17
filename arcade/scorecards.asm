@@ -640,7 +640,7 @@ MagicClear::
     ld [sCard+10*32+12],a
     ret
 .final:
-    CENTER 1,HONEY,"ALL 18 ROOMS"
+    CENTER 1,HONEY,"ALL 18 STAGES"
     CENTER 8,ICE,"BRAVO, JESSIE!"
     db $ff
 .one:
@@ -805,7 +805,7 @@ CourtClear::
     ld a,HONEY
     jp CardStrip
 .all:
-    CENTER 1,HONEY,"ALL 9 WAVES!"
+    CENTER 1,HONEY,"ALL 9 STAGES!"
     CENTER 8,ICE,"OUR PUBLIC"
     CENTER 10,HONEY,"ADORES US!"
     db $ff
@@ -1187,7 +1187,7 @@ PuddlePause::
 .normal:
     LINE 10,2,ICE,"GATES        0/3"
     LINE 12,4,PAPER,"RESUME"
-    LINE 14,4,PAPER,"RESTART BOARD"
+    LINE 14,4,PAPER,"RESTART STAGE"
     db $ff
 .confirmText:
     CENTER 1,HONEY,"RESTART?"
@@ -1195,7 +1195,7 @@ PuddlePause::
     LINE 8,2,PAPER,"POINTS LOST"
     CENTER 10,ICE,"BESTS ARE SAFE"
     LINE 12,4,PAPER,"CANCEL"
-    LINE 14,4,PAPER,"RESTART BOARD"
+    LINE 14,4,PAPER,"RESTART STAGE"
     db $ff
 .release:
     db "TAP ",40," ONLY  ",41," BACK"
