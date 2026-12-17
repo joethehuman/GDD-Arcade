@@ -246,7 +246,7 @@ def magic(c):
 
 
 def lightning(image, data):
-    """Play the last stage with the collection's own prior clears.
+    """Play the first and last storms with the collection's own prior clears.
     Read both background planes. An early retry must restore the field
     even if the previous strike lives behind the loss screen.
     """
@@ -296,6 +296,31 @@ def lightning(image, data):
         assert observe()[0] == observe()[3] == 2
         c.step(32)
         assert observe()[0] == 0 and arena() == clean
+        assert c.ram() == data
+
+    # Stay in Bell Tower past the 40-second score bonus. The quiet
+    # interval shortens but a sidestep still gets a full second.
+    with boot(image, data) as c:
+        c.picker(0)
+        c.map(0)
+        c.tap("up")
+        assert c["sCursor"] == 7
+        c.launch()
+        c.step(211, "b")  # first input wakes the stage
+        for i in range(10):
+            assert field(c, 0, "wStormPhase") == 1
+            assert field(c, 0, "wStormWait") == 60
+            c.step(8, "left" if i % 2 else "right", "b")
+            if i % 2:
+                c.step(1, "right", "b")  # face the floor goblin
+            c.step(52 - i % 2, "b")
+            assert field(c, 0, "wStormPhase") == 2
+            c.step(12, "b")
+            assert field(c, 0, "wHp") == 3 and field(c, 0, "wLeft") == 4
+            assert (field(c, 0, "wSeconds") == 0) == (i >= 8)
+            quiet = 105 if i >= 8 else 210
+            assert field(c, 0, "wStormWait") == quiet
+            c.step(quiet, "b")
         assert c.ram() == data
 
 

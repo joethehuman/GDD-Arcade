@@ -70,7 +70,7 @@ Goals count unique stages. Earn skills by meeting the condition and finishing th
 
 Each slot holds an 80-byte payload, CRC-16/CCITT-FALSE and a final commit marker. The [layout](api.inc) includes a contiguous clear count, recomputed total, archived high, three skill records, per-stage bests, game-specific fields, format, game ID and wrapping generation. Court packs three ranks and a pending or chosen flag per stage. Puddle uses working memory for unfinished gates, order, misses and speed awards. Its earlier checkpoint fields are reserved. [Unlock rules](pages.asm) derive both shelves from these fields. The current ribbon is temporary. An unread star never grants a trophy.
 
-The inactive copy is invalidated, written, read back and marked valid last. Only then is the other copy refreshed. An interrupted update leaves the prior or new complete record. Loading checks marker, format, game, bounds and CRC and chooses the newer valid generation. A failed result write displays **NOT SAVED**. The last verified save is still the safe point. Neither copy can protect against total loss of battery RAM.
+The inactive copy is invalidated, written, read back and marked valid last. Only then is the other copy refreshed. An interrupted update leaves the prior or new complete record. Loading checks marker, format, game, bounds and CRC and chooses the newer valid generation. A failed result write displays **NOT SAVED**. Puddle also shows **SAVE FAILED!** as the last gate lights. The last verified save is still the safe point. Neither copy can protect against total loss of battery RAM.
 
 ### Unread trophies
 

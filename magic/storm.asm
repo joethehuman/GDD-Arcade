@@ -273,4 +273,3 @@ PaintStorm:
     ENDR
     ret
     ASSERT HIGH(wStormBackup) == HIGH(wStormBackup+29)
-

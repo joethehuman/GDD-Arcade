@@ -9,7 +9,7 @@ The current [timing table](Rooms.md#stage-pressure) applies to both builds. The 
 | One pounce per stage | 18 | 130,820 | 6,696 | 36 / 10 | 98 |
 | One foe at a time with a break between chains | 102 | 15,710 | 15,104 | 32 / 10 | 75 |
 
-The pressure check also cleared the finale from both sides with seven separate landings, tried four fixed input patterns per stage and tested guarded approaches. Of those patterns, only repeated short hops cleared a stage (stage 4). The collection check covers the gold mark, its fixed position after movement, the red hit, sidestepping, pausing, the original scenery after the bolt and a clean retry. These are emulator measurements. Human difficulty and handheld visibility need a playtest.
+The pressure check also cleared the finale from both sides with seven separate landings, tried four fixed input patterns per stage and tested guarded approaches. Of those patterns, only repeated short hops cleared a stage (stage 4). The collection check covers the gold mark, its fixed position after movement, the red hit, sidestepping, pausing, the original scenery after the bolt and a clean retry. In stage 7, ten sidesteps verify that the full warning persists when the bonus expires and the quiet interval halves. These are emulator measurements. Human difficulty and handheld visibility need a playtest.
 
 ## Archive · Earlier cartridge trial
 

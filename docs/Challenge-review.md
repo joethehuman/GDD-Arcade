@@ -30,6 +30,8 @@ The pursuit controller looks at sprites, casts, turns and jumps on a variable be
 
 The linked ROM passed 36 stage clears, 27 rescues and 18 awards using controller inputs and disposable memory. The routes finished with 130,820 in Magic, 88,010 in Court after a replay and 10,280 in Puddle. Each of the 47 legal combinations of Court stages 2–9 and saved ranks also has a winning controller route. The [direct Magic checks](../magic/Verification.md) cover both one pounce per stage and one landing per enemy. The [save checks](../crossing/check_party.py) covered 54 gate orders, 108 partial attempts that left battery RAM alone and nine old checkpoint cases.
 
+The same 40,494-frame input recording ran in PyBoy and Binjgb. Both reached the same progress and battery RAM at 90 observations, including two observations of the final Puddle clear. A separate Bell Tower run stayed on the floor past zero bonus seconds. Ten successive warnings each lasted 60 ticks. The quiet interval dropped from 210 to 105 ticks and all three hearts survived. In standalone Court, seven upgrade orders reached the end. Standing still and tapping Nova as it became ready lost the first two stages, including all three opening upgrade choices in stage 2.
+
 ## Handheld review
 
 1. From cold power, check how long the screen stays blank, the first notes under the dedication, the title loop and the handoff to the picker. Emulator frames and sound cannot establish the physical startup time or speaker balance.

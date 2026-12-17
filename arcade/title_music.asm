@@ -219,4 +219,3 @@ TitleMusic:
     MIDWAY_BAR A5,0,0,E5,Cs5,0,B4,Cs5,    0,E5,Cs5,0,A4,0,Gs4,0,    A2,0,E3,0,A3,0,E3,0, 0
     ASSERT @ - TitleMusic == 16*8*4
     db $ff
-
