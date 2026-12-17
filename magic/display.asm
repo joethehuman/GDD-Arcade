@@ -178,6 +178,7 @@ ELSE
     cp RESULTS
     jp z,.card
 ENDC
+    call PaintStorm
     ld hl,wHUD
     ROW $9800,20
     ROW $9800+17*32,20
@@ -449,6 +450,16 @@ HUD:
     ld l,a
     cp ACTOR_END
     jr c,.seek
+    ; One brief explanation on the first mark. The gold line itself
+    ; remains the warning through the rest of the stage.
+    ld a,[wFirstStorm]
+    and a
+    jr z,.normal
+    ld a,[wStormPhase]
+    and a
+    ld hl,Dodge
+    jp nz,.prompt
+.normal:
     ld a,d
     and a
     jr z,.idle
@@ -497,7 +508,10 @@ HUD:
     jr nz,.later
     ld hl,FirstPair
     call .prompt
-    jr .size
+    ld a,[wLinked]
+    add '0'
+    ld [wHUD+38],a
+    ret
 .later:
     ld hl,PairReady
     call .count
@@ -564,13 +578,14 @@ MACRO HINT
     ENDR
     ds 20 - (@ - .tints\@),0
 ENDM
+    HINT Dodge,       " MOVE OFF THE LINE! ", 1,0, 4,1, 9,0, 5,2
     HINT Learn,       "  a JUMP    b TRAP  ", 2,0, 1,1, 9,0, 1,1
     HINT Climb,       "  HOLD a TO CLIMB   ", 7,0, 1,1
     HINT ToGo,        " 0 LEFT             "
     HINT Sealed,      " 0 LEFT   LAND ON o ", 10,0, 9,3
-    HINT FirstPair,   " a JUMP  * 0 LINKED ", 1,0, 1,1, 7,0, 1,1, 1,0, 8,3
+    HINT FirstPair,   " a JUMP ON TOP  * 0 ", 1,0, 1,1, 9,0, 3,3, 2,0, 1,1, 1,0, 1,3
     HINT PairReady,   " 0 LEFT  * 0 LINKED ", 9,0, 1,1, 1,0, 8,3
-    HINT LandOn,      " LAND ON BLUE ORBS  ", 9,0, 9,3
+    HINT LandOn,      " LAND ON TOP TO POP ", 9,0, 3,3, 4,0, 3,3
     HINT DropOn,      " TAP DOWN TO DROP!  ", 5,0, 4,1
 IF DEF(COLLECTION)
     HINT Retry,       " a RETRY  START MAP ", 1,0, 1,1, 8,0, 5,1

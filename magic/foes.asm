@@ -80,8 +80,11 @@ FloatOrb:
     ld a,[hl]
     cp 17
     jr c,.settle
-    cp 169
-    ret nc
+    ld b,a
+    ld a,[wRiseAt]
+    cp b
+    ret c
+    ld a,b
     cp SEAL_WARNING
     ret c
     bit 2,a
@@ -247,7 +250,8 @@ Patrol:
     ld b,27
 .slide:
     FIELD 9
-    ld a,b
+    ld a,[wPace]
+    add b
     call Integrate
     and a
     ret z
@@ -470,7 +474,8 @@ Magic:
     FIELD 0
     ld [hl],TRAPPED
     FIELD 10
-    ld [hl],SEAL_LIFE
+    ld a,[wSealLife]
+    ld [hl],a
     ld a,1
     ld [wLinksDirty],a
     xor a
@@ -893,6 +898,7 @@ Hurt:
     ld a,[hl]
     cp 3
     jr z,.skip
+.damage:
     ld a,[wHp]
     dec a
     ld [wHp],a

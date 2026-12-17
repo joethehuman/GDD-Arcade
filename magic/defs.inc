@@ -64,7 +64,7 @@ DEF RUSHER EQU 1
 DEF HOPPER EQU 2
 DEF SENTRY EQU 3
 DEF DROPPER EQU 4
-DEF SEAL_LIFE EQU 208
+DEF SEAL_WAIT EQU 40
 DEF SEAL_WARNING EQU 48 ; final 47 steps flash purple
 DEF CHAIN_WINDOW EQU 120
 DEF TIMER_START EQU 40
@@ -108,7 +108,20 @@ wActionText: ds 20
 wRoomName: ds 20
 wRunChain: ds 1     ; biggest burst streak in a cleared room this run
 
+; The first paint saves a column. On a retry the previous column
+; survives the attempt reset just long enough to restore the wall.
+wStormShown: ds 1
+wStormX: ds 1
+
 wAttempt:
+wPace: ds 1
+wSealLife: ds 1
+wRiseAt: ds 1
+wInterval: ds 1
+wWarning: ds 1
+wStormWait: ds 1
+wStormPhase: ds 1
+wFirstStorm: ds 1
 wMode: ds 1
 wCountdown: ds 1
 wScore: ds SCORE_BYTES
@@ -182,16 +195,24 @@ ASSERT wAttemptEnd - wSession < 256
 wRows: ds 168
 wRowsEnd:
 
-; Reuse this area for the 2 × 576-byte map, then 1024-byte art loads.
-; Its last 64 bytes keep the palette through both phases of a transition.
+; Row 1 to 15 of one background column, with attributes on the second
+; plane. The ceiling and every shelf stay recognizable during a storm.
+wStormArt: ds 15
+wStormInks: ds 15
+wStormBackup: ds 30
+
     ds $c400 - @
+; Retain the unmodified two-plane map. A strike can cache or restore
+; both its tiles and its attributes without reading live VRAM.
 wRoomBuffer: ds 2 * 576
-; Map decompression is finished before play. Save each catch height
-; here with the same low byte as its live Y for an exact re-entry.
-DEF wCatchPage EQU HIGH(wRoomBuffer)
 wPalette: ds 64
 wRoomBufferEnd:
-ASSERT wRoomBufferEnd <= $cf00
+    ds $c900 - @
+; After the two possible pattern chunks are uploaded, reuse the tile
+; scratch space for each catch height, indexed by the low byte of Y.
+wRoomTiles: ds 1024
+DEF wCatchPage EQU HIGH(wRoomTiles)
+ASSERT @ <= $cf00
 
 SECTION UNION "DMA code", HRAM[$ff80]
 hTransfer: ds 16

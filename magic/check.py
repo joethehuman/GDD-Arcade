@@ -26,81 +26,81 @@ KEEP = "32:rab 18:b 17:lab 17:b 18:rab 15:lab 16:r 17:rab 20:b 12:lb 145"
 FEED = "43:b 48:r 34 4:b 15:a 21:l 5:d 180"
 ROUTES = (
     MOON, FURNACE, KEEP, FEED,
-    "17:lab 19 15:ra 20 17:bd 18:ab 17:rb 145",
-    "22:rb 16:ab 19:lb 12:ra 14 32:ab 38:rb 145",
-    "15:rb 19:ab 20:b 21:ab 17:rab 145",
-    "9:b 10:lb 9:lab 7:rab 14:b 10:ab 20:rb 7:ab 145",
-    "17:rab 36:b 17:lb 17:ra 20 28:ab 11:rb 145",
-    "32:r 10:rb 12:rab 17:r 11:ra 14:lb 13:b 25:lb 9:ab 14:lb 145",
-    "18:b 17:lb 13:la 15 18:rab 26 35:ab 17:lb 13:rb 7:bd 145",
-    "16:rb 12:rab 14:b 32:rab 19:lb 41:bd 22:rab 145",
-    "8:b 9:r 7:rab 10:ab 13:rb 13:ab 16:r 8:ra 15:lab 145",
-    "10:ra 11:r 6:ra 12:rb 40:lbd 10:lab 10:ld 11:a 13:rbd 10:ra 12:lab 145",
-    "36:rb 20:ab 15 19:ra 19 14:lab 45:ab 18:l 12:rbd 145",
-    "26:ab 14:b 18:rab 14:r 17:ab 10:rab 17:r 28:lbd 19:rab 145",
-    "17:lb 18:rb 19:rab 17:ra 17:lb 18:ab 14:lb 41:lab 145",
-    "18:ab 18:l 19:ra 18:rb 18:rbd 18:rab 18:lab 20:b 21:ab 21:b 145",
+    "15:lab 16:lb 32:rab 14:bd 24:ab 10:rb 145",
+    "30:rab 19:b 15:lab 17:l 14:ra 49:b 30:ab 145",
+    "15:rb 15:ab 13:rb 24:ab 145",
+    "15:ab 15:rb 13:ld 15:ab 15:rb 9:lab 25:a 21:lb 7:bd 145",
+    "15:ab 29:rb 15:b 17:lab 13:b 55:rab 145",
+    "19:b 13:ab 13:lb 60:rab 19:lb 11:b 7:bd 145",
+    "15:rb 15:lab 17:l 17:ab 15:rbd 19:lab 19:rab 7:bd 145",
+    "15:rb 15:rab 14:b 14:lab 15:rb 15:l 13:lb 11:rb 145",
+    "15:rb 15:ab 20:rb 19:ra 12 11:ra 19:lab 15:b 7:rbd 145",
+    "15:ra 15:l 15:la 30:lb 15:rbd 35:ab 13:rb 12:ab 28:b 16:rab 7:b 10:rb 145",
+    "31:rb 13:rab 14:b 15:lab 13:lb 28:ra 15:lab 15:lbd 22:rbd 145",
+    "15:rb 29:r 15:lab 15:rbd 13:ab 14:lb 17:rab 15:rbd 13:lab 145",
+    "15:rb 15:lab 18:b 15:rab 15:b 15:lab 14:lb 45:a 15:rbd 145",
+    "30:rb 18:ra 15:rb 16:lb 55:ab 10:ld 12:a 7:ab 145",
 )
 
 # Take only one target at a time. Let the score bar run out between pounces.
 SINGLES = (
-    "205 15:rab 14:rd 15:r 30:lbd 38:rbd 15:l 15:la 18:r 30:rb 30:lb 19:ra 15:lb 15:ra "
-     "15:b 15:bd 30:lab 38:ab 15:b 15:ab 17:a 130",
+    "205 15:rab 14:rd 15:r 30:lbd 38:rbd 15:l 15:la 18:r 30:rb 30:lb 19:ra 15:lb 15:ra 15:b "
+     "15:bd 30:lab 38:ab 15:b 15:ab 17:a 130",
     "15:rab 14:r 15:d 30:ra 34:b 15:la 15:a 17:r 15:lb 66:b 15:lab 15:d 13:a 15 15:ld 36:b "
      "30:a 15:r 18:ab 15:l 30:a 38:ab 15:b 15:lb 19 10:a 130",
-    "15:rab 14:rbd 30:d 30:b 27:rab 15:a 19:lb 15:rd 30:lab 36:a 15:lb 15:ab 11:b 15:rb "
-     "30:a 53:bd 15:a 16:rb 30:l 15:rd 49:rb 15:l 32:a 15:lb 32 30:ab 15:lb 18:rab 15:d 30 "
-     "34:lab 15:r 15:rb 19:rab 4:r 130",
+    "15:rab 14:rbd 30:d 30:b 27:rab 15:a 19:lb 15:rd 30:lab 36:a 15:lb 15:ab 11:b 15:rb 30:a "
+     "53:bd 15:a 16:rb 30:l 15:rd 49:rb 15:l 32:a 15:lb 32 30:ab 15:lb 18:rab 15:d 30 34:lab "
+     "15:r 15:rb 19:rab 4:r 130",
     "15:ab 14:r 15:bd 66 15:rab 15:lab 17:a 15:rbd 30:rab 38:la 15:bd 15:ra 19:b 15:rbd "
      "30:rd 38:lab 15:r 15:rd 11:a 5:ld 130",
-    "15:lab 14:a 15:ld 30:r 51:b 15:l 15:rab 15:bd 30:ab 38:bd 15:ra 15:rb 19:a 45:lb 34:l "
-     "15:ra 15:r 15:a 15:rb 15:ld 38:a 30:lab 15:b 14:rab 144",
-    "30:rab 15:la 30:d 36:ab 15:la 15:r 17:l 15:rd 30:d 38:r 15:ab 15:rd 11:l 15:bd 30:ld "
-     "36:rab 15 29:la 15:bd 30:a 34:ab 15:r 15:ab 31:lb 30:bd 32:ra 30 14:rab 4:l 130",
-    "15:ab 14:r 15:rd 30:la 36:ld 15:rab 15:rd 17:b 15:rbd 30:rab 36:lbd 15:ra 15:bd 17:rb "
-     "15:a 30:lb 13:a 30:rbd 15:bd 17:lab 6:ld 130",
-    "15:lab 16:l 15:bd 30:r 36:lab 15 15:rb 17:r 15 30:bd 38:r 15:ab 15:lab 16:rab 15:ld "
-     "30:lb 38:bd 15:b 15:ab 14:rab 15:ab 30:rbd 28:rab 15:lb 15:l 17:a 6:l 130",
-    "15:rab 34:rd 30:r 34:a 15 15:lab 16 15:rbd 66:lab 15:rbd 15:ab 18:a 45:d 36:bd 15:a "
-     "15:d 18:rb 15:lbd 30:b 34:l 15:r 15:ra 17:l 15:rab 30:b 36:ab 15:d 15:ra 14:bd 10:a "
-     "130",
-    "15:ab 19:bd 15:rab 15:rd 38:ra 30:l 15:rab 14:rb 15:l 15:lb 38:a 30:rd 15:lbd 16:la "
-     "15 15:la 38:rab 30:a 15:b 19:a 15 15:lbd 38:b 30:l 15:b 19:a 8:ld 130",
-    "15:lab 16:l 15:rd 30:b 34:d 15:ra 15:d 18:ra 15:lbd 30:ra 38:lbd 15:la 15:rb 12:ab 15 "
-     "30:lab 38 15:a 15:rbd 18:rab 15:ld 30:ra 38:b 15:r 15:d 19:lab 15:ab 30:lb 17:bd "
-     "30:la 15:rbd 14:rab 139",
-    "15:la 11:a 15:rbd 30:b 36:ld 15:rbd 15:la 17:r 15:rd 30:ra 38:ld 15:rab 15:r 16:b "
-     "15:rd 30:lbd 36:ra 15:r 15:rb 19:la 15:d 15:ab 38:l 15:rab 15:bd 13 15:ra 15:lbd "
-     "38:ab 30:lab 15:ra 16:rab 15:a 15:rbd 32:lb 30:b 15:rab 19:ab 15:lab 2:ld 130",
-    "15:ab 15:rbd 15 15:rbd 30:ab 30:ld 15:rbd 17 15:a 15:d 34:r 30:d 15:rb 16:rd 15:a "
-     "15:r 17:lab 30:lbd 30:b 19:bd 15:rd 15:ra 11:lab 15 30:lab 34:rbd 15:a 15:lb 15:ab "
-     "8:l 130",
-    "15:rab 17:rd 30:lbd 30:ld 19:rbd 15:bd 15:la 17:r 15:rbd 30:rd 38:la 15:rb 15:lab "
-     "15:rb 15:rab 30:d 38:ab 15:bd 15:lab 19:ra 15:lbd 30:ld 38:la 15:ab 15:rb 11:lab "
-     "15:rd 30:rb 38:bd 15:lab 15:d 19:a 4:ld 130",
-    "15:rab 19 15:ld 30:rd 34:rab 15:lbd 15:la 16:a 15:rd 64:rb 15:l 29:ab 15:bd 66:a "
-     "15:lb 15 11:lab 15:d 30:rab 38:d 15 15:rab 17:la 30:a 30:lb 19:ab 15:l 15:la 17:rb "
-     "15:lbd 30:ab 36:a 15:rb 15:ra 19 13:a 130",
-    "15:rab 19:rb 15:bd 64:b 15:ld 15:rb 17:rab 15:ld 30:bd 38:lbd 15:r 15:ra 17:lab "
-     "15:rab 30:a 38:rb 15:lab 15:ld 19:ra 15:bd 30:l 38:rb 15:r 15:la 13:lb 45 38:lab "
-     "15:rab 15 11:rb 1:ld 130",
-    "15:lab 16:l 15:rd 30:a 38:lbd 30:ra 18:lab 15:rbd 30:bd 32:a 15:ld 15:rb 15:a 15:rd "
-     "30 18:ab 30:rd 15:ab 19:ld 15:b 15:rbd 38:bd 30:ra 15:l 15:la 15:ra 15:d 36:lab 30:a "
-     "15 11:ab 30:ra 38:lbd 30:r 15:ab 19:ld 13:ra 130",
-    "15:rab 18:rbd 30:b 15:rbd 34:lb 15:bd 15:ra 14:r 15:ab 30 34:rab 15:lbd 15:a 14 15:a "
-     "30:l 36:lab 15:ra 15:ld 16:la 15:rb 68:rbd 15:la 15:lbd 16:ra 15:ld 30:la 38 15:rab "
-     "15 17:ra 15:lb 15:l 28:bd 30 15:l 19:ab 6:rd 130",
+    "15:ab 19:ra 15:rd 30:ld 38:b 15:r 15:lab 11:b 15:la 30:d 34:rb 15:a 15:ld 19:ra 15:lab "
+     "30:b 38:bd 15:d 15:la 13 15:rd 30:ld 36:b 15:ab 15:rab 17:lab 130",
+    "15:rab 11:rbd 15:la 30:ab 36:la 15:rb 15:la 29:ra 68 15:rd 15:ab 19 15:rbd 30:d 32:rb "
+     "15:ab 15:lbd 18:a 15:lbd 30:a 34:r 15:la 15:l 13:lab 15:rbd 30:bd 36:d 15:lb 15:a 19:r "
+     "13:a 130",
+    "15:ab 47:rd 30:a 17:rb 15:b 15:ra 19:rb 15:b 30:lab 38:ld 15:rab 15:lbd 13:rab 15:r "
+     "15:ra 32:d 30:a 15:lb 19:rab 15:r 2:l 130",
+    "34:rab 15:d 30:la 34:ld 15:rb 15:ra 17:l 15:rbd 30:lbd 38:ra 15:lb 15:ab 15:l 15:d 30:a "
+     "38:rbd 15:d 15:lab 11:rbd 15:a 30 38:a 30:lb 19:ra 5:rd 130",
+    "15:rab 13:rbd 15:r 15:lb 38:la 30:a 15:rb 18:a 15:ld 30:rb 36:rd 15:ab 15:ld 19:la "
+     "15:ld 30:rbd 38:ra 15:b 15:lab 11:r 15:l 30:d 22:lab 30:bd 15:ra 19:ab 15:la 64:ab "
+     "15:ld 15:a 18:rbd 10:la 130",
+    "15:rbd 11:rab 15:r 15:ra 32:ab 30 15:la 18:r 15 15:rbd 38:a 30:lbd 15 18:la 15:r 30:rbd "
+     "24:d 30:lab 15:d 17:a 15:ld 30 36:b 15:la 15:lb 19:rb 136",
+    "15:lab 15:la 15:rbd 30:rb 38:b 15:lbd 27:ab 15:rab 30:d 34:a 15:rbd 15:lbd 17:ra 15:lbd "
+     "30:d 34:b 15:la 15:rb 19:la 15:ld 30:l 32:la 15:rd 15:lab 30:la 30:rb 34:a 30:b 14:rb "
+     "10:a 130",
+    "15:rd 11:la 15:ab 30:r 24:ra 30 15:lbd 18:a 15:b 30:lb 34:b 15 15:la 19:r 15:lbd 30:r "
+     "38:lb 15:ra 15:rd 12:l 15:rbd 30 32:b 15:lbd 15:rab 11 15:ra 66:a 15:lb 15:lab 19:ra "
+     "15:rbd 30:rb 38:lb 15:ab 15:r 16:rd 130",
+    "15:ab 19:r 15:d 30:rb 32:ld 15:la 15:ra 19:rb 15:ld 30:ab 38:rbd 15:rab 15:lbd 12:la "
+     "15:d 30:lab 36:b 15:rd 15:lab 13:la 15:ra 30:rd 28:lbd 15:rab 15:rbd 19:lab 143",
+    "15:rab 15:rb 15:la 30 17:rab 30:lab 15 18:lab 15:rab 30:ab 38:lb 15:rb 15:la 12:r "
+     "15:rbd 30 38:rb 15:ab 15:b 12:lab 15:rd 30:ab 38 30:rab 16:l 15:bd 30:lb 38:la 30 11:ra "
+     "2:l 130",
+    "15:rab 16:d 15:rb 30:rab 36:ld 15:b 15:rab 17:a 15:d 30:rb 12:lb 30:bd 15:ab 13:lb "
+     "15:rd 30:lbd 24:rd 30:a 15:b 13:lab 15 30:rb 36 15:a 15:l 16:a 15 30:d 19:lb 30:la "
+     "15:rb 18:a 15:ab 15:ld 36:bd 30:rab 15:rd 16:l 15:ra 130",
+    "33:rab 15:lbd 30:rbd 36:rab 15:ld 15:ab 16:a 30:la 15:lbd 28:a 15:rbd 15 18:ab 15:lbd "
+     "30:d 36:ab 15:d 15:ab 17:b 15:rb 30:b 38:rab 15:rb 15:lab 15:r 15:lb 30:d 38 15:la "
+     "15:lb 13:rab 6:l 130",
+    "15:a 11:l 15:bd 30:rab 32:rb 30:lab 19:rab 15:bd 30:la 34:rbd 15:d 15:a 17:ra 15:lbd "
+     "30:a 38:l 15:ra 15:r 11:la 15 30:rbd 15:a 30:lb 15:la 12 15:ra 15:ld 36:lab 30:rbd "
+     "15:lbd 17:la 15:r 15:lbd 34:lb 30:bd 15:rb 18:a 15:b 3:ld 130",
+    "15:rab 11:rd 45:d 30:ra 15 15:rab 19:rb 15 30:lab 34 15:b 15:lab 15:lb 15:r 30:ld 38:la "
+     "15:rb 15:ra 17:lab 15:rd 30:ra 32:l 15:rb 15:lab 18:r 15:rb 30:ab 34:d 15:la 15:rd "
+     "12:rab 15:ld 30:bd 22:a 30:b 15:bd 18:lab 5:l 130",
 )
 
 NEXT = "15:a 60"
 CLEAR = f" {NEXT} ".join(ROUTES)
 SCORES = (
-    2390, 6370, 19940, 22320, 26300, 33480, 35870, 39860, 47040,
-    51020, 58190, 71760, 75750, 82930, 96500, 103670, 117250, 130820,
+    2390, 6370, 19940, 22320, 26300, 33470, 35860, 39840, 47020,
+    51000, 58180, 71760, 75740, 82910, 96490, 103660, 117240, 130820,
 )
 SINGLE_SCORES = (
-    740, 1560, 2540, 3280, 4090, 4990, 5730, 6550, 7440,
-    8250, 9140, 10120, 10930, 11820, 12790, 13690, 14660, 15640,
+    740, 1560, 2540, 3280, 4100, 5000, 5740, 6560, 7450,
+    8270, 9170, 10150, 10970, 11870, 12850, 13750, 14730, 15710,
 )
 LONGEST = (4, 5, 7, 4, 5, 6, 4, 5, 6, 5, 6, 7, 5, 6, 7, 6, 7, 7)
 FAST_MOON = "180 20:b 15:ab 10:b 30:ab 150:rb"
@@ -281,7 +281,7 @@ class Audit:
             assert tip.strip() == {1:b"TAP a TO HOP LOW", 2:b"HOLD a ON A POUNCE",
                                    3:b"TAP DOWN TO DROP"}.get(len(self.cards),b"")
             action = bytes(game.gb.memory[0x9c00+16*32:0x9c00+16*32+20])
-            assert action.strip() == (b"a PLAY AGAIN" if len(self.cards)==len(ROUTES) else b"a NEXT ROOM")
+            assert action.strip() == (b"a PLAY AGAIN" if len(self.cards)==len(ROUTES) else b"a NEXT STAGE")
         elif not card:
             if self.showing_card or not self.arenas:
                 self.arenas.append(frame)
@@ -292,7 +292,7 @@ class Audit:
             if hud[4] == 4:
                 assert 8 <= hud[6] <= 15 and hud[5:6] in b"1234567"
             else:
-                assert hud[4:7].strip() == f"R{len(self.arenas)}".encode(), (frame, hud)
+                assert hud[4:7].strip() == f"S{len(self.arenas)}".encode(), (frame, hud)
             room = f"{len(self.arenas):02}"
             if frame == self.arenas[-1]+5:
                 self.snap(game, room + "-entry")
@@ -360,10 +360,10 @@ def tour(rom, singles=False):
                                        for n in range(1, count+1)]
             assert audit.saw_drop and audit.pounces[3] == 1 and audit.charge_warning == 22, (
                 audit.saw_drop, audit.pounces, audit.charge_warning)
-            assert audit.drops[8] and audit.drops[13] == 2
+            assert audit.drops[8] and audit.drops[15] == 2, audit.drops
             assert audit.pounces == [1] * len(ROUTES)
         else:
-            assert audit.apex and audit.drops[6] and audit.drops[7] == 2
+            assert audit.apex and audit.drops[6] and audit.drops[8] == audit.drops[16] == 2, audit.drops
         assert not audit.crowded_rooms, audit.crowded_rooms
         inputs = game.inputs.copy()
         script = f" {NEXT} ".join(routes)
@@ -455,7 +455,7 @@ def guidance(rom):
 
     with Session(rom) as g:
         g.play("205 100:b")
-        assert g.read("Linked") == 2 and footer() == b"a JUMP  * 2 LINKED"
+        assert g.read("Linked") == 2 and footer() == b"a JUMP ON TOP  * 2"
         g.play("83")
         assert footer() == b"ORBS BREAK SOON!"
 

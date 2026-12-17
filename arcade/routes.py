@@ -587,7 +587,9 @@ def map_page(g, title, base):
         strip("NO SCORE YET", ink=2, top=1),
         record(),
     ]
-    if g == 1:
+    if g == 0:
+        notes.append(strip("DODGE THE GOLD LINE", ink=2, top=1))
+    elif g == 1:
         notes.append(strip("PICK AN UPGRADE", ink=2, top=1))
     p.extras[name + "Actions"] = b"".join(prompts)
     p.extras[name + "Info"] = b"".join(notes)

@@ -1,4 +1,4 @@
-# Magic Platformer · The eighteen rooms
+# Magic Missile Mayhem · Eighteen stages
 
 The eighteen built rooms use [a shared set of records](stages.py) for every visible ledge, landing and patrol. The first three keep the reviewed ledges from `f295db6`. The [art inventory](Art.md) covers the source masters. The [verification report](Verification.md) compares full score chains, deliberate solo catches and alternate routes.
 
@@ -15,7 +15,7 @@ Six sets of three give the room to learn, press, then regroup. High Keep brings 
 - **Start and finish.** First movement, A or B wakes the room. Three hearts at entry. Clear every enemy, with no combination or time requirement. A hit breaks the scoring chain, gives 70 simulation steps of protection and costs one heart. At zero hearts, A retries. In the collection every room starts at zero points, the clear card highlights a pounce or chain result, and only a surviving clear can improve the permanent room best. A on the final card opens the map. The standalone build restores cumulative entry points, keeps a session best, reports the run chain at ALL CLEAR and starts another run with A. Select leaves the collection game. Start pauses during play.
 - **Motion.** Left and Right accelerate to 1.875 px per step. A tap rises 19–23 px in the first eight steps, a nine-step press 27 px, a twelve-step press 33 px, a held jump up to 39 px. A rebound starts 14 px above the orb’s feet. Release for a 3 px kick or hold for up to another 34 px. An orb already high in the air may put Donut directly onto the shelf above. Hold Down in descent to reach 4 px per step. The next shelf catches Donut. Release and press Down again to drop through just that shelf. A new cast or jump can queue for seven steps. The ledge grace counter starts at five. A simulation step is one active frame at about 59.73 Hz, excluding hit stops and pause.
 - **Contact.** Paws can overhang a shelf by 3 px at either end. A live enemy hits if the centers are at most 7 px apart and Donut’s paws are between 5 px above and 9 px below its feet. Rising from at least 12 px below lets her jump up through a guarded shelf. Cast, dodge or land clear on the way back. A hit adds a four-frame stop, seven steps of recoil and 70 steps of protection. The three hearts reset every room.
-- **Trap and release.** B casts forward 5 px per step up to 75 px, with 6 px horizontal and 7 px vertical tolerance. The next shot is available after 15 steps and passes existing seals. A seal lasts 208 active steps. It holds until step 40, rises at up to one pixel per eight steps and then one per four, and drifts toward x80 inside the patrol. Its lift stops at its room limit or 16 px above the catch, whichever comes first. Committed divers keep their horizontal mark. Purple in the last 47 steps signals imminent escape. The last 16 allow it to sink back to its catch height. Sides and upward passes are safe. Descend within 10 px of the center to burst. Stars mark the biggest linked group, breaking ties by spawn order. Other pairs still pop together. Seals wait while the fuse travels and a fresh cast may join it. Both preview and propagation require |Δx| ≤ 48, |Δy| ≤ 32 and |Δx| + |Δy| ≤ 60, measured at feet. A linked neighbor lights a six-step fuse and can propagate again. A burst pauses normal motion for three frames and grants at least twelve protected steps for the rebound.
+- **Trap and release.** B casts forward 5 px per step up to 75 px, with 6 px horizontal and 7 px vertical tolerance. The next shot is available after 15 steps and passes existing seals. A seal lasts 208 to 152 active steps. It holds for the first 40, rises at one pixel per eight steps while 136 or more remain, then one per four until the warning, and drifts toward x80 inside the patrol. Its lift stops at its room limit or 16 px above the catch, whichever comes first. Committed divers keep their horizontal mark. Purple in the last 47 steps signals imminent escape. The last 16 allow it to sink back to its catch height. Sides and upward passes are safe. Descend within 10 px of the center to burst. Stars mark the biggest linked group, breaking ties by spawn order. Other pairs still pop together. Seals wait while the fuse travels and a fresh cast may join it. Both preview and propagation require |Δx| ≤ 48, |Δy| ≤ 32 and |Δx| + |Δy| ≤ 60, measured at feet. A linked neighbor lights a six-step fuse and can propagate again. A burst pauses normal motion for three frames and grants at least twelve protected steps for the rebound.
 - **Scoring.** The first burst pays 100, then 200, 400, 800, 1,600, 3,200 and 6,400 as long as the next pop arrives before the 120-step meter empties. A physical link and a timely second pounce both advance that meter. A room cleared from just one landing pays a separate 500 on the results card. The 40-second clock loses one count per 60 steps. Add 10 per count left, up to 400. A miss cannot farm score because a retry restores the checkpoint. Every room uses these rules. The room figures give all isolated kills through one uninterrupted chain, before time and the optional one-pounce bonus. For capacity planning, the 102 enemies allow a conservative upper bound of 131,200 if every room paid both bonuses in full.
 - **Map coordinates.** The floor always spans x0–159 at y128 and catches a fall through any gap. Start figures are the horizontal center of Donut’s paws. Each `y[x–end]` gives an extra one-way ledge, including the first x and excluding the end x. Positions and feet are in screen pixels. Highest collision plane is y40. All heights on the conservative climbing line are at most 32 px apart. The split in room 17 refers to the lower fighting decks, with a catch floor beneath.
 - **Actor notation.** Read `G70<@128[8–76]` as a goblin starting at x70 facing left at y128. Its center patrols x8 through x76, both ends inclusive. A `/n` gives the initial phase in steps, otherwise zero. A Vespa’s y sets its perch. A plus gives the travel limit measured upwards from the starting tier. A Jikininki’s arrow gives its lower landing, with the same horizontal limits on both tiers. Order is also the update order. A newly lit neighbor later in the list takes its first fuse tick that step.
@@ -26,6 +26,21 @@ Six sets of three give the room to learn, press, then regroup. High Keep brings 
 | K · Tuskling Knight | Walk at 10/16 for phases 0–79 of 128. Raise the goblet through 80–101, then rush at 27/16 for up to 26 steps. Turning at a post ends the rush. | The bright eyes, planted feet and direction signal the charge. Wait for it to close a gap or catch it from above. Feed Run uses a sentry that reacts to Donut’s approach. |
 | V · Brindled Vespa | Move at 11/16 on its own patrol. Stay low for the first half of each 64-step cycle, then rise and fall 16 px. The apex spans phases 44–51. Backstage caps the rise at 8 px. | Seal at the bottom for an easy jump, at the apex for a shortcut to a higher ledge. |
 | J · Jikininki | Creep at 5/16 along a gold-marked balcony. Trigger within 22 px horizontally when Donut’s feet are at least 12 px lower and at most 8 px below the landing. Lock x, crouch for 22 steps, fall 3 px per step, recover for 36 steps and patrol the landing. | Step away from the crouch, turn and cast. The landing is harmless for 28 crumpled and eight amber steps. A second option is to intercept it high. It drops only once. |
+
+## Stage pressure
+
+[The timing table](storm.asm) adds the movement increment to the patrol and rush speeds above. Waiting actors still wait. Each group below reads from left to right in stage order. Times count active steps. The first four stages introduce basic movement and control of the seals.
+
+| Stage | Extra speed in sixteenths of a pixel | Seal life | Quiet | Gold line |
+| --- | --- | --- | --- | --- |
+| 1–3 | 0 / 0 / 0 | 208 / 208 / 208 | — | — |
+| 4–6 | 0 / 1 / 2 | 208 / 204 / 200 | — | — |
+| 7–9 | 2 / 3 / 4 | 196 / 192 / 188 | 210 / 190 / 174 | 60 / 58 / 56 |
+| 10–12 | 4 / 5 / 5 | 184 / 180 / 176 | 154 / 140 / 126 | 53 / 50 / 48 |
+| 13–15 | 6 / 6 / 7 | 172 / 168 / 164 | 118 / 110 / 102 | 46 / 45 / 43 |
+| 16–18 | 8 / 9 / 10 | 160 / 156 / 152 | 91 / 78 / 66 | 41 / 39 / 36 |
+
+At the end of each quiet interval a falling whistle and a gold line fix the target to the center of Donut's current tile. A red bolt follows for 12 steps. Its center must be less than 8 px from Donut's center to deal damage. Hit protection, a live fuse or a cleared stage prevents damage. Move sideways. Changing height alone leaves you exposed. When the bonus timer reaches zero, each new quiet interval is halved and rounded down. The gold warning and the strike keep their usual duration. Pause freezes this sequence.
 
 ## 01–03 · Court, furnace and keep
 
@@ -69,9 +84,9 @@ Work one pen at a time. A high Vespa catch can join both sides through the middl
 ### 06 · Hatchery
 
 Straw-colored ledge rims, hatching shells, raised grate. **Entry 18.** Shelves `104[80–160] 96[0–48] 72[24–104] 48[96–152]`.
-**3G 2K 1V · 600–6,300.** `G56<@128[8–70]+6 K125<@128/38[86–152]+6 G113>@104/16[86–152]+14 V21>@96/13[7–42]+16 K75<@72/66[58–98]+8 G132<@48/8[103–146]+8`.
+**2G 3K 1V · 600–6,300.** `G56<@128[8–70]+6 K125<@128/38[86–152]+6 G113>@104/16[86–152]+14 V34<@96/33[7–42]+16 K75<@72/66[58–98]+8 K132<@48/46[103–146]+8`.
 
-Climb on the left while the center knight braces. Sweep down the right side. A cautious route removes the floor pair first. A faster line uses the right shelf catch to carry the burst from below toward the upper knight.
+Check the approaching Vespa before you climb on the left. The knight at the top can rush too. Sweep down the right side. A cautious route removes the floor pair first. A faster line uses the right shelf catch to carry the burst from below toward the upper knight.
 
 ## 07–09 · Over City
 
@@ -131,9 +146,9 @@ Short hops work under the 24 px steps. A long rebound from a Vespa can skip a st
 ### 14 · Watchtower
 
 Twin red watch posts with inward brass steps. **Entry 80.** Shelves `104[48–120] 80[8–72,120–160] 48[8–56,104–152]`.
-**2K 2V 2J · 600–6,300.** `K32>@128/37[8–72]+6 K130<@128/3[88–152]+6 V57<@80/14[48–68]+16 V135>@80/46[130–153]+16 J31>@48→80[15–32]+8 J112<@48→104[107–114]+8`.
+**2K 2V 2J · 600–6,300.** `K32<@128/37[8–72]+6 K130<@128/3[88–152]+6 V57<@80/14[48–68]+16 V135>@80/46[130–153]+16 J31>@48→80[15–32]+8 J112<@48→104[107–114]+8`.
 
-The left Jikininki lands on the Vespa’s deck. The right one comes down onto the middle step. Catch it between the low knight and the Vespa. They can bridge the tower. A safer alternative clears each flank separately.
+The left knight walks away first. The left Jikininki lands on the Vespa’s deck. The right one comes down onto the middle step. Catch it between the low knight and the Vespa. They can bridge the tower. A safer alternative clears each flank separately.
 
 ### 15 · Hump Town
 

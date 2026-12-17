@@ -25,17 +25,23 @@ PATTERNS = {
 # Then bring that same foe into the middle of a seven-step streak.
 BOWL_HIGH = "54:b 33:rb 18 17:a 25"
 BOWL_SIDE = (
-    "12:rb 9:lab 12:ra 12:bd 10:ra 24:rbd 11:ra 12:rd 24:lab 12:ra 12:rbd "
-    "10:la 12:d 12:lbd 15:lab 12:lbd 10:bd 130"
+    "12:ab 15:rb 12 12:rab 15:ra 12:rd 12:lb 14:lbd 12:rb 12:ra 11:rd 12:ab 12:rbd 9:la "
+     "12:lab 12:bd 16:lab 12:l 12:lb 4:lbd 130"
 )
 
 # Room 18. Climb left or trigger the Jikininki on the right. Require
 # a distinct pounce on every enemy even when the streak carries over.
 FINALE = {
-    "left": ("12:rab 12:rbd 12:lab 12:ld 12:rd 12:rb 12:rab 10:r 12:a 12:rab 9:lab "
-             "12:ab 12:la 10:lab 12:ld 12:la 10:rbd 12:lab 6:rd 130", [0, 2, 1, 3, 5, 6, 4]),
-    "right": ("12:rab 15:r 12:d 12:rab 10:bd 24:ra 14:rb 12:lab 12:lbd 16:lb "
-              "12:la 12:lab 12:a 12:ab 12:rd 8:ra 12:rab 4:r 130", [0, 1, 3, 5, 2, 4, 6]),
+    "left": (
+        "12:rab 14:rb 12:d 12:ab 15:rd 12:lbd 12:lab 11:ab 12:la 23:rab 12:ra 12:rbd "
+         "11:rab 12:rb 12:b 13:lab 7:lbd 130",
+        [0, 1, 2, 4, 6, 3, 5],
+    ),
+    "right": (
+        "12:r 14:ra 12:rd 12:rab 8:b 12:ra 12:d 12:la 12:lbd 12:r 14:lab 24:lbd 10:la "
+         "12:rab 12:lab 10:b 12:rab 7:ld 130",
+        [1, 3, 5, 0, 2, 4, 6],
+    ),
 }
 
 
@@ -47,7 +53,7 @@ def restore(g, checkpoint):
 
 def shelf(g, room, checkpoint):
     """Compare a recently caught goblin under both sizes of one-way shelf."""
-    offset, extra, high, plane = {4: (9, 6, 12, 96), 13: (22, 26, 9, 104)}[room]
+    offset, extra, high, plane = {4: (9, 6, 12, 96), 13: (24, 9, 9, 104)}[room]
     for length in range(1, 27):
         g.play(f"16:b {offset}:r {extra}")
         assert g.read("Actors") == 2 and abs(g.read("Actors", 1) - g.read("X")) <= 4

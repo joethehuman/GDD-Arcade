@@ -434,6 +434,15 @@ CaptionText:
     ldh a,[sChannel]
     and a
     jr z,.info
+    ; Magic introduces its first lightning storm at Bell Tower.
+    cp 6
+    jr nz,.emptyRow
+    ldh a,[hArcadeChoice]
+    cp 1
+    jr nz,.emptyRow
+    ld b,3
+    jr .info
+.emptyRow:
     ; Clear the status left by an adjacent replay on a new stop.
     ld hl,Caption+320
     ld b,20

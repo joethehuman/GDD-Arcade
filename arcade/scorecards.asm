@@ -670,9 +670,11 @@ MagicClear::
     db $ff
 .one:
     CENTER 10,HONEY,"ONE POUNCE!"
+    CENTER 12,ICE,"+500"
     db $ff
 .perfect:
     CENTER 10,HONEY,"TAKE A BOW, JESSIE"
+    CENTER 12,ICE,"ONE POUNCE +500"
     db $ff
 .chain:
     LINE 10,6,PAPER,"CHAIN 0"
@@ -691,21 +693,22 @@ MagicBreak::
     ld hl,.pause
     call CardLines
     ld a,40
-    ld [sCard+11*32+2],a
+    ld [sCard+10*32+2],a
     inc a
-    ld [sCard+11*32+11],a
+    ld [sCard+10*32+11],a
     ret
 .lost:
     call RetryKeys
     ld hl,.loss
     jp CardLines
 .pause:
-    LINE 11,2,PAPER,"  JUMP     TRAP"
-    CENTER 13,ICE,"STARS POP TOGETHER"
+    LINE 10,2,PAPER,"  JUMP     TRAP"
+    CENTER 12,ICE,"LAND ON TOP TO POP"
+    CENTER 14,ICE,"STARS POP TOGETHER"
     db $ff
 .loss:
     CENTER 1,BLUSH,"HEARTS GONE!"
-    CENTER 11,ICE,"LAND ON BLUE ORBS"
+    CENTER 11,ICE,"LAND ON TOP TO POP"
     db $ff
 
 PuddleClear::

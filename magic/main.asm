@@ -77,9 +77,14 @@ ENDC
 .frame:
     call WaitBlank
     call input_update
-    call LightRoom
+    ; Hold the decorative lantern ink for the three column transfers.
+    ; This leaves room for the HUD in VBlank even at normal CPU speed.
+    ld a,[wStormShown]
+    ld b,a
+    ld a,[wStormPhase]
+    cp b
+    call z,LightRoom
     call Present
-    ; Keep the OAM and HUD writes at the original VBlank offset.
     ld a,[input_held]
     LEAVE_ON_SELECT wBest
     call Update
@@ -94,6 +99,8 @@ ENDC
 ; map and attributes, then up to two pattern chunks, go into unused VRAM
 ; during separate VBlanks. All MBC5 changes stay inside ArcadeCopy.
 LoadStage:
+    xor a
+    ld [wStormShown],a
     call StageEntry
     ld a,[hli]
     ld d,[hl]
@@ -105,6 +112,7 @@ LoadStage:
     ld [wTileBlocks],a
     ld h,d
     ld l,e
+    ld de,wRoomBuffer
     ld b,(wRoomBufferEnd-wRoomBuffer)/32
     call .stage
     push hl
@@ -135,11 +143,12 @@ ENDC
     ld a,[wTileBlocks]
     sub b
     ld [wTileBlocks],a
+    ld de,wRoomTiles
     call .stage
     pop af
     pop de
     push hl
-    ld hl,wRoomBuffer
+    ld hl,wRoomTiles
     call Blit
     pop hl
     ld de,$8c00
@@ -159,7 +168,6 @@ ENDC
     CHECK_EXIT wBest
     jr ResetStage
 .stage:
-    ld de,wRoomBuffer
     ld c,0
     ld a,[wRoomBank]
     call ArcadeCopy
@@ -213,6 +221,7 @@ ENDC
     ld [wCoyote],a
     ld a,3
     ld [wHp],a
+    call StagePressure
     ld a,TIMER_START
     ld [wSeconds],a
     ld a,[wStage]
@@ -316,10 +325,13 @@ ENDC
     call CountDown
     call Pounce
     call RefreshLinks
+    call Storm
     call Hurt
     ld a,[wHp]
     and a
     jr nz,.checkClear
+    xor a
+    ld [wStormPhase],a
     ld a,DEAD
     ld [wMode],a
     jp StopWaltz
@@ -337,6 +349,7 @@ ENDC
     ld [wCountdown],a
     xor a
     ld [wBoltTime],a
+    ld [wStormPhase],a
     ld [wVX],a
     jp StopWaltz
 
@@ -464,7 +477,7 @@ Clock:
     ret
 
 ; BC is a packed BCD award in tens. Carry through all three bytes.
-; The 18 rooms bound a perfect run at 128,000. Saturate even if later
+; The 18 stages bound a perfect run at 131,200. Saturate even if later
 ; expansions exceed the seven-digit display.
 Award:
     ld hl,wScore
@@ -545,6 +558,7 @@ DirVec:
     db 0,-1, 0,1, -1,0, 1,0, -1,-1, 1,-1, -1,1, 1,1
 INCLUDE "magic/donut.asm"
 INCLUDE "magic/foes.asm"
+INCLUDE "magic/storm.asm"
 INCLUDE "magic/display.asm"
 INCLUDE "magic/lighting.asm"
 INCLUDE "magic/audio.asm"

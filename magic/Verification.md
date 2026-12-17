@@ -1,6 +1,17 @@
 # Magic Missile Mayhem · Local review
 
-## What changed after the cartridge trial
+## Challenge review · December 17
+
+The current [timing table](Rooms.md#stage-pressure) applies to both builds. The direct image tested with PyBoy 2.7.0 has SHA-256 `4b68a848bc1873197239b22a3361eda5bcb86de8ce29e75ddc3ec048ebede80d`. Both controller runs below start from power on, clear all 18 stages and finish every stage with three hearts.
+
+| Route | Landings | Score | Frames including cards | Peak objects / row | Latest sampled LY |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One pounce per stage | 18 | 130,820 | 6,696 | 36 / 10 | 98 |
+| One foe at a time with a break between chains | 102 | 15,710 | 15,104 | 32 / 10 | 75 |
+
+The pressure check also cleared the finale from both sides with seven separate landings, tried four fixed input patterns per stage and tested guarded approaches. Of those patterns, only repeated short hops cleared a stage (stage 4). The collection check covers the gold mark, its fixed position after movement, the red hit, sidestepping, pausing, the original scenery after the bolt and a clean retry. These are emulator measurements. Human difficulty and handheld visibility need a playtest.
+
+## Archive · Earlier cartridge trial
 
 The control, link, and actor changes are in [Rooms](Rooms.md). The commands and the separation of direct scores from stage records are in the [game guide](README.md). The [art inventory](Art.md) describes the current packing. This check used PyBoy 2.7.0 and the direct image with SHA-256 `9fa9c1512edb725d222df2c0b94ef4b93f408cbda4dff714fc910e8776923b0d`. Rebuild before replaying any trace. The collection has a different image and card timing.
 

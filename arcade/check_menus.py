@@ -245,6 +245,60 @@ def magic(c):
     return older, newer
 
 
+def lightning(image, data):
+    """Play the last stage with the collection's own prior clears.
+    Read both background planes. An early retry must restore the field
+    even if the previous strike lives behind the loss screen.
+    """
+    with boot(image, data) as c:
+        c.picker(0)
+        c.map(0)
+        c.launch()
+        assert field(c, 0, "wStage") == 17
+
+        def observe():
+            return tuple(field(c, 0, "w"+k) for k in
+                         ("StormShown", "StormX", "StormWait", "Hp", "X"))
+
+        def arena():
+            return tuple(bytes(c.m[i, 0x9820:0x9a20]) for i in (0, 1))
+
+        clean = arena()
+        c.step(67, "b")
+        assert observe()[:2] == (1, 20)
+        marked = arena()
+        # Only one column in the arena, never the HUD or the floor.
+        for plane, original in zip(marked, clean):
+            changed = {x for x in range(len(plane)) if plane[x] != original[x]}
+            assert changed and changed <= set(range(2, 15*32, 32))
+        c.step(6, "right", "b")
+        c.step(1)
+        assert observe()[1] == 20 and observe()[-1] > 28
+        c.shot("magic-mark")
+        c.tap("start", 6)
+        paused = observe()
+        assert field(c, 0, "wMode") == 5
+        c.step(80, "left", "a", "b")
+        assert observe() == paused and arena() == marked
+        c.step(4)
+        c.tap("start", 29)
+        assert observe()[0:2] == (2, 20) and observe()[3] == 3
+        c.shot("magic-strike")
+        c.step(20)
+        assert arena() == clean and observe()[3] == 3
+        c.step(620, "b")
+        assert field(c, 0, "wMode") == 2 and observe()[3] == 0
+        c.tap("a", 12)
+        assert field(c, 0, "wMode") == 0 and arena() == clean
+        c.step(99, "b")
+        assert observe()[0] == 1 and observe()[3] == 3
+        c.step(11, "b")
+        assert observe()[0] == observe()[3] == 2
+        c.step(32)
+        assert observe()[0] == 0 and arena() == clean
+        assert c.ram() == data
+
+
 def powers(c):
     return tuple(field(c, 1, x) for x in ("rapid", "mongo", "impact"))
 
@@ -958,6 +1012,7 @@ def check(image):
         replay = wave_replay(c)
         gate = boards(c)
         full, two = board_replay(c)
+    lightning(image, two)
     gallery(image, without_stars(full))
     pause_cards(image, two)
     simultaneous(image, replay)
