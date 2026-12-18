@@ -8,7 +8,7 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 | Royal Court Chaos | 9 stages | [Stages](survival/Waves.md) | `make survival` |
 | Princess Puddle Jumper | 9 stages and 27 gates | [Stages](crossing/Boards.md) | `make crossing` |
 
-**Menus · December 18, 2026.** Press **Start → Down → A** during play to return to the current stage on its map. **Select** opens the game picker. On a result or a missed crossing, **Start** opens the map directly. In Court, use Up or Down to highlight a power and **A** to play the next stage with it. The [player guide](arcade/Menu-review.md) covers replays, powers and trophies.
+**Court upgrades · December 18, 2026.** Press **Start → Down → A** during play for the current stage on its map. **Select** goes to games. **B** steps back in menus and opens the map from a result. Press **Start** on a Court map or result to spend points earned from your total best score. Equip one power for all stages, then press **B** to return. The [player guide](arcade/Menu-review.md) covers scores, upgrades and trophies.
 
 Everyone shares one automatic save. Each game adds up its best scores by stage. The first visit to each map starts at the latest open stage. Each map then remembers its own cursor until power-off.
 
@@ -49,7 +49,7 @@ The report checks header, mapper, checksums, bank ownership and memory budgets. 
 
 ### Reproduce from committed sources
 
-For this menu update, use the commands above in a clean archive of the menu commit. The resulting collection has SHA-256 `cfc899d4210b0e2fd74f7015a2780c8ce7ff58d1dd2f9fc74a10c0053d7b330f`. For the December 17 review, use `c74e2eb` and its playtest hash above. For the original 61-master release, with its tag available locally, the following commands export only the committed source into an empty directory and check the resulting ROM against the approved SHA-256. This preserves existing builds and the toolchain under `build/`. If using GitHub’s source archive, run the build above from an empty extraction and check the same digest.
+For the upgrade review, use the commands above in a clean archive of this commit. The collection has SHA-256 `6332b70c624c8e82e968aae6be5daa3eda7bd850db86f24a404b7d9597802d7a`. The preceding menu update at `15a8398` has SHA-256 `cfc899d4210b0e2fd74f7015a2780c8ce7ff58d1dd2f9fc74a10c0053d7b330f`. For the December 17 review, use `c74e2eb` and its playtest hash above. For the original 61-master release, with its tag available locally, the following commands export only the committed source into an empty directory and check the resulting ROM against the approved SHA-256. This preserves existing builds and the toolchain under `build/`. If using GitHub’s source archive, run the build above from an empty extraction and check the same digest.
 
 ```sh
 (

@@ -249,7 +249,9 @@ def boundaries(image, full):
             c.shot(f"digits-{score}")
     d = bytearray(full)
     channel = d[512:592]
-    channel[EXTRA+1] = 0xaa  # six ranks where only one is legal
+    # A valid checksum with an impossible level must leave all six
+    # points available, with no active power and no write on launch.
+    channel[EXTRA+9:EXTRA+11] = bytes((0x03, 1))
     d[512:595] = d[640:723] = encode(channel)
     with boot(image, d) as c:
         c.picker(1)
@@ -260,5 +262,7 @@ def boundaries(image, full):
         assert c["sCursor"] == 2
         c.launch()
         v = VARS[GAMES[1]]["rapid"]
-        assert sum(c.m[v:v+3]) == 1
+        assert sum(c.m[v:v+3]) == 0
+        assert c["sCourtLeft"] == 6 and not c["sEquipped"]
+        assert c.ram() == d
         c.copies(1)

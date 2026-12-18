@@ -71,6 +71,7 @@ MapScreen:
     ld hl,.spiresData
     jr .paint
 .arena:
+    call ReadUpgrades
     OPEN_PAGE Court
     ld hl,.courtData
     jr .paint
@@ -396,7 +397,6 @@ CaptionText:
     call Blocks
     ; Status 0 = next, 1 = replay without points, 2 = best.
     ; The first strip is reserved for a failed cartridge readback.
-    ; Only Court can have a pending upgrade.
     ld bc,0
     call Slot
     ldh a,[sCursor]
@@ -418,43 +418,34 @@ CaptionText:
     call ScoreDigits
     pop bc
 .special:
+    ; A always starts the selected stage. On Court, show the shared
+    ; balance or equipped power on a new stop. Keep stage bests on replays.
     ldh a,[hArcadeChoice]
-    cp 2
-    jr nz,.context
-    ldh a,[sCursor]
-    dec a
-    jr z,.context
-    inc c
-    add P_POWERS
-    ld l,a
-    ld h,HIGH(sArena)
-    bit 6,[hl]
-    jr z,.context
-    ld b,3
-.context:
-    ; Choose the action from the actual stop even if a warning takes
-    ; over its caption. A checked replay never becomes a fresh Play.
+    cp SURVIVAL_BANK
+    jr z,.court
     ld a,b
-    dec a
-    cp 2
-    jr nc,.pending
-    ldh a,[hArcadeChoice]
-    cp 2
-    jr z,.replay
-    ld c,1
-    jr .action
-.replay:
-    inc c
+    and a
+    jr z,.action
     inc c
     jr .action
-.pending:
-    ldh a,[hArcadeChoice]
-    cp 2
-    jr nz,.action
-    ld a,b
-    cp 3
-    jr nz,.action
-    ld c,4
+.court:
+    ld a,[sEquipped]
+    and a
+    jr z,.emptySlot
+    add 6
+    jr .balance
+.emptySlot:
+    ld a,[sCourtLeft]
+    and a
+    jr z,.action
+.balance:
+    ; Indices 3..11 for new stops, 12..20 for stops with a best.
+    add 2
+    bit 1,b
+    jr z,.set
+    add 9
+.set:
+    ld b,a
 .action:
     call Slot
     ld l,P_ERROR
@@ -514,7 +505,14 @@ CaptionText:
     pop bc
     ld a,b
     cp 2
-    ret nz
+    jr z,.best
+    cp 9
+    ret c
+    cp 12
+    jr c,.equipped
+    cp 21        ; $ff is a save warning
+    ret nc
+.best:
     ld hl,ScoreBuffer
     ld de,Caption+320+12*16
     ld c,7
@@ -531,6 +529,21 @@ CaptionText:
     dec c
     jr nz,.digit
     ret
+
+; A new stop has no best yet. If there are points left, pair the
+; equipped power with "N TO SPEND" from the first 8 tiles of its
+; replay label. The warning, tip and best strips never reach here.
+.equipped:
+    ld a,[sCourtLeft]
+    and a
+    ret z
+    dec a
+    ld hl,CourtInfo+13*320
+    ld bc,320
+    call Strip
+    ld de,Caption+320+11*16
+    ld b,8
+    jp Blocks
 
 ; 2 × 320 bytes of path and 960 bytes of lettering. Normal speed.
 SyncPath:
@@ -560,9 +573,6 @@ MapStart:
     ldh a,[hArcadeChoice]
     cp SURVIVAL_BANK
     jr nz,PlayLevel
-    ldh a,[sCursor]
-    cp 2
-    jr c,PlayLevel
     ld a,1
     jr BeginLaunch
 PlayLevel:
@@ -570,15 +580,21 @@ PlayLevel:
 BeginLaunch:
     ldh [sEdit],a
     call ConfirmSound
-    ; Flash only the selected action. Setup begins in tile seven.
+    ; The Court footer starts Upgrades in tile five. Keep its flash
+    ; separate from Play, and stop before the Games button.
     ld hl,Ink+16*32
+    ld b,7
+    ldh a,[hArcadeChoice]
+    cp SURVIVAL_BANK
+    jr nz,.flash
+    ld b,5
     ldh a,[sEdit]
     and a
     jr z,.flash
-    ld hl,Ink+16*32+7
+    ld hl,Ink+16*32+5
+    ld b,9
 .flash:
     ld c,2
-    ld b,7
     call Paint
     call WaitBlank
     call MapAddress
@@ -601,18 +617,7 @@ BeginLaunch:
     ld b,114-GameTypeStart-1
     ASSERT BANK(CardStrips) == BANK(MagicType)
     ASSERT MagicTypeEnd-MagicType == (114-GameTypeStart)*16
-    ASSERT 36+114-GameTypeStart+18 <= 96
-    call VideoCopy
-    ; A direct exit from a Court choice can leave a caption in the
-    ; control tiles. Restore it before a normal-speed game starts.
-    ldh a,[hLastEffect]
-    and a
-    jr z,.release
-    xor a
-    ldh [hLastEffect],a
-    ld hl,CardStrips+EffectStart*16
-    ld de,$9000+EffectStart*16
-    ld b,17
+    ASSERT 36+114-GameTypeStart <= 96
     call VideoCopy
 .release:
     call WaitBlank

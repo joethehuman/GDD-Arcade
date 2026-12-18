@@ -102,12 +102,16 @@ def scorecard_tiles(f, badges):
     icon(112, "..2.2.2. ..22222. 3.23332. 23333332 .313313. .323323. ..3333.. ........")
     icon(113, "........ ........ ..2..... .2332... ..2..... ........ ........ ........")
     store(114, strip("CLEAR!", 5))
-    icon(119, "........ ..2..... .22..... 2222222. .22..... ..2..... ........ ........")
-    icon(120, "........ .....2.. .....22. .2222222 .....22. .....2.. ........ ........")
     icon(121, "...22... ...22... ...22... 22211222 22211222 ...22... ...22... ...22...")
     icon(122, "...3.... ..232... .23332.. 2333332. .23332.. ..232... ...3.... ........")
-    store(123, strip("SETUP", 5))
-    # Mongo falls between tile rows on the guide and power results.
+    icon(123, "..222... .2...2.. .2...2.. 3333333. 3330333. 3330333. 3333333. ........")
+    # Pull the top and bottom of the animated orbit in by three pixels
+    # so there is clear space between the preview, the list and the keys.
+    icon(124, "........ ........ ........ ...22... ..2322.. .223222. ..2..2.. .2......")
+    icon(125, "...22... ..2322.. .223222. ..2..2.. .2...... ........ ........ ........")
+    icon(126, "........ ........ ........ ........ ...2.... ..232... ...2.... ........")
+    icon(127, "........ ...2.... ..232... ...2.... ........ ........ ........ ........")
+    # Mongo falls between tile rows on the Upgrades screen.
     # Reuse the O to match the full-width lettering on both neighbours.
     middle = tiles[4] + tiles[30] + b"".join(tiles[ord(ch)] for ch in "MONG")
     halves = ((45, 46, 58, 59, 60, 61), (62, 64, 107, 108, 109, 110))
@@ -132,9 +136,8 @@ def scorecard_tiles(f, badges):
 
     # Align repeated button groups with the same tile boundaries.
     for name, items in (
-        ("Advance", [(7, "A", "NEXT"), (52, "B", "RETRY"), (107, "START", "MAP")]),
-        ("Finish", [(27, "A", "MAP"), (92, "B", "RETRY")]),
-        ("Retry", [(20, "A", "RETRY"), (83, "START", "MAP")]),
+        ("Advance", [(8, "A", "NEXT"), (49, "START", "RETRY"), (124, "B", "MAP")]),
+        ("Retry", [(24, "A", "RETRY"), (104, "B", "MAP")]),
         ("Board", [(8, "A", "CHOOSE"), (89, "SELECT", "GAMES")]),
     ):
         c = Canvas(160, 8)
@@ -142,9 +145,6 @@ def scorecard_tiles(f, badges):
             c.button(x, 0, key)
             c.text(x + {"START": 27, "SELECT": 31}.get(key, 11), 1, label, narrow=True)
         save("Keys" + name, c)
-    start = Canvas(24, 8)
-    start.button(0, 0, "START")
-    save("KeyStart", start)
     for text, name in (("SCORE", "SmallScore"), ("BEST", "SmallBest")):
         c = Canvas(32, 8)
         c.text(0, 0, text, narrow=True)
@@ -161,28 +161,25 @@ def scorecard_tiles(f, badges):
     # power rows to set the two extra lines on a 12-pixel pitch.
     split = 20 + len(book)
     print(f"DEF GameTypeStart EQU {split}", file=f)
-    c = Canvas(160, 8)
-    for x, key, label in ((7, "A", "PLAY"), (52, "B", "RETRY"), (107, "START", "MAP")):
-        c.button(x, 0, key)
-        c.text(x + (27 if key == "START" else 11), 1, label, narrow=True)
-    save("KeysPlay", c)
-    for text, name, cells in (("PICK A POWER FOR STAGE", "PowerPrompt", 14),
-                              ("BOOST", "Boost", 4)):
-        c = Canvas(cells*8, 8)
-        c.text(c.w//2, 0, text, center=True, narrow=len(text) > 5)
-        save(name, c)
-    for text, cells in (("ADD", 3), ("BOOST", 4), ("MAX", 3)):
-        line = Canvas(32, 16)
-        line.text(32-4*cells, 4, text, center=True)
-        for y in range(2):
-            rows[text + str(y)] = bytes(book.setdefault(line.tile(x, y), 20+len(book)) for x in range(4))
-    # The eighteen slots after the advance strip are free while
-    # choosing a power. Load the explanation there on a cursor change.
-    effect = max(rows["KeysAdvance"]) + 1
-    assert effect+18 <= split
-    print(f"DEF EffectStart EQU {effect}", file=f)
-    for name in ("KeysPlay", "Boost", "PowerPrompt", "ADD0", "ADD1", "BOOST0", "BOOST1", "MAX0", "MAX1"):
-        assert not set(rows[name]).intersection(range(effect, effect+18))
+    for name, items in (
+        ("Court", [(8, "A", "NEXT"), (49, "START", "UPGRADES"), (124, "B", "MAP")]),
+        ("CourtRetry", [(8, "A", "RETRY"), (49, "START", "UPGRADES"), (124, "B", "MAP")]),
+        ("Upgrade", [(8, "A", "UPGRADE"), (61, "START", "EQUIP"), (120, "B", "BACK")]),
+    ):
+        c = Canvas(160, 8)
+        for x, key, label in items:
+            c.button(x, 0, key)
+            c.text(x + (27 if key == "START" else 11), 1, label, narrow=True)
+        save("Keys" + name, c)
+    c = Canvas(40, 8)
+    c.text(0, 0, "EQUIPPED", narrow=True)
+    save("EquippedWord", c)
+    c = Canvas(56, 8)
+    c.text(0, 0, "NEXT POINT", narrow=True)
+    save("NextPoint", c)
+    c = Canvas(48, 8)
+    c.text(4, 1, "ALL STAGES", small=True)
+    save("AllStages", c)
     spare = {bytes(16): book[bytes(16)]}
     lookup = bytearray(2*(ord("Z")-31))
     for letter in sorted(set("".join(NAMES[0]) + "ONE POUNCE +500 B TRAPS A JUMPS STARS POP TOGETHER")):
@@ -199,74 +196,33 @@ def scorecard_tiles(f, badges):
     print("CardStripsEnd:", file=f)
     emit("MagicType", magic.ljust((114-split)*16, bytes(1)))
     print("MagicTypeEnd:", file=f)
-    # Fix the cup and status in place, then fit the title between
-    # them. A choice result labels the trophy explicitly.
     print('SECTION "Result ribbons", ROMX, BANK[15], ALIGN[4]', file=f)
-    for compact, label in enumerate(("ResultWords", "PowerWords")):
-        words = bytearray()
-        for title, *_ in AWARDS:
-            c = Canvas(112, 8)
-            if compact and width(title, narrow=True) <= 70:
-                c.text(3, 0, "TROPHY", narrow=True)
-                c.text(41, 0, title, narrow=True)
-            else:
-                c.text(56, 0, title, center=True, narrow=width(title) > 102)
-            words.extend(c.patterns())
-        emit(label, words)
-    # Effect captions sit between the bottom power row and footer.
-    # The blank ranks are never offered on an earned choice.
-    effects = bytearray()
-    for text in ("4 SHOTS/SEC", "6 SHOTS/SEC", "", "AUTO BITES",
-                 "TWINS BITE", "", "DASH + BOOM", "WIDE X2"):
-        c = Canvas(72, 16)
-        if text:
-            c.text(36, 3, text, center=True)
-        effects.extend(c.patterns())
-    emit("PowerEffects", effects)
+    words = bytearray()
+    for title, *_ in AWARDS:
+        c = Canvas(112, 8)
+        c.text(56, 0, title, center=True, narrow=width(title) > 102)
+        words.extend(c.patterns())
+    emit("ResultWords", words)
+    print("ResultWordsEnd:", file=f)
     for name, text in (("DozerHint", "HIT AFTER CRASH"), ("KeeperHint", "HIT FROM BEHIND"),
                        ("QueenHint", "DODGE 2 RUSHES")):
         c = Canvas(112, 8)
         c.text(0, 0, text, narrow=True)
         c.text(81, 0, "BOSS +", narrow=True)
         emit(name, c.patterns())
-    pending = bytearray()
-    for n, name in enumerate(NAMES[1], 1):
-        c = Canvas(112, 8)
-        c.text(56, 0, f"STAGE {n}  {name}", narrow=True, center=True)
-        pending.extend(c.patterns())
-    emit("PendingNames", pending)
-    c = Canvas(112, 8)
-    c.text(0, 0, "SPEND TO PLAY")
-    emit("SpendPrompt", c.patterns())
-    # The help screen has no trophy. Its fourteen streamed slots
-    # can hold both halves of the middle power's 0/2, 1/2 or 2/2.
-    fractions = bytearray()
+    # Both halves of the middle row's level fit in the trophy slots
+    # while viewing upgrades. Neither map nor gameplay VRAM is touched.
+    halves_by_level = bytearray()
     for y in (0, 1):
-        for ch in "012/":
-            glyph = tiles[ord(ch)]
-            fractions += bytes(8) + glyph[:8] if not y else glyph[8:] + bytes(8)
-    emit("GuideDigits", fractions.ljust(14*16, bytes(1)))
+        for code in [123, *b"LV1MAX"]:
+            glyph = tiles[code]
+            halves_by_level += bytes(8) + glyph[:8] if not y else glyph[8:] + bytes(8)
+    assert len(halves_by_level) == 14*16
+    emit("LevelHalves", halves_by_level)
     print('SECTION "Card labels", ROM0', file=f)
     mongo = [bytes([h[0], h[1], 32, *h[2:], h[3]]) for h in halves]
     for y, row in enumerate(mongo):
         emit("GuideMongo" + str(y), row)
     emit("BowGlyphs", lookup)
     for name, row in rows.items():
-        if name not in {"Boost", "ADD0", "ADD1", "MAX0", "MAX1", "BOOST0", "BOOST1"}:
-            emit(name, row)
-
-    # A row always occupies columns 1–18. Only the final four cells
-    # can use page 1. The visible cursor is cleared on unselected rows.
-    choices = bytearray()
-    for power, icon, name in ((0, 5, "FAST CAST"), (1, 30, "MONGO"), (2, 31, "DASH BLAST"),
-                              (3, None, None), (4, None, None)):
-        if power < 3:
-            prefix = bytes([4, icon, 32]) + name.encode()
-            suffixes = (b" ADD", rows["Boost"], b" MAX")
-        else:
-            prefix = mongo[power-3]
-            suffixes = [rows[label + str(power-3)] for label in ("ADD", "BOOST", "MAX")]
-        for status in suffixes:
-            choices.extend(prefix.ljust(14, b" ") + status)
-    assert len(choices) == 5*3*18
-    emit("ChoiceRows", choices)
+        emit(name, row)

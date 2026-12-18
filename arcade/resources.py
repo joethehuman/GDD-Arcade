@@ -157,9 +157,8 @@ def measure():
     card_strips = addr["CardStripsEnd"] - addr["CardStrips"]
     assert card_letters == 128*16 and card_strips == 114*16
     alternate = addr["MagicTypeEnd"] - addr["MagicType"]
-    assert alternate % 16 == 0 and 36 + alternate//16 + 18 <= 96
-    assert addr["PowerWords"] - addr["ResultWords"] == 18*14*16
-    assert addr["PowerEffects"] - addr["PowerWords"] == 18*14*16
+    assert alternate % 16 == 0 and 36 + alternate//16 <= 96
+    assert addr["ResultWordsEnd"] - addr["ResultWords"] == 18*14*16
     assert addr["sCard"] == 0xd700 and addr["sCardInk"] == addr["sCard"]+map_bytes
     assert addr["sCard"]+areas["WRAMX"]["Result display"] <= 0xdc00
     for name, patterns, maps in (

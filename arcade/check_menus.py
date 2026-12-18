@@ -14,7 +14,7 @@ import sys
 from check import GAMES, ROM, VARS, platform
 from check_profiles import (BESTS, EXTRA, SKILL, SYM, bcd, boot, boundaries,
                             encode, fresh_start, points, recover, STARS, without_stars)
-from check_routes import FAST_CAST, ORDERS
+from check_routes import ORDERS
 from crossing.playtest import Driver, cross, projected, run_tracks
 
 
@@ -48,10 +48,8 @@ def result(c, game, attempt, best, total, improved=True, gain=None):
         start = base + n*32
         return bytes(c.m[0, start:start+20])
 
-    choice = game == 1 and field(c, 1, "mode") == 2
-    assert c["hCompact"] == choice
-    labels = 3 if choice else 4
-    assert line(labels) == (b" NEW BEST   TOTAL   " if choice and improved else b"  STAGE     TOTAL   ")
+    labels = 4
+    assert line(labels) == b"  STAGE     TOTAL   "
     for row, offset in ((labels+1, 0), (labels+2, 10)):
         expected = bytearray(b" " * 20)
         for center, value in ((5, attempt), (15, total)):
@@ -64,16 +62,15 @@ def result(c, game, attempt, best, total, improved=True, gain=None):
             t != 32 for t in expected]
     if improved:
         assert best == attempt
-        if not choice:
-            assert line(8)[3:17] == b"NEW STAGE BEST"
-            assert line(8)[2] == line(8)[17] in (1, 2, 32)
+        assert line(8)[3:17] == b"NEW STAGE BEST"
+        assert line(8)[2] == line(8)[17] in (1, 2, 32)
         # The internal credit is still exact, even though it is no
         # longer a third player-facing number.
         credit = attempt if gain is None else gain
         assert points(c.m[SYM["sGain"]:SYM["sGain"]+3]) == credit
-    elif not choice or not c["hResult"]:
+    else:
         target = b"MATCHED BEST" if best == attempt else f"BEST {best}".encode()
-        assert line(6 if choice else 8).strip() == target
+        assert line(8).strip() == target
     if c["sCursor"] != (18, 9, 9)[game]:
         check_heading(c, c["sCursor"], 114)
     assert points(c.profile(game)[1:4]) == total
@@ -87,10 +84,10 @@ def ribbon(c, trophies):
     for i, trophy in enumerate(trophies):
         if i:
             c.step(110)
-        label = 0x9c00 + (6 if c["hCompact"] else 14)*32
+        label = 0x9c00 + 14*32
         assert c.m[0, label+1] == 3
         assert bytes(c.m[0, label+16:label+19]) == f"{i+1}/{len(trophies)}".encode()
-        start = 14*0x4000 + SYM["PowerWords" if c["hCompact"] else "ResultWords"] + 224*(trophy-1)
+        start = 14*0x4000 + SYM["ResultWords"] + 224*(trophy-1)
         assert bytes(c.m[1, 0x9720:0x9800]) == rom[start:start+224], trophy
         assert all(attr & 8 for attr in c.m[1, label+2:label+16])
         assert c.m[0, label+2:label+16] == list(range(114, 128))
@@ -142,14 +139,22 @@ def picker_segments(c, counts):
 
 def opening(c):
     c.shot("title")
-    menu_press(c, "b")
+    menu_press(c, "b")  # No parent. Select opens trophies here and in the picker.
+    assert not c["sTarget"]
+    menu_press(c, "select")
     c.shot("locked")
+    back = (118, 128, 126, 136)
+    keycap = c.p.screen.image.crop(back)
+    assert sorted(n for n, _ in keycap.getcolors()) == [17, 47]
+    goals_button = keycap.tobytes()
     menu_press(c, "left")
     assert c["sCursor"] == 2
     menu_press(c, "up")
     assert c["sCursor"] == 8
     menu_press(c, "start")
     assert c["sCursor"] == 17 and c["sPage"] == 9
+    assert c.p.screen.image.crop(back).tobytes() == goals_button, "Skills clipped B"
+    c.shot("skills")
     menu_press(c, "a")
     c.shot("skill-goal")
     for key in ("up", "down"):
@@ -210,7 +215,7 @@ def magic(c):
     result(c, 0, 3980, 3980, 4720)
     c.shot("second-clear")
     older = c.ram()
-    c.step(38, "start")
+    c.step(38, "b")
     assert c["sCursor"] == 2 and not c["hArcadeGame"]
     c.step(6)
     c.tap("left")
@@ -223,7 +228,7 @@ def magic(c):
     c.shot("record")
     newer = c.ram()
     for script, score in ((platform.SINGLES[0], 740), (platform.ROUTES[0], 2390)):
-        c.tap("b", 39)
+        c.tap("start", 39)
         assert live(c, 0) == (0, 2390)
         room(c, script)
         result(c, 0, score, 2390, 6370, False)
@@ -257,7 +262,7 @@ def magic(c):
         result(c, 0, award, award, total)
         c.shot(f"room-{stage:02}-clear")
     assert c.profile(0)[SKILL:SKILL+3] == bytes([7, 3, 1])
-    c.tap("a", 42)
+    c.tap("b", 42)
     assert c["sLimit"] == c["sCursor"] == 18 and not c["hArcadeGame"]
     c.tap("b")
     assert c.picker_score() == 130820
@@ -297,10 +302,10 @@ def lightning(image, data):
         c.tap("start", 6)
         paused = observe()
         assert field(c, 0, "wMode") == 5
-        c.step(80, "left", "b")  # A now chooses Resume
+        c.step(80, "left")  # D-pad alone never resumes
         assert observe() == paused and arena() == marked
         c.step(4)
-        c.tap("start", 29)
+        c.tap("b", 29)
         assert observe()[0:2] == (2, 20) and observe()[3] == 3
         c.shot("magic-strike")
         c.step(20)
@@ -347,50 +352,62 @@ def powers(c):
     return tuple(field(c, 1, x) for x in ("rapid", "mongo", "impact"))
 
 
-def shown_ranks(c, pick):
-    """Read all ranks from the displayed card, including the selected row."""
+LEVELS = EXTRA + 9
+MILESTONES = (2000, 10000, 20000, 32000, 45000, 60000)
+NAMES = (b"NONE", b"FAST CAST", b"MONGO", b"DASH BLAST")
+COURT_INPUTS = json.loads(Path("arcade/court-inputs.json").read_text())
+TOTALS = (4350, 13720, 22310, 32650, 43420, 52510, 63160, 76290, 84860)
+
+
+def court_route(c, key):
+    """Ticks and held buttons. No state restoration or emulator memory edits."""
+    for step in COURT_INPUTS[str(key)].split():
+        n, _, keys = step.partition(":")
+        c.step(int(n), *[dict(u="up", d="down", l="left", r="right", a="a", b="b")[x] for x in keys])
+
+
+def card_row(c, y):
     assert c.m[0xff40] == 0x89
-    cursor = field(c, 1, "cursor")
-    ranks = powers(c)
-    rom = ROM.read_bytes()
-    if pick:
-        assert ranks[cursor] < 2
-        layout = ((10, 0), (11, 3), (12, 4), (13, 2)) if c["hCompact"] else ((6, 0), (8, 1), (10, 2))
-        for y, row in layout:
-            i = row if row < 3 else 1
-            addr = 0x9c00 + y*32 + 1
-            start = SYM["ChoiceRows"] + (row*3 + ranks[i])*18
-            expected = bytearray(rom[start:start+18])
-            if i != cursor:
-                expected[0] = 32
-            assert bytes(c.m[0, addr:addr+18]) == expected, (y, i, ranks, cursor)
-            ink = c.m[1, addr:addr+18]
-            assert ink[3] == (5 if i == cursor else 7 if ranks[i] == 2 else 3)
-            assert all(bool(a & 8) == (row >= 3 or ranks[i] == 1) for a in ink[-4:])
-            if row < 3 and ranks[i] != 1:
-                assert expected[-3:] == (b"ADD" if not ranks[i] else b"MAX")
-        return
-    for i, level in enumerate(ranks):
-        guide = c["hCardKind"] == 3
-        if guide and i == 1:
-            for half in (0, 1):
-                at = 0x9c00 + (10+half)*32
-                glyph = SYM[f"GuideMongo{half}"]
-                expected = bytearray(rom[glyph:glyph+8])
-                if cursor != 1:
-                    expected[0] = 32
-                assert bytes(c.m[0, at+1:at+9]) == expected
-                assert c.m[1, at+4] == (5 if cursor == 1 else 3)
-                base = 114+half*4
-                assert c.m[0, at+15:at+18] == [base+level, base+3, base+2]
-                assert all(v & 8 for v in c.m[1, at+15:at+18])
-            continue
-        at = 0x9c00 + ((9, 10, 12)[i] if guide else 6+2*i)*32
-        assert c.m[0, at+2] == (5, 30, 31)[i]
-        name = (b"FAST CAST", b"MONGO", b"DASH BLAST")[i]
-        assert bytes(c.m[0, at+4:at+15]).rstrip() == name
-        assert bytes(c.m[0, at+15:at+18]) == f"{level}/2".encode()
-        assert (c.m[0, at+1] == 4) == (cursor == i)
+    return bytes(c.m[0, 0x9c00+32*y:0x9c14+32*y])
+
+
+def owned(c):
+    return tuple(c.m[SYM["sOwned"]:SYM["sOwned"]+3])
+
+
+def editor(c, levels, equipped):
+    """Check the player's actual card, including both halves of Mongo."""
+    assert field(c, 1, "mode") == 8 and c["hCardKind"] == 2
+    assert card_row(c, 1)[3:11] == b"UPGRADES"
+    total = points(c.profile(1)[1:4])
+    earned = sum(total >= n for n in MILESTONES)
+    left = earned - sum(levels)
+    assert c["sCourtEarned"] == earned and c["sCourtLeft"] == left >= 0
+    assert card_row(c, 3).strip() == f"{left} POINT{'S' if left != 1 else ''} TO SPEND".encode()
+    if earned < 6:
+        assert card_row(c, 5)[8:].strip() == f"{total}/{MILESTONES[earned]}".encode()
+    else:
+        assert card_row(c, 5).strip() == b"EQUIP ONE POWER"
+    assert owned(c) == tuple(levels) and c["sEquipped"] == equipped
+    assert card_row(c, 7)[8:].strip() == NAMES[equipped]
+    focus = field(c, 1, "cursor")
+    if levels[focus] == 1 and left:
+        change = (b"4\x04" b"6 SHOTS/S", b"1\x04" b"2 MONGOS", b"2\x04" b"4 DAMAGE")[focus]
+        assert card_row(c, 14)[7:].strip() == change
+    for i, y in ((0, 9), (2, 12)):
+        line = card_row(c, y)
+        assert (line[1] == 4) == (focus == i)
+        assert line[4:14].strip() == NAMES[i+1]
+        assert line[15:18] == (b" { ", b"LV1", b"MAX")[levels[i]]
+    for half in range(2):
+        line = card_row(c, 10+half)
+        assert (line[1] != 32) == (focus == 1)
+        base = 114 + half*7
+        expected = bytes((32, base, 32)) if not levels[1] else bytes(range(
+            base + 3*levels[1]-2, base + 3*levels[1]+1))
+        assert line[15:18] == expected
+    start = 14*0x4000 + SYM["LevelHalves"]
+    assert bytes(c.m[1, 0x9720:0x9800]) == ROM.read_bytes()[start:start+224]
 
 
 def wave_start(c):
@@ -407,267 +424,96 @@ def court(c):
     assert c["sCursor"] == 1
     c.launch()
     c.shot("court-lesson")
-    shown, previous = set(), 0
-    for n, keys in json.loads(Path("survival/fast-cast.json").read_text()):
-        c.step(n, *keys)
-        mode = field(c, 1, "mode")
-        stage = field(c, 1, "wave")+1
-        if mode == 1 and previous != 1:
-            wave_start(c)
-            assert sum(powers(c)) == (0, 1, 2, 2, 3, 3, 4, 4, 4)[stage-1]
-        if mode == 1 and field(c, 1, "seconds") <= 10 and stage not in shown:
-            c.shot(f"wave-{stage:02}")
-            shown.add(stage)
-        if mode == 7 and previous == 1:
-            assert c["sArena"] == stage
-            if stage == 3:
-                boss = c.copies(1)
-        if mode in (2, 4, 6) and (mode == previous or previous == 7):
-            total = FAST_CAST[stage-1]
-            award = total-(FAST_CAST[stage-2] if stage > 1 else 0)
-            result(c, 1, award, award, total)
-            assert c["sArena"] == stage
-            c.shot(f"wave-{stage:02}-clear")
-            if mode == 2:
-                shown_ranks(c, True)
-            if stage == 1:
-                pending = c.ram()
-        previous = mode
-    assert len(shown) == 9 and c["sArena"] == 9
-    result(c, 1, 8890, 8890, FAST_CAST[-1])
-    c.shot("wave-09-clear")
-    assert c.profile(1)[SKILL:SKILL+3] == bytes([6, 4, 0])
+    previous = 0
+    for n, total in enumerate(TOTALS, 1):
+        if 2 <= n <= 3:
+            c.tap("start", 8)
+            editor(c, (n-2, 0, 0), int(n == 3))
+            c.tap("a", 7)
+            editor(c, (n-1, 0, 0), 1)
+            c.tap("b", 8)
+            assert field(c, 1, "mode") == 6
+            assert card_row(c, 12)[8:].strip() == NAMES[1]
+            assert c["sCursor"] == n-1
+        court_route(c, n)
+        c.step(48)
+        assert c["sArena"] == c["sCursor"] == n
+        assert powers(c) == (min(2, n-1), 0, 0)
+        assert field(c, 1, "mode") == (4 if n == 9 else 6)
+        result(c, 1, total-previous, total-previous, total)
+        gain = sum(previous < m <= total for m in MILESTONES)
+        assert c["sCourtGain"] == gain
+        assert (b"+1 UPGRADE POINT" in card_row(c, 12)) == bool(gain)
+        previous = total
+        c.shot(f"wave-{n:02}-clear")
+        if n == 1:
+            unspent = c.ram()
+        if n == 3:
+            boss = c.ram()
+        if n in (3, 4):
+            # New point and trophy on separate rows. The editor borrows
+            # the ribbon tiles, so B has to restore the actual trophy.
+            before = c.ram()
+            trophies = c["hResult"], c["hUnread"], c["hFresh"]
+            assert trophies[0] and card_row(c, 14)[1] == 3
+            c.tap("start", 6)
+            editor(c, (2, 0, 0), 1)
+            c.tap("b", 7)
+            assert (c["hResult"], c["hUnread"], c["hFresh"]) == trophies
+            assert card_row(c, 14)[1] == 3 and c.ram() == before
+            c.shot(f"wave-{n:02}-returned")
+    assert c.profile(1)[SKILL:SKILL+3] == bytes([5, 4, 0])
     c.exit()
-    assert c.picker_score() == FAST_CAST[-1]
-    return pending, boss
-
-
-def allocate(c, target):
-    """Edit one rank at a time, checking the unspent count after each tap."""
-    budget = (0, 1, 2, 2, 3, 3, 4, 4, 4)[field(c, 1, "wave")]
-    assert sum(target) == budget and field(c, 1, "mode") == 8
-    for sign, button in ((1, "left"), (-1, "right")):
-        for i, rank in enumerate(target):
-            n = sign * (powers(c)[i] - rank)
-            if n <= 0:
-                continue
-            delta = (i - field(c, 1, "cursor")) % 3
-            if delta:
-                c.tap("down" if delta == 1 else "up", 4)
-            assert field(c, 1, "cursor") == i
-            for _ in range(n):
-                c.tap(button, 4)
-                assert sum(powers(c)) + field(c, 1, "editLeft") == budget
-    assert powers(c) == target and field(c, 1, "editLeft") == 0
-    check_heading(c, c["sCursor"], 123)
-    shown_ranks(c, False)
+    assert c.picker_score() == TOTALS[-1]
+    return unspent, boss
 
 
 def wave_replay(c):
+    """Buy Mongo on the first boss replay. Keep Fast Cast until explicitly switched."""
     c.map(1)
     c.shot("court-map")
     c.tap("up")
     c.tap("up")
     assert c["sCursor"] == 3
     c.launch("start")
-    assert powers(c) == (2, 0, 0)
-    allocate(c, (0, 1, 1))
+    editor(c, (2, 0, 0), 1)
+    c.tap("down", 5)
+    for level in (1, 2):
+        c.tap("a", 8)
+        editor(c, (2, level, 0), 1)
+    c.tap("start", 7)
+    editor(c, (2, 2, 0), 2)
     c.shot("powers")
-    # Play the recorded Dozer segment with Mongo and Dash Blast.
-    # A single press commits the build and starts at the same tick.
-    for i, (n, keys) in enumerate(json.loads(Path("survival/clear.json").read_text())[180:274]):
-        c.step(n, *keys)
-        if i == 0:
-            wave_start(c)
-    result(c, 1, 9820, 9820, 88010, gain=1170)
+    c.tap("b", 36)
+    assert not c["hArcadeGame"] and c["sCursor"] == 3
+    c.launch()
+    assert powers(c) == (0, 2, 0)
+    court_route(c, "3-mongo")
+    c.step(45)
+    result(c, 1, 8960, 8960, 85230, gain=370)
+    assert not c["sCourtGain"] and c["sCourtLeft"] == 2
     assert c.profile(1)[SKILL+2] == 1 and c["hFresh"] == 15
     c.shot("bite-club-replay")
-    c.tap("b", 4)
-    wave_start(c)
-    c.step(1600)
+    c.tap("b", 38)
+    assert not c["hArcadeGame"] and c["sCursor"] == 3
+    c.launch()
+    c.step(2100)
     assert field(c, 1, "mode") == 3
-    assert live(c, 1)[1] == 9820 and sum(c.records(1)) == 88010
+    assert live(c, 1)[1] == 8960 and sum(c.records(1)) == 85230
     loss_card(c, 1)
     c.shot("wave-loss")
-    c.tap("start", 45)
-    assert c["sCursor"] == 3
-    c.launch()
-    assert powers(c) == (0, 1, 1)
+    c.tap("start", 6)
+    editor(c, (2, 2, 0), 2)
+    c.tap("up", 5)
+    c.tap("start", 7)
+    editor(c, (2, 2, 0), 1)
+    c.tap("b", 8)
+    assert field(c, 1, "mode") == 3 and c["sCursor"] == 3
+    c.step(2, "a")
+    wave_start(c)
+    assert powers(c) == (2, 0, 0)
     c.exit()
     return c.copies(1)
-
-
-def court_retry(image):
-    """Exercise both sides of the input boundary on the first earned card."""
-    route = json.loads(Path("survival/clear.json").read_text())
-    for held in ((), ("a", "b", "down")):
-        with boot(image) as c:
-            c.picker(1)
-            c.map(1)
-            c.launch()
-            # Leave three ticks on the timer before the final turn.
-            remaining = sum(n for n, _ in route[:2]) + 20*60 - 3
-            for n, keys in route:
-                c.step(min(n, remaining), *keys)
-                remaining -= min(n, remaining)
-                if not remaining:
-                    break
-            assert field(c, 1, "seconds") == 1 and field(c, 1, "subsecond") == 3
-            c.step(3, *held)
-            assert field(c, 1, "mode") == 2 and field(c, 1, "confirmGuard")
-            if held:
-                c.step(20, *held)
-                assert field(c, 1, "mode") == 2 and not field(c, 1, "cursor")
-                c.step(2)
-            # Even a series of new Nova taps cannot restart the stage.
-            # A later deliberate B replays without spending the upgrade.
-            for _ in range(8):
-                c.step(2, "b")
-                c.step(10)
-                assert field(c, 1, "mode") == 2
-            retry = 0x9c00 + 16*32 + c["hRetryCol"]
-            assert c["hRetryGuard"] and c.m[1, retry:retry+6] == [8+3]*6
-            c.step(18)
-            assert not c["hRetryGuard"] and c.m[1, retry:retry+6] == [8+5]*6
-            c.step(2, "b")
-            assert field(c, 1, "mode") == 1 and not field(c, 1, "wave")
-            c.step(16, "b")
-            assert not field(c, 1, "novaWait") and c.profile(1)[EXTRA+1] == 0x40
-
-
-def court_guide(image, saved):
-    """The pause guide is read-only and every illustrated power is live."""
-    with boot(image, saved) as c:
-        c.picker(1)
-        c.map(1)
-        c.launch()
-        c.step(80, "left")
-        c.tap("start", 8)
-        assert field(c, 1, "mode") == 5
-        original = bytes(c.m[0, 0x9c00:0x9e40])
-        def state():
-            return (c.ram(), powers(c), live(c, 1),
-                    tuple(field(c, 1, f) for f in ("time", "heart", "px", "py", "dashWait",
-                                                  "novaWait", "xp", "seconds", "subsecond")))
-        frozen = state()
-        c.tap("b", 6)
-        for i in range(3):
-            assert c["hCardKind"] == 3 and field(c, 1, "cursor") == i
-            shown_ranks(c, False)
-            frames = set()
-            for _ in range(16):
-                c.step(4)
-                frames.add(tuple(t for row in (13, 14, 15)
-                                 for t in c.m[0, 0x9c01+32*row:0x9c06+32*row]))
-            if i != 1 or powers(c)[1]:
-                assert len(frames) > 1, i
-            assert state() == frozen
-            c.shot(f"court-guide-{i}")
-            c.tap("down", 8)
-        c.tap("b", 8)
-        assert bytes(c.m[0, 0x9c00:0x9e40]) == original and state() == frozen
-        c.tap("b", 8)
-        c.step(12, "a")
-        assert field(c, 1, "mode") == 1 and not field(c, 1, "dashWait")
-        assert c.ram() == frozen[0]
-        c.exit()
-
-
-def configurations(image, pending, boss, replay):
-    court_retry(image)
-    court_guide(image, replay)
-    with boot(image, pending) as c:
-        c.picker(1)
-        c.map(1)
-        c.shot("power-due-map")
-        c.launch("start")
-        assert powers(c) == (0, 0, 0) and field(c, 1, "editLeft") == 1
-        c.tap("a")
-        assert field(c, 1, "mode") == 8
-        allocate(c, (0, 0, 1))
-        c.tap("b", 46)
-        assert c.ram() == pending
-        c.launch()
-        assert field(c, 1, "mode") == 2 and powers(c) == (0, 0, 0)
-        c.shot("power-due")
-        assert bytes(c.m[0, 0x9c24:0x9c30]) == b"PICK A POWER"
-        shown_ranks(c, True)
-        c.tap("down")
-        shown_ranks(c, True)
-        # Clear Feeding Time with Mongo, then return via its map, change to
-        # Fast Cast and improve it without playing the opening again.
-        for i, (n, keys) in enumerate(json.loads(Path("survival/clear.json").read_text())[82:175]):
-            c.step(n, *keys)
-            if i == 0:
-                wave_start(c)
-                assert field(c, 1, "wave") == 1 and powers(c) == (0, 1, 0)
-                assert c.records(1)[:2] == [4350, 0]
-        result(c, 1, 9640, 9640, 13990)
-        # Moving the cursor on a scored pick must leave both numbers,
-        # the record announcement and the underlying save intact.
-        earned = c.ram()
-        for _ in range(3):
-            c.tap("down")
-            shown_ranks(c, True)
-            result(c, 1, 9640, 9640, 13990)
-            assert c.ram() == earned
-        due = c.profile(1)[EXTRA+2]
-        c.tap("start", 40)
-        c.launch("start")
-        allocate(c, (1, 0, 0))
-        for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[80:179]:
-            c.step(n, *keys)
-        result(c, 1, 9670, 9670, 14020, gain=30)
-        assert c.profile(1)[EXTRA+2] == due
-    with boot(image, boss) as c:
-        assert c["sArena"] == 3 and c.records(1)[2] == 8650
-    with boot(image, replay) as c:
-        # The Fast Cast II replay is lower scoring. Save the
-        # chosen ranks, keep the record and leave every other slot alone.
-        c.picker(1)
-        c.map(1)
-        c.tap("up")
-        c.tap("up")
-        assert c["sCursor"] == 3
-        before = c.profile(1)[EXTRA:EXTRA+9]
-        c.launch("start")
-        allocate(c, (2, 0, 0))
-        for n, keys in json.loads(Path("survival/fast-cast.json").read_text())[180:315]:
-            c.step(n, *keys)
-        result(c, 1, 8650, 9820, 88010, False)
-        c.shot("wave-best-kept")
-        after = c.profile(1)[EXTRA:EXTRA+9]
-        assert after == before[:2] + bytes([0x82]) + before[3:]
-    with boot(image, replay) as c:
-        c.picker(1)
-        c.map(1)
-        for stage, budget in zip(range(9, 1, -1), (4, 4, 4, 3, 3, 2, 2, 1)):
-            assert c["sCursor"] == stage
-            c.launch("start")
-            assert field(c, 1, "mode") == 8
-            if stage == 3:
-                assert powers(c) == (0, 1, 1)
-            legal = {r for r in product(range(3), repeat=3) if sum(r) == budget}
-            start = powers(c)
-            c.tap("right", 4)  # nothing left to spend
-            assert powers(c) == start
-            for split in sorted(legal):
-                allocate(c, split)
-            # The last split has at least one Fast Cast rank.
-            old = powers(c)[0]
-            if field(c, 1, "cursor"):
-                c.tap("down" if field(c, 1, "cursor") == 2 else "up", 4)
-            c.step(20, "left")
-            c.step(3)
-            c.tap("a")
-            assert powers(c)[0] == old - 1 and field(c, 1, "editLeft") == 1
-            assert field(c, 1, "mode") == 8
-            c.tap("b", 46)
-            assert c.ram() == replay  # cancelling the edit changes nothing
-            c.tap("right" if 4 <= stage <= 6 else "left")
-        assert c["sCursor"] == 1
-        c.launch("start")
-        assert powers(c) == (0, 0, 0) and field(c, 1, "mode") == 1
 
 
 class Crossing(Driver):
@@ -755,12 +601,12 @@ def board_replay(c):
     assert c["sAwards"] == 18 and c["hFresh"] == 17 and c["hUnread"] == 17
     assert live(c, 2) == (1140, 1150) and sum(c.records(2)) == 10280
     full = c.copies(2)
-    # Rapid B must never trigger another replay. A deliberate retry
+    # Rapid B must never leave the game. A deliberate Start retry
     # after the buttons settle needs this stage's original graphics.
     c.step(1, "b")
     c.step(22)
     assert d["Mode"] == 3
-    c.step(1, "b")
+    c.step(1, "start")
     c.step(28)
     assert d["Stage"] == 1 and d["Count"] == 0 and live(c, 2) == (0, 1150)
     cross(d, 1, board_records=True)
@@ -828,14 +674,14 @@ def unfinished(image, data, two):
         c.shot("board-improved")
         # Re-enter from the map at the same traffic phase to tie the
         # record. A tie must not announce another best.
-        c.tap("start", 46)
+        c.tap("b", 46)
         assert c["sCursor"] == 1
         c.launch()
         express(c, d)
         c.step(28)
         result(c, 2, 1140, 1140, 1140, False)
         c.shot("board-best-tied")
-        c.tap("start", 46)
+        c.tap("b", 46)
         assert c["sCursor"] == 1 and c["sLimit"] == 2
     with boot(image, two) as c:
         c.picker(2)
@@ -855,7 +701,7 @@ def gallery(image, data):
         assert not c["hFresh"] and not c["hUnread"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
-        for game, total in enumerate((130820, 88010, 10280)):
+        for game, total in enumerate((130820, 85230, 10280)):
             assert c["hArcadeChoice"] == game + 1
             assert sum(c.records(game)) == total == c.picker_score()
             picker_segments(c, (18, 9, 9))
@@ -1009,7 +855,7 @@ def pause_routes(image, completed):
             assert c["sCursor"] == 1
             c.launch()
             g = GAMES[game]
-            for _ in range(2):
+            for resume in ("start", "b"):
                 c.step(4, "down", "start")
                 c.step(46, "down")
                 assert field(c, game, g.mode) == (5, 5, 4)[game] and c["hPauseChoice"] == 0
@@ -1017,9 +863,6 @@ def pause_routes(image, completed):
                 c.tap("up", 5)
                 assert not c["hPauseChoice"]
                 c.shot(f"{g.name}-pause")
-                if game == 0:
-                    c.tap("b", 4)
-                    assert field(c, game, g.mode) == 5
                 if game == 1:
                     c.tap("down", 5)
                     c.tap("down", 5)
@@ -1032,7 +875,7 @@ def pause_routes(image, completed):
                     c.tap("down", 5)
                 assert c["hPauseChoice"] == 1
                 c.shot(f"{g.name}-stage-map")
-                c.tap("start", 6)
+                c.tap(resume, 6)
                 assert field(c, game, g.mode) == (0 if game == 0 else g.play)
             c.tap("start", 7)
             c.tap("a", 7)
@@ -1052,76 +895,245 @@ def pause_routes(image, completed):
 
 
 def court_choices(image):
-    """The lesson, a quick exit from a clear, then the first fresh B."""
+    """No pending decision, accidental play or input leakage through B."""
     with boot(image) as c:
         c.picker(1)
         c.map(1)
+        c.launch("start")
+        editor(c, (0, 0, 0), 0)
+        c.shot("no-points")
+        for key in ("a", "start", "down", "a", "up"):
+            c.tap(key, 5)
+            editor(c, (0, 0, 0), 0)
+        assert not any(c.ram())
+        c.step(45, "b")
+        c.step(8)
+        assert not c["hArcadeGame"] and not c["hArcadeReady"] and c["sCursor"] == 1
         c.launch()
-        c.tap("b", 28)
+        c.tap("b", 32)
         assert not c["hArcadeGame"] and c["sCursor"] == 1
         c.launch()
-        for n, keys in json.loads(Path("survival/fast-cast.json").read_text()):
-            c.step(n, *keys)
-            if field(c, 1, "mode") == 2:
-                break
-        assert c["hRetryGuard"]
-        saved = c.ram()
-        c.tap("start", 90)
-        assert c["sCursor"] == 1
+        court_route(c, 1)
+        assert field(c, 1, "mode") == 6 and c["hBackGuard"]
+        # Keep tapping the last Nova. Only a deliberate press after release leaves.
+        for _ in range(6):
+            c.step(2, "b")
+            c.step(8)
+            assert c["hArcadeGame"] == 2 and c["hBackGuard"]
+        c.step(16)
+        c.tap("b", 36)
+        assert c["sCursor"] == 1 and not c["hArcadeGame"]
         c.tap("right")
-        c.step(3, "a")
-        for _ in range(32):
-            c.step(1)
-            if c["hArcadeGame"] == 2 and c["hCardKind"] == 2 and c.m[0xff40] == 0x89:
-                break
-        c.step(2)
-        assert field(c, 1, "mode") == 2
-        c.tap("b", 32)
-        assert not c["hArcadeGame"] and c["sCursor"] == 2 and c.ram() == saved
-    # Recreate the Stage 4 result. A uses the last highlighted row.
-    # B preserves the original split. Start leaves a pending Stage 5.
-    for button in ("a", "b", "start"):
-        with boot(image) as c:
+        c.shot("unspent-map")
+        c.launch()
+        assert c["sCursor"] == 2 and field(c, 1, "mode") == 1
+        assert not sum(powers(c)) and c["sCourtLeft"] == 1
+        c.step(1900, "b")
+        assert c["hArcadeGame"] == 2 and field(c, 1, "mode") == 3
+        c.step(20)
+        c.tap("b", 36)
+        assert c["sCursor"] == 2 and not c["hArcadeGame"]
+
+
+def court_save(total, levels=(0, 0, 0), active=0, clears=1):
+    """Current-format disposable records, including a former per-stage value."""
+    ram, payload = bytearray(8192), bytearray(80)
+    payload[0] = clears
+    payload[1:4] = payload[BESTS:BESTS+3] = bcd(total)
+    payload[EXTRA+1:EXTRA+3] = bytes([0x81, 0x41])
+    payload[LEVELS] = sum(n << (2*i) for i, n in enumerate(levels))
+    payload[LEVELS+1] = active
+    payload[77:80] = bytes([0xd2, 2, 7])
+    ram[512:595] = ram[640:723] = encode(payload)
+    return ram
+
+
+def upgrade_map(image):
+    """The same power stays visible when the balance gives way to a best."""
+    def label(row):
+        start = 28*0x4000 + SYM["CourtInfo"] + row*320
+        return image[start:start+320]
+
+    def shown(c):
+        page = (0x9c00 if c.m[0xff40] & 8 else 0x9800) + 14*32
+        bank = (c.m[1, page] >> 3) & 1
+        return bytes(c.m[bank, 0x8140:0x8280])
+
+    for active in range(4):
+        levels = tuple(int(active == n) for n in (1, 2, 3))
+        data = court_save(9999990, levels, active)
+        with boot(image, data) as c:
+            c.picker(1)
+            c.map(1)
+            # While browsing the next stop, either "6 points to spend"
+            # or the active power beside "5 to spend".
+            expected = bytearray(label(9+active))
+            if active:
+                expected[11*16:19*16] = label(17)[:8*16]
+            assert shown(c) == expected
+            c.tap("left")
+            assert shown(c)[:12*16] == label(18+active)[:12*16]
+            c.tap("right")
+            assert shown(c) == expected and c.ram() == data
+
+
+def upgrade_awards(image):
+    # An improved replay earns only the difference, even if the jump
+    # passes two milestones. Repeating the same inputs earns nothing.
+    data = court_save(1990, clears=2)
+    payload = bytearray(data[512:592])
+    payload[BESTS:BESTS+6] = bcd(1900) + bcd(90)
+    data[512:595] = data[640:723] = encode(payload)
+    with boot(image, data) as c:
+        c.picker(1)
+        c.map(1)
+        c.tap("left")
+        for gain in (2, 0):
+            assert c["sCursor"] == 2
+            c.launch()
+            court_route(c, "2-base")
+            c.step(48)
+            assert sum(c.records(1)) == 11600
+            assert c["sCourtGain"] == gain and c["sCourtLeft"] == 2
+            assert (card_row(c, 12).strip() == b"+2 UPGRADE POINTS") == bool(gain)
+            c.tap("b", 38)
+
+    # Inject a readback fault during a purchase. Report the failure and
+    # keep the earlier complete copy available on the next cold boot.
+    with boot(image, court_save(2000)) as c:
+        c.picker(1)
+        c.map(1)
+        c.launch("start")
+        addr = SYM["CommitProfile.verify"]
+
+        def fault(_):
+            regs = c.p.register_file
+            if regs.B == 80:
+                c.m[(regs.D << 8) + regs.E] ^= 1
+
+        c.p.hook_register(0, addr, fault, None)
+        c.tap("a", 10)
+        c.p.hook_deregister(0, addr)
+        assert card_row(c, 3).strip() == b"NOT SAVED"
+        data = c.ram()
+    with boot(image, data) as c:
+        c.picker(1)
+        c.map(1)
+        c.launch("start")
+        editor(c, (0, 0, 0), 0)
+        assert c["sCourtLeft"] == 1
+
+
+def configurations(image, unspent, boss, replay):
+    """Award boundaries, valid purchases, map positions, save recovery and replays."""
+    for value in (*MILESTONES, 100000, 9999990):
+        for total in (value-10, value):
+            data = court_save(total)
+            with boot(image, data) as c:
+                c.picker(1)
+                c.map(1)
+                c.launch("start")
+                editor(c, (0, 0, 0), 0)
+                c.exit()
+                assert c.ram() == data
+
+    # Every possible permanent split and each legal equipped power. The
+    # guide and the arena see one power, even with six points invested.
+    for levels in product(range(3), repeat=3):
+        enabled = [i+1 for i, level in enumerate(levels) if level] or [0]
+        data = court_save(60000, levels, enabled[0], 9)
+        with boot(image, data) as c:
+            c.picker(1)
+            c.map(1)
+            for active in enabled:
+                c.launch("start")
+                editor(c, levels, c["sEquipped"])
+                if active:
+                    for _ in range(active-1 - field(c, 1, "cursor")):
+                        c.tap("down", 5)
+                    c.tap("start", 6)
+                    editor(c, levels, active)
+                c.tap("b", 30)
+                assert c["sCursor"] == 9 and not c["hArcadeGame"]
+                c.launch()
+                live_levels = tuple(n if i+1 == active else 0 for i, n in enumerate(levels))
+                assert field(c, 1, "wave") == 8 and powers(c) == live_levels
+                c.tap("start", 7)
+                c.tap("down", 5)
+                c.tap("down", 5)
+                c.tap("a", 7)
+                assert c["hCardKind"] == 3
+                assert card_row(c, 10)[8:].strip() == NAMES[active]
+                c.tap("b", 5)
+                assert c["hPauseChoice"] == 2 and c["hCardKind"] == 2
+                c.tap("up", 5)
+                c.tap("a", 34)
+
+    # A single saved build must work on every stop including Green Room.
+    with boot(image, replay) as c:
+        c.picker(1)
+        c.map(1)
+        for stage in range(9, 0, -1):
+            assert c["sCursor"] == stage
+            c.launch()
+            assert powers(c) == (2, 0, 0) and field(c, 1, "wave") == stage-1
+            c.tap("start", 7)
+            c.tap("down", 5)
+            c.tap("a", 36)
+            if stage > 1:
+                c.tap("right" if 4 <= stage <= 6 else "left")
+        assert c.ram() == replay
+
+    # Switching is free. The first purchase auto-equips, holding A
+    # cannot buy twice, and Select keeps the completed purchase.
+    with boot(image, boss) as c:
+        c.picker(1)
+        c.map(1)
+        c.launch("start")
+        editor(c, (2, 0, 0), 1)
+        c.tap("a", 6)
+        assert c.ram() == boss
+        c.tap("down", 6)
+        c.step(45, "a")
+        editor(c, (2, 1, 0), 1)
+        c.step(4)
+        c.tap("start", 8)
+        editor(c, (2, 1, 0), 2)
+        after = c.copies(1)
+        assert after[:512] == boss[:512] and after[768:] == boss[768:]
+        c.exit()
+    with boot(image, after) as c:
+        c.picker(1)
+        c.map(1)
+        c.launch()
+        assert powers(c) == (0, 1, 0) and c["sCursor"] == 4
+        c.exit()
+        assert c.ram() == after
+
+    with boot(image, unspent) as c:
+        c.picker(1)
+        c.map(1)
+        c.launch("start")
+        editor(c, (0, 0, 0), 0)
+        c.step(6, "a", "b")
+        c.step(36)
+        assert c.ram() == unspent and not c["hArcadeGame"]
+        c.launch("start")
+        c.tap("down", 5)
+        c.tap("down", 5)
+        c.tap("a", 8)
+        editor(c, (0, 0, 1), 3)
+        new = c.copies(1)
+        assert new[512:512+LEVELS] == unspent[512:512+LEVELS]
+    # A torn update of either mirror leaves the other one bootable.
+    for start in (512, 640):
+        torn = bytearray(new)
+        torn[start+LEVELS] ^= 1
+        with boot(image, torn) as c:
             c.picker(1)
             c.map(1)
             c.launch()
-            for n, keys in json.loads(Path("survival/fast-cast.json").read_text()):
-                c.step(n, *keys)
-                if c["sCursor"] == 4 and field(c, 1, "mode") == 2 and field(c, 1, "cursor") == 2:
-                    break
-            c.step(18)
-            assert c["hFresh"] == 13 and c["hResult"] == 1
-            assert powers(c) == (2, 0, 0) and sum(c.records(1)) == 33270
-            saved = c.ram()
-            top = bytes(c.m[0, 0x9c00:0x9d20])
-            shown_ranks(c, True)
-            c.shot("court-dash")
-            c.tap("up", 4)
-            shown_ranks(c, True)
-            assert field(c, 1, "cursor") == 1 and not c["hRetryGuard"]
-            c.step(132)
-            assert field(c, 1, "cursor") == 1 and c.ram() == saved
-            assert bytes(c.m[0, 0x9c00:0x9d20]) == top
-            c.shot("court-mongo")
-            c.tap(button, 40)
-            if button == "start":
-                assert not c["hArcadeGame"] and c["sCursor"] == 4 and c.ram() == saved
-                c.tap("left")
-                c.launch()
-                assert field(c, 1, "mode") == 2 and c["sCursor"] == 5
-                c.tap("down", 8)
-                assert field(c, 1, "cursor") == 2
-                c.shot("court-pending-dash")
-                c.tap("a", 40)
-            assert field(c, 1, "mode") == 1
-            assert c["sCursor"] == (4 if button == "b" else 5)
-            assert powers(c) == {"a": (2, 1, 0), "b": (2, 0, 0), "start": (2, 0, 1)}[button]
-            assert c.records(1)[3] == 10600 and c["hFresh"] == 13
-            # A caption temporarily takes the place of some control
-            # patterns on the result. The first pause needs all of them.
-            c.tap("start", 8)
-            assert field(c, 1, "mode") == 5 and not c["hLastEffect"]
-            card_patterns(c, 1, image)
+            assert powers(c) == (0, 0, 1) and c.ram() == torn
 
 
 def simultaneous(image, replay):
@@ -1175,7 +1187,7 @@ def simultaneous(image, replay):
         assert [i for i,(a,b) in enumerate(zip(saved, one_read)) if a != b] == [STARS.start+3]
     with boot(image, one_read) as c:
         assert c["hFresh"] == 5 and c["hUnread"] == 3
-        c.tap("b")  # title shortcut
+        c.tap("select")  # title shortcut
         for trophy in (5, 17, 16):
             menu_press(c, "a")
             assert c["sCursor"] == trophy-1
@@ -1255,7 +1267,7 @@ def check(image):
     with boot(image) as c:
         opening(c)
         before, after = magic(c)
-        pending, boss = court(c)
+        unspent, boss = court(c)
         replay = wave_replay(c)
         gate = boards(c)
         full, two = board_replay(c)
@@ -1265,14 +1277,16 @@ def check(image):
     map_memory(image, two)
     pause_routes(image, two)
     court_choices(image)
-    print("Map bends, per-game cursor memory, pause exits and direct Court choices passed.", flush=True)
+    print("Map bends, per-game cursor memory, pause exits and Court upgrades passed.", flush=True)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
-    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 88010 / 10280.", flush=True)
-    configurations(image, pending, boss, replay)
+    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 85230 / 10280.", flush=True)
+    upgrade_map(image)
+    upgrade_awards(image)
+    configurations(image, unspent, boss, replay)
     unfinished(image, gate, two)
     victory_exit(image)
-    print("Pauses, replays, losses, rank combinations, input release and unfinished stages passed.", flush=True)
+    print("Pauses, replays, losses, every equipped power, input release and unfinished stages passed.", flush=True)
     fresh_start(image)
     recover(image, before, after)
     boundaries(image, full)

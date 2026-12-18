@@ -19,17 +19,6 @@ IF DEF(COLLECTION)
     xor a
     ld [dockPose],a
     call drawDock
-    ld a,[mode]
-    cp CHOOSE
-    jp nz,SendScorecard
-    ; A muted foreground for full powers. The next arena installs all
-    ; eight original ramps before play. Pauses never borrow this ink.
-    ld a,$be
-    ldh [rBGPI],a
-    ld a,LOW($5e73)
-    ldh [rBGPD],a
-    ld a,HIGH($5e73)
-    ldh [rBGPD],a
     jp SendScorecard
 .game:
 ENDC
@@ -726,7 +715,6 @@ printPair:
 
 IF DEF(COLLECTION)
 makeCard:
-    ; Shared result layouts. Pending powers still use the rank picker.
     ld a,[mode]
     cp DEAD
     jr nz,.checkClear
@@ -736,42 +724,19 @@ makeCard:
     cp WON
     jr z,.cleared
     cp NEXT
-    jr z,.cleared
-    cp CHOOSE
     jr nz,.other
-    ld a,[sEdit]
-    and a
-    jr z,.cleared
-    call CourtPending
-    jr .pick
 .cleared:
     ld a,[heart]
     ld b,a
     ld a,[bossPrize]
     ld c,a
-    ld a,[mode]
-    cp CHOOSE
-    ld d,0
-    jr nz,.render
-    inc d
-.render:
     ld hl,score
-    call CourtClear
-    ld a,[mode]
-    cp CHOOSE
-    ret nz
-.pick:
-    ld hl,upgrades
-    ld a,[cursor]
-    jp CourtPick
+    jp CourtClear
 .other:
     cp PAUSED
     jr z,.pause
     cp POWERS
     jp nz,CourtLesson
-    ld hl,upgrades
-    ld a,[editLeft]
-    ld b,a
     ld a,[cursor]
     jp CourtEditor
 .pause:

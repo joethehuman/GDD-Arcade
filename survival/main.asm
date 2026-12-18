@@ -82,7 +82,7 @@ IF DEF(COLLECTION)
     call enterCourt
     CHECK_EXIT best
     call vblank
-    ; Stage entry installs its own background. The lesson and rank
+    ; Stage entry installs its own background. The lesson and upgrade
     ; editor use the same HUD inks, but have no game scene to swap.
     ld a,[mode]
     cp PLAY
@@ -170,8 +170,8 @@ advance:
     and a
     jr z,.ready
     dec [hl]
-    ; Keep a trailing turn or dash off the upgrade card. Start and
-    ; Select stay immediate. The shared clear card guards B separately.
+    ; Keep the last turn or dash off a clear. Select stays immediate.
+    ; Also guard B separately against a trailing Nova.
 IF DEF(COLLECTION)
     ld a,[input_pressed]
     and B_PRESS | $80
@@ -187,43 +187,26 @@ ENDC
     jp z,bossFinish
 IF DEF(COLLECTION)
     cp POWERS
-    jr nz,.pickCard
+    jr nz,.card
     call PowerExample
     jp editPowers
-.pickCard:
-    cp CHOOSE
-    jr nz,.cleared
-    ; Only a clear uses the Nova-to-Retry guard. A pending choice
-    ; opened from the map accepts the first B edge after release.
-    ld a,[sEdit]
-    and a
-    jr z,.result
-    ld a,[input_pressed]
-    and $a0
-    jp nz,ArcadeMap
-    jp .upgrade
-.cleared:
-    cp WON
-    jr z,.result
-    cp NEXT
-    jr nz,.ordinary
-.result:
+.card:
+    cp PAUSED
+    jr z,.resume
+    cp READY
+    jr z,.other
     RESULT_KEYS
-    bit 7,a
-    jp nz,ArcadeMap
     bit 5,a
-    jr z,.action
-    jp startWave
-.action:
-    ld a,[mode]
-    cp WON
-    jr nz,.ordinary
-    ld a,[input_pressed]
-    and A_PRESS
     jp nz,ArcadeMap
-    ret
-.ordinary:
-ENDC
+    bit 7,a
+    jp nz,openUpgrades
+    bit 4,a
+    ret z
+    ld a,[mode]
+    cp NEXT
+    jp z,.advance
+    jp startWave
+ELSE
     cp CHOOSE
     jp z,.upgrade
     cp PAUSED
@@ -233,13 +216,10 @@ ENDC
     cp DEAD
     jr nz,.other
     ld a,[input_pressed]
-IF DEF(COLLECTION)
-    bit 7,a
-    jp nz,ArcadeMap
-ENDC
     and A_PRESS
     ret z
     jp startWave
+ENDC
 .other:
     ld a,[input_pressed]
 IF DEF(COLLECTION)
@@ -249,11 +229,13 @@ ENDC
     and CONFIRM
     ret z
     jp newRun
+IF !DEF(COLLECTION)
 .continue:
     ld a,[input_pressed]
     and CONFIRM
     ret z
     jp .advance
+ENDC
 .resume:
 IF DEF(COLLECTION)
     ldh a,[hCardKind]
@@ -263,7 +245,7 @@ IF DEF(COLLECTION)
     bit 7,a
     jr nz,.continueGame
     bit 5,a
-    jr nz,.help
+    jr nz,.resumeNow
     bit 4,a
     jr nz,.choose
     ld hl,hPauseChoice
@@ -278,63 +260,34 @@ IF DEF(COLLECTION)
     dec a
     jp z,ArcadeMap
 .help:
-    xor a
-    jr .inspect
+    jp CourtGuide
 .guide:
     call PowerExample
     ld a,[input_pressed]
     bit 5,a
     jp nz,makeCard
-    bit 3,a
-    jr nz,.next
-    bit 2,a
-    jr z,.continueGame
-    ld a,[cursor]
-    and a
-    jr nz,.previous
-    ld a,3
-.previous:
-    dec a
-    jr .inspect
-.next:
-    ld a,[cursor]
-    inc a
-    cp 3
-    jr c,.inspect
-    xor a
-.inspect:
-    ld [cursor],a
-    ld hl,upgrades
-    jp CourtGuide
 .continueGame:
 ENDC
     ld a,[input_pressed]
     and CONFIRM
     ret z
+.resumeNow:
     ld a,PLAY
     ld [mode],a
     ld a,3
     ld [swapScene],a
     call wakeBass
     ret
+IF !DEF(COLLECTION)
 .upgrade:
-IF DEF(COLLECTION)
-    call PowerExample
-ENDC
     ld a,[input_pressed]
     and CONFIRM
     jr nz,.accept
     ld a,[input_pressed]
-IF DEF(COLLECTION)
-    bit 3,a
-    jr nz,.down
-    bit 2,a
-ELSE
     and %01001001
     jr nz,.down
     ld a,[input_pressed]
     and %00000110
-ENDC
     ret z
     ld a,[cursor]
     and a
@@ -356,22 +309,20 @@ ENDC
     call nextPower
 .select:
     call click
-IF DEF(COLLECTION)
-    ; Move just the highlight and preview. Keep the ribbon rotation
-    ; and B release counter running independently of the D-pad.
-    jp makeCard.pick
-ELSE
     jp makeCard
-ENDC
 .accept:
     call upgradeSlot
     ld a,[hl]
     cp 2
     ret nc
     inc [hl]
+ENDC
 .advance:
     ld hl,wave
     inc [hl]
+IF DEF(COLLECTION)
+    jp startWave
+ELSE
     jr startWave
 
 ; At most three upgrades have been taken on entry to a choice screen.
@@ -396,6 +347,7 @@ upgradeSlot:
     ld hl,upgrades
     add hl,de
     ret
+ENDC
 
 newRun:
     ld hl,runVars
@@ -422,6 +374,9 @@ startWave:
 IF DEF(COLLECTION)
     ; waveVars was cleared, including score, stars, chain, Surge and XP.
     ld [sEdit],a
+    ld [sCourtGain],a
+    ld [sCourtFrom],a
+    call equipOne
     ld a,[wave]
     inc a
     ld hl,best
@@ -481,17 +436,16 @@ ENDC
     call makeFloor
     call friendPos
     call draw
-IF DEF(COLLECTION)
-    call rememberPowers
-ENDC
     ld a,2
     ld [swapScene],a
     ret
 
 durations: db 20,24,12,22,24,12,26,28,12
 ASSERT @ - durations == LAST_WAVE+1
+IF !DEF(COLLECTION)
 afterWave: db CHOOSE,CHOOSE,NEXT,CHOOSE,NEXT,CHOOSE,NEXT,NEXT,WON
 ASSERT @ - afterWave == LAST_WAVE+1
+ENDC
 
 bossRound:
     ld a,[wave]
@@ -573,7 +527,12 @@ IF DEF(COLLECTION)
     and a
     jp nz,bossCelebration
 showWaveCard:
-ENDC
+    ld a,[wave]
+    cp LAST_WAVE
+    ld a,NEXT
+    jr nz,.done
+    ld a,WON
+ELSE
     ld a,[wave]
     ld e,a
     ld d,0
@@ -586,6 +545,7 @@ ENDC
     ld [cursor],a
     call nextPower
     ld a,CHOOSE
+ENDC
 .done:
     ld [mode],a
     ld a,6
@@ -597,6 +557,9 @@ ENDC
     call victorySound
     jp makeCard
 loss:
+IF DEF(COLLECTION)
+    call GuardBack
+ENDC
     ld a,DEAD
     ld [mode],a
     call silence

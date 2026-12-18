@@ -2,7 +2,7 @@
 
 ## Menu update
 
-**December 18, 2026.** The [player guide](../arcade/Menu-review.md) covers the shared pause route, per-game map memory, inline Court power choices, replay scores and unread trophies. Start, Down, A returns to the current stage on the map. Select still switches games. The collection uses a single automatic save and reads only the current stage records. Session map positions stay in working memory.
+**December 18, 2026.** The [player guide](../arcade/Menu-review.md) covers the shared pause route, per-game map memory, Court upgrades, replays and trophies. B steps back through menus and opens the map from a result. During play, Start → Down → A returns to the current map stop. Select switches games. Court awards six points from the sum of stage bests. All nine stages share purchases and one equipped power. Check the feel of Pen Break and Last Call with one active power on the handheld.
 
 Use `make check-menus` for the [controller routes](../arcade/check_menus.py), [save checks](../arcade/check_profiles.py) and [Puddle restart checks](../crossing/check_restart.py). Handheld play and cartridge persistence remain separate checks. The release candidate is unchanged.
 

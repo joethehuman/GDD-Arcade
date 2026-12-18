@@ -33,7 +33,7 @@ TitleLoop:
     ldh [hPageClock],a
 .loop:
     call PageKey
-    and $b0
+    and $d0
     jr nz,.choose
     call TitleBeat
     ld hl,hPageClock
@@ -62,7 +62,7 @@ TitleLoop:
     call VideoCopy
     jr .loop
 .choose:
-    and $20
+    and $40
     ldh [sTarget],a
     call MenuSound
     call ConfirmSound

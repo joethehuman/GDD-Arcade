@@ -459,6 +459,8 @@ def gallery(base):
     skills = Canvas(160, 144)
     skills.text(85, 8, "SKILLS")
     skills.text(80, 129, "GOALS")
+    # The last tile of the swapped label also contains columns 0–1 of B.
+    skills.button(118, 128, "B")
     p.extras["SkillLabels"] = bytes(
         p.unique(skills.tile(x, y)) for y in (1, 16) for x in range(10, 15)
     )

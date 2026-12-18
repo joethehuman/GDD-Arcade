@@ -149,7 +149,7 @@ def replay(image):
             c.step(10)
             assert d["Mode"] == 3 and d["Stage"] == 1
         c.step(18)
-        c.tap("b", 32)
+        c.tap("start", 32)
         assert d["Mode"] == PLAY and not d["Started"] and not d["Count"]
         assert live(c, 2) == (0, 1140)
         cross(d, 0, board_records=True)
@@ -177,7 +177,7 @@ def replay(image):
 
 
 def direct_map(image):
-    """Stage Map is always second. Misses preserve the HUD and permit Start."""
+    """Stage Map is always second. Misses preserve the HUD. B returns to the map."""
     for gates in range(3):
         for miss in (False, True):
             with boot(image) as c:
@@ -192,7 +192,8 @@ def direct_map(image):
                     assert bytes(c.m[0, 0x9800:0x9807]) != original
                     assert c.m[0, 0x9820:0x9834] == c.m[3, SYM["MsgRetry"]:SYM["MsgRetry"]+20]
                     c.shot(f"miss-{gates}")
-                    c.tap("start", 32)
+                    c.step(20)
+                    c.tap("b", 32)
                 else:
                     pause(d)
                     c.tap("down", 6)

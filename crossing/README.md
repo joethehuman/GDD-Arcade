@@ -10,10 +10,10 @@ Lead Carl, Mongo and finally Donut to three different gold gates. Take them in a
 | A or Up | Hop toward the gates. |
 | B or Down | Hop back toward the dock. |
 | Hold | Repeat after 16 ticks, then every ten. Tap again to leave a moving deck. |
-| After a miss | A retries that crossing with a full clock and all lit gates intact. In the collection Start opens the map. Retries are unlimited. |
+| After a miss | A retries that crossing with a full clock and all lit gates intact. In the collection B opens the map. Retries are unlimited. |
 | Start | Pause or resume. Pause opens on Resume. In the collection, press Down then A for Stage Map. B resumes from pause. |
 | Select | Return to the collection picker. In the direct build, return to stage 1. |
-| After a clear | A advances, B retries and Start opens the map. A opens the map after stage 9. |
+| Collection clear | A advances. Start retries. B returns to the map. After stage 9, A retries it. |
 
 **Restart Stage** is the last row in pause. In the collection, press Down twice and A to open the question. It starts on Cancel. To restart, press Down, release and tap A alone. B backs out. Start resumes. Saved records, trophies and permanent stage unlocks stay safe.
 

@@ -14,7 +14,7 @@ sChannel: ds 1
 sTotal: ds 1
 sTarget: ds 1
 sMapReturn: ds 1
-sEdit:: ds 1
+sEdit:: ds 1               ; map requested Court upgrades instead of a game
 sMedals: ds 18
 sAwards: ds 1
 sScores: ds 3
@@ -468,6 +468,92 @@ DismissPrize:
     ld [hl],a
     ld [$0000],a
     ret
+
+; All thresholds are multiples of 1,000. The middle byte of the packed
+; total in tens is exactly the two decimal digits for thousands. Deriving
+; the point count from bests rules out farming and interrupted payouts.
+CourtMilestones:
+    db $02,$10,$20,$32,$45,$60
+.end:
+DEF COURT_POINTS EQU CourtMilestones.end-CourtMilestones
+ASSERT COURT_POINTS == 3*2
+CourtEarned::
+    ld a,[sArena+P_TOTAL+2]
+    and a
+    ld a,COURT_POINTS
+    ret nz
+    ld a,[sArena+P_TOTAL+1]
+    ld b,a
+    ld c,0
+    ld hl,CourtMilestones
+.next:
+    ld a,[hl+]
+    cp b
+    jr z,.reached
+    jr nc,.done
+.reached:
+    inc c
+    ld a,c
+    cp COURT_POINTS
+    jr c,.next
+.done:
+    ld a,c
+    ret
+
+; Decode the collection once on entry, independent of map focus. A malformed
+; split cannot confer a free power, discard score or write on inspection.
+ReadUpgrades::
+    call CourtEarned
+    ld [sCourtEarned],a
+    ld b,a
+    ld a,[sArena+P_LEVELS]
+    ld hl,sOwned
+    REPT 3
+        ld c,a
+        and 3
+        cp 3
+        jr nc,.invalid
+        ld [hl+],a
+        ld e,a
+        ld a,b
+        sub e
+        jr c,.invalid
+        ld b,a
+        ld a,c
+        rrca
+        rrca
+    ENDR
+    and $03
+    jr nz,.invalid
+    ld a,b
+    ld [sCourtLeft],a
+    ld a,[sArena+P_EQUIP]
+    and a
+    jr z,.use
+    cp 4
+    jr nc,.none
+    ld e,a
+    ld d,0
+    ld hl,sOwned-1
+    add hl,de
+    ld a,[hl]
+    and a
+    jr z,.none
+    ld a,e
+.use:
+    ld [sEquipped],a
+    ret
+.invalid:
+    ld a,[sCourtEarned]
+    ld [sCourtLeft],a
+    xor a
+    ld hl,sOwned
+    ld [hl+],a
+    ld [hl+],a
+    ld [hl],a
+.none:
+    xor a
+    jr .use
 
 ActiveProfile:
     ldh a,[hArcadeGame]

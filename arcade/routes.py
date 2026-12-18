@@ -550,20 +550,16 @@ def map_page(g, title, base):
     p.ids[14][:] = bytes(range(20, 40))
     p.ids[16][:] = bytes(range(40, 60))
     prompts = []
-    # CaptionText uses indices 0/1 for normal or special entry, followed
-    # by the replay variants and a pending power on Court only.
-    actions = (("PLAY", "REPLAY"),
-               ("PLAY", "PLAY", "REPLAY", "REPLAY", "PICK"),
-               ("PLAY", "REPLAY"))[g]
-    for index, action in enumerate(actions):
+    # Court has one global menu, even before the first clear.
+    for action in (("PLAY",) if g == 1 else ("PLAY", "REPLAY")):
         row = Canvas(160, 8)
-        row.button(8, 0, "A")
-        row.text(19, 1, action, narrow=True)
-        if g == 1 and index in (1, 3, 4):
-            row.button(56, 0, "START")
-            row.text(83, 1, "SETUP", narrow=True)
-        row.button(114, 0, "B")
-        row.text(125, 1, "GAMES", narrow=True)
+        row.button(7, 0, "A")
+        row.text(18, 1, action, narrow=True)
+        if g == 1:
+            row.button(44, 0, "START")
+            row.text(71, 1, "UPGRADES", narrow=True)
+        row.button(117, 0, "B")
+        row.text(128, 1, "GAMES", narrow=True)
         prompts.append(row.patterns())
 
     def record():
@@ -583,7 +579,23 @@ def map_page(g, title, base):
     if g == 0:
         notes.append(strip("DODGE THE GOLD LINE", ink=2, top=1))
     elif g == 1:
-        notes.append(strip("1 RANK TO SPEND", ink=2, top=1))
+        for n in range(1, 7):
+            notes.append(strip(f"{n} POINT{'S' if n != 1 else ''} TO SPEND", ink=2, top=1))
+        powers = ("FAST CAST", "MONGO", "DASH BLAST")
+        for power in powers:
+            row = Canvas(160, 8)
+            row.text(8, 1, power, 3, narrow=True)
+            row.text(110, 1, "EQUIPPED", 2, narrow=True)
+            notes.append(row.patterns())
+        # The first eight tiles can also replace EQUIPPED on new stops.
+        # BEST and the seven score digits stay clear of this region.
+        assert len(notes) == 13
+        for label in (*(f"{n} TO SPEND" for n in range(1, 7)), *powers):
+            assert 8 + width(label, narrow=True) <= 64
+            row = Canvas(160, 8)
+            row.text(8, 1, label, 3, narrow=True)
+            row.text(69, 1, "BEST", 2, narrow=True)
+            notes.append(row.patterns())
     p.extras[name + "Actions"] = b"".join(prompts)
     p.extras[name + "Info"] = b"".join(notes)
     p.extras[name + "Labels"] = b"".join(captions(g))

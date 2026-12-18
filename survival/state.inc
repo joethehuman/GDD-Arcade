@@ -125,7 +125,7 @@ bestChain: ds 1
 DEF SCORE_SNAPSHOT = @ - score
 ASSERT SCORE_SNAPSHOT == upgrades - banked
 cursor: ds 1
-editLeft: ds 1      ; unspent ranks in the map editor, never serialized
+    ds 1             ; keep the standalone combat fields at their original addresses
 heart: ds 1
 px: ds 1
 py: ds 1

@@ -592,6 +592,9 @@ Miss:
     ld [wLanding], a
     ld a, b
     ld [wMiss], a
+IF DEF(COLLECTION)
+    call GuardBack
+ENDC
     ld a, DEAD
     ld [wMode], a
     xor a

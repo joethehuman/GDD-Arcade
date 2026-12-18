@@ -82,11 +82,11 @@ def opening(editor, name):
                 ".........................2....",
                 mirror=flip,
             )
-        c.button(23, 128, "A")
-        c.text(34, 129, "PLAY")
-        c.stamp(65, 129, "..2.. .222. 22222 .222. ..2..")
-        c.button(81, 128, "B")
-        c.text(92, 129, "TROPHIES")
+        c.button(13, 128, "A")
+        c.text(24, 129, "PLAY")
+        c.stamp(55, 129, "..2.. .222. 22222 .222. ..2..")
+        c.button(71, 128, "SELECT")
+        c.text(102, 129, "TROPHIES")
     for y, row in enumerate(c.rows):
         for x, n in enumerate(row):
             if n:

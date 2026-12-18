@@ -278,6 +278,8 @@ ENDC
 .resume:
 IF DEF(COLLECTION)
     ld a,[input_pressed]
+    bit PAD_B,a
+    jr nz,.restore
     bit PAD_START,a
     jr nz,.restore
     bit PAD_A,a
@@ -300,10 +302,12 @@ ENDC
     ld [wMode],a
     ret
 .retry:
-    ld a,[input_pressed]
 IF DEF(COLLECTION)
-    bit PAD_START,a
+    RESULT_KEYS
+    bit PAD_B,a
     jp nz,ArcadeMap
+ELSE
+    ld a,[input_pressed]
 ENDC
     bit PAD_A,a
     jp nz,ResetStage
@@ -360,6 +364,9 @@ ENDC
     jr nz,.checkClear
     xor a
     ld [wStormPhase],a
+IF DEF(COLLECTION)
+    call GuardBack
+ENDC
     ld a,DEAD
     ld [wMode],a
     jp StopWaltz
@@ -441,15 +448,15 @@ ENDC
 NextStage:
 IF DEF(COLLECTION)
     RESULT_KEYS
-    bit PAD_START,a
-    jp nz,ArcadeMap
     bit PAD_B,a
+    jp nz,ArcadeMap
+    bit PAD_START,a
     jp nz,ResetStage
     bit PAD_A,a
     ret z
     ld a,[wStage]
     cp ROOM_COUNT-1
-    jp z,ArcadeMap
+    jp z,ResetStage
     inc a
     ld [wStage],a
     jp LoadStage

@@ -11,30 +11,31 @@ sTargetText: ds 12           ; BEST + up to seven digits
 sPointsWidth: ds 1
 sTargetWidth: ds 1
 sRamp: ds 4                  ; cream, gold, cool, accent in this game
-sEffectTiles: ds 2           ; 18-tile caption, indexed before VBlank
+sOwned:: ds 3               ; Court levels bought across all nine stages
+sEquipped:: ds 1            ; 1–3, or 0 if none
+sCourtEarned:: ds 1         ; number of best-total milestones reached
+sCourtLeft:: ds 1           ; earned minus the sum of purchased levels
+sCourtGain:: ds 1           ; points earned on this clear
+sCourtFrom:: ds 1           ; mode to restore when leaving Upgrades
 ASSERT @ <= $dc00  ; end of the launch reset in ArcadeReset
 
 SECTION "Result state", HRAM
 hCardKind:: ds 1             ; 0 gameplay, 1 clear, 2 pause/loss, 3 Court guide
-hCompact: ds 1              ; Court clear with an immediately playable choice
 hPauseChoice:: ds 1
 hPauseFrom:: ds 1          ; Magic can pause before its first move
-hRetryGuard: ds 1
-hRetryCol: ds 1
-hLastEffect: ds 1            ; bank 1 caption in place of unused controls
-hPickCursor: ds 1
+hBackGuard:: ds 1           ; ignore the tail of the last gameplay B press
+hPickCursor: ds 1           ; focus in the upgrade list
 hPowerKind: ds 1            ; selected power × 3 + displayed rank
 hPowerClock: ds 1
 hRibbonIndex: ds 1
 hRibbonClock: ds 1
-hRibbonTiles: ds 2          ; aligned in ResultWords or PowerWords, high byte zero when idle
+hRibbonTiles: ds 2          ; streamed title, hint or level glyphs, high byte zero when idle
 
 SECTION "Collection scorecards", ROM0
 LoadCardTiles:
     xor a
     ldh [hCardKind],a
-    ldh [hRetryGuard],a
-    ldh [hLastEffect],a
+    ldh [hBackGuard],a
     ldh [hRibbonTiles+1],a
     ldh [rVBK],a
     ld a,BANK(CardLetters)
@@ -71,15 +72,14 @@ SendScorecard::
     ld hl,sCardInk
     ld b,35
     call VideoCopy
-    ; Both map planes and one title need 86 blocks. Court can also
-    ; change 18 effect tiles on the same double-speed VBlank.
+    ; Both map planes and one title need 86 blocks.
     ldh a,[hRibbonTiles+1]
     and a
-    jr z,.preview
+    jr z,.ready
     ld h,a
     ldh a,[hRibbonTiles]
     ld l,a
-    ASSERT BANK(ResultWords) == BANK(PowerWords)
+    ASSERT BANK(ResultWords) == BANK(LevelHalves)
     ld a,BANK(ResultWords)
     ld [$2000],a
     ld de,$9000+114*16
@@ -87,32 +87,6 @@ SendScorecard::
     call VideoCopy
     xor a
     ldh [hRibbonTiles+1],a
-.preview:
-    ; The power result never uses the pause, loss or finale keys.
-    ; Restore their original eighteen tiles before showing another card.
-    ldh a,[hCompact]
-    and a
-    jr z,.cached
-    ldh a,[hPowerKind]
-.cached:
-    ld hl,hLastEffect
-    cp [hl]
-    jr z,.ready
-    ld [hl],a
-    and a
-    ld hl,CardStrips+EffectStart*16
-    jr z,.restore
-    ld hl,sEffectTiles
-    call Indirect
-    ld a,BANK(PowerEffects)
-    jr .load
-.restore:
-    ld a,BANK(CardStrips)
-.load:
-    ld [$2000],a
-    ld de,$9000+EffectStart*16
-    ld b,17
-    call VideoCopy
 .ready:
     ldh a,[hArcadeGame]
     ld [$2000],a
@@ -125,9 +99,6 @@ SendScorecard::
     ret nz
     ld hl,hRibbonClock
     inc [hl]
-    ldh a,[hCompact]
-    and a
-    jr nz,.rotate
     ldh a,[sRecord]
     and a
     jr z,.rotate
@@ -174,27 +145,9 @@ RibbonName:
     ld h,$ff
     ld b,[hl]
     ld hl,ResultWords
-    ldh a,[hCompact]
-    and a
-    jr z,.title
-    ; Halfway to Royalty is the one full-width title that can land
-    ; on a power stage. Other titles carry the explicit TROPHY label.
-    push bc
-    ld a,b
-    cp 5
-    ld a,PAPER+8
-    jr z,.whole
-    ld a,ICE+8
-.whole:
-    ld de,sCard+6*32+2
-    ld b,5
-    call CardPaint
-    pop bc
-    ld hl,PowerWords
-.title:
     ld a,b
     dec a
-    ASSERT LOW(ResultWords) & 15 == 0 && LOW(PowerWords) & 15 == 0
+    ASSERT LOW(ResultWords) & 15 == 0
     ld bc,14*16
     call Strip
 QueueStrip:
@@ -204,14 +157,9 @@ QueueStrip:
     ldh [hRibbonTiles+1],a
     ret
 
-; Both trophy slots have the same horizontal position. Keep the
-; fraction clear of the title even when several awards rotate.
+; The announcement always has its own row, even on a point award.
 TrophyRow:
     ld de,sCard+14*32+16
-    ldh a,[hCompact]
-    and a
-    ret z
-    ld de,sCard+6*32+16
     ret
 
 ; Card strings use the letter page, with optional pre-set strips in bank 1.
@@ -236,13 +184,6 @@ CardPaint::
     push hl
     push de
     ld c,a
-    bit 2,a
-    jr z,.normal
-    ; Court only. A full power uses palette seven on both tile pages.
-    and 8
-    or 7
-    jr .put
-.normal:
     and 3
     ld hl,sRamp
     add l
@@ -334,8 +275,6 @@ PartialStrip:
 ; A = 1 clear or 2 pause/loss. Build the frame before the score rows.
 CardFrame:
     ldh [hCardKind],a
-    xor a
-    ldh [hCompact],a
     ldh a,[hArcadeGame]
     dec a
     add a
@@ -688,11 +627,7 @@ LargeScore:
     sub e
     add LOW(sCard+4*32)
     ld e,a
-    ldh a,[hCompact]
-    and a
-    jr nz,.position
-    ; With no record line on a failed save, give the notice a full
-    ; tile of space above the number. Power cards keep both halves.
+    ; Leave a full tile of space between a save warning and its score.
     ldh a,[hCardKind]
     cp 2
     ld a,e
@@ -701,7 +636,6 @@ LargeScore:
 .normal:
     add 32
     ld e,a
-.position:
     ld d,HIGH(sCard+4*32)
     pop af
     or 8
@@ -744,11 +678,15 @@ LargeScore:
     jr nz,.large
     ret
 
-; Swallow only B until it has been up for a quarter second. A and
-; Start keep their normal timing, including during the Puddle prefetch.
-DEF RETRY_RELEASE EQU 15
+; A held or rapidly tapped gameplay B cannot back out of a fresh result.
+; Arm once on the transition, even for games which redraw losses every tick.
+DEF BACK_RELEASE EQU 15
+GuardBack::
+    ld a,BACK_RELEASE
+    ldh [hBackGuard],a
+    ret
 ResultKeys::
-    ld hl,hRetryGuard
+    ld hl,hBackGuard
     ld c,a
     ld a,[hl]
     and a
@@ -756,64 +694,38 @@ ResultKeys::
     ret z
     bit 5,b
     jr z,.quiet
-    ld [hl],RETRY_RELEASE
+    ld [hl],BACK_RELEASE
     res 5,a
     ret
 .quiet:
     dec [hl]
-    ret nz
-    push af
-    ld a,HONEY+8
-    call RetryInk
-    pop af
     ret
 
-; Keep B legible but soft until its release guard has expired.
 ResultFooter:
-    ldh [hRetryCol],a
     ld de,sCard+16*32
     ld a,HONEY
-    call CardStrip
-    ld a,PAPER+8
-RetryInk:
-    ld hl,hRetryCol
-    ld e,[hl]
-    ld d,HIGH(sCard+16*32)
-    ld b,6
-    jp CardPaint
-ASSERT LOW(sCard+16*32) == 0
+    jp CardStrip
 
 ; The two fields never change meaning. A tie or a lower replay still
 ; shows this attempt beside the game's unchanged total. A failed save
 ; gets its own warning instead of implying the record was committed.
 ClearCard:
-    xor a
-.variant:
     push hl
-    push af
-    ld a,RETRY_RELEASE
-    ldh [hRetryGuard],a
+    call GuardBack
     ld a,1
     call CardFrame
-    pop af
-    ldh [hCompact],a
     call CardHeader
     ld hl,KeysAdvance
-    ld a,6
+    ldh a,[hArcadeGame]
+    cp SURVIVAL_BANK
+    jr nz,.footer
+    ld hl,KeysCourt
+.footer:
     call ResultFooter
     call ResultNotice
     cp 4
     jp z,.failed
-    ldh a,[hCompact]
-    and a
     ld hl,.scores
-    jr z,.totals
-    ldh a,[sRecord]
-    and a
-    ld hl,.earned
-    jr z,.totals
-    ld hl,.improved
-.totals:
     call CardLines
     pop hl
     ld c,5
@@ -824,18 +736,6 @@ ClearCard:
     ld c,15
     ld a,ICE
     call LargeScore
-    ldh a,[hCompact]
-    and a
-    jr z,.standard
-    ldh a,[hResult]
-    and a
-    jr nz,.award
-    ld de,sCard+6*32
-    ldh a,[sRecord]
-    and a
-    jp nz,PlaceName
-    jp ReplayBest
-.standard:
     ldh a,[sRecord]
     and a
     jr z,.target
@@ -872,9 +772,6 @@ ClearCard:
     ldh a,[hResult]
     cp 2
     jr nc,.multiple
-    ldh a,[hCompact]
-    and a
-    jp nz,RibbonName
     ld hl,.new
     ld b,3
     call CopyLine
@@ -891,12 +788,7 @@ ClearCard:
 .failed:
     ld a,2
     ldh [hCardKind],a
-    ldh a,[hCompact]
-    and a
     ld hl,.warning
-    jr z,.notice
-    ld hl,.shortWarning
-.notice:
     call CardLines
     pop hl
     ld c,10
@@ -908,24 +800,12 @@ ClearCard:
     LINE 4,2,PAPER,"STAGE"
     LINE 4,12,ICE,"TOTAL"
     db $ff
-.earned:
-    LINE 3,2,PAPER,"STAGE"
-    LINE 3,12,ICE,"TOTAL"
-    db $ff
-.improved:
-    LINE 3,1,HONEY,"NEW BEST"
-    LINE 3,12,ICE,"TOTAL"
-    db $ff
 .record:
     CENTER 8,HONEY," NEW STAGE BEST "
     db $ff
 .warning:
     CENTER 4,BLUSH,"NOT SAVED"
     CENTER 14,BLUSH,"CHECK CARTRIDGE"
-    db $ff
-.shortWarning:
-    CENTER 3,BLUSH,"NOT SAVED"
-    CENTER 6,BLUSH,"CHECK CARTRIDGE"
     db $ff
 
 ReplayBest:
@@ -969,14 +849,13 @@ FinishKeys:
             call PartialStrip
         ENDR
     ENDR
-    ld hl,KeysFinish
-    ld a,11
-    jp ResultFooter
 RetryKeys:
     ld hl,KeysRetry
-    ld de,sCard+16*32
-    ld a,HONEY
-    jp CardStrip
+    ldh a,[hArcadeGame]
+    cp SURVIVAL_BANK
+    jp nz,ResultFooter
+    ld hl,KeysCourtRetry
+    jp ResultFooter
 
 MagicClear::
     ; One real highlight below the result. The booklet explains points.
@@ -1199,41 +1078,40 @@ CourtLoss::
     call LossCard
     ld hl,.loss
     call CardLines
-    ldh a,[sCursor]
-    dec a
-    ld hl,.kept
-    jp nz,CardLines
+    ld a,[sEquipped]
+    and a
     ld hl,.first
-    jp CardLines
+    jp z,CardLines
+    ld de,sCard+13*32+1
+    jp EquippedLine
 .loss:
     CENTER 1,BLUSH,"HEARTS GONE!"
-    db $ff
-.kept:
-    CENTER 13,ICE,"POWERS KEPT"
     db $ff
 .first:
     CENTER 13,ICE,"NOVA STARTS READY"
     db $ff
 
 CourtClear::
-    ; D selects an immediate power choice. Nothing else can occupy its
-    ; list, explanation or trophy lines, even after a boss wave.
     push bc
-    push de
-    ld a,d
-    call ClearCard.variant
+    call ClearCard
     ldh a,[sCursor]
     cp 9
     jr z,.final
     call ClearHeading
-    pop de
-    pop bc
-    ld a,d
-    and a
-    jr nz,.choose
-    push bc
     call ResultName
     pop bc
+    ld a,[sCourtFrom]
+    and a
+    jr z,.notice
+    ld a,[sEquipped]
+    and a
+    jr z,.notice
+    ld de,sCard+12*32+1
+    jp EquippedLine
+.notice:
+    ld a,[sCourtGain]
+    and a
+    jr nz,.point
     ld a,c
     and a
     jr nz,.boss
@@ -1258,30 +1136,41 @@ CourtClear::
     ld hl,.won
     jp CardLines
 .final:
-    pop de
     pop bc
     call FinishKeys
     ld hl,.all
-    jp CardLines
-.choose:
-    ld de,sCard+7*32
-    call CardFrame.rail
-    ld hl,PowerPrompt
-    ld de,sCard+8*32+2
-    ld a,ICE
-    ld b,14
-    call PartialStrip
-    ld b,2
-    ld a,ICE
-    call CardPaint
-    ldh a,[sCursor]
-    add '1'
-    ld [sCard+8*32+17],a
-    ld hl,KeysPlay
-    ld a,6
-    jp ResultFooter
+    call CardLines
+    ld a,[sCourtFrom]
+    and a
+    ld hl,.salute
+    jp nz,CardLines
+    ld a,[sCourtGain]
+    and a
+    jp z,CardLines
+.point:
+    ; A higher replay can also cross a milestone. Keep the announcement
+    ; distinct from both the score and the rotating trophy below it.
+    ld hl,.single
+    cp 1
+    jr z,.show
+    ld hl,.many
+.show:
+    push af
+    call CardLines
+    pop af
+    add '0'
+    ld [sCard+12*32+3],a
+    ret
+.single:
+    LINE 12,2,HONEY,"+1 UPGRADE POINT"
+    db $ff
+.many:
+    LINE 12,2,HONEY,"+2 UPGRADE POINTS"
+    db $ff
 .all:
     CENTER 1,HONEY,"ALL 9 STAGES!"
+    db $ff
+.salute:
     CENTER 10,ICE,"OUR PUBLIC"
     CENTER 12,HONEY,"ADORES US!"
     db $ff
@@ -1311,31 +1200,6 @@ StreamCells:
     dec b
     jr nz,.next
     ret
-
-; A pending rank has no attempt. Show its destination and cancel key.
-CourtPending::
-    ld a,2
-    call CardFrame
-    call CardHeader
-    ld hl,.title
-    call CardLines
-    ld hl,PendingNames
-    ldh a,[sCursor]
-    dec a
-    ld bc,14*16
-    call Strip
-    call QueueStrip
-    ld de,sCard+4*32+3
-    ld b,14
-    ld a,ICE+8
-    call CardPaint
-    ld b,14
-    call StreamCells
-    jr PowerPlayKeys
-.title:
-    CENTER 1,HONEY,"PICK A POWER"
-    CENTER 14,ICE,"UP/DOWN TO CHOOSE"
-    db $ff
 
 PowerPlayKeys:
     ld hl,.buttons
@@ -1368,10 +1232,9 @@ CourtLesson::
     LINE 12,2,ICE,"6   REFILL NOVA"
     db $ff
 
-; Read-only. The live ranks and encounter stay frozen behind this page.
+; Only the equipped effect is active. Show that effect here, and keep
+; all buying and switching on the separate Upgrades page.
 CourtGuide::
-    push af
-    push hl
     ld a,3
     call CardFrame
     call CardHeader
@@ -1387,11 +1250,16 @@ CourtGuide::
     ld [sCard+7*32+3],a
     ld hl,.buttons
     call ChoiceKeys
-    ld hl,GuideDigits
-    call QueueStrip
-    pop hl
-    pop af
-    jp PowerList
+    ld de,sCard+10*32+1
+    call EquippedLine
+    ; With nothing equipped, preview the standard automatic shot.
+    ld hl,sEquipped
+    ld a,[hl]
+    and a
+    jp z,ShowPower
+    dec a
+    ld hl,sOwned
+    jp ShowPower
 .controls:
     CENTER 1,HONEY,"HOW TO PLAY"
     LINE 3,1,ICE,"  MOVE   AUTO FIRE"
@@ -1403,205 +1271,164 @@ CourtGuide::
     db 40," RESUME  ",41," BACK"
     ASSERT @ - .buttons == 16
 
+; One persistent balance and equipped power, available from every stop.
 CourtEditor::
-    ; A cursor, B unspent points, HL current ranks.
-    push hl
-    push af
-    push bc
+    ldh [hPickCursor],a
     ld a,2
     call CardFrame
     call CardHeader
-    ld a,123
-    call StageHeading
-    ld hl,.edit
+    ld hl,.title
     call CardLines
-    ld a,119
-    ld [sCard+14*32+2],a
-    inc a
-    ld [sCard+14*32+17],a
-    pop bc
-    ld a,b
+    ld hl,AllStages
+    ld de,sCard+1*32+11
+    ld a,ICE
+    ld b,6
+    call PartialStrip
+    ld a,[sArena+P_ERROR]
     and a
-    jr z,.ready
-    push af
-    dec a
+    ld hl,.warning
+    jr nz,.status
+    ld a,[sCourtLeft]
+    cp 1
     ld hl,.one
-    jr z,.spend
+    jr z,.status
     ld hl,.many
-.spend:
+.status:
     call CardLines
-    pop af
+    ld a,[sArena+P_ERROR]
+    and a
+    jr nz,.progress
+    ld a,[sCourtLeft]
     add '0'
-    ld [sCard+4*32+2],a
-    ld hl,SpendPrompt
+    ld [sCard+3*32+2],a
+.progress:
+    call PointProgress
+    ld de,sCard+7*32+1
+    call EquippedLine
+    ld hl,KeysUpgrade
+    call ResultFooter
+    ld hl,LevelHalves
     call QueueStrip
-    ld de,sCard+16*32+1
-    ld a,HONEY+8
-    ld b,10
-    call CardPaint
-    ld b,10
-    call StreamCells
-    ld hl,.cancel
-    ld a,HONEY
+    call PowerList
+    ldh a,[hPickCursor]
+    ld e,a
+    ld d,0
+    ld hl,sOwned
+    add hl,de
+    ld a,[sEquipped]
+    dec a
+    cp e
+    jr z,.equipped
+    ld a,[hl]
+    and a
+    jr nz,.owned
+.equipped:
+    ; Only a different unlocked power can replace the current one.
+    ld de,sCard+16*32+7
     ld b,8
-    call PaintText
-    jr .list
-.ready:
-    ld hl,.spent
-    call CardLines
-    ld hl,.play
-    call ChoiceKeys
-.list:
-    pop af
-    pop hl
-    jp PowerList
-.edit:
-    LINE 14,2,PAPER,"  REFUND   ADD  "
+    ld a,PAPER+8
+    call CardPaint
+.owned:
+    ld a,[hl]
+    cp 2
+    jr z,.dim
+    ld a,[sCourtLeft]
+    and a
+    jr nz,.example
+.dim:
+    ld de,sCard+16*32
+    ld b,7
+    ld a,PAPER+8
+    call CardPaint
+.example:
+    ldh a,[hPickCursor]
+    ld hl,sOwned
+    jp ShowPower
+.title:
+    LINE 1,3,HONEY,"UPGRADES"
     db $ff
 .one:
-    LINE 4,2,ICE,"1 RANK TO SPEND"
+    LINE 3,2,ICE,"1 POINT TO SPEND"
     db $ff
 .many:
-    LINE 4,2,ICE,"2 RANKS TO SPEND"
+    LINE 3,2,ICE,"0 POINTS TO SPEND"
     db $ff
-.spent:
-    CENTER 4,ICE,"ALL RANKS SET"
+.warning:
+    CENTER 3,BLUSH,"NOT SAVED"
     db $ff
-.play:
-    db 40," PLAY  "
-.cancel:
-    db 41," CANCEL"
-    ASSERT @ - .play == 16
 
-; A new rank is already selected. Up/Down only redraw the choices
-; and preview. Nothing here changes the earned score or the saved setup.
-CourtPick::
-    ldh [hPickCursor],a
-    push hl
-    ldh a,[hCompact]
-    and a
-    jr nz,.inline
-    ld de,sCard+6*32+1
-    ld b,0
-    call .line
-    ld de,sCard+8*32+1
-    ld b,1
-    call .line
-    ld de,sCard+10*32+1
-    jr .last
-.inline:
-    ld de,sCard+10*32+1
-    ld b,0
-    call .line
-    ld de,sCard+11*32+1
-    ld b,3
-    call .line
-    dec hl
-    ld de,sCard+12*32+1
-    ld b,4
-    call .line
-    ld de,sCard+13*32+1
-.last:
-    ld b,2
-    call .line
-    pop hl
-    ldh a,[hPickCursor]
-    ld c,1
-    jp ShowPower
-.line:
-    ; B = generated row (3 and 4 are the two halves of Mongo).
-    ld a,[hl+]
-    ld c,a
-    push hl
-    push bc
-    push de
-    ld a,b
-    add a
-    add b
-    add c
-    ld bc,18
-    ld hl,ChoiceRows
-    call Strip
-    ld b,18
-    call CopyLine
-    pop de
-    pop bc
-    push bc
-    ld a,b
-    cp 3
-    jr c,.which
-    ld a,1
-.which:
-    ld hl,hPickCursor
-    cp [hl]
-    ld a,HONEY
-    jr z,.ink
-    ld a,' '
-    ld [de],a
-    ld a,c
-    cp 2
-    ld a,PAPER
-    jr nz,.ink
-    ld a,4
-.ink:
-    push af
-    ld b,18
-    call CardPaint
-    pop af
-    cp 4
-    jr z,.status
-    push af
-    inc de
-    ld a,BLUSH
-    ld b,1
-    call CardPaint
-    dec de
-    pop af
-.status:
-    pop bc
-    push af
-    ld a,b
-    cp 3
-    jr nc,.strip
-    dec c
-    jr z,.strip
-    pop af
-    pop hl
-    ret
-.strip:
-    ld hl,14
+; The same packed-BCD thresholds drive the display and the award.
+PointProgress:
+    ld a,[sCourtEarned]
+    cp COURT_POINTS
+    ld hl,.complete
+    jp z,CardLines
+    ld e,a
+    ld d,0
+    ld hl,CourtMilestones
     add hl,de
-    ld d,h
-    ld e,l
-    pop af
-    or 8
-    ld b,4
-    call CardPaint
-    pop hl
-    ret
+    ld a,[hl]
+    ld [sTargetText+1],a
+    xor a
+    ld [sTargetText],a
+    ld [sTargetText+2],a
+    ld hl,sArena+P_TOTAL
+    ld de,sPoints
+    call CardBase.digits
+    push af
+    ld a,'/'
+    ld [de],a
+    inc de
+    ld hl,sTargetText
+    call CardBase.digits
+    pop bc
+    add b
+    inc a
+    ld b,a
+    ld hl,sPoints
+    ld de,sCard+5*32+8
+    ld a,PAPER
+    call PaintText
+    ld de,sCard+5*32+1
+    ld hl,NextPoint
+    ld b,7
+    ld a,PAPER
+    jp PartialStrip
+.complete:
+    CENTER 5,PAPER,"EQUIP ONE POWER"
+    db $ff
 
-; Mongo is centered between the other powers on How to Play.
-; Use both halves of its cursor, name and current rank.
-GuideMiddle:
-    ld c,[hl]
+; DE points at the first inset cell. The name follows a compact label.
+EquippedLine:
+    ld hl,EquippedWord
+    ld b,5
+    ld a,ICE
+    call PartialStrip
+    inc de
+    inc de
+    ld a,[sEquipped]
+    and a
+    ld hl,.none
+    jr z,.show
+    dec a
+    ld hl,PowerNames+2
+    ld bc,13
+    call Strip
+.show:
+    ld b,10
+    ld a,PAPER
+    jp PaintText
+.none:
+    db "NONE      "
+
+; Put Mongo halfway between the two other powers on a 12-pixel pitch.
+; The middle label uses both halves of the icon or its three letters.
+PowerList:
     FOR I,2
         ld de,sCard+(10+I)*32+1
         ld hl,GuideMongo{d:I}
         ld b,8
-        push bc
         call CopyLine
-        pop bc
-        ld de,sCard+(10+I)*32+15
-        ld a,c
-        add 114+I*4
-        ld [de],a
-        inc de
-        ld a,117+I*4
-        ld [de],a
-        inc de
-        dec a
-        ld [de],a
-        push bc
         ld de,sCard+(10+I)*32+1
         ldh a,[hPickCursor]
         dec a
@@ -1609,106 +1436,84 @@ GuideMiddle:
         jr z,.paint{d:I}
         ld a,' '
         ld [de],a
-        ld a,PAPER
-.paint{d:I}:
-        push af
-        ld b,8
-        call CardPaint
-        pop af
-        cp HONEY
-        jr z,.fraction{d:I}
-        ld b,1
         inc de
         ld a,BLUSH
+        ld b,1
         call CardPaint
         ld a,PAPER
-.fraction{d:I}:
-        or 8
-        ld de,sCard+(10+I)*32+15
-        ld b,3
+        jr .level{d:I}
+.paint{d:I}:
+        ld b,8
         call CardPaint
-        pop bc
+        ld a,HONEY
+.level{d:I}:
+        or 8
+        push af
+        ld de,sCard+(10+I)*32+15
+        ld a,[sOwned+1]
+        and a
+        jr nz,.letters{d:I}
+        inc de
+        ld a,114+I*7
+        ld [de],a
+        ld b,1
+        jr .color{d:I}
+.letters{d:I}:
+        dec a
+        ld a,115+I*7
+        jr z,.write{d:I}
+        add 3
+.write{d:I}:
+        ld [de],a
+        inc de
+        inc a
+        ld [de],a
+        inc de
+        inc a
+        ld [de],a
+        dec de
+        dec de
+        ld b,3
+.color{d:I}:
+        pop af
+        call CardPaint
+    ENDR
+    FOR I,0,3,2
+        ld de,sCard+(9+I*3/2)*32+2
+        ld hl,PowerNames+I*13
+        ld b,13
+        call CopyLine
+        ld hl,.levels
+        ld a,[sOwned+I]
+        ld bc,3
+        call Strip
+        ld b,3
+        call CopyLine
+        ld de,sCard+(9+I*3/2)*32+1
+        ldh a,[hPickCursor]
+        cp I
+        jr nz,.plain{d:I}
+        ld a,4
+        ld [de],a
+        ld b,17
+        ld a,HONEY
+        jr .ink{d:I}
+.plain{d:I}:
+        inc de
+        ld b,1
+        ld a,BLUSH
+.ink{d:I}:
+        call CardPaint
     ENDR
     ret
+.levels:
+    db " ",123," ","LV1","MAX"
 
-; Setup and How to Play preview the ranks already assigned.
-PowerList:
-    ldh [hPickCursor],a
-    push af
-    push hl
-    ld b,0
-.row:
-    push hl
-    push bc
-    ldh a,[hCardKind]
-    cp 3
-    jr nz,.straight
-    ld a,b
-    dec a
-    jr nz,.straight
-    call GuideMiddle
-    pop bc
-    pop hl
-    inc hl
-    jr .next
-.straight:
-    ld a,b
-    call PowerRow
-    inc de
-    ld b,1
-    ld a,BLUSH
-    call CardPaint
-    pop bc
-    push bc
-    ld a,b
-    ld hl,.names
-    ld bc,13
-    call Strip
-    ld b,13
-    call CopyLine
-    pop bc
-    pop hl
-    ld a,[hl+]
-    add '0'
-    ld [de],a
-    inc de
-    ld a,'/'
-    ld [de],a
-    inc de
-    ld a,'2'
-    ld [de],a
-.next:
-    inc b
-    ld a,b
-    cp 3
-    jr c,.row
-    pop hl
-    pop af
-    cp 1
-    jr nz,.mark
-    ldh a,[hCardKind]
-    cp 3
-    ld a,1
-    jr z,.preview
-.mark:
-    push af
-    push hl
-    call PowerRow
-    ld a,4
-    ld [de],a
-    ld b,17
-    ld a,HONEY
-    call CardPaint
-    pop hl
-    pop af
-.preview:
-    ld c,0
-    jr ShowPower
-.names:
+PowerNames:
     db 5, " FAST CAST  "
     db 30," MONGO      "
     db 31," DASH BLAST "
-    ASSERT @ - .names == 3*13
+    ASSERT @ - PowerNames == 3*13
 
 ShowPower:
     ld e,a
@@ -1717,15 +1522,35 @@ ShowPower:
     ld b,a
     add a
     add b
-    add c
-    add [hl]
+    ld b,a
+    ; In the guide show the current effect. In Upgrades preview
+    ; the first unlock or show the benefit before spending again.
+    ldh a,[hCardKind]
+    cp 3
+    ld a,[hl]
+    jr z,.level
+    and a
+    jr z,.unlock
+    cp 1
+    jr nz,.level
+    ld a,[sCourtLeft]
+    and a
+    jr z,.unlock
+    ld a,b
+    add 2
     ldh [hPowerKind],a
+    ld a,e
+    add 9
+    jr .caption
+.unlock:
+    ld a,1
+.level:
+    add b
+    ldh [hPowerKind],a
+.caption:
     ld hl,.descriptions
     ld bc,12
     call Strip
-    ldh a,[hCompact]
-    and a
-    jr nz,.short
     call PreviewStart
     push de
     ld a,e
@@ -1735,40 +1560,6 @@ ShowPower:
     ld a,ICE
     call PaintText
     pop de
-    jr .full
-.short:
-    ; A power clear may also transfer a trophy and the Dock shutters.
-    ; Keep the variable-length caption lookup outside that blank.
-    ldh a,[hPowerKind]
-    dec a
-    ld hl,PowerEffects
-    ld bc,18*16
-    call Strip
-    ld a,l
-    ld [sEffectTiles],a
-    ld a,h
-    ld [sEffectTiles+1],a
-    ld c,EffectStart
-    FOR I,2
-        ld de,sCard+(14+I)*32+8
-        ld b,9
-        ld a,ICE+8
-        push bc
-        call CardPaint
-        pop bc
-        ld a,c
-        REPT 9
-            ld [de],a
-            inc de
-            inc a
-        ENDR
-        ld c,a
-    ENDR
-    ld de,sCard+14*32+1
-    ld b,5
-    ld a,HONEY
-    call CardPaint
-    jr .animate
 .full:
     REPT 3
         ld b,5
@@ -1789,18 +1580,21 @@ ShowPower:
     db "6 SHOTS/SEC "
     db "NO GUARD    "
     db "AUTO BITES  "
-    db "TWINS BITE  "
+    db "TWO MONGOS  "
     db "DASH ONLY   "
-    db "DASH + BOOM "
-    db "WIDE X2     "
-    ASSERT @ - .descriptions == 9*12
+    db "DASH + BURST"
+    db "WIDE BURST  "
+    db "4",4,"6 SHOTS/S "
+    db "1",4,"2 MONGOS  "
+    db "2",4,"4 DAMAGE  "
+    ASSERT @ - .descriptions == 12*12
 
 PreviewStart:
-    ld de,sCard+11*32+1
+    ld de,sCard+13*32+1
     ldh a,[hCardKind]
     cp 3
     ret nz
-    ld de,sCard+13*32+1
+    ld de,sCard+12*32+1
     ret
 
 ; A five-tile illustration lives between the names and the footer. Only
@@ -1816,9 +1610,6 @@ PowerExample::
     ret nz
 .draw:
     call .compose
-    ldh a,[hCompact]
-    and a
-    jr nz,.smallPreview
     call PreviewStart
     FOR I, 3
         ld hl,sCard+(11+I)*32+21
@@ -1832,11 +1623,6 @@ PowerExample::
     ENDR
     ASSERT LOW(sCard+8*32) == 0
     ret
-.smallPreview:
-    ld hl,sCard+12*32+21
-    ld de,sCard+14*32+1
-    ld b,5
-    jp CopyLine
 .compose:
     ld hl,sCard+11*32+21
     ld de,32-5
@@ -1873,20 +1659,24 @@ PowerExample::
     ld c,a
 .orbit:
     ld hl,.ring
-    ldh a,[hCompact]
-    and a
-    jr z,.place
-    ld hl,.orbitLine
-.place:
     add hl,bc
     ld a,[hl]
     ld hl,sCard+11*32+21
+    ld e,a
     add l
     ld l,a
-    ld [hl],30
+    ld a,e
+    cp 32
+    ld a,124
+    jr c,.mongo
+    ld a,e
+    cp 64
+    ld a,30
+    jr c,.mongo
+    ld a,125
+.mongo:
+    ld [hl],a
     ret
-.orbitLine:
-    db 32,33,35,36,36,35,33,32
 .ring:
     db 2,3,36,67,66,65,32,1
 .bolt:
@@ -1953,45 +1743,15 @@ PowerExample::
     ld [sCard+12*32+21],a
     ld [sCard+12*32+25],a
 .small:
-    ldh a,[hCompact]
-    and a
-    jr z,.scatter
-    ld a,113
-    ld [sCard+12*32+22],a
-    ld [sCard+12*32+24],a
-    ret
-.scatter:
-    ld a,113
+    ld a,126
     ld [sCard+11*32+22],a
     ld [sCard+11*32+24],a
+    inc a
     ld [sCard+13*32+22],a
     ld [sCard+13*32+24],a
     ret
 .cat:
     ld [hl],112
-    ret
-
-; A = power index. Setup has equal sixteen-pixel rows. In help the
-; middle entry straddles rows 10 and 11 and is drawn by GuideMiddle.
-PowerRow:
-    add a
-    add 6
-    ld b,a
-    ldh a,[hCardKind]
-    cp 3
-    ld a,b
-    jr nz,.at
-    cp 10
-    jr z,.last
-    inc a
-.last:
-    add 2
-.at:
-    ld hl,sCard+1
-    ld bc,32
-    call Strip
-    ld d,h
-    ld e,l
     ret
 
 ; A = fresh buttons, HL = selection, C = last row. Stop at the ends
@@ -2047,15 +1807,16 @@ PauseChoices:
     ld a,15
     add e
     ld e,a
-    ld hl,KeyStart
-    ld b,3
+    ld a,41
+    ld [de],a
+    ld b,1
     ldh a,[hPauseChoice]
     and a
     ld a,PAPER
     jr nz,.key
     ld a,HONEY
 .key:
-    call PartialStrip
+    call CardPaint
     ld hl,KeysBoard
     ld de,sCard+16*32
     ld a,HONEY
@@ -2090,8 +1851,6 @@ CourtPause::
     call PauseHeading
     ld hl,.help
     call CardLines
-    ld a,41
-    ld [sCard+14*32+17],a
     pop af
     and a
     jr nz,.duel

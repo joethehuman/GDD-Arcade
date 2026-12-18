@@ -9,9 +9,9 @@ Trap a moving enemy with B, jump with A and land on top of the blue seal. A fres
 | B | Cast horizontally. Hold to fire again through seals you already made. |
 | Down in the air | Fall faster. Donut still lands on the next shelf. |
 | Down on a shelf | A fresh press drops through that shelf. If you held Down on the way in, release it first. |
-| Start | Pause or resume. In the collection you can pause before the first move, too. Press Down then A in pause to open the current stage on the map. |
-| A after losing the last heart | Retry this stage at zero. Start returns to the map. Late B presses are harmless. |
-| Results | A advances or returns to the map after stage 18. Release B, then press again to retry. Start opens the map. |
+| Start | Pause or resume. In the collection you can pause before the first move. B closes pause. Press Down then A in pause to open the current stage on the map. |
+| After losing the last heart | A retries the stage at zero. In the collection, B returns to the map. |
+| Collection results | A advances. Start retries. B returns to the stage on the map. After stage 18, A retries it. |
 | Select | Return to the arcade selector. The direct development ROM reopens Moon Court after button release. |
 
 Take a moment to read each stage. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. If the last enemy is high above you, two short hops that miss the climb can bring up a brief reminder to hold A. The Tuskling Knight raises its goblet and braces before charging. The purple Brindled Vespa takes off in short arcs. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.

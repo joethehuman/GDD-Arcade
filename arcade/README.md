@@ -2,7 +2,7 @@
 
 [Player guide and automatic saves](Menu-review.md) · [Design decisions](Design.md) · [Art direction](Art%20direction.md) · [Editable artwork](Masters.md)
 
-Press **Start → Down → A** during play for the current stage on its map. Select returns to the picker on the same game. Each game remembers its own last map stop until power-off. On the Court map, A opens a pending power choice or launches the stage, and Start edits ranks from stage 2. Puddle keeps Restart Stage behind its own confirmation.
+Press **Start → Down → A** during play for the current stage on its map. Select returns to the picker on the same game. Each game remembers its own last map stop until power-off. B steps back, including from a result to its map. On every Court map and result, Start opens Upgrades. B closes it and A plays from the original screen. Puddle keeps Restart Stage behind its own confirmation.
 
 - [Magic Missile Mayhem](../magic/README.md) · [18 stages](../magic/Rooms.md)
 - [Royal Court Chaos](../survival/README.md) · [9 stages](../survival/Waves.md)
@@ -26,10 +26,10 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 2, 5, 12 | Court home, actor sheet, shutters, palette and music routines, and wave maps. |
 | 3, 6, 16–24 | Puddle home, common tiles and nine board banks. Banks 25–27 are reserved for Puddle. |
 | 13–14 | Launch crown, trophy labels, progress text, inscriptions and the [signed card patterns](scorecards.py) |
-| 15 | Rotating trophy titles, Court effect previews, boss cues, pending stages and help lettering |
+| 15 | Rotating trophy titles, Court boss cues and two halves of the middle upgrade row |
 | 28–31 | Illustrated maps and trophy room art |
 
-The menu build links 299,388 bytes into a 512 KiB ROM. Home banks have 3,031 bytes free in Magic, 4,062 in Court and 7,888 in Puddle. Bank 15 has 2,880 bytes free and bank 31 has 2,196. Fixed ROM has 2,778 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 1,084 bytes of WRAM bank 1 and 12 bytes of HRAM unallocated. Check `build/arcade/resources.json` after changes.
+The menu build links 294,169 bytes into a 512 KiB ROM. Home banks have 3,017 bytes free in Magic, 4,493 in Court and 7,879 in Puddle. Bank 15 has 11,456 bytes free and bank 31 has 2,180. Fixed ROM has 3,253 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 1,078 bytes of WRAM bank 1 and 15 bytes of HRAM unallocated. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -45,7 +45,7 @@ Three little-endian packed decimal bytes store six digits in tens with an implie
 
 The [save code](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. The game reads only the current `$d2` stage records. An empty cartridge starts at stage 1 in each game. Map positions occupy working memory outside the 80 saved bytes. Optional [unread markers](Menu-review.md#unread-trophies) use separate SRAM. The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
 
-- [Court](../survival/powers.asm) validates a byte per stage against its budget. The three ranks take two bits each. Bits 6 and 7 mark a pending or confirmed choice. The editor changes the selected wave only when the player confirms a complete allocation.
+- [Court](../survival/powers.asm) stores three two-bit levels at offset 46 and the equipped power at 47. The old stage choices at 37–45 remain unused. [CourtEarned](save.asm) compares the total with the same packed-decimal thresholds used by the display. The balance is earned points less purchases. Invalid levels grant no power. Only the equipped level is copied into the combat counters on stage entry.
 - [Puddle](../crossing/play.asm) commits on the third gate. The first two rescues, order, misses and quick crossings belong to the active attempt. [Restart Stage](../crossing/pause.asm) abandons that attempt without writing to SRAM.
 
 ### Score capacity
@@ -58,9 +58,9 @@ Court also fits seven places. Allow 10,800 timed ticks, 36 opening attempts, six
 
 The [shared cards](scorecards.asm) own the signed backgrounds at `$9000–$97ff` in both VRAM banks. The unsigned game sheets stop below `$9000`. The card uses `$9c00` with sprites hidden. WRAM bank 1 holds both map planes, credited gain, live crossing score, inks and the next effect address at `$d700–$dba6`. These values never enter SRAM.
 
-Cold boot installs 128 patterns in VRAM bank 0 and 114 in bank 1. The launch flash shares a blank with 40 game-specific patterns. Magic uses these for half-row lettering, Court for the power list. The last 14 slots stream one title or help strip at a time. An inline Court power preview borrows 18 control tiles until the next full card or map launch.
+Cold boot installs 128 patterns in VRAM bank 0 and 114 in bank 1. The launch flash shares a blank with 41 game-specific patterns. Magic uses these for half-row lettering, Court for its upgrade list. The final 14 slots stream a trophy title, a boss hint or the two halves of the level beside Mongo. B restores the ribbon when returning from Upgrades.
 
-Both map planes cost 72 GDMA blocks. A title adds 14. In double-speed Court a changed preview adds 18 and a closing Dock can use ten more. Look up the caption before VBlank. Puddle restores its two HUD accent backgrounds before resuming play. Keep the HUD palette roles stable for [each game](../docs/Batch-3A.md). A record compares the before and after totals, including the seven-digit cap. The HRAM list holds at most 18 distinct trophy IDs. Opening a case consumes only that ID and clears the matching SRAM marker.
+Both map planes cost 72 GDMA blocks. A title adds 14. Court animates the preview in the map buffer. A closing Dock can use ten more blocks. Look up the caption before VBlank. Puddle restores its two HUD accent backgrounds before resuming play. Keep the HUD palette roles stable for [each game](../docs/Batch-3A.md). A record compares the before and after totals, including the seven-digit cap. The HRAM list holds at most 18 distinct trophy IDs. Opening a case consumes only that ID and clears the matching SRAM marker.
 
 The [menu tests](check_menus.py) check both signed planes and the complete Magic and Court object sheets against the linked build. A pause and resume on the final stage of each game must preserve both tile banks.
 

@@ -440,7 +440,7 @@ ENDC
 MsgKeys:   db "A UP   B DOWN", $ff
 IF DEF(COLLECTION)
 MsgStage:  db "STAGE ", $ff
-MsgRetry:  db " @ RETRY  START MAP ", $ff
+MsgRetry:  db "   @ RETRY   ", TBack, " MAP  ", $ff
 MsgTime:   db "TIME UP", $ff
 MsgCart:   db "CRASH! ", $ff
 MsgPool:   db "SPLASH ", $ff

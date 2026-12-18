@@ -626,10 +626,12 @@ Update:
     jp z, PauseInput
     cp DEAD
     jr nz, .card
-    ld a, [input_pressed]
 IF DEF(COLLECTION)
-    bit 7, a
+    RESULT_KEYS
+    bit 5, a
     jp nz, ArcadeMap
+ELSE
+    ld a, [input_pressed]
 ENDC
     bit 4, a
     ret z
@@ -645,10 +647,11 @@ ENDC
 .card:
 IF DEF(COLLECTION)
     RESULT_KEYS
-    bit 7,a
-    jp nz,ArcadeMap
     bit 5,a
+    jp nz,ArcadeMap
+    bit 7,a
     jr z,.advance
+.replay:
     ; A replay needs the current board's patterns, which the prefetch
     ; may already have replaced. Queue exactly one reload under the card.
     ld a,[wStageBank]
@@ -663,7 +666,7 @@ IF DEF(COLLECTION)
     jr z,.load
     ld a,[wStage]
     cp BOARD_COUNT
-    jp z,ArcadeMap
+    jr z,.replay
     ld a,[wAdvance]
     and a
     jr nz,.load

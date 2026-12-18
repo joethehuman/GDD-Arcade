@@ -56,8 +56,8 @@ MACRO BANK_COPY
 ENDM
 
 IF DEF(COLLECTION)
-; A = fresh card buttons. Ignore repeated gameplay B taps until a short
-; release. Each game keeps its own button addresses and action bindings.
+; A = fresh card buttons. Keep the tail of a Trap, Nova or backward hop
+; from leaving a clear or loss before the player can see the result.
 MACRO RESULT_KEYS
     ld a,[input_held]
     ld b,a
@@ -95,12 +95,14 @@ DEF P_SIZE    EQU 80
 DEF P_SLOT    EQU P_SIZE  ; active copy offset in WRAM only
 DEF P_ERROR   EQU P_SIZE+1 ; failed the last readback, never serialized
 DEF P_FOCUS   EQU P_SIZE+2 ; session map position, never written to the cartridge
-DEF P_POWERS  EQU P_EXTRA ; one byte per wave, two bits per rank
+; Court keeps purchased levels and the equipped power independent.
+; Leave the nine former per-stage bytes untouched. Everyone starts the
+; new system with the full balance earned by their existing Court total.
+DEF P_LEVELS  EQU P_EXTRA + 9   ; two bits per power
+DEF P_EQUIP   EQU P_LEVELS + 1 ; 0 = none, 1 Fast Cast, 2 Mongo, 3 Dash Blast
 ; River bytes P_EXTRA..P_VERSION-1 are reserved. Gates live in the current attempt only.
-DEF POWER_DUE EQU $40
-DEF POWER_SET EQU $80
 ASSERT P_BESTS + 18 * ARCADE_SCORE_BYTES <= P_VERSION
-ASSERT P_POWERS + 9 <= P_VERSION
+ASSERT P_EQUIP < P_VERSION
 
 ENDC
 

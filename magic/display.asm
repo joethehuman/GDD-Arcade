@@ -588,7 +588,7 @@ ENDM
     HINT LandOn,      " LAND ON TOP TO POP ", 9,0, 3,3, 4,0, 3,3
     HINT DropOn,      " TAP DOWN TO DROP!  ", 5,0, 4,1
 IF DEF(COLLECTION)
-    HINT Retry,       " a RETRY  START MAP ", 1,0, 1,1, 8,0, 5,1
+    HINT Retry,       "   a RETRY   b MAP  ", 3,0, 1,1, 9,0, 1,1
 ELSE
     HINT Retry,       "    a RETRY NOW     ", 4,0, 1,1, 10,2
 ENDC
