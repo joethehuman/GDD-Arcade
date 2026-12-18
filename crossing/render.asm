@@ -127,6 +127,26 @@ IF DEF(COLLECTION)
     cp CLEAR
     ret z
 ENDC
+    call .labels
+    ; The left 15 cells change from controls to hazards, gates or retry.
+    ; Restore each cell's paper ink as soon as the key leaves it. The
+    ; five deadline cells on the right keep their own warning palette.
+    ASSERT CHARVAL("b") == CHARVAL("a") + 1
+    ld hl, wMap + 32
+    ld de, wAttrs + 32
+    ld b, 15
+.keys:
+    ld a, [hl+]
+    sub CHARVAL("a")
+    cp 2
+    sbc a
+    and 1
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .keys
+    ret
+.labels:
     ld a, [wCount]
     add TDigit
     ld [wMap + 8], a
@@ -428,35 +448,35 @@ MsgThree:  db "LEAD CARL", $ff
 MsgTwo:    db "LEAD MONGO", $ff
 MsgOne:    db "DONUT'S TURN", $ff
 MsgBoat:   db "RIDE MINT TOPS", $ff
-MsgTap:    db "TAP A AT GOLD", $ff
+MsgTap:    db "TAP a AT GOLD", $ff
 MsgHerd:   db "WATCH THE PAIR", $ff
 MsgBank:   db "HOP TO BANK", $ff
 MsgRide:   db "HOP TO GOLD", $ff
 MsgSwitch: db "TAP TO SWITCH", $ff
 MsgJump:   db "EDGE! HOP OFF", $ff
 IF !DEF(COLLECTION)
-MsgTime:   db "TIME UP! @ RETRY", $ff
+MsgTime:   db "TIME UP! a RETRY", $ff
 ENDC
-MsgKeys:   db "A UP   B DOWN", $ff
+MsgKeys:   db " a UP   b DOWN", $ff
 IF DEF(COLLECTION)
 MsgStage:  db "STAGE ", $ff
-MsgRetry:  db "   @ RETRY   ", TBack, " MAP  ", $ff
+MsgRetry:  db "   a RETRY   b MAP  ", $ff
 MsgTime:   db "TIME UP", $ff
 MsgCart:   db "CRASH! ", $ff
 MsgPool:   db "SPLASH ", $ff
 MsgDive:   db "SUNK!  ", $ff
 MsgEdge:   db "SWEPT! ", $ff
 ELSE
-MsgCart:   db "CRASH! @ RETRY", $ff
-MsgPool:   db "SPLASH @ RETRY", $ff
+MsgCart:   db "CRASH! a RETRY", $ff
+MsgPool:   db "SPLASH a RETRY", $ff
 ENDC
 MsgBubbles: db "BUBBLES = DIP", $ff
 MsgDip:    db "DECK WILL DIP!", $ff
 MsgSoon:   db "DIP IMMINENT!", $ff
 MsgLeave:  db "DIP! HOP OFF!", $ff
 IF !DEF(COLLECTION)
-MsgDive:   db "SUNK! @ RETRY", $ff
-MsgEdge:   db "SWEPT! @ RETRY", $ff
+MsgDive:   db "SUNK! a RETRY", $ff
+MsgEdge:   db "SWEPT! a RETRY", $ff
 ENDC
 MsgCarl:   db "CARL SAFE       +", $ff
 MsgMongo:  db "MONGO SAFE      +", $ff
@@ -553,6 +573,8 @@ ELSE
     ld a, [wFalls]
     call Two
 .next:
+    ld a, 1
+    ld [wAttrs + 13 * 32 + 4], a
     ld de, wMap + 13 * 32 + 4
     ld a, [wStage]
     ld hl, LabelNext
@@ -576,8 +598,8 @@ LabelScore: db "SCORE   ", $ff
 LabelBest:  db "BEST    ", $ff
 LabelClean: db "NO MISS +100", $ff
 LabelFalls: db "RETRIES   ", $ff
-LabelNext:  db "@ NEXT STAGE", $ff
-LabelAgain: db "@ PLAY AGAIN", $ff
+LabelNext:  db "a NEXT STAGE", $ff
+LabelAgain: db "a PLAY AGAIN", $ff
 ENDC
 
 ; The signal is off the instant the first cab pixel enters. Use a fixed

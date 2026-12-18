@@ -11,6 +11,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
+from interface import face_button
 from royal_inks import DONUT
 
 BUILD = Path("build")
@@ -226,8 +227,9 @@ def static_tiles(editor):
         "/": "00000030/00000300/00000300/00003000/00030000/00300000/00300000/03000000",
         "+": "00000000/00030000/00030000/03333300/00030000/00030000/00000000/00000000",
         "!": "00030000/00030000/00030000/00030000/00030000/00000000/00030000/00000000",
-        "@": "03333330/33000033/30333303/30300303/30333303/30300303/33000033/03333330",
-        "*": "00033000/00033000/33333333/03333330/00333300/03300330/03000030/00000000",
+        # Lowercase is a live key. Uppercase stays part of the alphabet.
+        "a": "/".join(face_button("A", 2)),
+        "b": "/".join(face_button("B", 2)),
         "~": "00022000/00233200/02333320/23033032/23033332/23333332/02333320/00222200",
     }
     glyphs.update({c: add(rows.split("/")) for c, rows in marks.items()})
@@ -556,18 +558,9 @@ def main(editor):
     assert len(TILE) <= SHARED_SLOTS
     output = [f"DEF T{name} EQU {n}" for name, n in ids.items()]
     output += [f'CHARMAP "{ch}", {n}' for ch, n in glyphs.items()]
-    # The shared Arcade pause card frees the standalone star cursor.
-    # Reuse its slot beside A for B on misses, keeping every board ID.
-    first = glyphs["@"]
-    assert glyphs["*"] == first + 1
-    buttons = (pattern("03333330/33300333/33033033/33000033/33033033/33033033/33333333/03333330".split("/")) +
-               pattern("03333330/33000333/33033033/33000333/33033033/33000333/33333333/03333330".split("/")))
     output += [f"DEF BOARD_COUNT EQU {len(STAGES)}", "DEF FIRST_BOARD EQU 16",
                'SECTION "Crossing tiles", ROMX, BANK[CROSSING_ART], ALIGN[4]',
-               'Covers:', db(b"".join(TILE[:first])),
-               'IF DEF(COLLECTION)', f'DEF TBack EQU {first+1}', db(buttons),
-               'ELSE', db(b"".join(TILE[first:first+2])), 'ENDC',
-               db(b"".join(TILE[first+2:])), 'CoversEnd:',
+               'Covers:', db(b"".join(TILE)), 'CoversEnd:',
                'SECTION "Crossing colors", ROMX, BANK[CROSSING_BANK]',
                'Palettes:', db(b"".join(rgb555(c) for colors in INKS for c in colors)),
                'StageNames:', '    dw ' + ', '.join('BoardName' + str(i) for i in range(len(NAMES)))]

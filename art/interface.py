@@ -36,6 +36,21 @@ FONT.update({
 })
 
 
+FACE_LETTERS = {
+    "A": ("0110", "1001", "1111", "1001", "1001"),
+    "B": ("1110", "1001", "1110", "1001", "1110"),
+}
+
+
+def face_button(label, ink=3):
+    """One rounded, filled 8×8 key for the menus and all three live HUDs."""
+    face = str(ink)
+    edge = "0" + face * 6 + "0"
+    rows = [face * 2 + "".join("0" if v == "1" else face for v in line) + face * 2
+            for line in FACE_LETTERS[label]]
+    return [edge, *rows, face * 8, edge]
+
+
 def field_strip(label):
     strip = Image.new("L", (80, 8))
     left = 4

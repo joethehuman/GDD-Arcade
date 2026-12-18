@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
-from interface import FONT
+from interface import FONT, face_button
 
 # Five by seven. Use narrow bearings for I and punctuation to leave room
 # for the full game titles. A zero has a slash, O has a vertical counter.
@@ -155,18 +155,7 @@ class Canvas:
 
     def button(self, x, y, label, ink=2):
         if label in ("A", "B"):
-            self.stamp(
-                x,
-                y,
-                "01111110 11111111 11111111 11111111 11111111 11111111 11111111 01111110",
-                inks=f"0{ink}",
-            )
-            self.stamp(
-                x + 2,
-                y + 1,
-                ("0110 1001 1111 1001 1001" if label == "A" else "1110 1001 1110 1001 1110"),
-                inks=f"{ink}0",
-            )
+            self.stamp(x, y, " ".join(face_button(label, ink)))
         else:
             w = width(label, small=True) + 5
             self.bar(x + 1, y, w - 2, 8, ink)

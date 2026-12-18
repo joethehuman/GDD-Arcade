@@ -8,6 +8,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
+from interface import FACE_LETTERS, face_button
 from royal_inks import DONUT, GOLD
 
 from arrangements import score
@@ -95,11 +96,10 @@ bg[60] = cell("00000000/00003000/00033000/00333000/00033000/00003000/00000000/00
 bg[62] = cell("00000000/00300000/00330000/00333000/00330000/00300000/00000000/00000000")
 bg[94] = cell("00000000/00000000/00000000/00330000/00000000/00000000/00000000/00000000")
 bg[95] = cell("00000000/00000000/00000000/11111111/00000000/00000000/00000000/00000000")
-for num, template in enumerate(["00011000/00100100/00100100/00111100/00100100", "00111000/00100100/00111000/00100100/00111000"]):
-    rows = ["03333330", *["".join('0' if p == '1' else '3' for p in r) for r in template.split("/")], "03333330", "00000000"]
-    bg[96 + num] = cell(rows)
-    # Outline while recharging, solid as soon as the ability is ready.
-    dim = ["1" + row[1:-1].replace("1", "2") + "1" for row in template.split("/")]
+for num, key in enumerate(("A", "B")):
+    bg[96 + num] = cell(face_button(key))
+    # A hollow, dim key beside the meter is unavailable until it fills.
+    dim = ["10" + row.replace("1", "2") + "01" for row in FACE_LETTERS[key]]
     bg[109 + num] = cell(["01111110", *dim, "01111110", "00000000"])
 bg[98] = cell("00000000/00000000/00000000/00030000/00000000/00000000/00000000/00000000")
 bg[99] = cell("00000000/33211233/33322333/02333320/00233200/00022000/00000000/00000000")
@@ -315,7 +315,8 @@ def arena(stage):
     cells = [0] * (18 * 32)
     attr = [0] * (18 * 32)
     attr[:20] = [4]*5 + [5]*8 + [3]*7
-    attr[17*32:17*32+20] = [6]*5 + [0] + [7]*5 + [5]*3 + [6]*6
+    # Gold keycaps. The two action names and their meters keep their own colors.
+    attr[17*32:17*32+20] = [5] + [6]*4 + [0, 5] + [7]*4 + [5]*3 + [6]*6
     for y in range(1, 17):
         for x in range(20):
             u, v = min(x, 19-x), min(y-1, 16-y)

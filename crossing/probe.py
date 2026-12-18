@@ -83,12 +83,14 @@ class Observer(Driver):
         # The first boat and first timed deck need to explain the move
         # even when a near miss or precision award is still flashing.
         if not (self["Count"] or self["Edge"] or self["Dive"]):
-            prompt = {(2, 2): "RIDE MINT TOPS", (2, 1): "TAP A AT GOLD",
+            prompt = {(2, 2): "RIDE MINT TOPS", (2, 1): "TAP a AT GOLD",
                       (7, 5): "BUBBLES = DIP"}.get((self["Stage"], self["Row"]))
             warning = self["Flash"] and self["Feedback"] >= 3
             if prompt and not warning:
-                assert self.bg[32:47] == bytes(self.font[c] for c in prompt.ljust(15)), self.bg[32:47]
-                self.prompts[prompt] += 1
+                text = prompt.ljust(15)
+                assert self.bg[32:47] == bytes(self.font[c] for c in text), self.bg[32:47]
+                assert self.attr[32:47] == bytes(c == "a" for c in text)
+                self.prompts[prompt.upper()] += 1
         # The narrow aim and the short precision flash have separate
         # OAM slots. Keep the flash out of the way during urgent cues.
         if not self["Hop"]:

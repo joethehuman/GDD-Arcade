@@ -26,7 +26,7 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 2, 5, 12 | Court home, actor sheet, shutters, palette and music routines, and wave maps. |
 | 3, 6, 16–24 | Puddle home, common tiles and nine board banks. Banks 25–27 are reserved for Puddle. |
 | 13–14 | Launch crown, trophy labels, progress text, inscriptions and the [signed card patterns](scorecards.py) |
-| 15 | Rotating trophy titles, Court boss cues and two halves of the middle upgrade row |
+| 15 | Rotating trophy titles, Court boss cues, the middle upgrade row and [Ghost Donut](ghost.py) |
 | 28–31 | Illustrated maps and trophy room art |
 
 The menu build links 294,169 bytes into a 512 KiB ROM. Home banks have 3,017 bytes free in Magic, 4,493 in Court and 7,879 in Puddle. Bank 15 has 11,456 bytes free and bank 31 has 2,180. Fixed ROM has 3,253 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 1,078 bytes of WRAM bank 1 and 15 bytes of HRAM unallocated. Check `build/arcade/resources.json` after changes.
@@ -58,7 +58,7 @@ Court also fits seven places. Allow 10,800 timed ticks, 36 opening attempts, six
 
 The [shared cards](scorecards.asm) own the signed backgrounds at `$9000–$97ff` in both VRAM banks. The unsigned game sheets stop below `$9000`. The card uses `$9c00` with sprites hidden. WRAM bank 1 holds both map planes, credited gain, live crossing score, inks and the next effect address at `$d700–$dba6`. These values never enter SRAM.
 
-Cold boot installs 128 patterns in VRAM bank 0 and 114 in bank 1. The launch flash shares a blank with 41 game-specific patterns. Magic uses these for half-row lettering, Court for its upgrade list. The final 14 slots stream a trophy title, a boss hint or the two halves of the level beside Mongo. B restores the ribbon when returning from Upgrades.
+Cold boot installs 128 patterns in VRAM bank 0 and 114 in bank 1. The launch flash shares a blank with 41 game-specific patterns. Magic uses these for half-row lettering, Court for its upgrade list. The final 14 slots stream a trophy title, a boss hint or the two halves of the level beside Mongo. On a loss, those same slots hold one [Ghost Donut pose](ghost.py). The background mirrors the face and paws. The four poses advance every 16 ticks without delaying input. B restores the portrait or trophy ribbon on return from Upgrades.
 
 Both map planes cost 72 GDMA blocks. A title adds 14. Court animates the preview in the map buffer. A closing Dock can use ten more blocks. Look up the caption before VBlank. Puddle restores its two HUD accent backgrounds before resuming play. Keep the HUD palette roles stable for [each game](../docs/Batch-3A.md). A record compares the before and after totals, including the seven-digit cap. The HRAM list holds at most 18 distinct trophy IDs. Opening a case consumes only that ID and clears the matching SRAM marker.
 

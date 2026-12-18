@@ -20,7 +20,8 @@ sCourtFrom:: ds 1           ; mode to restore when leaving Upgrades
 ASSERT @ <= $dc00  ; end of the launch reset in ArcadeReset
 
 SECTION "Result state", HRAM
-hCardKind:: ds 1             ; 0 gameplay, 1 clear, 2 pause/loss, 3 Court guide
+DEF CARD_LOSS EQU 4
+hCardKind:: ds 1             ; 0 gameplay, 1 clear, 2 pause/menu, 3 Court guide, 4 loss
 hPauseChoice:: ds 1
 hPauseFrom:: ds 1          ; Magic can pause before its first move
 hBackGuard:: ds 1           ; ignore the tail of the last gameplay B press
@@ -29,7 +30,7 @@ hPowerKind: ds 1            ; selected power × 3 + displayed rank
 hPowerClock: ds 1
 hRibbonIndex: ds 1
 hRibbonClock: ds 1
-hRibbonTiles: ds 2          ; streamed title, hint or level glyphs, high byte zero when idle
+hRibbonTiles: ds 2          ; streamed strip or ghost pose, high byte zero when idle
 
 SECTION "Collection scorecards", ROM0
 LoadCardTiles:
@@ -79,7 +80,7 @@ SendScorecard::
     ld h,a
     ldh a,[hRibbonTiles]
     ld l,a
-    ASSERT BANK(ResultWords) == BANK(LevelHalves)
+    ASSERT BANK(ResultWords) == BANK(LevelHalves) && BANK(ResultWords) == BANK(GhostHigh)
     ld a,BANK(ResultWords)
     ld [$2000],a
     ld de,$9000+114*16
@@ -95,6 +96,8 @@ SendScorecard::
     ld a,$89
     ldh [rLCDC],a
     ldh a,[hCardKind]
+    cp CARD_LOSS
+    jp z,FloatGhost
     dec a
     ret nz
     ld hl,hRibbonClock
@@ -272,7 +275,7 @@ PartialStrip:
     pop bc
     jp CopyLine
 
-; A = 1 clear or 2 pause/loss. Build the frame before the score rows.
+; A = card kind. Build the frame before placing any type or illustrations.
 CardFrame:
     ldh [hCardKind],a
     ldh a,[hArcadeGame]
@@ -493,14 +496,17 @@ PausePoints:
     ld a,PAPER
     jp CenterText
 
-; Losses use the same score columns as clears. Keep a missing best
-; blank and put the stage number above its name.
-LossCard:
-    call CardBase
-    ld hl,.stage
+; On a miss Magic and Court share the same card. The signed title
+; slots are free because a loss cannot award a trophy. The game sheets
+; stay intact, even if A is pressed on the first frame after a loss.
+LossCard::
+    ld a,CARD_LOSS
+    call CardFrame
+    call RetryKeys
+    ld hl,.layout
     call CardLines
     ldh a,[sCursor]
-    ld de,sCard+4*32+12
+    ld de,sCard+12*32+12
     cp 10
     jr nc,.two
     add '0'
@@ -511,37 +517,72 @@ LossCard:
     ld c,'0'
     call TileNumber
 .named:
-    ld de,sCard+6*32
+    ld de,sCard+14*32
     call PlaceName
-    ld de,sCard+10*32
-    ld hl,sPoints+6
-    ld a,[sPointsWidth]
-    sub 6
-    ld b,a
-    ld c,5
-    ld a,PAPER
-    call CenterText
-    call RetryKeys
-    ld a,[sTargetWidth]
-    and a
-    ret z
-    ld hl,.best
-    call CardLines
-    ld hl,sTargetText+5
-    ld a,[sTargetWidth]
-    sub 5
-    ld b,a
-    ld c,15
-    ld de,sCard+10*32
-    ld a,HONEY
-    jp CenterText
-.stage:
-    LINE 4,6,ICE,"STAGE   "
-    LINE 8,2,PAPER,"SCORE"
+    xor a
+    ldh [hRibbonClock],a
+    ld hl,GhostHigh
+    jp QueueStrip
+
+; One descriptor per contiguous group of tiles with the same ink.
+; High attribute bits select the streamed page and mirrored right side.
+MACRO LOSS_CELLS
+    ASSERT 0 <= (\1) && (\1) < 18 && (\2) + _NARG - 3 <= 20
+    ASSERT ((\3) & ~$2b) == 0
+    db ((\1)*32 & $ff) | (\2), ((\1) >> 3) | ((\3) << 2)
+    SHIFT 3
+    db _NARG
+    REPT _NARG
+        db \1
+        SHIFT
+    ENDR
+ENDM
+.layout:
+    CENTER 1,BLUSH,"YOU DIED"
+    LOSS_CELLS 1,4,BLUSH,119
+    LOSS_CELLS 1,15,BLUSH,119
+    LOSS_CELLS 3,9,HONEY+8,114
+    LOSS_CELLS 3,10,HONEY+$28,114
+    LOSS_CELLS 4,8,ICE+8,115,116
+    LOSS_CELLS 4,10,ICE+$28,116,115
+    LOSS_CELLS 5,7,ICE+8,117,118,119
+    LOSS_CELLS 5,10,ICE+$28,119,118,117
+    LOSS_CELLS 6,7,ICE+8,120,121,122
+    LOSS_CELLS 6,10,ICE+$28,122,121,120
+    LOSS_CELLS 7,8,ICE+8,123,124
+    LOSS_CELLS 7,10,ICE+$28,124,123
+    LOSS_CELLS 8,9,ICE+8,125,126,127
+    LOSS_CELLS 4,6,HONEY,2
+    LOSS_CELLS 7,5,ICE,1
+    LOSS_CELLS 4,14,ICE,1
+    LOSS_CELLS 6,13,HONEY,2
+    CENTER 10,PAPER,"MONGO IS APPALLED!"
+    LINE 12,6,HONEY,"STAGE   "
     db $ff
-.best:
-    LINE 8,13,HONEY,"BEST"
-    db $ff
+PURGE LOSS_CELLS
+
+; Use the trophy timer only on this card. Each new pose costs the same
+; transfer as a title, with no delay before retry, map or upgrades.
+FloatGhost:
+    ld hl,hRibbonClock
+    inc [hl]
+    ld a,[hl]
+    and 15
+    ret nz
+    ld a,[hl]
+    swap a
+    and 3
+    add a
+    ld c,a
+    ld b,0
+    ld hl,.poses
+    add hl,bc
+    ld a,[hl+]
+    ld h,[hl]
+    ld l,a
+    jp QueueStrip
+.poses:
+    dw GhostHigh, GhostDown, GhostLow, GhostUp
 
 ; Use a pair of hand-cut emblems for the active game. The final stop
 ; trades these for two gold cups and a laurel wreath.
@@ -1007,9 +1048,11 @@ MagicBreak::
     ld de,sCard+12*32
     jp PauseChoices
 .lost:
-    call LossCard
-    ld hl,.loss
-    jp CardLines
+    ; Magic calls Draw every tick. Upload the portrait once per defeat.
+    ldh a,[hCardKind]
+    cp CARD_LOSS
+    ret z
+    jp LossCard
 .early:
     CENTER 7,ICE,"B TRAPS  A JUMPS"
     CENTER 9,PAPER,"LAND ON TOP TO POP"
@@ -1022,10 +1065,6 @@ MagicBreak::
 .late:
     CENTER 8,ICE,"DODGE GOLD LINE"
     CENTER 10,PAPER,"STARS POP TOGETHER"
-    db $ff
-.loss:
-    CENTER 1,BLUSH,"HEARTS GONE!"
-    CENTER 13,ICE,"LAND ON TOP TO POP"
     db $ff
 
 PuddleClear::
@@ -1072,23 +1111,6 @@ PuddleClear::
     db $ff
 .misses:
     LINE 12,5,PAPER,"   MISSES"
-    db $ff
-
-CourtLoss::
-    call LossCard
-    ld hl,.loss
-    call CardLines
-    ld a,[sEquipped]
-    and a
-    ld hl,.first
-    jp z,CardLines
-    ld de,sCard+13*32+1
-    jp EquippedLine
-.loss:
-    CENTER 1,BLUSH,"HEARTS GONE!"
-    db $ff
-.first:
-    CENTER 13,ICE,"NOVA STARTS READY"
     db $ff
 
 CourtClear::
@@ -1810,12 +1832,8 @@ PauseChoices:
     ld a,41
     ld [de],a
     ld b,1
-    ldh a,[hPauseChoice]
-    and a
-    ld a,PAPER
-    jr nz,.key
+    ; B still resumes when the cursor is on Map, Help or Restart.
     ld a,HONEY
-.key:
     call CardPaint
     ld hl,KeysBoard
     ld de,sCard+16*32

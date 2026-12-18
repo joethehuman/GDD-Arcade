@@ -573,7 +573,7 @@ BestAddress:
     ret
 
 ; Called on every stage entry including retry, before awarding any points.
-; A = stage, HL = game's read-only best for the HUD or the loss card.
+; A = stage, HL = game's read-only best for the HUD and pause card.
 GetStageBest::
     ldh [sCursor],a
     ld d,h

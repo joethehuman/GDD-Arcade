@@ -15,6 +15,7 @@ from check import GAMES, ROM, VARS, platform
 from check_profiles import (BESTS, EXTRA, SKILL, SYM, bcd, boot, boundaries,
                             encode, fresh_start, points, recover, STARS, without_stars)
 from check_routes import ORDERS
+from routes import NAMES as STAGE_NAMES
 from crossing.playtest import Driver, cross, projected, run_tracks
 
 
@@ -188,19 +189,23 @@ def room(c, script):
 
 
 def loss_card(c, game):
-    """Keep the stage and actual record visible at the retry decision."""
-    def row(y):
-        start = 0x9c00 + y*32
-        return bytes(c.m[0, start:start+20])
-
-    attempt, best = live(c, game)
-    assert row(4).strip() == f"STAGE {c['sCursor']}".encode()
-    assert row(6).strip() and row(13).strip()
-    assert row(8)[:10].strip() == b"SCORE"
-    assert row(8)[10:].strip() == (b"BEST" if best else b"")
-    assert not row(9).strip()
-    assert row(10)[:10].strip() == str(attempt).encode()
-    assert row(10)[10:].strip() == (str(best).encode() if best else b"")
+    """A loss shows the stage and portrait. Only a clear posts a score."""
+    stage = c["sCursor"]
+    assert c["hCardKind"] == 4 and c.records(game)[stage-1] == live(c, game)[1]
+    title = card_row(c, 1)
+    assert title[6:14] == b"YOU DIED" and title[4] == title[15] == 119
+    assert card_row(c, 10).strip() == b"MONGO IS APPALLED!"
+    assert card_row(c, 12).strip() == f"STAGE {stage}".encode()
+    assert card_row(c, 14).strip() == STAGE_NAMES[game][stage-1].encode()
+    for y in range(18):
+        if y != 14:  # BEST IN SHOW is a stage name.
+            row = card_row(c, y)
+            assert b"SCORE" not in row and b"BEST" not in row
+    # The title strip doubles as the portrait, including on return from Upgrades.
+    image = ROM.read_bytes()
+    pose = bytes(c.m[1, 0x9720:0x9800])
+    offsets = [14*0x4000 + SYM["Ghost"+key] for key in ("High", "Down", "Low", "Up")]
+    assert any(pose == image[i:i+14*16] for i in offsets)
 
 
 def magic(c):
@@ -509,6 +514,7 @@ def wave_replay(c):
     editor(c, (2, 2, 0), 1)
     c.tap("b", 8)
     assert field(c, 1, "mode") == 3 and c["sCursor"] == 3
+    loss_card(c, 1)
     c.step(2, "a")
     wave_start(c)
     assert powers(c) == (2, 0, 0)

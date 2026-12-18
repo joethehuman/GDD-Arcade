@@ -20,7 +20,7 @@ build/arcade/boot-%.o: $(BOOT_DEPS) | build/arcade
 .PHONY: magic check-magic
 magic: build/magic/Magic\ Platformer.gbc
 
-build/magic/art.inc: magic/art.py magic/stages.py magic/scenery.py $(wildcard magic/art/*.aseprite) art/Dungeon-Tiles.aseprite art/royal_inks.py
+build/magic/art.inc: magic/art.py magic/stages.py magic/scenery.py $(wildcard magic/art/*.aseprite) art/Dungeon-Tiles.aseprite art/royal_inks.py art/interface.py
 	mkdir -p build/magic
 	"$(PYTHON)" magic/art.py "$(ASEPRITE)"
 
@@ -35,7 +35,7 @@ check-magic: magic
 .PHONY: survival
 survival: build/survival/arcade-survival.gbc
 
-build/survival/assets.inc: survival/assets.py survival/inlays.py survival/arrangements.py $(wildcard survival/art/*.aseprite) art/Dungeon-Tiles.aseprite art/royal_inks.py
+build/survival/assets.inc: survival/assets.py survival/inlays.py survival/arrangements.py $(wildcard survival/art/*.aseprite) art/Dungeon-Tiles.aseprite art/royal_inks.py art/interface.py
 	mkdir -p build/survival
 	"$(PYTHON)" survival/assets.py "$(ASEPRITE)"
 
@@ -46,7 +46,7 @@ build/survival/arcade-survival.gbc: build/arcade/boot-survival.o build/arcade/su
 .PHONY: crossing
 crossing: build/dungeon-crossing.gbc
 
-build/crossing.inc: crossing/tiles.py $(wildcard crossing/art/*.aseprite) art/Dungeon-Tiles.aseprite art/royal_inks.py
+build/crossing.inc: crossing/tiles.py $(wildcard crossing/art/*.aseprite) art/Dungeon-Tiles.aseprite art/royal_inks.py art/interface.py
 	mkdir -p build
 	"$(PYTHON)" crossing/tiles.py "$(ASEPRITE)"
 
@@ -62,7 +62,7 @@ ARCADE_OBJS := $(addprefix build/arcade/,main.o menu-magic.o menu-survival.o men
 build/arcade:
 	mkdir -p $@
 
-MENU_ART := arcade/menu.py arcade/lettering.py arcade/routes.py arcade/trophies.py arcade/scorecards.py \
+MENU_ART := arcade/menu.py arcade/lettering.py arcade/routes.py arcade/trophies.py arcade/scorecards.py arcade/ghost.py \
             arcade/Channel-Badges.aseprite arcade/Princess-Donut.aseprite \
             art/Dungeon-Tiles.aseprite art/Title.aseprite \
             art/Dedication.aseprite art/interface.py tools/compile_art.py

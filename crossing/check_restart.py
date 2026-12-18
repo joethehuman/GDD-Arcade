@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "arcade"))
 from check_menus import Crossing, cross, express, live
 from check_profiles import ROM, SYM, boot
-from playtest import DEAD, Driver, PAUSE, PLAY, ROM as SOLO, run_tracks
+from playtest import DEAD, Driver, PAUSE, PLAY, ROM as SOLO, hud_font, run_tracks
 
 
 def play(c, stage=1):
@@ -47,11 +47,21 @@ def reset(d, entry=0):
     assert (d["X"], d["Row"], d["Farthest"], d["Clock"], d["Bonus"]) == (72, 7, 7, 60, 15)
 
 
+def keys(c, message):
+    """Only active keys get gold. The timer has its own five cells."""
+    font = hud_font()
+    text = message.ljust(15)
+    assert bytes(c.m[0, 0x9820:0x9820+len(text)]) == bytes(font[ch] for ch in text)
+    assert bytes(c.m[1, 0x9820:0x982f]) == bytes(ch in "ab" for ch in text[:15])
+
+
 def controls(image):
     with boot(image) as c:
         d = play(c)
+        keys(c, " a UP   b DOWN")
         # Pause in flight. Neither cancel nor held navigation may add a turn.
         c.step(4, "right")
+        keys(c, "LEAD CARL")
         pause(d)
         frozen = d["X"], d["Hop"], d["Aim"], d["Clock"], d["Seconds"], d["Deadline"], c.m[0xc100:0xc140]
         c.step(40, "down")
@@ -90,7 +100,9 @@ def controls(image):
         # An actual miss before the first gate is local to the attempt.
         c.step(200, "up")
         assert d["Mode"] == 1 and d["Falls"] == 1
+        keys(c, "   a RETRY   b MAP")
         c.tap("a", 4)
+        keys(c, " a UP   b DOWN")
         pause(d)
         confirm(d)
         reset(d)

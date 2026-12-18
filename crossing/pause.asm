@@ -209,7 +209,7 @@ ELSE
     ld de, 32
     add hl, de
 .mark:
-    ld [hl], CHARVAL("*")
+    ld [hl], TSpark
     ld de, wAttrs - wMap
     add hl, de
     ld a, 1
@@ -225,6 +225,9 @@ ELSE
     jr z, .help
     ld hl, PauseReady
 .help:
+    ld a, 1
+    ld [wAttrs + 14 * 32 + 2], a
+    ld [wAttrs + 14 * 32 + 12], a
     ld de, wMap + 14 * 32 + 2
     jp Text
 ENDC
@@ -276,5 +279,5 @@ PauseLost:    db "POINTS LOST", $ff
 PauseKeep:    db "BESTS ARE SAFE", $ff
 PauseCancel:  db "CANCEL", $ff
 PauseRestart: db "RESTART STAGE", $ff
-PauseHelp:    db "A CHOOSE  B BACK", $ff
-PauseReady:   db "A ALONE   B BACK", $ff
+PauseHelp:    db "a CHOOSE  b BACK", $ff
+PauseReady:   db "a ALONE   b BACK", $ff

@@ -10,6 +10,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
+from interface import face_button
 from royal_inks import DONUT
 from scenery import decorate, lantern, lighting
 from stages import HOP, JIKININKI, STAGES, compile_stage
@@ -331,8 +332,8 @@ def interface():
     BG[19] = grid("00233200 01233210 02232100 12332000 23333332 01233210 00133200 00233200")
     BG[20] = grid("00233200 02332100 23321000 12333221 01233332 00012332 00123320 00233200")
     BG[21] = grid("33333333 22333222 11233211 02332000 12333321 01233210 00023320 00233200")
-    BG[ord("a")] = grid("03333330 33300333 33033033 33033033 33000033 33033033 33033033 03333330")
-    BG[ord("b")] = grid("03333330 33000333 33033033 33000333 33033033 33033033 33000333 03333330")
+    BG[ord("a")] = grid(face_button("A"))
+    BG[ord("b")] = grid(face_button("B"))
     BG[ord("o")] = grid("00222200 02311120 23111112 21131312 21111112 21111132 02111320 00222200")
 
 

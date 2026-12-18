@@ -724,10 +724,7 @@ IF DEF(COLLECTION)
 makeCard:
     ld a,[mode]
     cp DEAD
-    jr nz,.checkClear
-    ld hl,score
-    jp CourtLoss
-.checkClear:
+    jp z,LossCard
     cp WON
     jr z,.cleared
     cp NEXT

@@ -4,6 +4,7 @@ Both $9000 pages are outside the games' unsigned tile sheets. Page zero
 has an ASCII face and small ornaments. Page one sets the denser lines
 proportionally. Art and type use the active game's own stable HUD inks.
 """
+import ghost
 from lettering import Canvas, FACE, strip, width
 from trophies import AWARDS, LAUREL, masters
 from routes import NAMES
@@ -102,6 +103,8 @@ def scorecard_tiles(f, badges):
     icon(112, "..2.2.2. ..22222. 3.23332. 23333332 .313313. .323323. ..3333.. ........")
     icon(113, "........ ........ ..2..... .2332... ..2..... ........ ........ ........")
     store(114, strip("CLEAR!", 5))
+    # Cracked heart for the loss heading, in the free cell after CLEAR!
+    icon(119, ".33..33. 3233.222 333.2222 33.22222 .22.222. ..2.22.. ...2.... ........")
     icon(121, "...22... ...22... ...22... 22211222 22211222 ...22... ...22... ...22...")
     icon(122, "...3.... ..232... .23332.. 2333332. .23332.. ..232... ...3.... ........")
     icon(123, "..222... .2...2.. .2...2.. 3333333. 3330333. 3330333. 3333333. ........")
@@ -219,6 +222,14 @@ def scorecard_tiles(f, badges):
             halves_by_level += bytes(8) + glyph[:8] if not y else glyph[8:] + bytes(8)
     assert len(halves_by_level) == 14*16
     emit("LevelHalves", halves_by_level)
+    for name, drop, tail in ghost.POSES:
+        pose = bytearray()
+        for tile in ghost.tiles(drop, tail):
+            c = Canvas(8, 8)
+            c.stamp(0, 0, tile)
+            pose.extend(c.patterns())
+        assert len(pose) == 14 * 16
+        emit("Ghost" + name, pose)
     print('SECTION "Card labels", ROM0', file=f)
     mongo = [bytes([h[0], h[1], 32, *h[2:], h[3]]) for h in halves]
     for y, row in enumerate(mongo):
