@@ -13,22 +13,7 @@ waveSpawn:
     ld a,[boss]
     and a
     jr nz,.boss
-    ld a,[wave]
-    cp FINAL
-    jp z,.arena
-    cp NIGHT
-    jr z,.night
-    cp LAST_CALL
-    jr z,.last
-    cp PEN
-    jp z,.pens
-    cp DOCK
-    jp nz,.regular
-    call dockTiming
-    ld a,[dockGuards]
-    and a
-    jp nz,spawn
-    jp .regular
+    jp roundSpawn
 .boss:
     ld a,[wave]
     cp FINAL
@@ -57,190 +42,6 @@ waveSpawn:
     ld a,[bossAdds]
     and a
     ret z
-    jp .regular
-.night:
-    ld a,[seconds]
-    cp 20
-    jr z,.cue
-    cp 14
-    jr z,.cue
-    cp 8
-    jp z,.late
-    cp 5
-    jp z,.late
-    jr .waiting
-.last:
-    ld a,[seconds]
-    cp 22
-    jp z,.quiet
-    cp 15
-    jr z,.preview
-    cp 12
-    jr z,.preview
-    cp 8
-    jr z,.preview
-    cp 5
-    jr z,.preview
-    cp 21
-    jp z,.change
-    cp 14
-    jp z,.change
-    cp 7
-    jp z,.change
-    cp 11
-    jp z,.repeat
-    cp 4
-    jp z,.repeat
-    cp 18
-    jr z,.cue
-    cp 16
-    jr nz,.waiting
-.cue:
-    ld a,[subsecond]
-    cp 60
-    jr nz,.waiting
-    ; The final crouch must end before the next gate warning.
-    ld a,[wave]
-    cp LAST_CALL
-    ld a,60
-    jr nz,.reserve
-    ld a,46
-.reserve:
-    ld [runnerDue],a
-.waiting:
-    ld hl,runnerDue
-    ld a,[hl]
-    and a
-    jp z,.regular
-    dec [hl]
-    jp nz,spawn
-    xor a                   ; a blocked, announced runner skips its turn
-    ld [runnerGate],a
-    ld [cueCount],a
-    jp .regular
-.late:
-    ; Split the tell. The late runner waits offstage for 24 ticks, then
-    ; crouches in view for 18. It is vulnerable as soon as it appears.
-    ld a,[subsecond]
-    cp 60
-    jr z,.warn
-    cp 36
-    jr c,.waiting
-    ret nz
-    ld a,12
-    jr .reserve
-.warn:
-    call runnerTarget.far
-    ld [runnerGate],a
-    ld [tempY],a
-    call runnerCues
-    jp warningSound
-.preview:
-    ld a,[subsecond]
-    cp 36
-    jr z,.signal
-    jr nc,.waiting
-    ; One crystal per tick at most. Three double drops form a visible
-    ; return lane behind the two Knights or Vespas. Leave the far end free.
-    cp 16
-    ret c
-.plant:
-    and 3
-    ret nz
-    ; Remaining 36,32 -> center. 28,24 -> middle. 20,16 -> gate.
-    ld a,[subsecond]
-    ld b,76
-    cp 32
-    jr nc,.mirror
-    ld b,52
-    cp 24
-    jr nc,.mirror
-    ld b,28
-.mirror:
-    ld a,[flankX]
-    cp 80
-    jr c,.gem
-    ld a,160
-    sub b
-    ld b,a
-.gem:
-    ld a,[flankY]
-    ld c,a
-    jp drop
-.signal:
-    call laneCues
-    call dockBell
-    ld a,36
-    jr .plant
-.quiet:
-    ld a,[subsecond]
-    cp 37
-    ret c
-    jr .waiting
-.change:
-    ld a,[subsecond]
-    cp 60
-    jr nz,.waiting
-    ld hl,sectionBeat
-    inc [hl]
-    xor a
-    ld [typeIndex],a
-    ld [spawnWait],a
-    call dockBell
-    ld a,[sectionBeat]
-    cp 1
-    jp z,.cue
-    jr .send
-.repeat:
-    ld a,[subsecond]
-    cp 60
-    jp nz,.regular
-.send:
-    xor a
-    ld [cueCount],a
-    ld [spawnWait],a
-    call pincer
-    ld a,28
-    ld [cutWait],a
-    jr .regular
-.arena:
-    ld a,[seconds]
-    cp 10
-    jr z,.cut
-    cp 7
-    jr z,.cut
-    cp 3
-    jr nz,.regular
-.cut:
-    ld a,[subsecond]
-    cp 60
-    call z,pincer
-    jr .regular
-.pens:
-    ld a,[seconds]
-    cp 20
-    jr z,.cut
-    cp 6
-    jr z,.cut
-    cp 14
-    jr nz,.flank
-    ld a,[subsecond]
-    cp 36
-    jr nz,.regular
-    call flankCues
-    call dockBell
-    jr .regular
-.flank:
-    cp 13
-    jr nz,.regular
-    ld a,[subsecond]
-    cp 60
-    jr nz,.regular
-    xor a
-    ld [cueCount],a
-    ld [spawnWait],a
-    ld a,5
-    ld [flankLeft],a
 .regular:
     ld hl,spawnWait
     ld a,[hl]
@@ -252,12 +53,16 @@ spawn:
     ld hl,enemies
     ld a,[runnerDue]
     and a
-    jr nz,.runner
+    jp nz,.runner
+    ld a,[eliteEntry]
+    and a
+    jr nz,.found
+    ld a,[objective]
+    cp HUNT
+    jr z,.reserve
     ld a,[wave]
     cp NIGHT
-    jr z,.reserve
-    cp LAST_CALL
-    jr nz,.space
+    jr c,.space
 .reserve:
     ld l,MOB_SIZE
 .space:
@@ -279,21 +84,29 @@ spawn:
     call flankingGate
     jp .place
 .ordinaryGate:
-    ld a,[wave]
-    cp DOCK
+    ld a,[boss]
+    and a
+    jp nz,.circuit
+    ld a,[flankLeft]
+    and a
+    jr nz,.corners
+    ld a,[gatePlan]
+    cp DOORS
     jp z,.shutters
-    cp PEN
+    cp PARADE
+    jp z,.shutters
+    cp DIAGONALS
     jr z,.corners
-    cp LAST_CALL
-    jp nz,.circuit
-    ld a,[sectionBeat]
-    cp 3
-    ld de,.flight
+    ld de,.lanes
+    cp LANES
     jr z,.group
-    cp 2
-    jp nz,.circuit
+    ld de,.flight
+    cp FLIGHT
+    jr z,.group
     ld de,.sides
-    jr .group
+    cp SIDES
+    jr z,.group
+    jp .circuit
 .corners:
     ld a,[flankLeft]
     and a
@@ -438,7 +251,9 @@ spawn:
     jr z,.guard
     xor a
     ld [runnerDue],a
-    call pincer
+    ld a,[objective]
+    and a
+    call z,pincer
     ld a,[runnerGate]
     and a
     jr nz,.short
@@ -470,7 +285,7 @@ spawn:
     ld [hl],a
     ld d,0
     ld a,2
-    jr .type
+    jp .type
 .ordinary:
     ld hl,cutoff
     ld a,[hl]
@@ -519,29 +334,27 @@ spawn:
     inc a
     jr .type
 .mix:
-    ld a,[wave]
-    swap a
-    ld b,a
+    ld a,[boss]
+    and a
+    jr nz,.bossMix
+    call roster
+    ld d,0
+    jr .type
+.bossMix:
+    ; Only Dozer and the Keeper call for regular reinforcements.
+    ; The Champion has its two separately announced flanks.
     ld hl,typeIndex
     ld a,[hl]
     inc [hl]
     and 15
     ld e,a
-    ld a,[wave]
-    cp LAST_CALL
-    ld a,e
-    jr nz,.lookup
-    and 3
-    ld e,a
-    ld a,[sectionBeat]
-    add a
-    add a
-    add e
-.lookup:
-    add b
-    ld e,a
     ld d,0
-    ld hl,.types
+    ld a,[wave]
+    cp DOZER
+    ld hl,.dozer
+    jr z,.lookup
+    ld hl,.keeper
+.lookup:
     add hl,de
     ld a,[hl]
 .type:
@@ -550,6 +363,7 @@ spawn:
     ld hl,.life
     add hl,de
     ld b,[hl]
+    call rankEnemy
     ld a,[entity]
     ld l,a
     ld h,HIGH(enemies)
@@ -583,97 +397,42 @@ spawn:
     ld a,5
 .posture:
     ld [hl],a
-    ld a,[wave]
-    add a
-    ld e,a
-    ld d,0
-    ld a,[seconds]
-    cp 11
-    jr nc,.initial
-    inc e
-.initial:
-    ld hl,.pace
-    add hl,de
-    ld b,[hl]
-    ld a,[cutoff]
-    and a
-    jr z,.later
-    ld a,[sectionBeat]
-    cp 2
-    jr c,.pack
-    ld b,12
-    jr .cadence
-.later:
-    ld a,[flankLeft]
-    and a
-    jr nz,.quick
     ld a,[boss]
     and a
-    jr z,.accent
+    jp z,admitted
+    ld b,6
+    ld a,[cutoff]
+    and a
+    jr nz,.cadence
     ld a,[wave]
     cp FINAL
-    jr nz,.accent
-.quick:
     ld b,9
-    jr .cadence
-.accent:
-    ; A Vespa flight has three close beats and space to cross afterwards.
-    ld a,[sectionBeat]
-    cp 3
-    jr nz,.normal
-    ld a,[typeIndex]
-    and 3
-    jr nz,.pack
-    ld b,31
-    jr .cadence
-.normal:
-    ; Late Feeding Time. Separate the two Vespas by moving the short
-    ; beat after the second one. Same roster and total admission time.
-    ld a,[wave]
-    cp FEEDING
-    jr nz,.packet
-    ld a,[seconds]
-    cp 11
-    jr nc,.packet
-    ld a,[typeIndex]
-    and 15
-    cp 9
     jr z,.cadence
-    cp 10
-    jr z,.pack
+    cp DOZER
+    ld b,14
+    jr z,.packet
+    inc b
 .packet:
-    ; Keep the first four Green Room arrivals distinct. Short packets
-    ; break up the steady trickle once the first shots are easy to see.
     ld a,[typeIndex]
     cp 5
     jr c,.cadence
     and 7
-    jr z,.pack
-    cp 1
-    jr z,.pack
+    cp 2
+    jr c,.pack
     cp 5
     jr nz,.cadence
-    ld a,[wave]
-    and a
-    jr z,.cadence
 .pack:
     ld b,6
 .cadence:
     ld a,b
     ld [spawnWait],a
     ret
-.pace: db 32,22, 21,16, 17,14, 17,14, 18,15, 18,15, 20,18, 15,14, 17,15
-.life: db 2,1,4,3
-.types:
-    db 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0
-    db 1,0,1,0, 0,1,2,0, 1,1,0,0, 1,2,0,0
-    db 2,1,0,0, 0,2,1,0, 0,1,2,0, 1,0,2,1
-    db 2,0,0,1, 0,1,2,0, 2,1,1,0, 0,2,0,1
-    db 2,1,0,2, 0,2,1,0, 1,0,2,0, 2,1,0,2
-    db 2,0,2,0, 0,2,1,2, 2,0,2,0, 0,2,1,2
-    db 2,0,2,0, 0,2,2,0, 2,0,2,0, 2,2,0,0
-    db 0,2,0,2, 2,1,2,2, 2,0,2,2, 1,2,1,2
-    db 2,1,0,0, 1,0,2,1, 0,1,2,0, 1,2,0,2
+.life:   db 2,1,4,3
+.dozer:  db 2,1,0,0, 0,2,1,0, 0,1,2,0, 1,0,2,1
+.keeper: db 2,0,2,0, 0,2,1,2, 2,0,2,0, 0,2,1,2
+.lanes:
+    db 4,28, 155,28, 4,100, 155,100, 155,60, 4,60, 155,124, 4,124
+    db 4,76, 155,76, 4,12, 155,12, 155,112, 4,112, 155,44, 4,44
 .pens:
     db 12,12, 147,131, 4,28, 155,115, 12,131, 147,12, 4,115, 155,28
     db 139,131, 20,12, 155,123, 4,20, 139,12, 20,131, 155,20, 4,123
@@ -775,97 +534,7 @@ markedGate:
     sub 16
     ret
 
-; Change sides on a fixed six-second schedule, regardless of pack size.
-; Pulse the incoming shutters for 48 ticks so the next lane is visible even
-; when every actor slot is occupied. A blocked spawn retries on the next tick.
-dockTiming:
-    ld a,[seconds]
-    cp 14
-    jr z,.vent
-    cp 8
-    jr z,.vent
-    cp 2
-    jr z,.vent
-    cp 17
-    jr z,.warning
-    cp 11
-    jr z,.warning
-    cp 5
-    jr z,.warning
-    cp 16
-    jr z,.turn
-    cp 10
-    jr z,.turn
-    cp 4
-    ret nz
-.turn:
-    ld a,[subsecond]
-    cp 60
-    ret nz
-    ld a,[dockSide]
-    xor 2
-    ld [dockSide],a
-    ld [dockPose],a
-    ld a,[seconds]
-    and 15
-    ld [spawnIndex],a
-    ld [typeIndex],a
-    call spawn
-    call spawn
-    xor a
-    ld [spawnWait],a
-    ret
-.warning:
-    ld a,[subsecond]
-    cp 49
-    ret nc
-    cp 48
-    jr nz,.signal
-    call dockBell
-    ld a,[subsecond]
-.signal:
-    cp 33
-    jr nc,.flash
-    cp 21
-    jr nc,.dark
-.flash:
-    ld a,[dockSide]
-    inc a
-.set:
-    ld [dockPose],a
-    ret
-
-; The center is open for the first sweep. Subsequent pairs cut across the
-; habitual vertical lap. Keep a four-hit Knight beyond the 48-pixel safe box.
-.vent:
-    ld a,[subsecond]
-    cp 60
-    call z,dockBell
-    ld a,[subsecond]
-    cp 24
-    jr nz,.show
-    ld a,3
-    ld [dockGuards],a
-.show:
-    ld a,[subsecond]
-    cp 10
-    jr c,.closed
-    cp 25
-    jr c,.light
-    sub 25
-    and 8
-    jr nz,.dark
-.light:
-    ld a,[dockSide]
-    srl a
-    add 4
-    jr .set
-.closed:
-    xor a
-    ld [dockGuards],a
-.dark:
-    ld a,[dockSide]
-    jr .set
+INCLUDE "survival/formations.asm"
 
 ; A one-pixel step may expose just one new scanline. Saturation changes the
 ; path of the trailing enemy, rather than making a live enemy blink out.
@@ -1115,6 +784,21 @@ runnerTarget:
 runLane:
     inc l
     call fade
+    ld hl,runnerRest
+    ld a,[hl]
+    and a
+    jr z,.wind
+    dec [hl]
+    ret nz
+    ld a,[runnerDir]
+    cpl
+    inc a
+    ld [runnerDir],a
+    ld a,37
+    ld [runnerWind],a
+    call runnerCues
+    jp warningSound
+.wind:
     ld hl,runnerWind
     ld a,[hl]
     and a
@@ -1135,6 +819,15 @@ runLane:
     ld [hl],a
     ret
 .leave:
+    ld a,[objective]
+    and a
+    jr z,.exit
+    ; Finite and Hunt targets stop at the wall, then warn again.
+    ; Their collision box, health and traffic reservation stay put.
+    ld a,52
+    ld [runnerRest],a
+    ret
+.exit:
     xor a
     ld [enemies],a
     ld a,[tempY]

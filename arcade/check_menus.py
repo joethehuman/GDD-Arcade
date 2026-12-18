@@ -198,7 +198,13 @@ def loss_card(c, game):
     ink = c.p.screen.image.crop((48, 8, 112, 16)).convert("RGB")
     assert sorted(ink.getcolors()) == [(106, (248, 112, 128)), (406, (16, 8, 32))]
     assert card_row(c, 10).strip() == b"MONGO IS APPALLED!"
-    assert card_row(c, 12).strip() == f"STAGE {stage}".encode()
+    label = f"STAGE {stage}"
+    if game == 1:
+        if field(c, 1, "objective") == 3:
+            label += " BOSS RETRY" if field(c, 1, "savedDuel") else " FROM START"
+        else:
+            label += f"   WAVE {field(c, 1, 'bout')}"
+    assert card_row(c, 12).strip() == label.encode()
     assert card_row(c, 14).strip() == STAGE_NAMES[game][stage-1].encode()
     for y in range(18):
         if y != 14:  # BEST IN SHOW is a stage name.
@@ -364,14 +370,21 @@ LEVELS = EXTRA + 9
 MILESTONES = (2000, 10000, 20000, 32000, 45000, 60000)
 NAMES = (b"NONE", b"FAST CAST", b"MONGO", b"DASH BLAST")
 COURT_INPUTS = json.loads(Path("arcade/court-inputs.json").read_text())
-TOTALS = (4350, 13720, 22710, 33050, 43820, 53010, 63660, 76790, 85860)
+TOTALS = (5200, 13110, 23120, 34220, 47040, 58000, 74170, 93080, 113900)
+REPLAY_TOTAL = 114400
+
+
+def court_steps(key):
+    """Ticks and held buttons. No state restoration or emulator memory edits."""
+    names = dict(u="up", d="down", l="left", r="right", a="a", b="b")
+    for step in COURT_INPUTS[str(key)].split():
+        n, _, keys = step.partition(":")
+        yield int(n), [names[x] for x in keys]
 
 
 def court_route(c, key):
-    """Ticks and held buttons. No state restoration or emulator memory edits."""
-    for step in COURT_INPUTS[str(key)].split():
-        n, _, keys = step.partition(":")
-        c.step(int(n), *[dict(u="up", d="down", l="left", r="right", a="a", b="b")[x] for x in keys])
+    for ticks, keys in court_steps(key):
+        c.step(ticks, *keys)
 
 
 def card_row(c, y):
@@ -470,7 +483,7 @@ def court(c):
             assert (c["hResult"], c["hUnread"], c["hFresh"]) == trophies
             assert card_row(c, 14)[1] == 3 and c.ram() == before
             c.shot(f"wave-{n:02}-returned")
-    assert c.profile(1)[SKILL:SKILL+3] == bytes([5, 4, 0])
+    assert c.profile(1)[SKILL:SKILL+3] == bytes([6, 4, 0])
     c.exit()
     assert c.picker_score() == TOTALS[-1]
     return unspent, boss
@@ -498,7 +511,7 @@ def wave_replay(c):
     assert powers(c) == (0, 2, 0)
     court_route(c, "3-mongo")
     c.step(45)
-    result(c, 1, 9460, 9460, 86330, gain=470)
+    result(c, 1, 10510, 10510, REPLAY_TOTAL, gain=500)
     assert not c["sCourtGain"] and c["sCourtLeft"] == 2
     assert c.profile(1)[SKILL+2] == 1 and c["hFresh"] == 15
     c.shot("bite-club-replay")
@@ -507,7 +520,7 @@ def wave_replay(c):
     c.launch()
     c.step(2100)
     assert field(c, 1, "mode") == 3
-    assert live(c, 1)[1] == 9460 and sum(c.records(1)) == 86330
+    assert live(c, 1)[1] == 10510 and sum(c.records(1)) == REPLAY_TOTAL
     loss_card(c, 1)
     c.shot("wave-loss")
     c.tap("start", 6)
@@ -710,7 +723,7 @@ def gallery(image, data):
         assert not c["hFresh"] and not c["hUnread"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
-        for game, total in enumerate((130820, 86330, 10280)):
+        for game, total in enumerate((130820, REPLAY_TOTAL, 10280)):
             assert c["hArcadeChoice"] == game + 1
             assert sum(c.records(game)) == total == c.picker_score()
             picker_segments(c, (18, 9, 9))
@@ -1002,7 +1015,7 @@ def upgrade_awards(image):
             c.launch()
             court_route(c, "2-base")
             c.step(48)
-            assert sum(c.records(1)) == 11600
+            assert sum(c.records(1)) == 10050
             assert c["sCourtGain"] == gain and c["sCourtLeft"] == 2
             assert (card_row(c, 12).strip() == b"+2 UPGRADE POINTS") == bool(gain)
             c.tap("b", 38)
@@ -1289,7 +1302,7 @@ def check(image):
     print("Map bends, per-game cursor memory, pause exits and Court upgrades passed.", flush=True)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
-    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 86330 / 10280.", flush=True)
+    print(f"36 stages, 27 gates and 18 earned trophies. Totals 130820 / {REPLAY_TOTAL} / 10280.", flush=True)
     upgrade_map(image)
     upgrade_awards(image)
     configurations(image, unspent, boss, replay)

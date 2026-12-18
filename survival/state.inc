@@ -160,7 +160,7 @@ pals: ds 2*2           ; X, Y
 spark: ds SPARKS*4     ; timer, X, Y, visual family
 sparkNext: ds 1
 time: ds 1
-seconds: ds 1
+seconds:: ds 1
 subsecond: ds 1
 spawnWait: ds 1
 spawnIndex: ds 1
@@ -244,3 +244,69 @@ ASSERT endVars <= $d400 ; collection profiles start here
 
 SECTION UNION "DMA code", HRAM[$ff80]
 transfer: ds 16
+
+; The launcher calls each map stop a stage (legacy variable "wave").
+; bout is the one-based wave inside it. No interim data enters SRAM.
+DEF FAVOR = 9
+DEF SURVIVE = 0
+DEF DEFEAT = 1
+DEF HUNT = 2
+DEF DUEL = 3
+DEF QUICK_DASH = 1
+DEF MAGNET = 2
+DEF LONG_SURGE = 3
+
+; Ordinary entrance routes. Overlay attacks have a separate cue and budget.
+DEF PERIMETER = 0
+DEF DOORS = 1
+DEF DIAGONALS = 2
+DEF SIDES = 3
+DEF FLIGHT = 4
+DEF LANES = 5
+DEF PARADE = 6
+
+SECTION "Court encounters", WRAMX[$dc00], BANK[1]
+tour:
+bout:: ds 1
+boutCount: ds 1
+favor:: ds 1
+wasHit:: ds 1
+noLoot: ds 1 ; Hunt escorts and their drops never pay, even after the bell
+healed: ds 1
+restTicks: ds 1
+barTint: ds 1
+savedDuel:: ds 1
+; Per-wave authored fields, copied from the art bank at each announcement.
+boutData:
+objective:: ds 1
+targetCount: ds 1
+cadence: ds 1
+packetSize: ds 1
+gatePlan: ds 1
+recoverAfter: ds 1
+castList: ds 8
+waveTitle: ds 15
+; Indexed by remaining seconds. Byte 0 unused.
+events: ds 27
+boutDataEnd:
+remaining:: ds 1
+stock: ds 1
+packetLeft: ds 1
+packetIndex: ds 1
+huntWait: ds 1
+eliteSide: ds 1
+bounty: ds 1
+huntAge: ds 1
+huntTick: ds 1
+eliteEntry: ds 1
+runnerRest: ds 1
+specialWait: ds 1
+special: ds 1
+formationWait: ds 1
+tourEnd:
+; The boss begins on a clean floor. The actor, traffic and drop arrays
+; are empty at this instant. Timing, position, score, gauges and awards
+; are copied together so repeated retries never roll up damage or points.
+duelVars: ds endVars-waveVars
+duelTour: ds tourEnd-tour
+ASSERT @ <= $df00

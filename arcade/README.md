@@ -29,7 +29,7 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 15 | Rotating trophy titles, Court boss cues, the middle upgrade row and [Ghost Donut](ghost.py) |
 | 28–31 | Illustrated maps and trophy room art |
 
-The menu build links 294,169 bytes into a 512 KiB ROM. Home banks have 3,017 bytes free in Magic, 4,493 in Court and 7,879 in Puddle. Bank 15 has 11,456 bytes free and bank 31 has 2,180. Fixed ROM has 3,253 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 1,078 bytes of WRAM bank 1 and 15 bytes of HRAM unallocated. Check `build/arcade/resources.json` after changes.
+The Court waves build links 299,419 bytes into a 512 KiB ROM. Home banks have 2,983 bytes free in Magic, 2,998 in Court and 7,860 in Puddle. Bank 15 has 10,560 bytes free and bank 31 has 2,180. Fixed ROM has 2,585 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 740 bytes of WRAM bank 1 and 15 bytes of HRAM unallocated. The Court wave and boss retry state uses 337 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -52,7 +52,7 @@ The [save code](save.asm) loads the previous best on stage entry, compares only 
 
 Magic's [room bounds](../magic/Rooms.md) total 131,200. Puddle's [board bounds](../crossing/Boards.md) total 11,940. The speed award and per-crossing deadline use independent clocks.
 
-Court also fits seven places. Allow 10,800 timed ticks, 36 opening attempts, six extra Dock calls and 38 reinforcements. A ten-tick blast can touch at most 14 ordinary enemies, a boss, ten new arrivals and two Dock extras. Even budgeting 620 points per foe (double kill and crystal plus the largest chain increment), 24 extra crystals at 40, three boss bonuses at 4,500 and 36 hearts at 100 gives under 6.8 million. During duels crystals only fuel abilities.
+Court also fits seven places. The [program](../survival/program.asm) has 20,460 timed ticks, at most one admission per tick and 402 finite enemies. Each paid enemy can give 20 for a kill, 20 for a crystal and at most 230 extra in a ten-tick blast with 14 starting enemies and ten arrivals. Budget 300 per paid enemy, 11 trails of six crystals at 20, 21 crowns at 300, three bosses at 4,500, 34 waves at 500 and nine stage bonuses at 1,900. The total stays below 6.4 million. Hunt escorts and boss reinforcements carry no ordinary points. A retry restores the score from the start of the fight.
 
 ## Quiet screens
 
@@ -71,7 +71,7 @@ The [menu tests](check_menus.py) check both signed planes and the complete Magic
 | Game | Unsigned tile span, banks 0 / 1 | Transfer constraints |
 | --- | --- | --- |
 | Magic | 178 / 256 | The collection streams two 128-tile object blocks in separate blanks and loads colors alongside the first map. The direct build uses a short routine in the empty room buffer. |
-| Court | 253 / 256 | The last object ends at $8fff. Keep the bank 5 call routine at $d240, directly above the 576-byte card attribute plane. Return to bank 2 before accessing save data. |
+| Court | 254 / 256 | The last object ends at $8fff. Keep the bank 5 call routine at $d240, directly above the 576-byte card attribute plane. Return to bank 2 before accessing save data. |
 | Puddle | 251 / 251 | Iron Tangle leaves five unsigned slots in each bank. The 16 bytes after the quick-gate count hold landing and audio state. Banked gates and provisional points remain separate. |
 
 ## Timing and memory

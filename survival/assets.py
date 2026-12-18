@@ -41,7 +41,7 @@ def master(i, source=sheet):
 
 
 # ASCII letters and digits are the campaign's 5x7 lettering.
-bg = [bytes(16)] * 253
+bg = [bytes(16)] * 254
 bg[48:58] = [master(i) for i in range(57, 67)]
 bg[65:91] = [master(i) for i in range(31, 57)]
 bg[26:28] = [master(26), master(27)]
@@ -90,6 +90,11 @@ bg[45] = cell("00000000/00000000/00000000/03333300/00000000/00000000/00000000/00
 bg[46] = cell("00000000/00000000/00000000/00000000/00000000/00033000/00033000/00000000")
 bg[47] = cell("00000300/00000300/00003000/00030000/00300000/03000000/03000000/00000000")
 bg[58] = cell("00000000/00033000/00033000/00000000/00033000/00033000/00000000/00000000")
+# A matched crest in the counter and above a priority target. Keep all
+# three points distinct against both metal armor and a dark arena.
+assert not any(bg[61]) and not any(bg[253])
+bg[61] = cell("00000000/00030000/30030030/33333330/23232320/03333300/02222200/00000000")
+bg[253] = cell("00333000/03222300/32030230/32333230/32030230/03222300/00333000/00000000")
 # Rank editor. Up/down to choose, then the two horizontal arrowheads.
 bg[59] = cell("00030000/00333000/03333300/00000000/03333300/00333000/00030000/00000000")
 bg[60] = cell("00000000/00003000/00033000/00333000/00033000/00003000/00000000/00000000")

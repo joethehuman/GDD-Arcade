@@ -179,3 +179,22 @@ flankCues:
         call signalCell
     ENDR
     ret
+
+paradeCue:
+    ld a,3
+    ld [cueCount],a
+    ld hl,cueMap
+    ld a,[tempX]
+    and a
+    ld b,12
+    ld a,242
+    jr z,.mark
+    ld b,147
+    ld a,244
+.mark:
+    ld [cueTile],a
+    FOR y,36,101,32
+        ld c,y
+        call signalCell
+    ENDR
+    ret

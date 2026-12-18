@@ -1,6 +1,6 @@
 # Royal Court Chaos
 
-Survive nine arenas. Auto-cast buys space, crystals refuel Nova and the three bosses reward a well-timed change of direction. Read the [stage specifications](Waves.md) for layouts and timings, and the [art inventory](Art.md) for editable masters, silhouettes and palette rules.
+Clear 34 waves and three boss fights in nine arenas. Auto-cast buys space, crystals refuel Nova and the three bosses reward a well-timed change of direction. Read the [stage specifications](Waves.md) for layouts and timings, and the [art inventory](Art.md) for editable masters, silhouettes and palette rules.
 
 ## Controls and decisions
 
@@ -13,6 +13,7 @@ Survive nine arenas. Auto-cast buys space, crystals refuel Nova and the three bo
 | Start during play | Pause on Resume. In the collection, B closes pause. Down then A opens the map. Down twice then A opens How to Play, with controls and a preview of the active power. B returns to pause. A or Start resumes from help. |
 | Select | Return to the same picker row. The standalone build returns to its own opening. |
 | Court map | A plays the selected stage. Start opens Upgrades. B returns to games. |
+| Royal Favor | After wave 2 in stages 4–9, use Up and Down to preview the three free choices and A to take one. |
 | Clear or loss | A plays the next stage or retries a loss or the finale. Start opens Upgrades. B returns to the current stage on the map. |
 | Upgrades | Up and Down move the arrow. A buys one level. Start equips a power you own. B returns to the same screen you came from. Purchases and equipment save immediately. |
 
@@ -22,11 +23,13 @@ The collection starts each stage with fresh score, crystal and chain counters. [
 
 The cyan and violet buttons are outlined while charging and solid when ready. Every sixth crystal fills Nova and starts a Surge. It halves the spell interval and doubles ordinary kill and crystal points for 156 ticks in stages 1–7 and 96 ticks in stages 8–9. The two late stages offer extra crystal trails. Pass within 11 pixels of a crystal on foot or 23 while dashing. The clear screen gives a new trophy and an upgrade point separate rows. In Upgrades, the arrow previews the highlighted power. When you have another point to spend, the preview compares the first and second levels.
 
-A short release guard filters out Nova taps before B can leave a result for the map. A six-tick guard keeps a last dash from skipping the clear. Release held inputs before pressing again. The direct build still offers choices after waves 1, 2, 4 and 6 and combines the selected effects.
+A short release guard filters out Nova taps before B can leave a result for the map. A six-tick guard keeps a last dash from skipping the clear. Release held inputs before pressing again. The direct build still offers choices after stages 1, 2, 4 and 6 and combines the selected effects.
 
-Watch the six cyan diamonds at bottom right. If five are bright, spend B on a nearby group and grab the next crystal for another burst. DASH and NOVA mean ready. A bar in place of a word means recharging. Catching the sixth crystal can reset a bar in the same instant. A gold 2× means double ordinary points. In duels the bolt shows faster casting. A link and count replace the stage number for a moment after a multi-kill. During a duel that count moves down beside the crystals.
+Watch the six cyan diamonds at bottom right. If five are bright, spend B on a nearby group and grab the next crystal for another burst. DASH and NOVA mean ready. A bar in place of a word means recharging. Catching the sixth crystal can reset a bar in the same instant. A gold 2× means double ordinary points. In Hunts and duels the bolt shows faster casting. A link and count replace the wave number for a moment after a multi-kill. During a duel that count moves down beside the crystals.
 
-Ordinary kills pay 30 and crystals 20 before the boss bell. In one blast, the second enemy adds a further 20, the third 40 and so on. Each clear pays 100 per remaining heart. During a duel, kills and pickups stop paying points. A swift victory pays 4,500. Each star that fades costs 500, down to a guaranteed 1,000. Use Start to check the current bonus. Crystals still fuel abilities, and blast chains and bites still count for trophies. Old records stay intact until beaten.
+**Between bells.** Survive the clock, defeat the finite roster or hunt the crowned targets. The crowd clears between waves. You can move and pick up crystals during the short break. Four hearts last the stage, with one-heart recoveries at the [marked stops](Waves.md#stage-routes). A free Royal Favor gives you a quicker dash, longer reach on foot or another second of Surge for this attempt.
+
+**Points and retries.** See [Court points](../arcade/Menu-review.md#court-points) for every award. A boss loss lets you return to the start of that fight with the score and resources you brought in. Press A on **Boss Retry**. A change of equipped power or rank, a trip to the map or a return to games forfeits that checkpoint. Death in a normal wave sends you back to wave 1 of the same stage. Old records stay intact until beaten.
 
 **Powers take effect as soon as you play.** Fast Cast reduces the 20-tick spell interval to 14, then 10. Mongo orbits and bites. The second level adds a clockwork double on the opposite side. Dash Blast detonates at the end of a dash, making the landing point a tactical choice. Level two doubles the damage and widens the radius. An active full Nova takes precedence.
 
@@ -47,7 +50,7 @@ Count the stripes on the Champion’s shield to match the rush number beside the
 Use RGBDS 1.0.4, Aseprite CLI, Pillow and PyBoy 2.7.0. The top-level Makefile accepts the campaign's `RGBDS`, `ASEPRITE` and `PYTHON` overrides.
 
 ```sh
-make survival
+make -j1 check-court
 python survival/check.py --variants
 python survival/button_check.py
 python survival/dock_check.py
@@ -59,21 +62,16 @@ python survival/campaign_check.py
 
 The direct cartridge is `build/survival/arcade-survival.gbc`. The map and symbols are alongside it. `check.py --rom PATH` can verify a copied image. `make arcade` assembles those gameplay sources with the collection save and cards. See the [credits](../CREDITS.md) for the editable art sources. Use the relevant checks for the change. The optional `--pressure` sweep in `campaign_check.py` is for a wider balance study.
 
-The recordings contain frame counts and full held-button sets, starting from power-on. Both combine the original steered opening with controller-generated routes through stages 2–9. Discovery used game state for observation. Replay runs from scratch with no memory edits or saved states. [Mixed](clear.json) takes Mongo, Dash Blast, Fast Cast and Mongo. [Fast](fast-cast.json) takes Fast Cast twice and Dash Blast twice.
+The [collection check](../arcade/check_court.py) starts with a blank test cartridge, buys Fast Cast twice, clears all nine stages and replays Murder Dozer with Mongo. A second pass independently counts all rewards, checks the wave HUD and compares the final save. Three separate retry routes verify the boss entry state and the equipment warning. The reference clear takes 38,680 gameplay ticks and earns 113,900 points. See `build/arcade/court.json` for each objective and its totals.
 
-| Stage | Mixed start | Clear | Total | Fast start | Clear | Total |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Green Room | 223 | 1,423 | 4,350 | 223 | 1,423 | 4,350 |
-| Feeding Time | 1,537 | 2,977 | 13,990 | 1,515 | 2,955 | 14,020 |
-| Murder Dozer | 3,143 | 4,228 | 23,810 | 3,077 | 4,309 | 22,470 |
-| Loading Dock | 4,350 | 5,670 | 35,520 | 4,431 | 5,751 | 33,070 |
-| Night Shift | 5,792 | 7,232 | 46,810 | 5,895 | 7,335 | 43,930 |
-| The Keeper | 7,354 | 8,549 | 56,010 | 7,457 | 8,627 | 52,810 |
-| Pen Break | 8,701 | 10,261 | 67,450 | 8,780 | 10,340 | 63,810 |
-| Last Call | 10,383 | 12,063 | 80,840 | 10,462 | 12,142 | 77,550 |
-| Championship | 12,185 | 13,445 | 90,180 | 12,264 | 13,734 | 86,240 |
+The direct recordings start from power-on with held-button sets. Route discovery used game state for observation. Playback uses no memory edits or saved states. [Mixed](clear.json) takes Mongo, Dash Blast, Fast Cast and Mongo. [Fast](fast-cast.json) takes Fast Cast twice and Dash Blast twice.
 
-Clear is the first card with the heart bonus in the direct build. Mixed takes 13,588 frames with 760 crystals, an eight-link blast and three hearts at the end. Fast takes 13,877 frames with 758 crystals, a six-link blast and two hearts. [A third recording](no-wave3-xp.json) checks that the Dozer can be beaten without collecting any crystals during its stage.
+| Direct recording | Frames | Final score | Crystals | Hearts left |
+| --- | ---: | ---: | ---: | ---: |
+| Mixed | 40,770 | 114,390 | 1,885 | 3 |
+| Fast | 39,843 | 117,190 | 1,848 | 4 |
+
+[A third recording](no-wave3-xp.json) checks the Dozer without collecting any crystals during its stage.
 
 The [corner check](corner_check.py) tests both headings at every corner, including a change of direction after the Champion commits. The [visibility check](oam_check.py) compares each rush against its original straight path and checks the actual shield, star damage and warning badges on two complete routes.
 
@@ -88,19 +86,19 @@ These earlier routes describe the build before the cartridge feedback. See the [
 
 ## Measurements and boundaries
 
-The table describes the 256 KiB **local direct cartridge**. Its three game banks use 35,317 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
+The table describes the 256 KiB **local direct cartridge**. Its three game banks use 38,954 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
 
 | Resource | Used | Remaining in allocation |
 | --- | ---: | ---: |
-| Bank 2, code and tables | 13,735 B | 2,649 B |
-| Bank 5, tiles, shutters, colors and music | 11,214 B | 5,170 B |
+| Bank 2, code and tables | 15,234 B | 1,150 B |
+| Bank 5, tiles, shutters, colors and music | 13,352 B | 3,032 B |
 | Bank 12, nine maps and attributes | 10,368 B | 6,016 B |
 | WRAM0 game span | 3,648 B, including 1,000 B padding | 192 B before the common stack |
-| WRAM bank 1 | 576 B card colors, 16 B call routine, 205 B state, 256 B stack | 3,043 B |
-| VRAM bank 0 | 4,048 B for 253 tiles, 1,152 B for maps | 2,992 B total |
+| WRAM bank 1 | 576 B card colors, 16 B call routine, 205 B runtime, 337 B encounters, 256 B stack | 2,706 B |
+| VRAM bank 0 | 4,064 B for 254 tiles, 1,152 B for maps | 2,976 B total |
 | VRAM bank 1 | 4,096 B for 256 tiles, 1,152 B for attributes | 2,944 B total |
 
-The [integrated collection](../arcade/README.md#quiet-screens) uses 11,882 bytes of bank 2, leaving 4,502 bytes. The shared cards live in fixed ROM. Bank 5 contains 11,017 bytes and bank 12 matches the direct build. Three more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
+The [integrated collection](../arcade/README.md#quiet-screens) uses 13,386 bytes of bank 2, leaving 2,998 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,155 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
 
 The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is 4,560 dots in VBlank. At double speed, [two 576-byte DMA transfers](https://github.com/gbdev/pandocs/blob/master/src/VDMA.md) take 1,152 machine cycles, before setup, palette work and [OAM transfer](https://github.com/gbdev/pandocs/blob/master/src/OAM_DMA_Transfer.md). Rearm the ten dynamic shutter tiles during a preceding card. Avoid adding new tile transfers to that first gameplay blank. Live play replaces only changed cells, warnings, HUD, Donut's ramp, objects and occasional shutter poses.
 

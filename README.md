@@ -8,6 +8,8 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 | Royal Court Chaos | 9 stages | [Stages](survival/Waves.md) | `make survival` |
 | Princess Puddle Jumper | 9 stages and 27 gates | [Stages](crossing/Boards.md) | `make crossing` |
 
+**Court waves · December 18, 2026.** Royal Court Chaos has [34 waves and three bosses](survival/Waves.md) across the nine map stops. Follow the clock, target or crown. Between waves, collect crystals and watch for heart recovery. From Loading Dock onward, choose one free Royal Favor per stage. A retries a failed boss from the opening bell. The [player guide](arcade/Menu-review.md#royal-court-chaos) covers powers and scoring.
+
 **Court upgrades · December 18, 2026.** Press **Start → Down → A** during play for the current stage on its map. **Select** goes to games. **B** steps back in menus and opens the map from a result. Press **Start** on a Court map or result to spend points earned from your total best score. Equip one power for all stages, then press **B** to return. The [player guide](arcade/Menu-review.md) covers scores, upgrades and trophies.
 
 Everyone shares one automatic save. Each game adds up its best scores by stage. The first visit to each map starts at the latest open stage. Each map then remembers its own cursor until power-off.
@@ -49,7 +51,7 @@ The report checks header, mapper, checksums, bank ownership and memory budgets. 
 
 ### Reproduce from committed sources
 
-For the upgrade review, use the commands above in a clean archive of this commit. The collection has SHA-256 `6332b70c624c8e82e968aae6be5daa3eda7bd850db86f24a404b7d9597802d7a`. The preceding menu update at `15a8398` has SHA-256 `cfc899d4210b0e2fd74f7015a2780c8ce7ff58d1dd2f9fc74a10c0053d7b330f`. For the December 17 review, use `c74e2eb` and its playtest hash above. For the original 61-master release, with its tag available locally, the following commands export only the committed source into an empty directory and check the resulting ROM against the approved SHA-256. This preserves existing builds and the toolchain under `build/`. If using GitHub’s source archive, run the build above from an empty extraction and check the same digest.
+For the Court waves review, the 512 KiB collection has SHA-256 `c0a51cf616f55df82da443f8979753cdec80fbd39f01d96de198be8c20019b14`. Run `make -j1 check-court` for the focused campaign, scoring and retry checks. The preceding shared loss screen at `4b67691` has SHA-256 `67d44ea6bb3778099e8a9d24462cb1c44847f5b4f99eaedc324ea9e1d9739e56`. The earlier upgrade review has SHA-256 `6332b70c624c8e82e968aae6be5daa3eda7bd850db86f24a404b7d9597802d7a`. The preceding menu update at `15a8398` has SHA-256 `cfc899d4210b0e2fd74f7015a2780c8ce7ff58d1dd2f9fc74a10c0053d7b330f`. For the December 17 review, use `c74e2eb` and its playtest hash above. For the original 61-master release, with its tag available locally, the following commands export only the committed source into an empty directory and check the resulting ROM against the approved SHA-256. This preserves existing builds and the toolchain under `build/`. If using GitHub’s source archive, run the build above from an empty extraction and check the same digest.
 
 ```sh
 (

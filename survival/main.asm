@@ -185,6 +185,8 @@ ENDC
     jp z,tick
     cp VICTORY
     jp z,bossFinish
+    cp FAVOR
+    jp z,chooseFavor
 IF DEF(COLLECTION)
     cp POWERS
     jr nz,.card
@@ -205,7 +207,7 @@ IF DEF(COLLECTION)
     ld a,[mode]
     cp NEXT
     jp z,.advance
-    jp startWave
+    jp retryStage
 ELSE
     cp CHOOSE
     jp z,.upgrade
@@ -218,7 +220,7 @@ ELSE
     ld a,[input_pressed]
     and A_PRESS
     ret z
-    jp startWave
+    jp retryStage
 ENDC
 .other:
     ld a,[input_pressed]
@@ -397,41 +399,7 @@ ENDC
     ld [facing],a
     ld a,HEARTS
     ld [heart],a
-    ld a,60
-    ld [subsecond],a
-    ld a,[wave]
-    cp DOCK
-    jr z,.duration
-    add a
-    add a
-    ld [spawnIndex],a
-.duration:
-    ld a,[wave]
-    ld e,a
-    ld d,0
-    ld hl,durations
-    add hl,de
-    ld a,[hl]
-    ld [seconds],a
-    ; Start the Green Room with a single, unobstructed target to the
-    ; left. Let the first two automatic bolts fly before the pack forms.
-    ld a,[wave]
-    and a
-    jr nz,.pack
-    ld a,2
-    ld [spawnIndex],a
-    ld a,1
-    jr .count
-.pack:
-    ld a,4
-.count:
-    ld [tally],a
-.seed:
-    call spawn
-    ld hl,tally
-    dec [hl]
-    jr nz,.seed
-    call startBeat
+    call startTour
     CHECK_EXIT best
     call makeFloor
     call friendPos
@@ -440,8 +408,6 @@ ENDC
     ld [swapScene],a
     ret
 
-durations: db 20,24,12,22,24,12,26,28,12
-ASSERT @ - durations == LAST_WAVE+1
 IF !DEF(COLLECTION)
 afterWave: db CHOOSE,CHOOSE,NEXT,CHOOSE,NEXT,CHOOSE,NEXT,NEXT,WON
 ASSERT @ - afterWave == LAST_WAVE+1
@@ -469,6 +435,9 @@ ENDC
     call silence
     jp makeCard
 .run:
+    ld a,[restTicks]
+    and a
+    jp nz,rest
     ld hl,time
     inc [hl]
     call clocks
@@ -492,21 +461,20 @@ ENDC
     ld a,[bossDown]
     and a
     jp nz,knockout
-    ld a,[seconds]
-    and a
-    jp z,draw
-    ld hl,subsecond
-    dec [hl]
-    jp nz,draw
-    ld [hl],60
-    ld hl,seconds
-    dec [hl]
-    jp nz,draw
-    call bossRound
-    jr nz,waveClear
-    call bossEnter
-    jp draw
+    jp checkObjective
 waveClear:
+    xor a
+    ld [savedDuel],a
+    ld a,$50
+    call points
+    ld a,$50
+    call points
+    ld a,[wasHit]
+    and a
+    jr nz,.hearts
+    ld a,$50
+    call points
+.hearts:
     ld a,[heart]
     ld b,a
 .bonus:
@@ -562,6 +530,8 @@ IF DEF(COLLECTION)
 ENDC
     ld a,DEAD
     ld [mode],a
+    ld a,12
+    ld [confirmGuard],a
     call silence
     call defeatSound
     jp makeCard
@@ -669,6 +639,9 @@ DirVec:
     db 0,-1, 0,1, -1,0, 1,0, -1,-1, 1,-1, -1,1, 1,1
 INCLUDE "src/input.asm"
 INCLUDE "survival/player.asm"
+INCLUDE "survival/program.asm"
+INCLUDE "survival/rounds.asm"
+INCLUDE "survival/announcer.asm"
 INCLUDE "survival/crowd.asm"
 INCLUDE "survival/combat.asm"
 INCLUDE "survival/display.asm"

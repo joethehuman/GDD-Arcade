@@ -538,6 +538,33 @@ LossCard::
     call RetryKeys
     ld hl,.layout
     call CardLines
+    ldh a,[hArcadeGame]
+    cp SURVIVAL_BANK
+    jr nz,.stage
+    ld hl,.attempt
+    ld a,[savedDuel]
+    and a
+    jr nz,.retry
+    ld a,[objective]
+    cp 3
+    jr nz,.where
+    ld hl,.restart
+    jr .where
+.retry:
+    ld hl,.checkpoint
+.where:
+    call CardLines
+    ldh a,[sCursor]
+    add '0'
+    ld [sCard+12*32+7],a
+    ld a,[objective]
+    cp 3
+    jr z,.named
+    ld a,[bout]
+    add '0'
+    ld [sCard+12*32+16],a
+    jr .named
+.stage:
     ldh a,[sCursor]
     ld de,sCard+12*32+12
     cp 10
@@ -591,6 +618,15 @@ ENDM
     LOSS_CELLS 6,13,HONEY,2
     CENTER 10,PAPER,"MONGO IS APPALLED!"
     LINE 12,6,HONEY,"STAGE   "
+    db $ff
+.attempt:
+    LINE 12,1,HONEY,"STAGE 1   WAVE 1  "
+    db $ff
+.checkpoint:
+    LINE 12,1,HONEY,"STAGE 1 BOSS RETRY"
+    db $ff
+.restart:
+    LINE 12,1,HONEY,"STAGE 1 FROM START"
     db $ff
 PURGE LOSS_CELLS
 
@@ -1172,8 +1208,7 @@ CourtClear::
     jr nz,.boss
     ld a,b
     cp 4
-    ld hl,.flawless
-    jp z,CardLines
+    jr z,.full
     cp 1
     ld hl,.one
     jp z,CardLines
@@ -1184,9 +1219,20 @@ CourtClear::
     add '0'
     ld [sCard+12*32+3],a
     ret
+.full:
+    ld a,[wasHit]
+    and a
+    ld hl,.flawless
+    jp z,CardLines
+    ld hl,.healed
+    jp CardLines
 .boss:
     cp 9
     ld hl,.maximum
+    jp z,CardLines
+    ldh a,[sCursor]
+    cp 6
+    ld hl,.keeper
     jp z,CardLines
     ld hl,.won
     jp CardLines
@@ -1230,7 +1276,13 @@ CourtClear::
     CENTER 12,HONEY,"ADORES US!"
     db $ff
 .flawless:
-    CENTER 12,HONEY,"COAT STILL PERFECT"
+    CENTER 12,HONEY,"NO HITS +500"
+    db $ff
+.healed:
+    CENTER 12,HONEY,"ALL HEARTS BACK!"
+    db $ff
+.keeper:
+    CENTER 12,HONEY,"KEEPER DOWN!"
     db $ff
 .maximum:
     CENTER 12,HONEY,"MAX BOSS BONUS!"
@@ -1280,7 +1332,8 @@ CourtLesson::
     jp PowerPlayKeys
 .intro:
     CENTER 1,HONEY,"GREEN ROOM"
-    CENTER 4,PAPER,"SURVIVE 20 SECONDS"
+    CENTER 3,PAPER,"SURVIVE 18 SECONDS"
+    CENTER 4,PAPER,"THEN DEFEAT 30"
     LINE 6,1,ICE,"  MOVE   AUTO FIRE"
     LINE 8,1,PAPER,"  DASH PAST FOES"
     LINE 10,1,PAPER,"  NOVA HITS NEARBY"
@@ -1295,6 +1348,23 @@ CourtGuide::
     call CardHeader
     ld hl,.controls
     call CardLines
+    ld a,[objective]
+    cp 2
+    ld hl,.hunt
+    call z,CardLines
+    ld a,[favor]
+    and a
+    jr z,.plain
+    ld hl,.quick
+    dec a
+    jr z,.named
+    ld hl,.magnet
+    dec a
+    jr z,.named
+    ld hl,.surge
+.named:
+    call CardLines
+.plain:
     ld a,121
     ld [sCard+3*32+1],a
     ld a,40
@@ -1315,6 +1385,18 @@ CourtGuide::
     dec a
     ld hl,sOwned
     jp ShowPower
+.hunt:
+    LINE 14,7,HONEY,"HUNT CROWNS"
+    db $ff
+.quick:
+    CENTER 8,HONEY,"FAVOR  QUICK DASH"
+    db $ff
+.magnet:
+    CENTER 8,HONEY,"CRYSTAL MAGNET"
+    db $ff
+.surge:
+    CENTER 8,HONEY,"FAVOR  LONG SURGE"
+    db $ff
 .controls:
     CENTER 1,HONEY,"HOW TO PLAY"
     LINE 3,1,ICE,"  MOVE   AUTO FIRE"
@@ -1357,7 +1439,7 @@ CourtEditor::
     add '0'
     ld [sCard+3*32+2],a
 .progress:
-    call PointProgress
+    call .previewChange
     ld de,sCard+7*32+1
     call EquippedLine
     ld hl,KeysUpgrade
@@ -1399,6 +1481,43 @@ CourtEditor::
     ldh a,[hPickCursor]
     ld hl,sOwned
     jp ShowPower
+; Warn before a purchase or switch that will give up a boss retry.
+; An unselected power can be upgraded without losing it.
+.previewChange:
+    ld a,[savedDuel]
+    and a
+    jp z,PointProgress
+    ldh a,[hPickCursor]
+    ld e,a
+    ld d,0
+    ld hl,sOwned
+    add hl,de
+    ld a,[sEquipped]
+    and a
+    jr z,.buy
+    dec a
+    cp e
+    jr z,.buy
+    ld a,[hl]
+    and a
+    jp z,PointProgress
+    ld hl,.swap
+    jp CardLines
+.buy:
+    ld a,[sCourtLeft]
+    and a
+    jp z,PointProgress
+    ld a,[hl]
+    cp 2
+    jp nc,PointProgress
+    ld hl,.rank
+    jp CardLines
+.swap:
+    CENTER 5,BLUSH,"SWAP LOSES RETRY"
+    db $ff
+.rank:
+    CENTER 5,BLUSH,"BUY LOSES RETRY"
+    db $ff
 .title:
     LINE 1,3,HONEY,"UPGRADES"
     db $ff
@@ -1905,10 +2024,34 @@ CourtPause::
     pop af
     and a
     jr nz,.duel
-    ld hl,.refill
+    ld a,[objective]
+    cp 3
+    jr nz,.goal
+    ld hl,.incoming
     call CardLines
-    ld a,122
-    ld [sCard+8*32+4],a
+    jr .choices
+.goal:
+    and a
+    ld hl,.survive
+    jr z,.row
+    dec a
+    ld hl,.defeat
+    jr z,.row
+    ld hl,.hunt
+.row:
+    call CardLines
+    ld a,[bout]
+    add '0'
+    ld [sCard+8*32+6],a
+    ld a,[objective]
+    and a
+    ld a,[remaining]
+    jr nz,.count
+    ld a,[seconds]
+.count:
+    ld de,sCard+8*32+18
+    ld c,'0'
+    call TileNumber
     jr .choices
 .duel:
     push af
@@ -1950,8 +2093,17 @@ CourtPause::
 .help:
     LINE 14,4,PAPER,"HOW TO PLAY"
     db $ff
-.refill:
-    CENTER 8,ICE,"6   REFILL NOVA"
+.survive:
+    LINE 8,1,ICE,"WAVE 1  SURVIVE 00"
+    db $ff
+.defeat:
+    LINE 8,1,ICE,"WAVE 1  DEFEAT  00"
+    db $ff
+.hunt:
+    LINE 8,1,ICE,"WAVE 1  HUNT    00"
+    db $ff
+.incoming:
+    CENTER 8,ICE,"BOSS NEXT"
     db $ff
 .bonus:
     LINE 8,15,HONEY,"0000"

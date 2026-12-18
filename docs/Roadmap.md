@@ -1,5 +1,11 @@
 # Arcade handoff
 
+## Court waves
+
+**December 18, 2026 · Private review on `codex/court-waves`.** The [encounters](../survival/Waves.md) turn nine short stops into 17 timed waves, 11 finite crowds, six crown hunts and three boss fights. The [player guide](../arcade/Menu-review.md#royal-court-chaos) distinguishes the six temporary choices from permanent purchases. Older stage bests and purchases carry over. Only a complete stage can replace a saved score.
+
+Run `make -j1 check-court` for a cold collection playthrough, a second run comparing each award with the live score, tests of all three boss retries and a Mongo replay. The [controller recording](../arcade/court-inputs.json) takes about 11 minutes from boot through the Championship. Check by hand whether the first change of objective reads clearly, how the recovery beats feel in Pen Break and Last Call, and how the last boss feels with each power. Cartridge work and release approval remain separate.
+
 ## Menu update
 
 **December 18, 2026.** The [player guide](../arcade/Menu-review.md) covers the shared pause route, per-game map memory, Court upgrades, replays and trophies. B steps back through menus and opens the map from a result. During play, Start → Down → A returns to the current map stop. Select switches games. Court awards six points from the sum of stage bests. All nine stages share purchases and one equipped power. Check the feel of Pen Break and Last Call with one active power on the handheld.

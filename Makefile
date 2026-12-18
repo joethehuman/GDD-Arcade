@@ -113,6 +113,10 @@ arcade-report: arcade
 arcade-inventory:
 	"$(PYTHON)" arcade/inventory.py "$(ASEPRITE)"
 
+.PHONY: check-court
+check-court: arcade magic survival crossing
+	"$(PYTHON)" arcade/check_court.py
+
 .PHONY: check-menus
 check-menus: arcade magic survival crossing
 	"$(PYTHON)" arcade/check_menus.py

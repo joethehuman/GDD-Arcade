@@ -96,7 +96,8 @@ def measure():
         (0xc000, "wAliveEnd"), ("wQuick", "wGateNotes"), ("wGateNotes", 4),
         ("wGates", "wLanes"), ("wLanes", 64), ("wMap", "wAttrs"), ("wAttrs", 576),
         ("wContacts", "wContactsEnd")]))
-    modules["survival"]["wramx1_data"] = areas["WRAMX"]["Card colors"] + areas["WRAMX"]["Runtime"]
+    modules["survival"]["wramx1_data"] = sum(
+        areas["WRAMX"][key] for key in ("Card colors", "Runtime", "Court encounters"))
     assert max(m.get("wram0_span", 0) for m in modules.values()) == areas["WRAM0"]["Game work"]
     map_bytes = addr["MenuAttrs"] - addr["MenuMap"]
     assert map_bytes == 18 * 32

@@ -21,7 +21,8 @@ BUILD = ROOT / "build" / "survival"
 SOURCE = ROOT / "survival"
 ROM = BUILD / "arcade-survival.gbc"
 CLEAR = json.loads((SOURCE / "clear.json").read_text())
-READY, PLAY, CHOOSE, DEAD, WON, PAUSED, NEXT, VICTORY = range(8)
+GREEN_CARD = 2121
+READY, PLAY, CHOOSE, DEAD, WON, PAUSED, NEXT, VICTORY, POWERS, FAVOR = range(10)
 SYMS = {
     name: int(location.split(":")[1], 16)
     for line in (BUILD / "game.sym").read_text().splitlines()
@@ -134,7 +135,7 @@ def clear_run(path):
         for count, keys in CLEAR:
             for _ in range(count):
                 g.step(1, keys, True)
-                if g.frame < 150:
+                if g.frame < 180:
                     continue
                 if mode != g("mode"):
                     mode = g("mode")
@@ -157,26 +158,28 @@ def clear_run(path):
                     objects, line = check_oam(g.mem[0xfe00:0xfea0], hit)
                     peak_count, peak_line = max(peak_count, objects), max(peak_line, line)
                     assert g.gb.screen.image.size == (160, 144)
-        assert events == [(223, PLAY, 1, 0), (1423, CHOOSE, 1, 4350),
-                          (1537, PLAY, 2, 4350), (2977, CHOOSE, 2, 13990),
-                          (3143, PLAY, 3, 13990), (4201, VICTORY, 3, 23610),
-                          (4228, NEXT, 3, 23810), (4350, PLAY, 4, 23810),
-                          (5670, CHOOSE, 4, 35520), (5792, PLAY, 5, 35520),
-                          (7232, NEXT, 5, 46810), (7354, PLAY, 6, 46810),
-                          (8522, VICTORY, 6, 55810), (8549, CHOOSE, 6, 56010),
-                          (8701, PLAY, 7, 56010), (10261, NEXT, 7, 67450),
-                          (10383, PLAY, 8, 67450), (12063, NEXT, 8, 80840),
-                          (12185, PLAY, 9, 80840), (13418, VICTORY, 9, 89880),
-                          (13445, WON, 9, 90180)], events
-        assert dozer and sound and hits == 9 and g("heart") == 3, hits
-        assert g.decimal("stars") == 760 and g("bestChain") == 8
+        assert events == [
+            (222, 1, 1, 0), (2121, 2, 1, 5210), (2296, 1, 2, 5210),
+            (5193, 2, 2, 13380), (5369, 1, 3, 13380), (7962, 7, 3, 22010),
+            (7989, 6, 3, 23210), (8033, 1, 4, 23210), (10143, 9, 4, 28280),
+            (10196, 1, 4, 28280), (11820, 2, 4, 34000), (11996, 1, 5, 34000),
+            (14363, 9, 5, 39630), (14420, 1, 5, 39630), (16439, 6, 5, 46990),
+            (16513, 1, 6, 46990), (18541, 9, 6, 52020), (18595, 1, 6, 52020),
+            (20866, 7, 6, 55420), (20893, 2, 6, 56720), (21043, 1, 7, 56720),
+            (23321, 9, 7, 62210), (23377, 1, 7, 62210), (26955, 6, 7, 73570),
+            (27027, 1, 8, 73570), (29108, 9, 8, 78130), (29163, 1, 8, 78130),
+            (33574, 6, 8, 92970), (33650, 1, 9, 92970), (36160, 9, 9, 98090),
+            (36218, 1, 9, 98090), (40728, 7, 9, 113090), (40755, 4, 9, 114390),
+        ], events
+        assert dozer and sound and hits == 14 and g("heart") == 3, hits
+        assert g.decimal("stars") == 1885 and g("bestChain") == 7
         assert (g("rapid"), g("mongo"), g("impact")) == (1, 2, 1)
         print(f"{g.frame} frames, {events}")
         print(f"OAM {peak_count}/40, scanline {peak_line}/10, latest active LY {latest}, {hits} contacts")
         g.step(3, "a")
         g.step(3)
         assert g("mode") == PLAY and g("wave") == 0 and g.decimal("score") == 0
-        assert g.decimal("best") == 9018 and not any(g(n) for n in ("rapid", "mongo", "impact"))
+        assert g.decimal("best") == 11439 and not any(g(n) for n in ("rapid", "mongo", "impact"))
 
 
 def controls(path):
@@ -211,10 +214,10 @@ def controls(path):
     with Game(path) as g:
         g.step(220)
         g.step(3, "a")
-        while g("mode") == PLAY and g.frame < 1450:
+        while g("mode") == PLAY and g.frame < 2600:
             g.step()
         assert g("mode") == DEAD and g.decimal("stars") == 0
-        g.step(3, "b")
+        g.step(12, "b")
         g.step(2)
         assert g("mode") == DEAD  # A late Nova must not discard the run.
         g.step(3, "a")
@@ -222,12 +225,12 @@ def controls(path):
         assert g("mode") == PLAY and g("heart") == 4 and g.decimal("score") == 0
 
     with Game(path) as g:
-        g.play(0, 1423)
+        g.play(0, GREEN_CARD)
         g.step(3, "down a")
         g.step(2)
         assert g("mode") == CHOOSE and g("cursor") == 0
         g.choose(1)
-        while g("mode") == PLAY and g.frame < 3120:
+        while g("mode") == PLAY and g.frame < 5600:
             g.step()
         assert g("mode") == DEAD and g("wave") == 1
         record = g.decimal("best")
@@ -238,9 +241,9 @@ def controls(path):
         g.step(3, "a")
         g.step(2)
         assert g("wave") == 1 and g("heart") == 4 and g("mongo") == 1
-        assert g.decimal("score") == 435 and g.decimal("stars") == 34
+        assert g.decimal("score") == 521 and g.decimal("stars") == 59
         assert g.decimal("best") == record
-        g.step(1500)
+        g.step(3600)
         g.step(3, "b")
         g.step(2)
         assert g("mode") == DEAD and g("wave") == 1 and g("mongo") == 1
@@ -254,13 +257,26 @@ def controls(path):
     print("Ready, eight directions, cooldowns, pause, idle, guards, retry and best score passed")
 
 
-def sweep(g, step):
-    # Optional variant checks. A simple collector follows visible crystals and
-    # uses each ability when ready. No memory writes or scene loads.
+def choose_favor(g, choice=3):
+    g.step(22)
+    for _ in range(choice-1):
+        g.step(3, "down")
+        g.step(12)
+    g.step(3, "a")
+    g.step(4)
+    assert g("mode") == PLAY and g("favor") == choice
+
+
+def sweep(g, step=9, turn=0, favor=3):
+    """Follow crystals, saving Nova for a cluster or a nearby threat."""
     elapsed = 0
-    addr = SYMS["drops"]
-    while g("mode") == PLAY and elapsed < 5200:
+    while g("mode") in (PLAY, FAVOR) and elapsed < 15000:
+        if g("mode") == FAVOR:
+            choose_favor(g, favor)
+            elapsed += 29 + 15*(favor-1)
+            continue
         x, y = g("px"), g("py")
+        addr = SYMS["drops"]
         cells = g.mem[addr:addr + 128]
         targets = [(abs(px-x) + abs(py-y), px, py)
                    for n, px, py in zip(cells[::4], cells[1::4], cells[2::4]) if n]
@@ -269,19 +285,27 @@ def sweep(g, step):
             keys = ("right " if px-x > 3 else "left " if x-px > 3 else "")
             keys += ("down" if py-y > 3 else "up" if y-py > 3 else "")
         elif elapsed < 34:
-            keys = "left up"
+            keys = ("left up", "right down", "left", "down", "right", "up")[turn]
         else:
-            t = (elapsed-34) % 196
+            t = (elapsed-34+turn*22) % 196
             keys = "right" if t < 55 else "down" if t < 98 else "left" if t < 153 else "up"
-        if elapsed > 60 and not g("novaWait"):
+        foes = g.mem[SYMS["enemies"]:SYMS["boss"]+8]
+        distances = []
+        for hp, fx, fy in zip(foes[::8], foes[1::8], foes[2::8]):
+            if hp:
+                dx, dy = abs(fx-x), abs(fy-y)
+                distances.append(max(dx, dy)+min(dx, dy)/2)
+        near = min(distances, default=160) < 19
+        crowd = sum(d < 38 for d in distances)
+        if not g("novaWait") and (near or crowd >= 2 or (g("xp") >= 4 and crowd)):
             keys += " b"
-        if elapsed > 75 and not g("dashWait"):
+        elif keys and not g("dashWait") and ((near and not g("invincible")) or
+                                             (targets and targets[0][0] > 30 and g("impact"))):
             keys += " a"
         g.step(step, keys)
         elapsed += step
-    if g("mode") == VICTORY:
-        g.step(32)
-    g.step(4)
+    g.step(37)
+    assert g("mode") in (DEAD, CHOOSE, NEXT, WON)
 
 
 def passive(path):
@@ -289,10 +313,20 @@ def passive(path):
         with Game(path) as g:
             g.step(220)
             g.step(3, "a")
-            g.step(1240, keys)
+            g.step(2500, keys)
             assert g("mode") == DEAD, keys
-    # Test the first wave and each wave-two build with and without a
-    # stationary player triggering Nova each time its cooldown ends.
+    # Fast Cast once made camping a corner viable through Feeding Time.
+    with Game(path) as g:
+        g.play(0, GREEN_CARD+38)
+        g.choose(0)
+        for keys in ("up left", "up right", "down left", "down right"):
+            g.step(4000, keys)
+            assert g("mode") == DEAD, keys
+            g.step(3, "a")
+            g.step(3)
+            assert g("mode") == PLAY
+    # Test both opening stages with and without a stationary player
+    # triggering Nova each time its cooldown ends.
     for power in (None, 0, 1, 2):
         for use_nova in (False, True):
             with Game(path) as g:
@@ -301,12 +335,12 @@ def passive(path):
                     g.step(2, "a")
                     g.step(2)
                 else:
-                    g.play(0, 1430)
+                    g.play(0, GREEN_CARD+38)
                     g.choose(power)
-                for elapsed in range(0, 1500, 5):
+                for elapsed in range(0, 3600, 5):
                     if g("mode") != PLAY:
                         break
-                    cast = use_nova and elapsed > 60 and not g("novaWait")
+                    cast = use_nova and not g("restTicks") and not g("novaWait")
                     g.step(5, "b" if cast else "")
                 assert g("mode") == DEAD, (power, use_nova)
     print("Holding one direction and stationary Nova checks passed")
@@ -320,10 +354,10 @@ def no_final_xp(path):
             assert g("mode") != DEAD
             # The wave index changes before the checkpoint copy completes.
             if g("wave") == 2 and g("mode") in (PLAY, NEXT):
-                assert g.decimal("stars") == 116 and not g("surge")
+                assert g.decimal("stars") == 178 and not g("surge")
         g.step(38)
-        assert g("mode") == NEXT and g.decimal("score") == 2059
-        assert g("heart") == 2 and g("rapid") == 0 and g("mongo") == 2
+        assert g("mode") == NEXT and g.decimal("score") == 2013
+        assert g("heart") == 1 and g("rapid") == 0 and g("mongo") == 2
     print("Dozer defeated without collecting any crystals in wave three")
 
 
@@ -337,7 +371,7 @@ def fast_cast(path):
         for count, keys in tape:
             for _ in range(count):
                 g.step(1, keys, True)
-                if g.frame < 150:
+                if g.frame < 180:
                     continue
                 assert g("mode") != DEAD
                 if g("boss"):
@@ -346,13 +380,15 @@ def fast_cast(path):
                     mode = g("mode")
                     if mode in (CHOOSE, NEXT, WON):
                         settled.append((g.frame, g("wave")+1, g.decimal("score")*10))
-        assert settled == [(1423, 1, 4350), (2955, 2, 14020), (4309, 3, 22470),
-                           (5751, 4, 33070), (7335, 5, 43930), (8627, 6, 52810),
-                           (10340, 7, 63810), (12142, 8, 77550), (13734, 9, 86240)], settled
-        assert bosses == {3, 6, 9} and mode == WON and g("heart") == 2
+        assert settled == [
+            (2121, 1, 5210), (5125, 2, 13120), (7717, 3, 23330),
+            (11548, 4, 34670), (16117, 5, 47580), (19934, 6, 59140),
+            (25938, 7, 76100), (32618, 8, 95680), (39825, 9, 117190),
+        ], settled
+        assert bosses == {3, 6, 9} and mode == WON and g("heart") == 4
         assert (g("rapid"), g("mongo"), g("impact")) == (2, 0, 2)
-        assert g.decimal("stars") == 758 and g("bestChain") == 6
-        assert g.decimal("best") == 8624
+        assert g.decimal("stars") == 1848 and g("bestChain") == 6
+        assert g.decimal("best") == 11719
         print(f"Fast Cast II and Dash Blast II in {g.frame} frames, {settled}")
 
 
@@ -360,16 +396,14 @@ def variants(path):
     for first in range(3):
         for second in range(3):
             with Game(path) as g:
-                g.play(0, 1430)
+                g.play(0, GREEN_CARD+38)
                 g.choose(first)
-                sweep(g, 5)
+                sweep(g)
                 g.choose(second)
-                sweep(g, 9 if {first, second} == {1, 2} else 5)
+                sweep(g)
                 assert g("mode") == NEXT, (first, second)
-                g.step(32)
-                g.step(2, "a")
-                g.step(3)
-                sweep(g, 8 if {first, second} == {1, 2} else 5)
+                g.advance()
+                sweep(g)
                 assert g("mode") == CHOOSE, (first, second)
                 print(f"Upgrades {first}/{second} cleared the Dock with {g('heart')} HP")
 

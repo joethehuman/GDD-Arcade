@@ -95,7 +95,12 @@ steer:
     ld [dashDir],a
     ld a,8
     ld [dashTime],a
+    ld a,[favor]
+    cp QUICK_DASH
     ld a,64
+    jr nz,.cooldown
+    ld a,48
+.cooldown:
     ld [dashWait],a
     ld a,[invincible]
     cp 16
@@ -324,6 +329,8 @@ contact:
     jr c,.loop
     ret
 .hurt:
+    ld a,1
+    ld [wasHit],a
     ld hl,heart
     dec [hl]
     ld a,83

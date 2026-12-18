@@ -20,7 +20,7 @@ Gold buttons show what you can press now. In Puddle, look above the gates for **
 
 ## Scores and replays
 
-Only a clear saves a score. Even if you pass your best on the way, losing leaves that record and the total alone. All three games show **YOU DIED** with a floating Donut, the stage and your next choices. In Magic and Court, A restarts the stage with zero points.
+Only a clear saves a score. Even if you pass your best on the way, losing leaves that record and the total alone. All three games show **YOU DIED** with a floating Donut, the stage and your next choices. In Magic, A restarts the stage with zero points. In Court, the card shows which wave you reached. A starts again at wave 1 unless the card says **Boss Retry**.
 
 In Puddle you see what caught you for about a quarter of a second before Donut appears. Tap A during that effect or on the card to return to the dock. You keep your lit gates and their points.
 
@@ -37,6 +37,20 @@ Stars mark the largest group that will pop together. The gold meter shows the ti
 ### Royal Court Chaos
 
 Move with the D-pad. Donut fires at the nearest enemy. A dashes past foes. B sets off Nova nearby. When the words DASH or NOVA appear, that move is ready. Pick up the cyan crystals. Each shortens Nova's cooldown. The sixth refills it immediately and starts Surge. Try spending Nova with five diamonds lit, then collecting the sixth. Surge doubles firing speed and ordinary kill and crystal points. A gold 2× marks double points. During duels, a bolt signals Surge and the number beside the boss bar multiplies damage.
+
+There are **34 waves across nine stages**. Read the call before each wave. The top row shows your wave and what remains. Pause to check the objective again.
+
+| Call | How to finish |
+| --- | --- |
+| Survive · clock | Stay alive to zero. |
+| Defeat · target | Clear the number shown. The next group comes as you thin out the last one. |
+| Hunt · crown | Take out the enemies wearing a gold crown. Their escorts drop useful crystals. Only the crowned target advances the count. |
+
+Start each stage with four hearts. Between waves the crowd clears and you have about two seconds to scoop up crystals and recharge. Surge holds during the break. At a scheduled recovery, **+1 HEART** appears if you were missing a heart. See the [nine stage routes](../survival/Waves.md) for recovery stops.
+
+After wave 2 in stages 4–9, pick a free **Royal Favor** with Up or Down and A. **Quick Dash** cuts the recharge time by a quarter. **Crystal Magnet** collects from farther away on foot. **Long Surge** adds a second to each new Surge. A favor lasts through this attempt, including a boss retry.
+
+Lose to a boss in stage 3, 6 or 9 and press A to return to the start of the fight with the same hearts, score, position, charge and favor. You can browse Upgrades or buy for a power on the bench. Changing the active power or its level gives up the retry. Look for the warning before you confirm. Leaving for the map or games also gives up the retry.
 
 The first lesson waits for A or Start. B returns to the map. Open **How to Play** from pause with Down twice and A. It shows the controls and the power currently in use. B returns to pause. A or Start resumes play.
 
@@ -57,7 +71,12 @@ Donut carries one power across all nine stages, including replays. Press **Start
 
 An expanding Nova takes priority over Dash Blast. **Crowd Control** is a trophy for clearing a stage after defeating at least five enemies with one blast. If Loading Dock also raises your total from 22,710 to 33,050, you see a separate **+1 Upgrade Point** above the trophy. The trophy stays yours however you spend the point.
 
-Each stage starts with four hearts, zero points and empty crystal and chain meters. In a duel, reinforcements and pickups stop paying points. Crystals still fuel attacks. A swift victory earns 4,500. Each fading star costs 500 down to 1,000. Pause to check the bonus. See [boss tactics and scoring](../survival/README.md).
+#### Court points
+
+- In Survive and Defeat, each kill and each crystal pays 10, or 20 during Surge. A single blast adds 10 for the second kill, 20 for the third and so on. A four-kill Nova earns 100 before pickups at normal speed.
+- A crown pays 300 in the first three seconds, 200 in the next three and 100 after that. In Hunts and boss fights the usual kill, pickup and chain points stop. Crystals still fuel attacks.
+- A swift boss victory earns 4,500. Each fading star costs 500 down to 1,000. Pause to check the bonus. See [boss tactics](../survival/README.md#reading-a-boss).
+- Each wave adds 500. Finish the stage for another 1,000, plus 100 per heart and 500 if you never took a hit. From stage 3 onward, healing back to four hearts still qualifies for Velvet Rope. Only a stage clear posts the score.
 
 ### Princess Puddle Jumper
 

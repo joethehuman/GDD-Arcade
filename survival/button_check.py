@@ -5,7 +5,7 @@ from check import Game, ROM, PLAY
 
 def green(g):
     g.play(0, 223)
-    g.step(4)
+    g.step(82)
     assert g("mode") == PLAY and g("xp") == g("dashWait") == g("novaWait") == 0
     assert bytes(g.mem[0x9a20:0x9a2b]) == b"\x60DASH\x00\x61NOVA"
 
@@ -82,28 +82,23 @@ def walls():
 def pickup():
     with Game(ROM) as g:
         g.play(0, 595)
-        assert g("xp") == 5 and not g("novaWait")
-        g.step(2, "b right")
-        assert g("novaWait") == 239 and g("blastStamp") == 2
-        g.step(4, "right")
+        assert g("xp") == 5 and g("novaWait") == 226 and g("blastStamp") == 1
+        g.play(595, 614)
         assert g.decimal("stars") == 6 and not g("xp") and not g("novaWait")
         assert 150 <= g("surge") <= 156
         assert bytes(g.mem[0x9a26:0x9a2b]) == b"\x61NOVA"
         assert g.mem[0x9a2e:0x9a34] == [102]*6
-        g.step(9)
         g.step(2, "b")
-        assert g("blastStamp") == 3 and g("novaWait") == 239
-    # A sixth crystal can also land just after a slightly early tap.
-    # Consume that press once on the next update.
+        assert g("blastStamp") == 2 and g("novaWait") == 239
+    # An early tap, while the sixth crystal is still ahead of Donut,
+    # must be consumed once on the next update after the refill.
     with Game(ROM) as g:
-        g.play(0, 592)
-        g.step(2, "a right b")
-        g.step(3, "right")
-        assert g("xp") == 5 and g("novaWait") > 220
-        g.step(1, "b right")
-        g.step(3, "right")
+        g.play(0, 609)
+        assert g("xp") == 5 and g("novaWait") > 200
+        g.step(1, "b down right")
+        g.step(5, "down right")
         assert g.decimal("stars") == 6 and g("surge")
-        assert g("blastStamp") == 3 and not g("novaBuffer") and g("novaWait") > 230
+        assert g("blastStamp") == 2 and not g("novaBuffer") and g("novaWait") > 230
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ from hashlib import sha256
 from io import BytesIO
 import json
 
-from check import BUILD, CHOOSE, DEAD, NEXT, PLAY, ROM, WON, Game, sweep
+from check import BUILD, CHOOSE, DEAD, FAVOR, NEXT, PLAY, ROM, WON, Game, choose_favor, sweep
 from dock_check import enter
 
 
@@ -27,7 +27,9 @@ def profile(g):
 def simple(g, pattern):
     start = g.decimal("score")
     toward_top = False
-    for t in range(0, 4400, 5):
+    for t in range(0, 15000, 5):
+        if g("mode") == FAVOR:
+            choose_favor(g)
         if g("mode") != PLAY:
             break
         keys = ""
@@ -72,7 +74,7 @@ def campaign(order, pressure=None):
     choices = iter((third, fourth))
     with Game(ROM) as g:
         enter(g, first, second)
-        sweep(g, 8 if {first, second} == {1, 2} else 5)
+        sweep(g)
         report = {}
         for wave in range(5, 10):
             if g("mode") == CHOOSE:
@@ -85,12 +87,10 @@ def campaign(order, pressure=None):
                 table = pressure.setdefault(wave, {})
                 if ranks not in table:
                     table[ranks] = test_patterns(g)
-            # A different turning rhythm on these legs keeps the crystal
-            # route open. The controller still follows the nearest drop.
-            rhythm = {(5, "021"): 9, (6, "021"): 7, (6, "111"): 7, (6, "012"): 7,
-                      (7, "022"): 8, (7, "112"): 7, (9, "022"): 11,
-                      (9, "202"): 8, (9, "211"): 7, (9, "112"): 8}
-            sweep(g, rhythm.get((wave, ranks), 5))
+            if order == "1221" and wave in (6, 7):
+                sweep(g, step=7, turn=1, favor=1)
+            else:
+                sweep(g)
             assert g("mode") in (NEXT, CHOOSE, WON), (order, wave, g("mode"))
             report[wave] = dict(ranks=ranks, hearts=g("heart"),
                                 score=10*g.decimal("score"), xp=g.decimal("stars"))

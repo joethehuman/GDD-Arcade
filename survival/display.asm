@@ -80,6 +80,9 @@ ENDC
 .play:
     call transfer
     call heroColors
+    ld a,[barTint]
+    and a
+    call nz,tintBars
     call drawDock
     call restoreCues
     ld hl,floorMap
@@ -352,6 +355,9 @@ hud:
     ld [hl+],a
     dec c
     jr nz,.hp
+    ld a,[restTicks]
+    and a
+    jp nz,marquee
     ld a,[boss]
     and a
     jr nz,.boss
@@ -363,53 +369,57 @@ hud:
 .running:
     xor a
     ld [hl+],a
-    ; Match Magic. A live link count briefly owns the wave number.
+    ; Keep the wave and remaining objective on either side of a gutter.
     ld a,[chainTime]
     and a
     jr z,.wave
+    ld [hl],38
+    inc hl
     ld a,[chainSize]
     cp 10
-    jr c,.one
-    dec hl
-    ld [hl],38
+    jr nc,.doubleLink
+    add '0'
+    ld [hl+],a
+    ld [hl],0
+    inc hl
+    jr .objective
+.doubleLink:
+    call .two
+    jr .objective
+.wave:
+    ld a,[bout]
+    add '0'
+    ld [hl+],a
+    ld [hl],'/'
+    inc hl
+    ld a,[boutCount]
+    add '0'
+    ld [hl+],a
+.objective:
+    xor a
+    ld [hl+],a
+    ld a,[objective]
+    and a
+    jr nz,.kills
+    ld [hl],25
+    ld a,[seconds]
+    jr .number
+.kills:
+    cp HUNT
+    ld [hl],253
+    jr nz,.numberFoes
+    ld [hl],61
+.numberFoes:
+    ld a,[remaining]
+.number:
     inc hl
     call .two
-    xor a
-    ld [hl+],a
-    jr .time
-.one:
-    ld [hl],38
-    inc hl
-    add '0'
-    jr .number
-.wave:
-    ld a,'S'
-    ld [hl+],a
-    ld a,[wave]
-    add '1'
-.number:
-    ld [hl+],a
-    xor a
-    ld [hl+],a
-.time:
-    call bossRound
-    ld a,25
-    jr nz,.clock
-    ld a,37
-.clock:
-    ld [hl+],a
-    ld a,[seconds]
-    ld e,a
-    ld d,0
-    push hl
-    ld hl,Seconds
-    add hl,de
-    ld a,[hl]
-    pop hl
-    call printPair
-    xor a
-    ld [hl+],a
-    ld [hl+],a
+    ld [hl],0
+    ld a,[objective]
+    cp HUNT
+    jr nz,.score
+    call huntStatus
+    jr c,.powers
     jr .score
 .boss:
     ld b,a
@@ -505,9 +515,24 @@ hud:
 .reload:
     ld a,109
     ld [hl+],a
+    ld a,[favor]
+    cp QUICK_DASH
+    jr z,.short
     ld a,64
     sub b
     srl a
+    jr .meterA
+.short:
+    ld a,48
+    sub b
+    ld e,a
+    ld d,0
+    push hl
+    ld hl,.quick
+    add hl,de
+    ld a,[hl]
+    pop hl
+.meterA:
     ld b,4
     call gauge
 .powerB:
@@ -543,7 +568,7 @@ hud:
     ; Score doubles only during ordinary play. At the bell the boss
     ; takes the top row, so a live link shares the fast-casting chip
     ; below. The last six cells always show progress towards a refill.
-    ld a,[bossPrize]
+    ld a,[noLoot]
     and a
     jr nz,.duel
     ld a,[surge]
@@ -558,6 +583,10 @@ hud:
     ld a,106
 .chip:
     ld c,a
+    ld a,[bossPrize]
+    and a
+    ld a,c
+    jr z,.center
     ld a,[chainTime]
     and a
     jr nz,.linked
@@ -609,6 +638,10 @@ hud:
     ld a,[hl]
     pop hl
     jp printPair
+.quick:
+    FOR elapsed,48
+        db elapsed*32/48
+    ENDR
 .health:
     FOR hp, CHAMPION_HP+1
         db (hp*64+CHAMPION_HP-1)/CHAMPION_HP
@@ -788,6 +821,10 @@ makeCard:
     jr nz,.finishRun
     ld hl,.lose
     call writeCard
+    ld a,[savedDuel]
+    and a
+    ld hl,.duelRetry
+    call nz,writeCard
     ld a,[wave]
     add '1'
     ld [cardMap+2*32+9],a
@@ -965,8 +1002,8 @@ makeCard:
     GLYPH 18,17,GOLD,42
     dw 0
 .help:
-    ROW 2,1,GOLD,"ARCADE SURVIVAL"
-    ROW 1,3,SPLIT,"SURVIVE 20 SECONDS"
+    ROW 1,1,GOLD,"ROYAL COURT CHAOS"
+    ROW 1,3,SPLIT,"18S THEN 30 FOES"
     GLYPH 1,5,MINT,22
     ROW 3,5,MINT,"MOVE"
     ROW 9,5,SPLIT,"AUTO CAST"
@@ -1044,6 +1081,9 @@ makeCard:
     GLYPH 3,14,GOLD,96
     ROW 5,14,GOLD,"RETRY STAGE"
     ROW 3,16,SPLIT,"SELECT TO EXIT"
+    dw 0
+.duelRetry:
+    ROW 5,14,GOLD,"RETRY BOSS "
     dw 0
 .try:
     ROW 2,4,MINT,"NOVA STARTS READY"

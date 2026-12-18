@@ -88,7 +88,7 @@ burst:
     inc [hl]
     ret
 
-; The second catch in a blast pays another 20 points. Each additional
+; The second catch in a blast pays another 10 points. Each additional
 ; catch increases the bonus again. Keeping the pack together is a choice.
 chain:
     push hl
@@ -107,11 +107,11 @@ chain:
     ld b,a
     ld a,36
     ld [chainTime],a
-    ld a,[bossPrize]
+    ld a,[noLoot]
     and a
     jr nz,.done             ; chains still count for Crowd Control
 .more:
-    ld a,$02
+    ld a,$01
     call points
     dec b
     jr nz,.more
@@ -418,7 +418,10 @@ damage:
     ld b,a
     ld a,l
     cp BOSS_SLOT
-    jp nz,.apply
+    jr z,.boss
+    call guardDamage
+    jr .apply
+.boss:
     call bossFactor
     ld a,e
     ld [shieldCarry],a
@@ -479,7 +482,7 @@ damageFactor:
     ld b,a
     ld a,l
     cp BOSS_SLOT
-    ret nz
+    jp nz,guardDamage
 bossFactor:
     ld a,[shieldCarry]
     ld e,a
@@ -539,9 +542,49 @@ vulnerable:
     and 1
     ret
 rewardFoe:
+    ld a,[objective]
+    cp DEFEAT
+    jr z,.count
+    cp HUNT
+    jr nz,.check
+    ld a,l
+    and a
+    jr nz,.check
+    ; Count the actual kill in slot zero. The next entrance, its
+    ; escorts and the bounty cannot start until the previous crest fell.
+    ld a,[huntAge]
+    cp 3
+    ld a,$30
+    jr c,.award
+    ld a,[huntAge]
+    cp 6
+    ld a,$20
+    jr c,.award
+    ld a,$10
+.award:
+    ld [bounty],a
+    call points
+    ld a,82
+    ld [huntWait],a
+    ld a,[packetSize]
+    ld [stock],a
+    ld a,[gatePlan]
+    cp DOORS
+    jr nz,.count
+    ld a,[dockSide]
+    xor 2
+    ld [dockSide],a
+    ld [dockPose],a
+.count:
+    push hl
+    ld hl,remaining
+    dec [hl]
+    pop hl
+.check:
     ld a,l
     and a
     jr nz,.reward
+    ld [runnerRest],a
     ld a,[runnerWind]
     and a
     jr z,.reward
@@ -561,14 +604,14 @@ rewardFoe:
         dec [hl]
         inc l
     ENDR
-    ld a,[bossPrize]
+    ld a,[noLoot]
     and a
     jr nz,.spark
     ld a,[surge]
     and a
-    ld a,$03
+    ld a,$01
     jr z,.credit
-    ld a,$06
+    ld a,$02
 .credit:
     call points
 .spark:
@@ -677,7 +720,11 @@ collect:
     and a
     ld a,23
     jr nz,.radius
-    ld a,11 ; walking needs a close pass. A still sweeps a wider lane.
+    ld a,[favor]
+    cp MAGNET
+    ld a,11
+    jr nz,.radius
+    ld a,18
 .radius:
     ld [reach],a
     ld hl,drops
@@ -765,14 +812,14 @@ pickup:
 .xpCounted:
     ; Crystals keep filling both gauges in a duel. No trickle of points
     ; for extending a boss fight, even on the actual knockout tick.
-    ld a,[bossPrize]
+    ld a,[noLoot]
     and a
     jr nz,.refill
     ld a,[surge]
     and a
-    ld a,$02
+    ld a,$01
     jr z,.credit
-    ld a,$04
+    ld a,$02
 .credit:
     call points
 .refill:
@@ -797,6 +844,13 @@ pickup:
     jr c,.boost
     ld a,FINAL_HASTE
 .boost:
+    ld b,a
+    ld a,[favor]
+    cp LONG_SURGE
+    ld a,b
+    jr nz,.storeBoost
+    add 60
+.storeBoost:
     ld [surge],a
     ld a,20
     ld [proc],a

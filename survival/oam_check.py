@@ -11,8 +11,8 @@ import json
 from hashlib import sha256
 
 from check import BUILD, CLEAR, PLAY, ROM, SYMS, WON, Game, check_oam, sweep
-from dock_check import enter
 from corner_check import observe_rush
+from dock_check import enter
 
 
 def inspect_cues(g, report):
@@ -24,10 +24,10 @@ def inspect_cues(g, report):
     if count:
         assert g("cueTile") in (242, 244)
         if g("runnerWind") or g("runnerGate"):
-            assert g("wave") in (4, 7) and count in (2, 3)
+            assert g("wave") in (4, 6, 7, 8) and count in (2, 3)
             report["runners"] += 1
         else:
-            assert g("wave") in (6, 7, 8) and count == 3
+            assert g("wave") in (1, 6, 7, 8) and count == 3
             report["flank"] += 1
         tile = g("cueTile") + bool(g("time") & 8)
         for address in cells:
@@ -39,18 +39,23 @@ def inspect_cues(g, report):
         assert g.mem[1, address] == g.mem[SYMS["floorColors"]+address-0x9800]
     g.previous_cues = cells
     bar = g.mem[0x9a20:0x9a34]
+    if g("restTicks"):
+        assert not count and not g("boss")
+        assert not any(g.mem[SYMS["enemies"]:SYMS["boss"]:8])
+        return
     xp = g("xp")
     assert xp < 6 and bar[14:] == [111]*xp + [102]*(6-xp), (xp, bar)
-    assert g.mem[1, 0x9a20:0x9a34] == [6]*5+[0]+[7]*5+[5]*3+[6]*6
+    colors = g.mem[1, 0x9a20:0x9a34]
+    assert colors == [5]+[6]*4+[0, 5]+[7]*4+[5]*3+[6]*6, (g.frame, g("wave"), g("bout"), colors)
     assert bar[5] == 0
-    if not g("boss"):
+    if not g("boss") and g("objective") != 2:
         score = str(g.decimal("score")*10).encode().rjust(7, b"\0")
         assert bytes(g.mem[0x980d:0x9814]) == score
     if not g("novaWait"):
         assert bytes(bar[7:11]) == b"NOVA"
     if not g("dashWait"):
         assert bytes(bar[1:5]) == b"DASH"
-    boost = (106 if g("bossPrize") else 246) if g("surge") else 0
+    boost = (106 if g("noLoot") else 246) if g("surge") else 0
     if g("chainTime"):
         n = g("chainSize")
         assert n >= 2
@@ -58,8 +63,15 @@ def inspect_cues(g, report):
         if xp == 5:
             report["last_gem"] += 1
     if not g("boss") and not g("bossDown"):
-        place = [38, *str(n).encode()] if g("chainTime") else [ord("S"), 49+g("wave")]
-        assert g.mem[0x9804:0x9808] == [0]*(3-len(place)) + place + [0]
+        place = [38, *str(n).encode()] if g("chainTime") else [48+g("bout"), 47, 48+g("boutCount")]
+        assert g.mem[0x9805:0x9809] == place + [0]*(4-len(place)), (g.frame, g.mem[0x9804:0x980c], place)
+        kind = g("objective")
+        value = g("remaining" if kind else "seconds")
+        assert g.mem[0x9809:0x980d] == [(25, 253, 61)[kind], *f"{value:02}".encode(), 0]
+        if kind == 2 and g("enemies"):
+            x, y = g.mem[SYMS["enemies"]+1:SYMS["enemies"]+3]
+            objects = list(zip(*[iter(g.mem[0xfe00:0xfea0])]*4))
+            assert (y + (20 if y < 20 else 4), x+4, 61, 1) in objects
     expected = [0, boost, 0]
     if g("bossPrize") and g("chainTime"):
         expected = [38, *str(n).encode()][-2:] + [boost]
@@ -124,7 +136,7 @@ def inspect_boss(g, x, y, raw, slot):
             expected = 246 if behind else (39, 40, 41, 44)[face]
         else:
             expected = 37 if behind else 34
-        assert g.mem[0x9804] == expected, (g.frame, face, delta, expected)
+        assert g.mem[0x9804] == expected, (g.frame, face, expected)
     assert bytes(g.mem[0x980d:0x9814]) == cue, (g.frame, phase, cue)
     # Ordinary points stop at the bell, including pickups and chains.
     if not g.dueling:
@@ -138,6 +150,8 @@ def inspect(g):
     if g("mode") != PLAY:
         return
     assert g.mem[0xff40] == 0x93
+    if g("restTicks") and g("restTicks") < 78:
+        assert not g("tileCount")
     start, end = SYMS["enemies"], SYMS["boss"]
     foes = g.mem[start:end]
     poses = ((11, 18, 252), (12, 19, 76, 253), (14, 15, 77, 254), (22, 25, 26, 27))
@@ -239,26 +253,26 @@ def observe(twins):
         g.gb.hook_register(2, SYMS["damage"], guarded, before_hit)
         if twins:
             enter(g, 1, 1)
-            sweep(g, 5)
+            sweep(g)
             g.choose(2)
-            sweep(g, 9)
+            sweep(g)
             g.advance()
-            sweep(g, 7)
+            sweep(g)
             g.choose(2)
-            sweep(g, 8)  # let the pair pass in Pen Break
+            sweep(g, step=7, turn=1, favor=1)
             g.advance()
-            sweep(g, 5)
+            sweep(g)
             g.advance()
-            sweep(g, 11)
+            sweep(g)
         else:
-            g.play(0, sum(frames for frames, keys in CLEAR))
+            g.play(0, sum(frames for frames, _ in CLEAR))
         if failures:
             raise failures[0]
         assert g("mode") == WON and g("mongo") == 2
         assert g.shield_hits and g.star_hits == {3, 6, 9}, (g.shield_hits, g.star_hits)
         assert {lock["rush"] for lock in g.locks} == {1, 2, 3}
         assert g.arrivals == {0, 1, 2} and g.glints
-        assert g.observed[4]["ticks"] == 1320
+        assert g.observed[4]["ticks"] > 34*60
         assert all(report["objects"] <= 40 and report["line"] <= 10
                    for report in g.observed.values())
         assert max(report["objects"] for report in g.observed.values()) >= 36

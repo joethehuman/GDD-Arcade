@@ -11,6 +11,7 @@ draw:
     call donut
     call drawBoss
     call drawHerd
+    call showCrest
     call showAim
     ld a,[bossDown]
     and a
@@ -578,6 +579,28 @@ showAim:
     sub 23
     ret
 
+; Hunt and duel are disjoint. A crest takes the reserved aim slot,
+; following the actor even through a hit flash. Keep the HUD clear.
+showCrest:
+    ld a,[objective]
+    cp HUNT
+    ret nz
+    ld a,[enemies]
+    and a
+    ret z
+    ld a,[enemies+1]
+    ld b,a
+    ld a,[enemies+2]
+    cp 20
+    jr nc,.above
+    add 16
+.above:
+    sub 8
+    ld c,a
+    ld d,61
+    ld e,1
+    jp optional
+
 drawHerd:
     ld hl,enemies
 .loop:
@@ -625,6 +648,10 @@ drawHerd:
     jr z,.running
     set 5,e
 .running:
+    ld a,[runnerRest]
+    and a
+    ld d,22
+    jr nz,.pose
     ld a,[runnerWind]
     and a
     ld d,26
