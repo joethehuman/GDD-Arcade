@@ -1,5 +1,5 @@
-; One profile, three independently recoverable channels. Only collection
-; builds include this file. Never touch the v1 $a000..$a0bf region.
+; One automatic save with three independently recoverable games.
+; The first page of SRAM is unused. Only collection builds include this file.
 SECTION "Player records", WRAMX[$d400], BANK[1]
 sMagic:: ds 256
 sArena:: ds 256
@@ -20,6 +20,7 @@ sAwards: ds 1
 sScores: ds 3
 sSkill: ds 9
 sRecord:: ds 1
+hMatched: ds 1
 sPage: ds 1
 
 DEF FORMAT EQU $d2
@@ -100,7 +101,7 @@ LoadChannel:
     push bc
     push de
     push hl
-    ld b,P_ERROR+1
+    ld b,P_FOCUS+1
     xor a
 .clear:
     ld [hl+],a
@@ -116,12 +117,11 @@ LoadChannel:
     ld a,[hl]
     cp FORMAT
     jr z,.valid
-    ; Convert only into WRAM. The first actual save writes the new format.
+    ; No valid copy. Start empty without modifying the cartridge.
     ld a,FORMAT
     ld [hl+],a
     ld a,c
     ld [hl],a
-    call ImportOld
 .valid:
     ; A prior release kept unfinished replays here. Leave both cartridge
     ; copies alone on load. Retire only the obsolete fields on a future save.
@@ -212,148 +212,6 @@ ReadCopy:
     pop bc
     pop de
     pop hl
-    ret
-
-; Original menu records have 16 bytes, two running sums and marker $d1.
-; Read both before choosing. Never divide a historical high across stages.
-ImportOld:
-    ld a,c
-    dec a
-    rrca
-    rrca
-    ld e,a
-    ld d,$a0
-    push de
-    call OldValid
-    pop de
-    jr c,.first
-    set 5,e
-    push de
-    call OldValid
-    pop de
-    ret nc
-    jr .convert
-.first:
-    set 5,e
-    push de
-    call OldValid
-    pop de
-    jr nc,.older
-    ld a,e
-    add 15
-    ld e,a
-    ld a,[de]
-    ld b,a
-    res 5,e
-    ld a,[de]
-    inc a
-    cp b
-    jr nz,.base
-    set 5,e
-.base:
-    ld a,e
-    sub 15
-    ld e,a
-    jr .convert
-.older:
-    res 5,e
-.convert:
-    ld a,[de]
-    and a
-    ret z
-    ld b,9
-    ld a,c
-    cp 1
-    jr nz,.short
-    ld b,18
-.short:
-    ld a,[de]
-    cp $ff
-    jr z,.complete
-    dec a
-    cp b
-    ret nc
-    ld b,a
-.complete:
-    ld l,P_CLEARS
-    ld [hl],b
-    ld l,P_OLD
-    REPT 3
-        inc e
-        ld a,[de]
-        ld [hl+],a
-    ENDR
-    ld a,c
-    cp 1
-    ret z
-    ld a,b
-    cp 9
-    ret nc
-    ld a,c
-    cp 2
-    ; Crossing has no persistent partial stages. Keep its clears and old best.
-    ret nz
-.arena:
-    ld a,b
-    add P_POWERS
-    ld l,a
-    ld a,e
-    add 8
-    ld e,a
-    ld a,[de] ; Fast Cast, Mongo, Dash Blast
-    ld b,a
-    inc e
-    ld a,[de]
-    add a
-    add a
-    or b
-    ld b,a
-    inc e
-    ld a,[de]
-    swap a
-    or b
-    and $3f
-    ld b,a
-    inc e
-    ld a,[de]
-    cp 2
-    ld a,POWER_SET
-    jr nz,.pack
-    ld a,POWER_DUE
-.pack:
-    or b
-    ld [hl],a
-    ret
-
-OldValid:
-    push bc
-    ld b,19
-    ld c,73
-    REPT 16
-        ld a,[de]
-        inc e
-        add b
-        ld b,a
-        add c
-        ld c,a
-    ENDR
-    ld a,[de]
-    cp b
-    jr nz,.bad
-    inc e
-    ld a,[de]
-    cp c
-    jr nz,.bad
-    inc e
-    ld a,[de]
-    cp $d1
-    jr nz,.bad
-    scf
-    pop bc
-    ret
-.bad:
-    and a
-    pop bc
     ret
 
 ; Write the inactive half first. Compare all payload bytes and the CRC
@@ -475,7 +333,7 @@ CommitProfile::
     ret
 
 ; Stars are hints, never proof of an unlock. One independent three-byte
-; entry per trophy lives outside the legacy region and all six $d2 slots.
+; entry per trophy lives outside the six $d2 slots.
 ; The one-based acquisition order is written last. A torn entry can lose
 ; a star, never a score, a checkpoint, an award or another unread star.
 DEF STAR_PAGE EQU $a400
@@ -640,9 +498,12 @@ GetStageBest::
     ldh [hRibbonClock],a
     ldh [hRibbonTiles+1],a
     ldh [sRecord],a
+    ldh [hMatched],a
     ldh [hResult],a
     call ActiveProfile
+    ld l,P_FOCUS
     ldh a,[sCursor]
+    ld [hl],a
     call BestAddress
     ld b,3
     jp CopyLine
@@ -692,6 +553,8 @@ CompleteStage::
     dec hl
     dec b
     jr nz,.pair
+    ld a,1
+    ldh [hMatched],a
 .keep:
     pop de
     jr .save
@@ -739,7 +602,7 @@ CompleteStage::
     call CountAwards
     jp CommitProfile
 
-; Recompute from scratch on load and on improvement. Old highs, failed
+; Recompute from scratch on load and on improvement. Failed
 ; attempts, unbanked points and completed runs are never addends.
 TotalBests:
     ld l,P_CLEARS

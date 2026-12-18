@@ -53,6 +53,15 @@ def opening(editor, name):
     layers = ("--ignore-layer", "Princess Donut", "--ignore-layer", "Gold tiara") if name == "Title" else ()
     plate = opening_art(editor, f"art/{name}.aseprite", *layers)
     art = plate_footer(plate.convert("RGB"), name)
+    if name == "Dedication":
+        # The original inscription and frame stay in the master. Reuse
+        # the same lettering as the title inside the bottom double rule.
+        ground = art.getpixel((0, 0))
+        art.paste(ground, (0, 136, 160, 144))
+        art.paste(ground, (56, 124, 104, 136))
+        c = Canvas()
+        c.button(63, 126, "A")
+        c.text(76, 127, "SKIP")
     if name == "Title":
         portrait = opening_art(editor, "arcade/Princess-Donut.aseprite")
         assert portrait.size == (48, 56)
@@ -61,6 +70,7 @@ def opening(editor, name):
         art.paste(art.crop((20, 4, 140, 56)), (20, 0))
         art.paste(rgb(CARD_PALETTES[0][0]), (20, 52, 140, 63))
         art.paste(rgb(CARD_PALETTES[0][0]), (0, 128, 160, 144))
+        art.paste(rgb(CARD_PALETTES[0][0]), (72, 120, 88, 128))
         c = Canvas()
         c.text(80, 54, "ARCADE", 2, center=True, gap=3)
         for flip in [False, True]:
@@ -72,14 +82,15 @@ def opening(editor, name):
                 ".........................2....",
                 mirror=flip,
             )
-        c.button(21, 131, "A")
-        c.text(33, 131, "PLAY")
-        c.button(79, 131, "B")
-        c.text(91, 131, "TROPHIES")
-        for y, row in enumerate(c.rows):
-            for x, n in enumerate(row):
-                if n:
-                    art.putpixel((x, y), rgb(CARD_PALETTES[1][n]))
+        c.button(23, 128, "A")
+        c.text(34, 129, "PLAY")
+        c.stamp(65, 129, "..2.. .222. 22222 .222. ..2..")
+        c.button(81, 128, "B")
+        c.text(92, 129, "TROPHIES")
+    for y, row in enumerate(c.rows):
+        for x, n in enumerate(row):
+            if n:
+                art.putpixel((x, y), rgb(CARD_PALETTES[1][n]))
     data = encode_card(art, name, TITLE_PALETTES if name == "Title" else CARD_PALETTES)
     p = Page(name, [GOLD] * 8)
     p.colors = data[:64]
@@ -211,23 +222,9 @@ def crest(c, y, game):
 
 def masthead(c, label):
     c.palette(0, 0, 20, 2, 1)
-    c.text(80, 5, label, 3, center=True, gap=2)
-    for flip in (False, True):
-        x = 129 if flip else 4
-        c.stamp(
-            x,
-            5,
-            """
-        ...........1...............
-        ..........12...............
-        .....122222221.....1.......
-        .1222333333332222223222221.
-        .....122222221.....1.......
-        ..........12...............
-        ...........1...............
-        """,
-            mirror=flip,
-        )
+    c.text(80, 6, label, 3, center=True, gap=2)
+    for x in (12, 141):
+        c.stamp(x, 6, "...2... ...2... ..232.. 2233322 ..232.. ...2... ...2...")
 
 
 def picker(badges):
@@ -250,14 +247,13 @@ def picker(badges):
         # and bearings for each label when the selection moves.
         p.text(37, y + 6, title, narrow=True)
         p.text(129, y + 17, f"/{LENGTHS[i]}")
-    p.bar(4, 123, 152, 1, 1)
     p.palette(0, 16, 20, 1, 1)
-    p.button(5, 128, "A")
-    p.text(16, 128, "MAP")
-    p.button(40, 128, "B")
-    p.text(51, 128, "TITLE", narrow=True)
-    p.button(82, 128, "SELECT")
-    p.text(114, 128, "TROPHIES", narrow=True)
+    p.button(6, 128, "A")
+    p.text(17, 129, "MAP", narrow=True)
+    p.button(38, 128, "SELECT")
+    p.text(69, 129, "TROPHIES", narrow=True)
+    p.button(117, 128, "B")
+    p.text(128, 129, "TITLE", narrow=True)
     p.bake()
     p.constants["MenuDigits"] = len(p.slots)
     for d in range(10):
@@ -273,6 +269,7 @@ def picker(badges):
     cursor.stamp(0, 3, "....2 ...22 ..223 .2233 22333 .2233 ..223 ...22 ....2")
     p.constants["CursorTop"] = p.add(cursor.tile(0, 0), cursor.tile(0, 1))
     p.extras["BadgeMotion"] = b"".join(pose for game in badges for pose in game)
+
     def ids(c):
         return bytes(p.unique(c.tile(x, 0)) for x in range(c.w // 8))
 
@@ -280,7 +277,7 @@ def picker(badges):
     # Totals follow the highlight. A status can occupy the other half
     # without displacing the total or the controls.
     total = Canvas(104, 8)
-    total.text(5, 1, "TOTAL", 2)
+    total.text(8, 1, "TOTAL", 2)
     p.extras["TotalLabel"] = ids(total)
     shelf = Canvas(56, 8)
     shelf.stamp(6, 1, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
@@ -290,10 +287,6 @@ def picker(badges):
     news.stamp(0, 1, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
     news.text(32, 1, "NEW")
     p.extras["NewsLabel"] = ids(news)
-    old = Canvas(104, 8)
-    old.text(4, 2, "TOTAL", 2, small=True)
-    old.text(87, 2, "OLD", 2, small=True)
-    p.extras["OldLabel"] = ids(old)
     error = Canvas(160, 8)
     error.text(80, 1, "SAVE FAILED!", center=True)
     p.extras["SaveFailedLabel"] = ids(error)

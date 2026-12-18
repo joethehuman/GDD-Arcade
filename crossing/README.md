@@ -10,12 +10,12 @@ Lead Carl, Mongo and finally Donut to three different gold gates. Take them in a
 | A or Up | Hop toward the gates. |
 | B or Down | Hop back toward the dock. |
 | Hold | Repeat after 16 ticks, then every ten. Tap again to leave a moving deck. |
-| A after a miss | Retry that crossing with a full clock. Retries are unlimited. |
-| Start | Pause or resume. Use Up or Down and A in the menu. B backs out. |
+| After a miss | A retries that crossing with a full clock and all lit gates intact. In the collection Start opens the map. Retries are unlimited. |
+| Start | Pause or resume. Pause opens on Resume. In the collection, press Down then A for Stage Map. B resumes from pause. |
 | Select | Return to the collection picker. In the direct build, return to stage 1. |
 | After a clear | A advances, B retries and Start opens the map. A opens the map after stage 9. |
 
-**Restart Stage** starts a clean attempt. The confirmation opens on Cancel. Press Down again, release the pad and tap A alone. Restarting, leaving the stage or turning off the cartridge drops this attempt's gates, misses and points. Saved records, trophies and permanent stage unlocks stay safe. A miss keeps everyone already across.
+**Restart Stage** is the last row in pause. In the collection, press Down twice and A to open the question. It starts on Cancel. To restart, press Down, release and tap A alone. B backs out. Start resumes. Saved records, trophies and permanent stage unlocks stay safe.
 
 ## Timing and score
 
@@ -48,7 +48,7 @@ python crossing/check_party.py
 The first line builds `build/dungeon-crossing.gbc`, a direct-boot 512 KiB CGB MBC5 ROM, and matching RGBDS symbols and map. The collection assembles the same sources with its own launcher, stage records and unlocks. Keep the [shared bank and score contracts](../arcade/README.md). Run cross-game checks and the resource report at the integration revision with matching game and reporting code.
 
 - [playtest.py](playtest.py) reads lane state to plan legitimate moves, writes button durations to `build/crossing-clear.json`, events to `build/crossing-frames.json`, and images to `build/crossing-evidence/`. It replays those buttons after a cold boot. Pass `--rom path/to/copy.gbc` to check a matching review copy. Images from previous builds can remain in the same folder. Use the current frame manifest to select them.
-- After building the collection and the direct cartridges, [check_restart.py](check_restart.py) checks both pause menus, the crossing clock, button aliases, failed save feedback and the standalone score reset. [check_party.py](check_party.py) tests 54 stage and gate orders, power cycles and old saves. [visibility.py](visibility.py) compares lane graphics with contact positions.
+- After building the collection and the direct cartridges, [check_restart.py](check_restart.py) checks both pause menus, the crossing clock, button aliases, failed save feedback and the standalone score reset. [check_party.py](check_party.py) tests 54 stage and gate orders, power cycles and reserved save fields. [visibility.py](visibility.py) compares lane graphics with contact positions.
 - [carry.py](carry.py) seeds two counters to test otherwise unreachable score limits. Leave this separate from play footage. [timing.py](timing.py) reads contact and lane data from the linked ROM. It writes the all-phase model to `build/crossing-timing.json`.
 - [dive_test.py](dive_test.py) and [sound_test.py](sound_test.py) use the current cold tape to reach each stage. [probe.py](probe.py) checks the prefetch, incoming lamps, diving decks, aim and rewards. Its two optional flags exercise all gate orders at varied timings and one uninterrupted 32-round session. Results go to `build/crossing-probes.json`.
 

@@ -84,7 +84,7 @@ ENDM
 ; The three profile pages share a prefix. Scores are packed BCD in tens.
 DEF P_CLEARS  EQU 0
 DEF P_TOTAL   EQU 1
-DEF P_OLD     EQU 4
+; Bytes 4..6 remain reserved so current records keep their offsets.
 DEF P_SKILL   EQU 7       ; three personal high-water marks, one per challenge
 DEF P_BESTS   EQU 10
 DEF P_EXTRA   EQU P_BESTS + 9 * ARCADE_SCORE_BYTES
@@ -94,6 +94,7 @@ DEF P_SERIAL  EQU 79
 DEF P_SIZE    EQU 80
 DEF P_SLOT    EQU P_SIZE  ; active copy offset in WRAM only
 DEF P_ERROR   EQU P_SIZE+1 ; failed the last readback, never serialized
+DEF P_FOCUS   EQU P_SIZE+2 ; session map position, never written to the cartridge
 DEF P_POWERS  EQU P_EXTRA ; one byte per wave, two bits per rank
 ; River bytes P_EXTRA..P_VERSION-1 are reserved. Gates live in the current attempt only.
 DEF POWER_DUE EQU $40

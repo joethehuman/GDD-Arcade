@@ -19,6 +19,17 @@ IF DEF(COLLECTION)
     xor a
     ld [dockPose],a
     call drawDock
+    ld a,[mode]
+    cp CHOOSE
+    jp nz,SendScorecard
+    ; A muted foreground for full powers. The next arena installs all
+    ; eight original ramps before play. Pauses never borrow this ink.
+    ld a,$be
+    ldh [rBGPI],a
+    ld a,LOW($5e73)
+    ldh [rBGPD],a
+    ld a,HIGH($5e73)
+    ldh [rBGPD],a
     jp SendScorecard
 .game:
 ENDC

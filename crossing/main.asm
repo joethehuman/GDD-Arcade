@@ -627,8 +627,20 @@ Update:
     cp DEAD
     jr nz, .card
     ld a, [input_pressed]
+IF DEF(COLLECTION)
+    bit 7, a
+    jp nz, ArcadeMap
+ENDC
     bit 4, a
     ret z
+IF DEF(COLLECTION)
+    ld hl, MsgStage
+    ld de, wMap
+    call Text
+    ld a, [wStage]
+    add TDigit
+    ld [de], a
+ENDC
     jp Spawn
 .card:
 IF DEF(COLLECTION)

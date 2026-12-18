@@ -29,7 +29,7 @@ def pause(d):
 
 
 def confirm(d):
-    for key in ("down", "a"):
+    for key in (("down", "down", "a") if isinstance(d, Crossing) else ("down", "a")):
         d.tick(2, key)
         d.tick(6)
     assert (d["PausePage"], d["Choice"]) == (1, 0)
@@ -55,6 +55,9 @@ def controls(image):
         pause(d)
         frozen = d["X"], d["Hop"], d["Aim"], d["Clock"], d["Seconds"], d["Deadline"], c.m[0xc100:0xc140]
         c.step(40, "down")
+        assert d["Choice"] == 1  # a hold stops on Stage Map
+        c.step(2)
+        c.step(2, "down")
         c.step(36, "down", "a")
         assert d["PausePage"] == 1 and not d["Choice"]
         c.step(2)
@@ -117,12 +120,14 @@ def deadline(image):
         confirm(d)
         reset(d)
         assert (d["Seconds"], d["Deadline"]) == (22, 60)
+        stage = bytes(c.m[0, 0x9800:0x9807])
         c.step(22*60-1)
         assert d["Mode"] == PLAY and d["Seconds"] == 1
         c.step(2)
         assert d["Mode"] == DEAD and d["Miss"] == 5 and not any(c.ram())
         c.step(30, "a")
         assert d["Mode"] == PLAY and not d["Started"] and d["Seconds"] == 22
+        assert bytes(c.m[0, 0x9800:0x9807]) == stage
         c.step(1)
         # A and B must generate precisely the same hops and repeats as
         # the D-pad. Walk to the median, then back toward the dock.
@@ -152,9 +157,9 @@ def replay(image):
         pause(d)
         confirm(d)
         assert c.m[0xff40] == 0x89
-        for y, expected in ((6, b"GATES LOST     1"), (8, f"POINTS LOST {d.word('Score')*10:4d}".encode())):
-            line = 0x9c00 + y*32 + 2
-            assert bytes(c.m[0, line:line+16]) == expected
+        assert b"GATES 1/3" in bytes(c.m[0, 0x9d00:0x9d14])
+        assert b"RESTART STAGE?" in bytes(c.m[0, 0x9d40:0x9d54])
+        assert str(d.word("Score")*10).encode() in bytes(c.m[0, 0x9cc0:0x9cd4])
         reset(d)
         assert live(c, 2) == (0, 1140) and c.ram() == old
         cross(d, 2, board_records=True)
@@ -162,14 +167,43 @@ def replay(image):
         confirm(d)
         c.exit()
         assert c.ram() == old
-        c.map(2)
-        c.tap("left")
+        c.map(2, 1)
         c.launch()
         assert not d["Bits"] and live(c, 2) == (0, 1140)
     with boot(image, old) as c:
         d = play(c)
         assert live(c, 2) == (0, 1140)
         assert not d["Count"] and not d["Falls"]
+
+
+def direct_map(image):
+    """Stage Map is always second. Misses preserve the HUD and permit Start."""
+    for gates in range(3):
+        for miss in (False, True):
+            with boot(image) as c:
+                d = play(c)
+                for gate in range(gates):
+                    cross(d, gate, board_records=True)
+                original = bytes(c.m[0, 0x9800:0x9807])
+                assert d["Count"] == gates
+                if miss:
+                    c.step(22*60+15)
+                    assert d["Mode"] == DEAD
+                    assert bytes(c.m[0, 0x9800:0x9807]) != original
+                    assert c.m[0, 0x9820:0x9834] == c.m[3, SYM["MsgRetry"]:SYM["MsgRetry"]+20]
+                    c.shot(f"miss-{gates}")
+                    c.tap("start", 32)
+                else:
+                    pause(d)
+                    c.tap("down", 6)
+                    assert d["Choice"] == 1 and not d["PausePage"]
+                    assert f"GATES {gates}/3".encode() in bytes(c.m[0, 0x9d00:0x9d14])
+                    assert b"LOST" not in bytes(c.m[0, 0x9c00:0x9e40])
+                    c.shot(f"pause-{gates}")
+                    c.tap("a", 32)
+                assert not c["hArcadeGame"] and c["sCursor"] == 1 and not any(c.ram())
+                c.launch()
+                assert d["Count"] == d["Bits"] == 0 and live(c, 2) == (0, 0)
 
 
 def failed_write(image):
@@ -219,6 +253,7 @@ if __name__ == "__main__":
     controls(image)
     deadline(image)
     replay(image)
+    direct_map(image)
     failed_write(image)
     solo()
     print("Restart, hops, deadline, failed verification and replay OK", sha256(image).hexdigest())

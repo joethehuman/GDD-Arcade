@@ -268,14 +268,35 @@ Update:
     ; A held through a retry/result cannot wake a new arena. Require
     ; a fresh movement, jump or cast before the first enemy takes a step.
     ld a,[input_pressed]
+IF DEF(COLLECTION)
+    bit PAD_START,a
+    jr nz,.pause
+ENDC
     and %00110011
     ret z
     jr .go
 .resume:
+IF DEF(COLLECTION)
+    ld a,[input_pressed]
+    bit PAD_START,a
+    jr nz,.restore
+    bit PAD_A,a
+    jr nz,.choose
+    ld hl,hPauseChoice
+    ld c,1
+    jp MovePause
+.choose:
+    ldh a,[hPauseChoice]
+    and a
+    jp nz,ArcadeMap
+.restore:
+    ldh a,[hPauseFrom]
+ELSE
     ld a,[input_pressed]
     bit PAD_START,a
     ret z
     ld a,PLAY
+ENDC
     ld [wMode],a
     ret
 .retry:
@@ -291,6 +312,13 @@ ENDC
     ld a,[input_pressed]
     bit PAD_START,a
     jr z,.go
+IF DEF(COLLECTION)
+.pause:
+    ld a,[wMode]
+    ldh [hPauseFrom],a
+    xor a
+    ldh [hPauseChoice],a
+ENDC
     ld a,PAUSED
     ld [wMode],a
     jp Hush

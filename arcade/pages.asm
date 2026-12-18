@@ -42,9 +42,19 @@ MapScreen:
 .full:
     ldh [sLimit],a
     ld b,a
+    ; Direct returns use the active stage. The picker recalls each
+    ; game's last stop independently, even after browsing trophies.
     ldh a,[sMapReturn]
     and a
-    jr nz,.focus
+    jr nz,.clamp
+    ld l,P_FOCUS
+    ld a,[hl]
+    and a
+    jr z,.latest
+.clamp:
+    cp b
+    jr c,.focus
+.latest:
     ld a,b
 .focus:
     ldh [sCursor],a
@@ -173,6 +183,28 @@ MapScreen:
     ldh a,[sLimit]
     cp b
     jr c,.blocked
+    ; Stop horizontal autorepeat at both ends of each vertical
+    ; connector. A new tap can take the turn, once. Leave the shared
+    ; shelf repeat and vertical map movement alone. E = row width.
+    ldh a,[input_held]
+    and 12
+    jr nz,.moveMark
+    ld a,b
+    cp e
+    jr z,.turn
+    dec a
+    cp e
+    jr z,.turn
+    sub e
+    cp e
+    jr z,.turn
+    inc a
+    cp e
+    jr nz,.moveMark
+.turn:
+    xor a
+    ldh [hRepeat],a
+.moveMark:
     push bc
     call ClearMark
     pop bc
@@ -312,6 +344,10 @@ CrownPosition:
     add hl,de
     ret
 MarkStage:
+    call Slot
+    ld l,P_FOCUS
+    ldh a,[sCursor]
+    ld [hl],a
     call CrownPosition
     ld a,[hl]
     ld [CrownIndex],a
@@ -358,7 +394,7 @@ CaptionText:
     ld de,Caption
     ld b,20
     call Blocks
-    ; Status 0 = next, 1 = migrated without a record, 2 = best.
+    ; Status 0 = next, 1 = replay without points, 2 = best.
     ; The first strip is reserved for a failed cartridge readback.
     ; Only Court can have a pending upgrade.
     ld bc,0
@@ -534,9 +570,15 @@ PlayLevel:
 BeginLaunch:
     ldh [sEdit],a
     call ConfirmSound
-    ld hl,Ink+15*32+2
+    ; Flash only the selected action. Setup begins in tile seven.
+    ld hl,Ink+16*32
+    ldh a,[sEdit]
+    and a
+    jr z,.flash
+    ld hl,Ink+16*32+7
+.flash:
     ld c,2
-    ld b,10
+    ld b,7
     call Paint
     call WaitBlank
     call MapAddress
@@ -544,6 +586,33 @@ BeginLaunch:
     ldh [rVBK],a
     ld hl,Ink
     ld b,35
+    call VideoCopy
+    ; The footer flash and the game's signed type share this blank.
+    ; Only bank 0 supplies the crown. No active map tiles are replaced.
+    ld a,BANK(CardStrips)
+    ld [$2000],a
+    ld hl,CardStrips+GameTypeStart*16
+    ldh a,[hArcadeChoice]
+    dec a
+    jr nz,.type
+    ld hl,MagicType
+.type:
+    ld de,$9000+GameTypeStart*16
+    ld b,114-GameTypeStart-1
+    ASSERT BANK(CardStrips) == BANK(MagicType)
+    ASSERT MagicTypeEnd-MagicType == (114-GameTypeStart)*16
+    ASSERT 36+114-GameTypeStart+18 <= 96
+    call VideoCopy
+    ; A direct exit from a Court choice can leave a caption in the
+    ; control tiles. Restore it before a normal-speed game starts.
+    ldh a,[hLastEffect]
+    and a
+    jr z,.release
+    xor a
+    ldh [hLastEffect],a
+    ld hl,CardStrips+EffectStart*16
+    ld de,$9000+EffectStart*16
+    ld b,17
     call VideoCopy
 .release:
     call WaitBlank

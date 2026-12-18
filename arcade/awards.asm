@@ -502,15 +502,25 @@ PrizeCard:
     ld de,Plane+16*32+9
     call PrizeNumber
 .regular:
-    call MedalState
+    ldh a,[sCursor]
     ld hl,PrizeHeaders
+    cp 9
+    jr c,.status
+    ld hl,PrizeHeaders+32
+    cp 12
+    jr c,.status
+    ld hl,PrizeHeaders+64
+    cp 15
+    jr c,.status
+    ld hl,PrizeHeaders+96
+.status:
+    push hl
+    call MedalState
+    pop hl
     jr z,.title
-    ld bc,32
+    ld bc,16
     add hl,bc
 .title:
-    ld de,Plane+2
-    ld b,16
-    call CopyLine
     ld de,Plane+34
     ld b,16
     call CopyLine
@@ -519,7 +529,7 @@ PrizeCard:
     call ProgressText
     jr .art
 .engraved:
-    ld hl,Plane+12*32
+    ld hl,Plane+13*32
     ld a,40
     REPT 2
         REPT 20
@@ -614,14 +624,14 @@ PrizeCard:
 
 ProgressText:
     ld hl,PrizeProgress
-    ld de,Plane+12*32
+    ld de,Plane+13*32
     ld b,20
     call CopyLine
     call ProgressValues
     push af
     push bc
     ld a,b
-    ld de,Plane+12*32+14
+    ld de,Plane+13*32+14
     cp 10
     jr nc,.two
     ; A single digit starts directly beside the slash.
@@ -637,7 +647,7 @@ ProgressText:
     push af
     ; Draw twelve segments using the same exact fraction as the label.
     ld c,a
-    ld hl,Plane+13*32+4
+    ld hl,Plane+14*32+4
     ld d,12
     ; Start with 12 * progress, subtract one target per lit segment.
     add a
@@ -666,7 +676,7 @@ ProgressText:
     jr nz,.empty
 .digits:
     pop af
-    ld de,Plane+12*32+11
+    ld de,Plane+13*32+11
 PrizeNumber:
     ld c,PrizeDigits
     cp 10

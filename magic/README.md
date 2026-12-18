@@ -9,7 +9,7 @@ Trap a moving enemy with B, jump with A and land on top of the blue seal. A fres
 | B | Cast horizontally. Hold to fire again through seals you already made. |
 | Down in the air | Fall faster. Donut still lands on the next shelf. |
 | Down on a shelf | A fresh press drops through that shelf. If you held Down on the way in, release it first. |
-| Start | Pause or resume during play. |
+| Start | Pause or resume. In the collection you can pause before the first move, too. Press Down then A in pause to open the current stage on the map. |
 | A after losing the last heart | Retry this stage at zero. Start returns to the map. Late B presses are harmless. |
 | Results | A advances or returns to the map after stage 18. Release B, then press again to retry. Start opens the map. |
 | Select | Return to the arcade selector. The direct development ROM reopens Moon Court after button release. |

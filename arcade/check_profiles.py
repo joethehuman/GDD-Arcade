@@ -1,4 +1,4 @@
-"""Isolated CGB console and recovery checks for the collection profile.
+"""Isolated CGB console and recovery checks for the collection save.
 
 Use only ROM bytes and disposable in-memory SRAM. No save files, state loads,
 instruction patches or writes to the player's WRAM.
@@ -21,7 +21,7 @@ LENGTHS = (18, 9, 9)
 DIGIT, BLANK = [int(re.search(rf"^DEF {name} EQU (\d+)$",
                             (ROM.parent / "menu.inc").read_text(), re.MULTILINE)[1])
                 for name in ("MenuDigits", "MenuBlank")]
-TOTAL, OLD, SKILL, BESTS, EXTRA = 1, 4, 7, 10, 37
+TOTAL, SKILL, BESTS, EXTRA = 1, 7, 10, 37
 
 
 def bcd(points):
@@ -73,7 +73,7 @@ class Cart:
         d = self.profile(game)
         result = [points(d[k:k+3]) for k in range(BESTS, BESTS+3*LENGTHS[game], 3)]
         assert not any(result[d[0]:])
-        assert points(d[TOTAL:OLD]) == min(sum(result), 9_999_990)
+        assert points(d[TOTAL:TOTAL+3]) == min(sum(result), 9_999_990)
         return result
 
     def ram(self):
@@ -115,13 +115,13 @@ class Cart:
         self.step(22)
         assert self["hArcadeReady"]
 
-    def picker_score(self, col=5):
-        """Read the current total beside its label, or an archived pair."""
+    def picker_score(self):
+        """Read the total beside the active game."""
         base = 0x9c00 if self.m[0xff40] & 8 else 0x9800
-        addr = base + 32*14 + col
+        addr = base + 32*14 + 5
         tiles = self.m[0, addr:addr+7]
         s = "".join(" " if t == BLANK else str(t-DIGIT) for t in tiles)
-        assert s == (f"{int(s):<7d}" if col == 5 else f"{int(s):7d}")
+        assert s == f"{int(s):<7d}"
         return int(s)
 
 
@@ -153,66 +153,43 @@ STARS = slice(1024, 1024+18*3)
 
 
 def without_stars(data):
-    # Simulate a cartridge from before the optional star metadata.
+    # Leave all earned trophies in place, with an empty unread queue.
     copy = bytearray(data)
     copy[STARS] = bytes(18*3)
     return bytes(copy)
 
 
-def migrate(image):
+def fresh_start(image):
+    """No earlier score format can grant stages, scores or trophies."""
     old = bytearray(8192)
-    # Both v1 checksums pass, and the second generation wraps to zero.
-    old[0:64] = legacy(3, 5120, 255) + legacy(4, 17800, 0)
-    pending = bytes([1])+bcd(12720)+bytes([80, 0, 3, 0, 1, 0, 2])
-    old[64:96] = legacy(3, 12720, 7, pending)
-    partial = bcd(1440)+bytes([4, 1, 2, 0, 0, 0, 0, 0])
-    old[160:192] = legacy(2, 1440, 3, partial)
+    for n in range(3):
+        start = n*64
+        old[start:start+64] = legacy(255, 11500, 255) + legacy(3, 17800, 0)
+    for empty in (bytes(8192), b"\xff"*8192, old):
+        with boot(image, empty) as c:
+            assert not any(c[k] for k in ("sTotal", "sAwards", "hUnread", "hFresh"))
+            c.picker(0)
+            for game in range(3):
+                assert c.picker_score() == 0 and not any(c.records(game))
+                c.map(game, 1)
+                assert c["sLimit"] == 1
+                c.tap("b")
+                c.tap("down")
+            assert c.ram() == empty
+    # Confirm that the first current-format record stands on its own.
     with boot(image, old) as c:
-        assert [c.m[p] for p in PAGES] == [3, 2, 1]
-        assert c["sAwards"] == 2 and not c["hFresh"]
-        for i in range(3):
-            assert not any(c.records(i))
         c.picker(0)
-        assert c.picker_score(13) == 17800 and c.picker_score(3) == 0
-        c.shot("legacy-picker")
         c.map(0)
-        c.tap("left")
-        c.shot("legacy-room")
-        assert c.ram() == old
         c.launch()
-        for n, keys in platform.decode(platform.ROUTES[2]):
+        for n, keys in platform.decode(platform.SINGLES[0]):
             c.step(n, *keys)
-        assert c.records(0)[:3] == [0, 0, 13570]
         updated = c.copies(0)
         assert updated[:256] == old[:256] and without_stars(updated)[512:] == old[512:]
     with boot(image, updated) as c:
-        assert c.records(0)[2] == 13570 and points(c.profile(0)[OLD:SKILL]) == 17800
-        c.picker(1)
-        c.map(1)
-        c.launch()
-        v = VARS[GAMES[1]]
-        assert c.m[v["mode"]] == 2 and c.m[v["mongo"]] == 1
-        c.tap("a", 4)
-        assert c.m[v["wave"]] == 2 and c.m[v["rapid"]] == c.m[v["mongo"]] == 1
-        assert not any(c.m[v["score"]:v["score"]+5])
-        c.exit()
-        c.tap("down")
-        c.map(2)
-        c.launch()
-        v = VARS[GAMES[2]]
-        assert [c.m[v["w"+s]] for s in ("Bits", "Count", "Falls", "Score")] == [0, 0, 0, 0]
-    old[0:64] = legacy(255, 120470, 10) + legacy(18, 106890, 9)
-    old[64:96] = legacy(255, 76580, 1)
-    old[128:160] = legacy(255, 10300, 4)
-    with boot(image, old) as c:
-        assert c["sTotal"] == 36 and c["sAwards"] == 9
-        assert all(not any(c.records(i)) for i in range(3))
-        assert c.ram() == old
-    old[0] ^= 1
-    old[128:160] = legacy(1, 350, 4, bcd(350)+bytes([2, 1, 0])+bytes(5))
-    with boot(image, old) as c:
-        assert c["sMagic"] == 17 and c["sRiver"] == 0
-        assert c.profile(2)[EXTRA:EXTRA+4] == bytes(4)
+        assert c.records(0)[:2] == [740, 0]
+        c.picker(0)
+        assert c.picker_score() == 740
+        c.map(0, 2)
 
 
 def recover(image, before, after):

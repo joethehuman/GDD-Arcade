@@ -507,10 +507,10 @@ def captions(g):
     for i, name in enumerate(NAMES[g], 1):
         line = Canvas(160, 8)
         label = f"STAGE {i}"
-        line.text(5, 1, label, narrow=True)
+        line.text(8, 1, label, narrow=True)
         w = width(name)
-        assert width(label, narrow=True) + 5 <= 48 and w <= 96
-        line.text(155 - w, 1, name)
+        assert width(label, narrow=True) + 8 <= 52 and w <= 96
+        line.text(152 - w, 1, name)
         yield line.patterns()
 
 
@@ -536,20 +536,13 @@ def map_page(g, title, base):
         index = p.unique(cell.patterns())
         assert index == expected
     p.palette(0, 0, 20, 2, 1)
-    p.text(80, 4, title, center=True, narrow=True)
-    for flip in (False, True):
-        p.stamp(
-            144 if flip else 4,
-            5,
-            ".......2.... ......23.... 12222233221. ......23.... .......2....",
-            mirror=flip,
-        )
-    p.bar(0, 14, 160, 1, 1)
+    p.text(80, 6, title, center=True, narrow=True)
+    for x in (9, 144):
+        p.stamp(x, 6, "...2... ...2... ..232.. 2233322 ..232.. ...2... ...2...")
     (spires, tournament, regatta)[g](p)
     nodes = node_table(p, g)
-    p.palette(0, 12, 6, 1, 2)
+    p.palette(0, 12, 7, 1, 2)
     p.palette(0, 14, 20, 1, 0)
-    p.bar(4, 123, 152, 1, 1)
     p.palette(0, 16, 20, 1, 1)
     p.bake()
     ambient(p, g)
@@ -564,18 +557,18 @@ def map_page(g, title, base):
                ("PLAY", "REPLAY"))[g]
     for index, action in enumerate(actions):
         row = Canvas(160, 8)
-        row.button(5, 0, "A")
-        row.text(16, 0, action, narrow=True)
+        row.button(8, 0, "A")
+        row.text(19, 1, action, narrow=True)
         if g == 1 and index in (1, 3, 4):
-            row.button(51, 0, "START")
-            row.text(78, 0, "POWERS", narrow=True)
-        row.button(120, 0, "B")
-        row.text(131, 0, "BACK")
+            row.button(56, 0, "START")
+            row.text(83, 1, "SETUP", narrow=True)
+        row.button(114, 0, "B")
+        row.text(125, 1, "GAMES", narrow=True)
         prompts.append(row.patterns())
 
     def record():
         row = Canvas(160, 8)
-        row.text(5, 1, "BEST", 2)
+        row.text(8, 1, "BEST", 2)
         return row.patterns()
 
     # The first stop can teach the objective without displaying a
@@ -590,7 +583,7 @@ def map_page(g, title, base):
     if g == 0:
         notes.append(strip("DODGE THE GOLD LINE", ink=2, top=1))
     elif g == 1:
-        notes.append(strip("PICK AN UPGRADE", ink=2, top=1))
+        notes.append(strip("1 RANK TO SPEND", ink=2, top=1))
     p.extras[name + "Actions"] = b"".join(prompts)
     p.extras[name + "Info"] = b"".join(notes)
     p.extras[name + "Labels"] = b"".join(captions(g))

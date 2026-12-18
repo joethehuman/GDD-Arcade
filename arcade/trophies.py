@@ -372,9 +372,8 @@ def masters():
 
 
 def frame(p):
-    for flip, x in ((False, 0), (True, 152)):
-        p.stamp(x, 4, "...2.... ..232... .23322.. ..232... ...2....", mirror=flip)
-    p.bar(4, 14, 152, 1, 1)
+    for x in (8, 145):
+        p.stamp(x, 8, "...2... ...2... ..232.. 2233322 ..232.. ...2... ...2...")
     p.palette(0, 0, 20, 2, 1)
 
 
@@ -389,7 +388,7 @@ def gallery(base):
     p.add(*(bytes(16) for _ in range(20)))
     p.palette(0, 1, 10, 1, 1)
     p.palette(10, 1, 10, 1, 2)
-    p.text(6, 8, "TROPHY ROOM")
+    p.text(8, 8, "TROPHY ROOM")
     p.text(85, 8, "GOALS")
     p.text(137, 8, "/9")
     p.bar(5, 19, 150, 1, 1)
@@ -449,18 +448,17 @@ def gallery(base):
         """,
         )
     p.palette(0, 12, 20, 1, 1)
-    p.bar(4, 123, 152, 1, 1)
     p.palette(0, 16, 20, 1, 1)
-    p.button(5, 128, "A")
-    p.text(16, 128, "VIEW")
-    p.button(51, 128, "START")
-    p.text(80, 128, "SKILLS")
-    p.button(120, 128, "B")
-    p.text(131, 128, "BACK")
+    p.button(8, 128, "A")
+    p.text(19, 129, "VIEW")
+    p.button(52, 128, "START")
+    p.text(80, 129, "SKILLS")
+    p.button(118, 128, "B")
+    p.text(129, 129, "BACK")
     p.bake()
     skills = Canvas(160, 144)
     skills.text(85, 8, "SKILLS")
-    skills.text(80, 128, "GOALS")
+    skills.text(80, 129, "GOALS")
     p.extras["SkillLabels"] = bytes(
         p.unique(skills.tile(x, y)) for y in (1, 16) for x in range(10, 15)
     )
@@ -515,27 +513,32 @@ def inspection(base, atlas):
     ):
         p.bar(x, y, w, 1, v)
     p.palette(0, 9, 20, 1, 1)
-    p.bar(18, 92, 124, 1, 1)
-    p.palette(0, 12, 20, 3, 2)
-    p.bar(4, 123, 152, 1, 1)
+    p.palette(0, 13, 20, 2, 2)
     p.palette(0, 16, 20, 1, 1)
     p.stamp(9, 129, "..2....2.. .22....22. 2222222222 .22....22. ..2....2..")
-    p.text(25, 128, "BROWSE")
-    p.button(120, 128, "B")
-    p.text(131, 128, "BACK")
+    p.text(25, 129, "BROWSE")
+    p.button(118, 128, "B")
+    p.text(129, 129, "BACK")
     p.bake()
     twinkle(p, [(3, 4), (14, 4), (5, 3), (15, 5)])
     p.ids[9][:] = bytes(range(20))
-    p.ids[10][:] = bytes(range(20, 40))
+    p.ids[11][:] = bytes(range(20, 40))
     for j in range(4):
         p.ids[3 + j][8:12] = bytes(range(80 + 4 * j, 84 + 4 * j))
     digits(p)
     headers = []
-    for title in ("LOCKED", "TROPHY EARNED"):
-        c = Canvas(128, 16)
-        c.text(64, 4, title, center=True, gap=2)
-        for y in range(2):
-            headers.extend(p.unique(c.tile(x, y)) for x in range(16))
+    # Select a game only for skills. Keep common goals neutral, and
+    # align the slash so the two status words share their patterns.
+    for game in ("", "MAGIC", "COURT", "PUDDLE"):
+        for status in ("LOCKED", "EARNED"):
+            c = Canvas(128, 8)
+            if game:
+                c.text(54-width(game, gap=2), 0, game, gap=2)
+                c.text(62, 0, "/")
+                c.text(74, 0, status, gap=2)
+            else:
+                c.text(64, 0, "TROPHY EARNED" if status == "EARNED" else status, center=True, gap=2)
+            headers.extend(p.unique(c.tile(x, 0)) for x in range(16))
     p.extras["PrizeHeaders"] = bytes(headers)
     c = Canvas(160, 8)
     c.text(26, 0, "PROGRESS")
@@ -546,12 +549,12 @@ def inspection(base, atlas):
         segment.bar(0, 4, 7, 3, color)
         p.constants["Meter" + status] = p.unique(segment.patterns())
     c = Canvas(160, 8)
-    c.stamp(5, 1, "..2....2.. .22....22. 2222222222 .22....22. ..2....2..")
+    c.stamp(9, 1, "..2....2.. .22....22. 2222222222 .22....22. ..2....2..")
     c.button(28, 0, "A")
-    c.text(39, 0, "NEXT", narrow=True)
-    c.text(85, 0, "LEFT", narrow=True)
-    c.button(120, 0, "B")
-    c.text(131, 0, "BACK")
+    c.text(39, 1, "NEXT", narrow=True)
+    c.text(84, 0, "NEW")
+    c.button(118, 0, "B")
+    c.text(129, 1, "BACK")
     p.extras["NextPrize"] = bytes(p.unique(c.tile(x, 0)) for x in range(20))
     return p
 
@@ -568,9 +571,13 @@ def trophy_pages(base, atlas):
 
 
 def trophy_words():
-    # Result banners reserve three cells at each end of the title.
-    assert all(width(a[0]) <= 14 * 8 for a in AWARDS)
-    return b"".join(strip(a[0]) + strip(a[1], ink=2, top=1) for a in AWARDS)
+    words = bytearray()
+    for title, goal, *_ in AWARDS:
+        words.extend(strip(title))
+        c = Canvas(160, 8)
+        c.text(80, 0, goal, center=True, ink=2, narrow=width(goal) > 144)
+        words.extend(c.patterns())
+    return bytes(words)
 
 
 def inscriptions():

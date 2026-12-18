@@ -27,6 +27,16 @@ ENDC
     ld a, [input_held]
     bit 4, a
     ret nz
+IF DEF(COLLECTION)
+    ld a, [wPausePage]
+    and a
+    jr nz, .twoChoices
+    ld a, [input_pressed]
+    ld hl, wChoice
+    ld c, 2
+    jp MovePause
+.twoChoices:
+ENDC
     ld a, [input_pressed]
     and UP | DOWN
     ret z
@@ -43,7 +53,16 @@ ENDC
     jr z, .back
     ld a, [wPausePage]
     cp PAUSE_CONFIRM
+IF DEF(COLLECTION)
+    jr z, .approve
+    ld a, [wChoice]
+    dec a
+    jp z, ArcadeMap
+    jr .confirm
+.approve:
+ELSE
     jr nz, .confirm
+ENDC
     ; Final approval needs a fresh A on its own after selecting Restart.
     ld a, [input_held]
     cp $10

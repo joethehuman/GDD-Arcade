@@ -73,8 +73,8 @@ def measure():
         banks[n] = dict(sections=areas[n], linked=used, free=PAGE-used)
     fixed = banks[0]["linked"]
     linked = sum(b["linked"] for b in banks.values())
-    owners = dict(menu=(0, 7, 13, 14, 28, 29, 30, 31), magic=(1, 4, *range(8, 12)),
-                  survival=(2, 5, 12, 15), crossing=(3, 6, *range(16, 28)))
+    owners = dict(menu=(0, 7, 13, 14, 15, 28, 29, 30, 31), magic=(1, 4, *range(8, 12)),
+                  survival=(2, 5, 12), crossing=(3, 6, *range(16, 28)))
     modules = {}
     for name, numbers in owners.items():
         used = [n for n in numbers if n in banks and banks[n]["linked"]]
@@ -152,11 +152,14 @@ def measure():
         # The dock updates the door patterns in place starting at $8800.
         assert survival_bg >= 2048 + 10*16
     # Results live above the unsigned tiles on the two signed BG
-    # pages. The last twenty tiles in bank 1 stream trophy names.
+    # pages. The last fourteen tiles in bank 1 stream trophy names.
     card_letters = areas[13]["Card lettering"]
     card_strips = addr["CardStripsEnd"] - addr["CardStrips"]
-    assert card_letters == 128*16 and card_strips <= 108*16
-    assert card_strips % 16 == 0
+    assert card_letters == 128*16 and card_strips == 114*16
+    alternate = addr["MagicTypeEnd"] - addr["MagicType"]
+    assert alternate % 16 == 0 and 36 + alternate//16 + 18 <= 96
+    assert addr["PowerWords"] - addr["ResultWords"] == 18*14*16
+    assert addr["PowerEffects"] - addr["PowerWords"] == 18*14*16
     assert addr["sCard"] == 0xd700 and addr["sCardInk"] == addr["sCard"]+map_bytes
     assert addr["sCard"]+areas["WRAMX"]["Result display"] <= 0xdc00
     for name, patterns, maps in (
@@ -166,7 +169,7 @@ def measure():
         ("crossing", crossing, 2),
     ):
         assert all(n % 16 == 0 and n <= 4096 for n in patterns)
-        modules[name]["card_tiles"] = [128, card_strips//16+20]
+        modules[name]["card_tiles"] = [128, 114+14]
         signed = 128*16  # resident from cold boot, including menu pages
         span = [n + signed + maps*map_bytes for n in patterns]
         assert max(span) <= 8192
@@ -179,8 +182,8 @@ def measure():
     assert [addr[k] for k in ("sMagic", "sArena", "sRiver")] == [0xd400, 0xd500, 0xd600]
     assert addr["endVars"] <= addr["sMagic"] and areas["WRAMX"]["Player records"] == 768
     memory["other_wram_banks"] = 6 * 4096
-    # Bank 0 only. Preserve both original records per game and their gap.
-    memory["battery_ram"] = dict(capacity=8192, legacy=192, gap=64, slots=6, slot_bytes=128,
+    # Bank 0 only. The first 256 bytes are unused.
+    memory["battery_ram"] = dict(capacity=8192, reserved=256, slots=6, slot_bytes=128,
                                  payload_bytes=80, crc_and_marker=3,
                                  unread_stars=18*3, unallocated=8192-1024-18*3)
     return dict(sha256=sha256(DATA).hexdigest(), rom_size=len(DATA), linked=linked, fixed=fixed,

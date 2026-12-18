@@ -39,8 +39,7 @@ unpackRanks:
     ret
 
 ; Validate the saved split C against zero-based wave A. No SRAM writes
-; while choosing. Even an imported single-checkpoint profile may have
-; uninitialized slots on earlier waves.
+; while choosing. An uninitialized slot uses the default for that stage.
 loadRanks:
     ld e,a
     ld d,0
@@ -131,7 +130,7 @@ editPowers:
     ld a,[editLeft]
     and a
     jp z,startWave
-    ret
+    jp LockedSound
 .pad:
     ld hl,cursor
     bit 3,a

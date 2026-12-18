@@ -9,16 +9,17 @@ Survive nine arenas. Auto-cast buys space, crystals refuel Nova and the three bo
 | D-pad | Move in eight directions. Donut’s single auto-cast aims for the nearest enemy. Cross a cyan crystal to collect it. |
 | A | Dash up to 32 pixels through a crowd. A neutral tap uses the last heading. A flush hit into a wall spends nothing. Turn within five ticks to redirect it. Recharge in 64 ticks. |
 | B | Nova starts ready and bursts around Donut. Recharge in 240 ticks, shortened by 12 per crystal. |
-| Start | Pause for the stage cue. In the collection, press B here for controls and a live illustration of each rank. Up/Down inspect, B goes back, A or Start resumes. |
+| First lesson | A or Start begins. B goes back to the map in the collection. |
+| Start | Pause on Resume. In the collection, press Down then A for Stage Map. Choose How to Play or press B for controls and a moving example of each rank. Up and Down inspect, B goes back, A or Start resumes from help. |
 | Select | Return to the same picker row. The standalone build returns to its own opening. |
-| After stages 1, 2, 4 and 6 | Choose a power with the D-pad and A. A second rank strengthens it. Capped powers are skipped. |
+| After stages 1, 2, 4 and 6 | On the result, move with Up and Down. A plays the next stage with the highlighted power. B retries the stage just cleared. Start returns to the map and keeps the choice available. |
 | After a loss | A retries with full hearts and the same powers. B is ignored. Start opens the map. |
 | Stage clear | A advances or opens the map after stage 9. Release B, then tap again to retry. Start opens the map. |
-| Map, stages 2–9 | A plays with remembered powers or opens an earned choice. Start edits ranks. Up/Down pick a row, Left refunds, Right invests. A plays once all points are spent. B discards the edit. |
+| Map, stages 2–9 | A plays with remembered powers or opens a pending choice. B from the choice returns to the map. Start on the map opens Setup. Up/Down pick a row, Left refunds, Right invests. A plays once all points are spent. B discards the edit. |
 
-The collection starts each stage with fresh score, crystal and chain counters. [The profile](../arcade/Menu-review.md) keeps the best clear of each stage. The direct build restores the cumulative entry score, crystals, chain record and powers on retry. It keeps a session best and offers another run after the win.
+The collection starts each stage with fresh score, crystal and chain counters. [The automatic save](../arcade/Menu-review.md) keeps the best clear of each stage. The direct build restores the cumulative entry score, crystals, chain record and powers on retry. It keeps a session best and offers another run after the win.
 
-The cyan and violet buttons are outlined while charging and solid when ready. Every sixth crystal fills Nova and starts a Surge. It halves the spell interval and doubles ordinary kill and crystal points for 156 ticks in stages 1–7 and 96 ticks in stages 8–9. The two late stages offer extra crystal trails. Pass within 11 pixels of a crystal on foot or 23 while dashing. **Ranks come from clears**. Each stage remembers its own split, with budgets of 0, 1, 2, 2, 3, 3, 4, 4 and 4. Each power caps at two. On the collection’s power card, Up/Down preview each possible upgrade. NEW adds the first rank, LV2 adds the second and MAX is already full. The animation shows what the selected rank does. The setup editor shows actual ranks out of two. A pending rank stays pending after a cancelled edit.
+The cyan and violet buttons are outlined while charging and solid when ready. Every sixth crystal fills Nova and starts a Surge. It halves the spell interval and doubles ordinary kill and crystal points for 156 ticks in stages 1–7 and 96 ticks in stages 8–9. The two late stages offer extra crystal trails. Pass within 11 pixels of a crystal on foot or 23 while dashing. **Ranks come from clears**. Each stage remembers its own split, with budgets of 0, 1, 2, 2, 3, 3, 4, 4 and 4. Each power caps at two. The collection shows scores and any new trophy above the line. The choices appear below it. **Add** grants the first rank and **Boost** grants the second. The cursor skips **Max**. The animation shows what the highlighted power will do. The setup editor shows actual ranks out of two. A pending rank stays pending after a cancelled edit.
 
 In the collection, a fresh B retries a clear after a quarter second without B. This filters out repeated Nova taps. Start opens the map. A six-tick guard keeps the last direction or dash from choosing the next rank. Held inputs require release. A loss accepts a fresh A immediately. The direct build has its own cumulative run and retry rules.
 
@@ -45,7 +46,7 @@ python survival/corner_check.py
 python survival/campaign_check.py
 ```
 
-The direct cartridge is `build/survival/arcade-survival.gbc`. The map and symbols are alongside it. `check.py --rom PATH` can verify a copied image. `make arcade` assembles those gameplay sources with the collection profile and cards. See the [credits](../CREDITS.md) for the editable art sources. Use the relevant checks for the change. The optional `--pressure` sweep in `campaign_check.py` is for a wider balance study.
+The direct cartridge is `build/survival/arcade-survival.gbc`. The map and symbols are alongside it. `check.py --rom PATH` can verify a copied image. `make arcade` assembles those gameplay sources with the collection save and cards. See the [credits](../CREDITS.md) for the editable art sources. Use the relevant checks for the change. The optional `--pressure` sweep in `campaign_check.py` is for a wider balance study.
 
 The recordings contain frame counts and full held-button sets, starting from power-on. Both combine the original steered opening with controller-generated routes through stages 2–9. Discovery used game state for observation. Replay runs from scratch with no memory edits or saved states. [Mixed](clear.json) takes Mongo, Dash Blast, Fast Cast and Mongo. [Fast](fast-cast.json) takes Fast Cast twice and Dash Blast twice.
 
@@ -86,7 +87,7 @@ The table describes the 256 KiB **local direct cartridge**. Its three game banks
 | VRAM bank 0 | 4,048 B for 253 tiles, 1,152 B for maps | 2,992 B total |
 | VRAM bank 1 | 4,096 B for 256 tiles, 1,152 B for attributes | 2,944 B total |
 
-The [integrated collection](../arcade/README.md#quiet-screens) uses 12,256 bytes of bank 2, leaving 4,128 bytes. The shared cards live in fixed ROM. Bank 5 contains 11,017 bytes and bank 12 matches the direct build. Three more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
+The [integrated collection](../arcade/README.md#quiet-screens) uses 12,322 bytes of bank 2, leaving 4,062 bytes. The shared cards live in fixed ROM. Bank 5 contains 11,017 bytes and bank 12 matches the direct build. Three more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
 
 The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is 4,560 dots in VBlank. At double speed, [two 576-byte DMA transfers](https://github.com/gbdev/pandocs/blob/master/src/VDMA.md) take 1,152 machine cycles, before setup, palette work and [OAM transfer](https://github.com/gbdev/pandocs/blob/master/src/OAM_DMA_Transfer.md). Rearm the ten dynamic shutter tiles during a preceding card. Avoid adding new tile transfers to that first gameplay blank. Live play replaces only changed cells, warnings, HUD, Donut's ramp, objects and occasional shutter poses.
 

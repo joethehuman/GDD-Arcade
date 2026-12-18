@@ -173,7 +173,7 @@ Highlight:
     ld c,1
     jp Paint
 .regular:
-    ; Refresh the entire line, including after a warning or import.
+    ; Refresh the entire line, including after a save warning.
     ld hl,TotalLabel
     ld b,13
     call CopyLine
@@ -187,27 +187,6 @@ Highlight:
     inc b
     ld de,Plane+14*32+5
     call CopyLine
-    call Slot
-    ld l,P_OLD
-    ld a,[hl+]
-    or [hl]
-    inc hl
-    or [hl]
-    jr z,.trophies
-    push hl
-    ld hl,OldLabel
-    ld de,Plane+14*32
-    ld b,13
-    call CopyLine
-    pop hl
-    ld bc,MenuDigits*256+MenuBlank
-    call ScoreDigits
-    call Slot
-    ld l,P_TOTAL+2
-    ld de,Plane+14*32+3
-    ld bc,MenuDigits*256+MenuBlank
-    jp ScoreDigits
-.trophies:
     ld hl,Ink+14*32+13
     ld b,7
     ld c,1
@@ -341,7 +320,7 @@ BackSound:
     ld hl,MenuNotes+8
     ld a,$41
     jr MenuNote
-LockedSound:
+LockedSound::
     ld hl,MenuNotes+10
     ld a,$31
 MenuNote:

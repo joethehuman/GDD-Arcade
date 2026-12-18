@@ -242,6 +242,12 @@ ENDC
     ld hl, MsgTaken
     jp Text
 .miss:
+IF DEF(COLLECTION)
+    ; Borrow only the seven stage cells until the next crossing.
+    ld hl, MsgRetry
+    call Text
+    ld de, wMap
+ENDC
     ld a, [wMiss]
     ld hl, MsgTime
     cp MISS_TIME
@@ -428,16 +434,30 @@ MsgBank:   db "HOP TO BANK", $ff
 MsgRide:   db "HOP TO GOLD", $ff
 MsgSwitch: db "TAP TO SWITCH", $ff
 MsgJump:   db "EDGE! HOP OFF", $ff
+IF !DEF(COLLECTION)
 MsgTime:   db "TIME UP! @ RETRY", $ff
+ENDC
 MsgKeys:   db "A UP   B DOWN", $ff
+IF DEF(COLLECTION)
+MsgStage:  db "STAGE ", $ff
+MsgRetry:  db " @ RETRY  START MAP ", $ff
+MsgTime:   db "TIME UP", $ff
+MsgCart:   db "CRASH! ", $ff
+MsgPool:   db "SPLASH ", $ff
+MsgDive:   db "SUNK!  ", $ff
+MsgEdge:   db "SWEPT! ", $ff
+ELSE
 MsgCart:   db "CRASH! @ RETRY", $ff
 MsgPool:   db "SPLASH @ RETRY", $ff
+ENDC
 MsgBubbles: db "BUBBLES = DIP", $ff
 MsgDip:    db "DECK WILL DIP!", $ff
 MsgSoon:   db "DIP IMMINENT!", $ff
 MsgLeave:  db "DIP! HOP OFF!", $ff
+IF !DEF(COLLECTION)
 MsgDive:   db "SUNK! @ RETRY", $ff
 MsgEdge:   db "SWEPT! @ RETRY", $ff
+ENDC
 MsgCarl:   db "CARL SAFE       +", $ff
 MsgMongo:  db "MONGO SAFE      +", $ff
 MsgDonut:  db "DONUT SAFE      +", $ff

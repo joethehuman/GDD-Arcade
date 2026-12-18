@@ -13,7 +13,7 @@ import sys
 
 from check import GAMES, ROM, VARS, platform
 from check_profiles import (BESTS, EXTRA, SKILL, SYM, bcd, boot, boundaries,
-                            encode, migrate, points, recover, STARS, without_stars)
+                            encode, fresh_start, points, recover, STARS, without_stars)
 from check_routes import FAST_CAST, ORDERS
 from crossing.playtest import Driver, cross, projected, run_tracks
 
@@ -48,8 +48,11 @@ def result(c, game, attempt, best, total, improved=True, gain=None):
         start = base + n*32
         return bytes(c.m[0, start:start+20])
 
-    assert line(3) == b"  STAGE     TOTAL   "
-    for row, offset in ((4, 0), (5, 10)):
+    choice = game == 1 and field(c, 1, "mode") == 2
+    assert c["hCompact"] == choice
+    labels = 3 if choice else 4
+    assert line(labels) == (b" NEW BEST   TOTAL   " if choice and improved else b"  STAGE     TOTAL   ")
+    for row, offset in ((labels+1, 0), (labels+2, 10)):
         expected = bytearray(b" " * 20)
         for center, value in ((5, attempt), (15, total)):
             digits = bytes(offset+int(x) for x in str(value))
@@ -61,14 +64,16 @@ def result(c, game, attempt, best, total, improved=True, gain=None):
             t != 32 for t in expected]
     if improved:
         assert best == attempt
-        assert line(6)[3:17] == b"NEW STAGE BEST"
-        assert line(6)[2] == line(6)[17] in (1, 2, 32)
+        if not choice:
+            assert line(8)[3:17] == b"NEW STAGE BEST"
+            assert line(8)[2] == line(8)[17] in (1, 2, 32)
         # The internal credit is still exact, even though it is no
         # longer a third player-facing number.
         credit = attempt if gain is None else gain
         assert points(c.m[SYM["sGain"]:SYM["sGain"]+3]) == credit
-    else:
-        assert line(6) == b" " * 20
+    elif not choice or not c["hResult"]:
+        target = b"MATCHED BEST" if best == attempt else f"BEST {best}".encode()
+        assert line(6 if choice else 8).strip() == target
     if c["sCursor"] != (18, 9, 9)[game]:
         check_heading(c, c["sCursor"], 114)
     assert points(c.profile(game)[1:4]) == total
@@ -82,17 +87,13 @@ def ribbon(c, trophies):
     for i, trophy in enumerate(trophies):
         if i:
             c.step(110)
-        label = 0x9c00 + 14*32
+        label = 0x9c00 + (6 if c["hCompact"] else 14)*32
         assert c.m[0, label+1] == 3
-        assert c.m[0, label+17] == rom[SYM["RibbonIndex"]+i]
-        assert c.m[0, label+18] == rom[SYM["RibbonTotal"]+len(trophies)-1]
-        assert all(attr & 8 for attr in c.m[1, label+17:label+19])
-        start = 12*0x4000 + SYM["TrophyWords"] + 640*(trophy-1)
-        assert bytes(c.m[1, 0x96c0:0x9800]) == rom[start:start+320], trophy
-        assert not any(rom[start:start+48]+rom[start+272:start+320])
-        assert c.m[1, label+3:label+17] == [c.m[1, label+3]]*14
-        assert c.m[1, label+3] & 8
-        assert c.m[0, label+3:label+17] == list(range(111, 125))
+        assert bytes(c.m[0, label+16:label+19]) == f"{i+1}/{len(trophies)}".encode()
+        start = 14*0x4000 + SYM["PowerWords" if c["hCompact"] else "ResultWords"] + 224*(trophy-1)
+        assert bytes(c.m[1, 0x9720:0x9800]) == rom[start:start+224], trophy
+        assert all(attr & 8 for attr in c.m[1, label+2:label+16])
+        assert c.m[0, label+2:label+16] == list(range(114, 128))
         c.shot(f"award-{trophy:02}")
 
 
@@ -181,6 +182,22 @@ def room(c, script):
         c.step(n, *keys)
 
 
+def loss_card(c, game):
+    """Keep the stage and actual record visible at the retry decision."""
+    def row(y):
+        start = 0x9c00 + y*32
+        return bytes(c.m[0, start:start+20])
+
+    attempt, best = live(c, game)
+    assert row(4).strip() == f"STAGE {c['sCursor']}".encode()
+    assert row(6).strip() and row(13).strip()
+    assert row(8)[:10].strip() == b"SCORE"
+    assert row(8)[10:].strip() == (b"BEST" if best else b"")
+    assert not row(9).strip()
+    assert row(10)[:10].strip() == str(attempt).encode()
+    assert row(10)[10:].strip() == (str(best).encode() if best else b"")
+
+
 def magic(c):
     c.map(0)
     c.launch()
@@ -198,7 +215,7 @@ def magic(c):
     c.step(6)
     c.tap("left")
     assert c["sCursor"] == 1 and c["sLimit"] == 3
-    c.shot("old-best")
+    c.shot("map-best")
     c.launch()
     assert live(c, 0) == (0, 740)
     room(c, platform.ROUTES[0])
@@ -216,13 +233,15 @@ def magic(c):
     room(c, "24:b 30:ra 8:a 18:ra 625:r")
     assert field(c, 0, "wMode") == 2 and live(c, 0) == (100, 3980)
     assert c.ram() == newer
+    loss_card(c, 0)
     c.shot("room-loss")
     c.tap("a", 12)
     assert live(c, 0) == (0, 3980)
     c.exit()
     assert c.picker_score() == 6370
     picker_segments(c, (2, 0, 0))
-    c.map(0)
+    c.map(0, 2)
+    c.tap("right")
     assert c["sCursor"] == 3
     c.shot("room-map")
     c.launch()
@@ -278,7 +297,7 @@ def lightning(image, data):
         c.tap("start", 6)
         paused = observe()
         assert field(c, 0, "wMode") == 5
-        c.step(80, "left", "a", "b")
+        c.step(80, "left", "b")  # A now chooses Resume
         assert observe() == paused and arena() == marked
         c.step(4)
         c.tap("start", 29)
@@ -332,16 +351,45 @@ def shown_ranks(c, pick):
     """Read all ranks from the displayed card, including the selected row."""
     assert c.m[0xff40] == 0x89
     cursor = field(c, 1, "cursor")
-    compact = c["hCardKind"] in (1, 3)
-    for i, level in enumerate(powers(c)):
-        at = 0x9c00 + (8+i if compact else 6+2*i)*32
+    ranks = powers(c)
+    rom = ROM.read_bytes()
+    if pick:
+        assert ranks[cursor] < 2
+        layout = ((10, 0), (11, 3), (12, 4), (13, 2)) if c["hCompact"] else ((6, 0), (8, 1), (10, 2))
+        for y, row in layout:
+            i = row if row < 3 else 1
+            addr = 0x9c00 + y*32 + 1
+            start = SYM["ChoiceRows"] + (row*3 + ranks[i])*18
+            expected = bytearray(rom[start:start+18])
+            if i != cursor:
+                expected[0] = 32
+            assert bytes(c.m[0, addr:addr+18]) == expected, (y, i, ranks, cursor)
+            ink = c.m[1, addr:addr+18]
+            assert ink[3] == (5 if i == cursor else 7 if ranks[i] == 2 else 3)
+            assert all(bool(a & 8) == (row >= 3 or ranks[i] == 1) for a in ink[-4:])
+            if row < 3 and ranks[i] != 1:
+                assert expected[-3:] == (b"ADD" if not ranks[i] else b"MAX")
+        return
+    for i, level in enumerate(ranks):
+        guide = c["hCardKind"] == 3
+        if guide and i == 1:
+            for half in (0, 1):
+                at = 0x9c00 + (10+half)*32
+                glyph = SYM[f"GuideMongo{half}"]
+                expected = bytearray(rom[glyph:glyph+8])
+                if cursor != 1:
+                    expected[0] = 32
+                assert bytes(c.m[0, at+1:at+9]) == expected
+                assert c.m[1, at+4] == (5 if cursor == 1 else 3)
+                base = 114+half*4
+                assert c.m[0, at+15:at+18] == [base+level, base+3, base+2]
+                assert all(v & 8 for v in c.m[1, at+15:at+18])
+            continue
+        at = 0x9c00 + ((9, 10, 12)[i] if guide else 6+2*i)*32
         assert c.m[0, at+2] == (5, 30, 31)[i]
         name = (b"FAST CAST", b"MONGO", b"DASH BLAST")[i]
         assert bytes(c.m[0, at+4:at+15]).rstrip() == name
-        expected = f"{level}/2".encode()
-        if pick:
-            expected = (b"NEW", b"LV2", b"MAX")[level]
-        assert bytes(c.m[0, at+15:at+18]) == expected
+        assert bytes(c.m[0, at+15:at+18]) == f"{level}/2".encode()
         assert (c.m[0, at+1] == 4) == (cursor == i)
 
 
@@ -439,6 +487,7 @@ def wave_replay(c):
     c.step(1600)
     assert field(c, 1, "mode") == 3
     assert live(c, 1)[1] == 9820 and sum(c.records(1)) == 88010
+    loss_card(c, 1)
     c.shot("wave-loss")
     c.tap("start", 45)
     assert c["sCursor"] == 3
@@ -476,7 +525,10 @@ def court_retry(image):
                 c.step(2, "b")
                 c.step(10)
                 assert field(c, 1, "mode") == 2
+            retry = 0x9c00 + 16*32 + c["hRetryCol"]
+            assert c["hRetryGuard"] and c.m[1, retry:retry+6] == [8+3]*6
             c.step(18)
+            assert not c["hRetryGuard"] and c.m[1, retry:retry+6] == [8+5]*6
             c.step(2, "b")
             assert field(c, 1, "mode") == 1 and not field(c, 1, "wave")
             c.step(16, "b")
@@ -505,7 +557,7 @@ def court_guide(image, saved):
             frames = set()
             for _ in range(16):
                 c.step(4)
-                frames.add(tuple(t for row in (11, 12, 13)
+                frames.add(tuple(t for row in (13, 14, 15)
                                  for t in c.m[0, 0x9c01+32*row:0x9c06+32*row]))
             if i != 1 or powers(c)[1]:
                 assert len(frames) > 1, i
@@ -715,7 +767,9 @@ def board_replay(c):
     assert d["Bits"] == 2
     first = c.copies(2)
     c.exit()
-    c.map(2)
+    c.map(2, 1)
+    for key in ("down", "down", "right", "right"):
+        c.tap(key)
     c.launch()
     assert d["Stage"] == 9 and d["Bits"] == 0
     cross(d, 2, board_records=True)
@@ -788,10 +842,10 @@ def unfinished(image, data, two):
         d = first_board(c)
         assert d["Bits"] == 0 and live(c, 2) == (0, 1150)
         c.exit()
-        c.map(2)
+        c.map(2, 1)
         c.shot("board-map")
         c.launch()
-        assert d["Stage"] == 9 and d["Bits"] == d["Count"] == 0
+        assert d["Stage"] == 1 and d["Bits"] == d["Count"] == 0
         assert c.ram() == two
 
 
@@ -870,7 +924,12 @@ def card_patterns(c, game, image):
             (0, 13, "CardLetters", 128*16),
             (1, 14, "CardStrips", SYM["CardStripsEnd"] - SYM["CardStrips"])):
         offset = (source-1)*0x4000 + SYM[label]
-        assert bytes(c.m[bank, 0x9000:0x9000+size]) == image[offset:offset+size], (game, label)
+        expected = image[offset:offset+size]
+        if game == 0 and bank == 1:
+            variant = SYM["MagicType"]+13*0x4000
+            length = SYM["MagicTypeEnd"] - SYM["MagicType"]
+            expected = expected[:-length] + image[variant:variant+length]
+        assert bytes(c.m[bank, 0x9000:0x9000+size]) == expected, (game, label)
 
 
 def pause_cards(image, two):
@@ -888,9 +947,10 @@ def pause_cards(image, two):
             assert field(c, game, GAMES[game].mode) == (5, 5, 4)[game]
             assert c.m[0xff40] == 0x89
             check_heading(c, stage, 34)
-            for row, value in zip((6, 8), live(c, game)):
-                addr = 0x9c00+32*row+11
-                assert bytes(c.m[0, addr:addr+7]) == f"{value:7d}".encode()
+            attempt, target = live(c, game)
+            line = bytes(c.m[0, 0x9cc0:0x9cd4])
+            assert str(attempt).encode() in line and line.rstrip().endswith(str(target).encode()), line
+            assert c["hPauseChoice"] == 0
             assert sum(c.records(game)) == points(c.profile(game)[1:4])
             c.shot(f"{GAMES[game].name}-last-pause")
             c.tap(("start", "a", "b")[game], 4)
@@ -900,6 +960,168 @@ def pause_cards(image, two):
                 assert bytes(c.m[bank, 0x8000:0x9800]) == patterns[bank], (game, bank)
             c.exit()
             assert c.ram() == two
+
+
+def map_memory(image, completed):
+    """Walk the turns from both sides. A hold never reverses itself."""
+    with boot(image, completed) as c:
+        c.picker(0)
+        for game, width in enumerate((6, 3, 3)):
+            c.map(game)
+            c.tap("up")
+            # A fresh tap from the middle row changes direction once.
+            assert c["sCursor"] == width+1
+            for button, expected in (("right", width), ("right", width+1),
+                                     ("left", 2*width), ("left", 2*width+1),
+                                     ("left", 2*width), ("right", width+1)):
+                c.step(72, button)
+                assert c["sCursor"] == expected, (game, button, expected, c["sCursor"])
+                c.step(5)
+            c.tap("right")
+            c.step(72, "left")
+            assert c["sCursor"] == 1
+            c.step(5)
+            for _ in range(game):
+                c.tap("right")
+            c.tap("b")
+            c.tap("down")
+        c.tap("select")
+        c.tap("start")
+        c.tap("right")
+        c.tap("select")
+        for game in range(3):
+            c.map(game, game+1)
+            c.tap("select")
+            c.tap("down")
+        assert c.ram() == completed
+
+
+def pause_routes(image, completed):
+    """A direction held through Start must never preselect an exit."""
+    for game in range(3):
+        with boot(image, completed) as c:
+            c.picker(game)
+            c.map(game)
+            for key in ("up", "up"):
+                c.tap(key)
+            c.step(64, "left")
+            c.step(6)
+            assert c["sCursor"] == 1
+            c.launch()
+            g = GAMES[game]
+            for _ in range(2):
+                c.step(4, "down", "start")
+                c.step(46, "down")
+                assert field(c, game, g.mode) == (5, 5, 4)[game] and c["hPauseChoice"] == 0
+                c.step(5)
+                c.tap("up", 5)
+                assert not c["hPauseChoice"]
+                c.shot(f"{g.name}-pause")
+                if game == 0:
+                    c.tap("b", 4)
+                    assert field(c, game, g.mode) == 5
+                if game == 1:
+                    c.tap("down", 5)
+                    c.tap("down", 5)
+                    c.tap("a", 5)
+                    assert c["hCardKind"] == 3
+                    c.tap("b", 5)
+                    assert c["hPauseChoice"] == 2
+                    c.tap("up", 5)
+                else:
+                    c.tap("down", 5)
+                assert c["hPauseChoice"] == 1
+                c.shot(f"{g.name}-stage-map")
+                c.tap("start", 6)
+                assert field(c, game, g.mode) == (0 if game == 0 else g.play)
+            c.tap("start", 7)
+            c.tap("a", 7)
+            assert field(c, game, g.mode) == (0 if game == 0 else g.play)
+            if game == 0:
+                c.tap("right", 5)
+            c.tap("start", 7)
+            c.tap("down", 7)
+            c.tap("a", 32)
+            assert not c["hArcadeGame"] and c["sCursor"] == 1
+            c.shot(f"{g.name}-returned")
+            c.launch()
+            c.tap("start", 7)
+            c.exit()
+            c.map(game, 1)
+            assert c.ram() == completed
+
+
+def court_choices(image):
+    """The lesson, a quick exit from a clear, then the first fresh B."""
+    with boot(image) as c:
+        c.picker(1)
+        c.map(1)
+        c.launch()
+        c.tap("b", 28)
+        assert not c["hArcadeGame"] and c["sCursor"] == 1
+        c.launch()
+        for n, keys in json.loads(Path("survival/fast-cast.json").read_text()):
+            c.step(n, *keys)
+            if field(c, 1, "mode") == 2:
+                break
+        assert c["hRetryGuard"]
+        saved = c.ram()
+        c.tap("start", 90)
+        assert c["sCursor"] == 1
+        c.tap("right")
+        c.step(3, "a")
+        for _ in range(32):
+            c.step(1)
+            if c["hArcadeGame"] == 2 and c["hCardKind"] == 2 and c.m[0xff40] == 0x89:
+                break
+        c.step(2)
+        assert field(c, 1, "mode") == 2
+        c.tap("b", 32)
+        assert not c["hArcadeGame"] and c["sCursor"] == 2 and c.ram() == saved
+    # Recreate the Stage 4 result. A uses the last highlighted row.
+    # B preserves the original split. Start leaves a pending Stage 5.
+    for button in ("a", "b", "start"):
+        with boot(image) as c:
+            c.picker(1)
+            c.map(1)
+            c.launch()
+            for n, keys in json.loads(Path("survival/fast-cast.json").read_text()):
+                c.step(n, *keys)
+                if c["sCursor"] == 4 and field(c, 1, "mode") == 2 and field(c, 1, "cursor") == 2:
+                    break
+            c.step(18)
+            assert c["hFresh"] == 13 and c["hResult"] == 1
+            assert powers(c) == (2, 0, 0) and sum(c.records(1)) == 33270
+            saved = c.ram()
+            top = bytes(c.m[0, 0x9c00:0x9d20])
+            shown_ranks(c, True)
+            c.shot("court-dash")
+            c.tap("up", 4)
+            shown_ranks(c, True)
+            assert field(c, 1, "cursor") == 1 and not c["hRetryGuard"]
+            c.step(132)
+            assert field(c, 1, "cursor") == 1 and c.ram() == saved
+            assert bytes(c.m[0, 0x9c00:0x9d20]) == top
+            c.shot("court-mongo")
+            c.tap(button, 40)
+            if button == "start":
+                assert not c["hArcadeGame"] and c["sCursor"] == 4 and c.ram() == saved
+                c.tap("left")
+                c.launch()
+                assert field(c, 1, "mode") == 2 and c["sCursor"] == 5
+                c.tap("down", 8)
+                assert field(c, 1, "cursor") == 2
+                c.shot("court-pending-dash")
+                c.tap("a", 40)
+            assert field(c, 1, "mode") == 1
+            assert c["sCursor"] == (4 if button == "b" else 5)
+            assert powers(c) == {"a": (2, 1, 0), "b": (2, 0, 0), "start": (2, 0, 1)}[button]
+            assert c.records(1)[3] == 10600 and c["hFresh"] == 13
+            # A caption temporarily takes the place of some control
+            # patterns on the result. The first pause needs all of them.
+            c.tap("start", 8)
+            assert field(c, 1, "mode") == 5 and not c["hLastEffect"]
+            card_patterns(c, 1, image)
 
 
 def simultaneous(image, replay):
@@ -1040,6 +1262,10 @@ def check(image):
     lightning(image, two)
     gallery(image, without_stars(full))
     pause_cards(image, two)
+    map_memory(image, two)
+    pause_routes(image, two)
+    court_choices(image)
+    print("Map bends, per-game cursor memory, pause exits and direct Court choices passed.", flush=True)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
     print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 88010 / 10280.", flush=True)
@@ -1047,11 +1273,11 @@ def check(image):
     unfinished(image, gate, two)
     victory_exit(image)
     print("Pauses, replays, losses, rank combinations, input release and unfinished stages passed.", flush=True)
-    migrate(image)
+    fresh_start(image)
     recover(image, before, after)
     boundaries(image, full)
     capped_gain(image, before)
-    print("Migration, interrupted writes, CRC, generation wrap and seven-digit totals passed.")
+    print("Fresh saves, interrupted writes, CRC, generation wrap and seven-digit totals passed.")
 
 
 if __name__ == "__main__":

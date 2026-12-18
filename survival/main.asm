@@ -192,7 +192,17 @@ IF DEF(COLLECTION)
     jp editPowers
 .pickCard:
     cp CHOOSE
+    jr nz,.cleared
+    ; Only a clear uses the Nova-to-Retry guard. A pending choice
+    ; opened from the map accepts the first B edge after release.
+    ld a,[sEdit]
+    and a
     jr z,.result
+    ld a,[input_pressed]
+    and $a0
+    jp nz,ArcadeMap
+    jp .upgrade
+.cleared:
     cp WON
     jr z,.result
     cp NEXT
@@ -203,9 +213,6 @@ IF DEF(COLLECTION)
     jp nz,ArcadeMap
     bit 5,a
     jr z,.action
-    ld a,[sEdit]
-    and a
-    jp nz,ArcadeMap
     jp startWave
 .action:
     ld a,[mode]
@@ -235,6 +242,10 @@ ENDC
     jp startWave
 .other:
     ld a,[input_pressed]
+IF DEF(COLLECTION)
+    bit 5,a
+    jp nz,ArcadeMap
+ENDC
     and CONFIRM
     ret z
     jp newRun
@@ -249,8 +260,24 @@ IF DEF(COLLECTION)
     cp 3
     jr z,.guide
     ld a,[input_pressed]
+    bit 7,a
+    jr nz,.continueGame
     bit 5,a
+    jr nz,.help
+    bit 4,a
+    jr nz,.choose
+    ld hl,hPauseChoice
+    ld c,2
+    call MovePause
+    ret nc
+    jp makeCard
+.choose:
+    ldh a,[hPauseChoice]
+    and a
     jr z,.continueGame
+    dec a
+    jp z,ArcadeMap
+.help:
     xor a
     jr .inspect
 .guide:
@@ -298,10 +325,16 @@ ENDC
     and CONFIRM
     jr nz,.accept
     ld a,[input_pressed]
+IF DEF(COLLECTION)
+    bit 3,a
+    jr nz,.down
+    bit 2,a
+ELSE
     and %01001001
     jr nz,.down
     ld a,[input_pressed]
     and %00000110
+ENDC
     ret z
     ld a,[cursor]
     and a
@@ -323,7 +356,13 @@ ENDC
     call nextPower
 .select:
     call click
+IF DEF(COLLECTION)
+    ; Move just the highlight and preview. Keep the ribbon rotation
+    ; and B release counter running independently of the D-pad.
+    jp makeCard.pick
+ELSE
     jp makeCard
+ENDC
 .accept:
     call upgradeSlot
     ld a,[hl]
@@ -467,6 +506,10 @@ tick:
     ld a,[input_pressed]
     bit 7,a
     jr z,.run
+IF DEF(COLLECTION)
+    xor a
+    ldh [hPauseChoice],a
+ENDC
     ld a,PAUSED
     ld [mode],a
     call silence

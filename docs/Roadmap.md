@@ -1,5 +1,11 @@
 # Arcade handoff
 
+## Menu update
+
+**December 18, 2026.** The [player guide](../arcade/Menu-review.md) covers the shared pause route, per-game map memory, inline Court power choices, replay scores and unread trophies. Start, Down, A returns to the current stage on the map. Select still switches games. The collection uses a single automatic save and reads only the current stage records. Session map positions stay in working memory.
+
+Use `make check-menus` for the [controller routes](../arcade/check_menus.py), [save checks](../arcade/check_profiles.py) and [Puddle restart checks](../crossing/check_restart.py). Handheld play and cartridge persistence remain separate checks. The release candidate is unchanged.
+
 ## Challenge review
 
 **December 17, 2026 · Local work on `codex/arcade-playtest`.** The [challenge review](Challenge-review.md) follows Joe’s notes on `62c83fd`. It preserves the three games, familiar maps, per-game totals, permanent unlocks, unlimited retries and original art. Read the [current player guide](../arcade/Menu-review.md) for the new controls and stage-only Puddle saves. The remaining review is on the handheld. Joe decides gameplay acceptance, any cartridge work and publication.
