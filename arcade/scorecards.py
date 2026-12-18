@@ -2,10 +2,11 @@
 
 Both $9000 pages are outside the games' unsigned tile sheets. Page zero
 has an ASCII face and small ornaments. Page one sets the denser lines
-proportionally. Art and type use the active game's own stable HUD inks.
+proportionally. Losses share four ramps. Other cards use the game's HUD inks.
 """
 import ghost
-from lettering import Canvas, FACE, strip, width
+from lettering import Canvas, FACE, colors, strip, width
+from interface import LOSS_INKS
 from trophies import AWARDS, LAUREL, masters
 from routes import NAMES
 
@@ -231,6 +232,8 @@ def scorecard_tiles(f, badges):
         assert len(pose) == 14 * 16
         emit("Ghost" + name, pose)
     print('SECTION "Card labels", ROM0', file=f)
+    assert len(LOSS_INKS) == 4
+    emit("LossColors", colors(LOSS_INKS))
     mongo = [bytes([h[0], h[1], 32, *h[2:], h[3]]) for h in halves]
     for y, row in enumerate(mongo):
         emit("GuideMongo" + str(y), row)

@@ -311,6 +311,13 @@ Upload:
 .map:
 IF DEF(COLLECTION)
     ld a,[wMode]
+    cp DEAD
+    jr nz,.checkMenu
+    ldh a,[hCardKind]
+    cp CARD_LOSS
+    jp z,SendLoss
+    jr .normal
+.checkMenu:
     cp PAUSE
     jr z,.interface
     cp CLEAR
@@ -334,6 +341,15 @@ IF DEF(COLLECTION)
     ldh a,[rLCDC]
     cp $89
     jr nz,.normal
+    ld a,[sLossTint]
+    and a
+    jr z,.hud
+    ; No prefetch runs during a loss. The current board's five ramps
+    ; are still in wColors, and the ghost borrowed only the first four.
+    ld hl,wColors
+    call RestoreLossInks
+    jr .show
+.hud:
     FOR I,1,3
         ld a,$80+I*8
         ldh [$ff68],a
@@ -342,6 +358,7 @@ IF DEF(COLLECTION)
         ld a,[Palettes+I*8+1]
         ldh [$ff69],a
     ENDR
+.show:
     ld a,$93
     ldh [rLCDC],a
 .normal:
@@ -635,14 +652,6 @@ ELSE
 ENDC
     bit 4, a
     ret z
-IF DEF(COLLECTION)
-    ld hl, MsgStage
-    ld de, wMap
-    call Text
-    ld a, [wStage]
-    add TDigit
-    ld [de], a
-ENDC
     jp Spawn
 .card:
 IF DEF(COLLECTION)

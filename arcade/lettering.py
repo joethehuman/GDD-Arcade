@@ -170,7 +170,7 @@ class Canvas:
 
 
 def colors(palettes):
-    assert len(palettes) == 8
+    assert all(len(row) == 4 for row in palettes)
 
     def convert(code):
         r, g, b = (v >> 3 for v in bytes.fromhex(code))
@@ -189,6 +189,7 @@ class Page(Canvas):
     def __init__(self, name, palettes):
         super().__init__()
         self.name = name
+        assert len(palettes) == 8
         self.colors = colors(palettes)
         self.slots = []
         self.index = {}

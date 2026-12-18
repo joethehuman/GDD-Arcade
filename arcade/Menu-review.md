@@ -16,11 +16,13 @@ Everyone shares one automatic save. A fresh game starts with Stage 1 open in eac
 | Clear | A plays the next stage. After the last stage A retries it. B opens the map. Start opens Upgrades in Court or retries an ordinary clear in Magic and Puddle. Release B briefly before pressing it on a result so a last trap, Nova or hop stays in the game. |
 | Trophy room | Use the D-pad to choose. Start switches Goals and Skills. A opens a case. Left and Right browse all 18. A jumps to the next unread trophy while stars remain. B steps back. Select returns to the title or picker. |
 
-Gold buttons show what you can press now. In Puddle, look above the gates for **A Up**, **B Down**, the timing cue and the retry controls. In Court, a hollow button beside a filling meter means the move is still recharging.
+Gold buttons show what you can press now. In Puddle, look above the gates for **A Up**, **B Down**, the timing cue and the clock. In Court, a hollow button beside a filling meter means the move is still recharging.
 
 ## Scores and replays
 
-Only a clear saves a score. Even if you pass your best on the way, losing leaves that record and the total alone. In Magic and Court, **YOU DIED** shows a floating Donut, the stage and your next choices. A retries with zero points. Puddle keeps you on the board after a miss.
+Only a clear saves a score. Even if you pass your best on the way, losing leaves that record and the total alone. All three games show **YOU DIED** with a floating Donut, the stage and your next choices. In Magic and Court, A restarts the stage with zero points.
+
+In Puddle you see what caught you for about a quarter of a second before Donut appears. Tap A during that effect or on the card to return to the dock. You keep your lit gates and their points.
 
 Each game keeps its own total. Magic has 18 stages. Court and Puddle have nine each. On a clear, **STAGE** shows this attempt. **TOTAL** adds the best score from each completed stage. Beat that score on a replay and the new score takes its place.
 

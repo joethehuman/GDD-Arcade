@@ -8,7 +8,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
-from interface import FACE_LETTERS, face_button
+from interface import FACE_LETTERS, LOSS_INKS, face_button
 from royal_inks import DONUT, GOLD
 
 from arrangements import score
@@ -462,8 +462,7 @@ floors = [
     ["171328 282038 463047 6ffff0", "171328 624036 a46b45 6ffff0", "171328 77402f ecb552 6ffff0"],
 ]
 interface = [
-    "110f25 393956 9c9ebb fff2ce", "110f25 493049 c8415b ff7581",
-    "110f25 4d3646 d58b42 ffda69", "110f25 2c3752 55adc9 78ffec",
+    *(" ".join(row) for row in LOSS_INKS),
     "110f25 392c56 9768c9 dfa5ff"
 ]
 actors = [

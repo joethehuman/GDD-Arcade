@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "arcade"))
-from check_menus import Crossing, cross, express, live
+from check_menus import Crossing, cross, express, live, loss_card
 from check_profiles import ROM, SYM, boot
 from playtest import DEAD, Driver, PAUSE, PLAY, ROM as SOLO, hud_font, run_tracks
 
@@ -100,8 +100,10 @@ def controls(image):
         # An actual miss before the first gate is local to the attempt.
         c.step(200, "up")
         assert d["Mode"] == 1 and d["Falls"] == 1
-        keys(c, "   a RETRY   b MAP")
+        loss_card(c, 2)
+        assert c["sLossTint"] and c.m[0xff40] == 0x89
         c.tap("a", 4)
+        assert not c["hCardKind"] and not c["sLossTint"] and c.m[0xff40] == 0x93
         keys(c, " a UP   b DOWN")
         pause(d)
         confirm(d)
@@ -137,7 +139,10 @@ def deadline(image):
         assert d["Mode"] == PLAY and d["Seconds"] == 1
         c.step(2)
         assert d["Mode"] == DEAD and d["Miss"] == 5 and not any(c.ram())
-        c.step(30, "a")
+        keys(c, "TIME UP")
+        assert d["Landing"] and not c["hCardKind"]
+        c.step(30, "a")  # Fast retry during the impact skips the portrait.
+        assert not c["hCardKind"] and not c["sLossTint"]
         assert d["Mode"] == PLAY and not d["Started"] and d["Seconds"] == 22
         assert bytes(c.m[0, 0x9800:0x9807]) == stage
         c.step(1)
@@ -189,7 +194,7 @@ def replay(image):
 
 
 def direct_map(image):
-    """Stage Map is always second. Misses preserve the HUD. B returns to the map."""
+    """A retains lit gates. B returns to the map, discarding the attempt."""
     for gates in range(3):
         for miss in (False, True):
             with boot(image) as c:
@@ -199,12 +204,24 @@ def direct_map(image):
                 original = bytes(c.m[0, 0x9800:0x9807])
                 assert d["Count"] == gates
                 if miss:
-                    c.step(22*60+15)
-                    assert d["Mode"] == DEAD
-                    assert bytes(c.m[0, 0x9800:0x9807]) != original
-                    assert c.m[0, 0x9820:0x9834] == c.m[3, SYM["MsgRetry"]:SYM["MsgRetry"]+20]
+                    keep = d["Bits"], d["Quick"], d.word("Score")
+                    c.step((d["Seconds"] - 1)*60 + d["Deadline"])
+                    for ticks in range(15, -1, -1):
+                        c.step(1)
+                        assert d["Mode"] == DEAD and d["Landing"] == ticks
+                        assert not c["hCardKind"] and not c["sLossTint"]
+                        keys(c, "TIME UP")
+                    c.step(2)  # Transfer the card and render one complete frame.
+                    assert c["sLossTint"] and not any(c.ram())
+                    loss_card(c, 2)
                     c.shot(f"miss-{gates}")
-                    c.step(20)
+                    c.tap("a", 4)
+                    assert d["Mode"] == PLAY and d["Count"] == gates
+                    assert (d["Bits"], d["Quick"], d.word("Score")) == keep
+                    assert bytes(c.m[0, 0x9800:0x9807]) == original
+                    assert not c["sLossTint"] and not any(c.ram())
+                    c.step(22*60+40)
+                    loss_card(c, 2)
                     c.tap("b", 32)
                 else:
                     pause(d)

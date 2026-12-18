@@ -194,6 +194,9 @@ def loss_card(c, game):
     assert c["hCardKind"] == 4 and c.records(game)[stage-1] == live(c, game)[1]
     title = card_row(c, 1)
     assert title[6:14] == b"YOU DIED" and title[4] == title[15] == 119
+    # Check the actual screen. Equal tile IDs can still use different game palettes.
+    ink = c.p.screen.image.crop((48, 8, 112, 16)).convert("RGB")
+    assert sorted(ink.getcolors()) == [(106, (248, 112, 128)), (406, (16, 8, 32))]
     assert card_row(c, 10).strip() == b"MONGO IS APPALLED!"
     assert card_row(c, 12).strip() == f"STAGE {stage}".encode()
     assert card_row(c, 14).strip() == STAGE_NAMES[game][stage-1].encode()

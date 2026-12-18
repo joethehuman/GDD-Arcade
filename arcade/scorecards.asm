@@ -17,10 +17,10 @@ sCourtEarned:: ds 1         ; number of best-total milestones reached
 sCourtLeft:: ds 1           ; earned minus the sum of purchased levels
 sCourtGain:: ds 1           ; points earned on this clear
 sCourtFrom:: ds 1           ; mode to restore when leaving Upgrades
+sLossTint:: ds 1            ; Magic or Puddle borrowed BG palettes 3–6
 ASSERT @ <= $dc00  ; end of the launch reset in ArcadeReset
 
 SECTION "Result state", HRAM
-DEF CARD_LOSS EQU 4
 hCardKind:: ds 1             ; 0 gameplay, 1 clear, 2 pause/menu, 3 Court guide, 4 loss
 hPauseChoice:: ds 1
 hPauseFrom:: ds 1          ; Magic can pause before its first move
@@ -57,6 +57,34 @@ LoadCardTiles:
     xor a
     ldh [rVBK],a
     call CancelLaunch
+    ret
+
+; At the first VBlank of a loss, use Court's four fixed interface
+; ramps. Court already has them in place, including in Upgrades.
+SendLoss::
+    ld a,[sLossTint]
+    and a
+    jp nz,SendScorecard
+    inc a
+    ld [sLossTint],a
+    ld hl,LossColors
+    call WriteLossInks
+    jp SendScorecard
+
+; HL points at this room or board's original four background palettes.
+; A retry can land on the exact tick that queued a new ghost pose.
+RestoreLossInks::
+    xor a
+    ld [sLossTint],a
+    ldh [hCardKind],a
+    ldh [hRibbonTiles+1],a
+WriteLossInks:
+    ld a,$80+3*8
+    ldh [$ff68],a
+    REPT 32
+        ld a,[hl+]
+        ldh [$ff69],a
+    ENDR
     ret
 
 ; Always called at VBlank instead of the gameplay DMA. Queue any changes
@@ -278,6 +306,9 @@ PartialStrip:
 ; A = card kind. Build the frame before placing any type or illustrations.
 CardFrame:
     ldh [hCardKind],a
+    cp CARD_LOSS
+    ld hl,.court
+    jr z,.inks
     ldh a,[hArcadeGame]
     dec a
     add a
@@ -286,6 +317,7 @@ CardFrame:
     ld d,0
     ld hl,.ramps
     add hl,de
+.inks:
     ld de,sRamp
     ld b,4
     call CopyLine
@@ -315,6 +347,7 @@ CardFrame:
     db 95,93
 .ramps:
     db 0,1,3,2
+.court:  ; also the shared portrait's palette layout
     db 3,5,6,4
     db 0,1,2,1
 
@@ -496,7 +529,7 @@ PausePoints:
     ld a,PAPER
     jp CenterText
 
-; On a miss Magic and Court share the same card. The signed title
+; All three games share the same loss card. The signed title
 ; slots are free because a loss cannot award a trophy. The game sheets
 ; stay intact, even if A is pressed on the first frame after a loss.
 LossCard::

@@ -76,6 +76,16 @@ ENDC
     CHECK_EXIT wBest
 .frame:
     call WaitBlank
+IF DEF(COLLECTION)
+    ; Send the portrait and palette before polling so all three transfers
+    ; finish in this blank. Leave the storm column frozen until retry.
+    ld a,[wMode]
+    cp DEAD
+    jr z,.loss
+    ld a,[sLossTint]
+    and a
+    jr nz,.retry
+ENDC
     call input_update
     ; Hold the decorative lantern ink for the three column transfers.
     ; This leaves room for the HUD in VBlank even at normal CPU speed.
@@ -85,6 +95,9 @@ ENDC
     cp b
     call z,LightRoom
     call Present
+IF DEF(COLLECTION)
+.logic:
+ENDC
     ld a,[input_held]
     LEAVE_ON_SELECT wBest
     call Update
@@ -94,6 +107,23 @@ ENDC
     ld hl,wFrame
     inc [hl]
     jr .frame
+IF DEF(COLLECTION)
+.loss:
+    call SendLoss
+    jr .poll
+.retry:
+    ld hl,wPalette+3*8
+    call RestoreLossInks
+    ; Match the current lantern phase on the very first playable frame.
+    ; Clearing a storm column still takes priority over that accent.
+    ld a,[wStormShown]
+    and a
+    call z,LightRoom
+    call Present
+.poll:
+    call input_update
+    jr .logic
+ENDC
 
 ; The card stays up on the second map with its own static font. Stage
 ; map and attributes, then up to two pattern chunks, go into unused VRAM

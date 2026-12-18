@@ -21,6 +21,20 @@ Render:
     jp z, PauseCard
     cp CLEAR
     jp z, .actors
+IF DEF(COLLECTION)
+    ; Keep the 16-frame crash or splash. A still retries during it.
+    ; Once the effect finishes, leave the board frozen behind the card.
+    cp DEAD
+    jr nz, .board
+    ld a, [wLanding]
+    and a
+    jr nz, .board
+    ldh a, [hCardKind]
+    cp CARD_LOSS
+    ret z
+    jp LossCard
+.board:
+ENDC
     FOR i, 1, 7
         DRAW_LANE i
     ENDR
@@ -128,7 +142,7 @@ IF DEF(COLLECTION)
     ret z
 ENDC
     call .labels
-    ; The left 15 cells change from controls to hazards, gates or retry.
+    ; The left 15 cells change from controls to hazards, gates or impacts.
     ; Restore each cell's paper ink as soon as the key leaves it. The
     ; five deadline cells on the right keep their own warning palette.
     ASSERT CHARVAL("b") == CHARVAL("a") + 1
@@ -262,12 +276,7 @@ ENDC
     ld hl, MsgTaken
     jp Text
 .miss:
-IF DEF(COLLECTION)
-    ; Borrow only the seven stage cells until the next crossing.
-    ld hl, MsgRetry
-    call Text
-    ld de, wMap
-ENDC
+    ; Name the impact in the cue row. The shared card owns the buttons.
     ld a, [wMiss]
     ld hl, MsgTime
     cp MISS_TIME
@@ -459,8 +468,6 @@ MsgTime:   db "TIME UP! a RETRY", $ff
 ENDC
 MsgKeys:   db " a UP   b DOWN", $ff
 IF DEF(COLLECTION)
-MsgStage:  db "STAGE ", $ff
-MsgRetry:  db "   a RETRY   b MAP  ", $ff
 MsgTime:   db "TIME UP", $ff
 MsgCart:   db "CRASH! ", $ff
 MsgPool:   db "SPLASH ", $ff

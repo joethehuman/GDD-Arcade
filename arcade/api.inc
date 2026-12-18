@@ -56,6 +56,8 @@ MACRO BANK_COPY
 ENDM
 
 IF DEF(COLLECTION)
+DEF CARD_LOSS EQU 4
+
 ; A = fresh card buttons. Keep the tail of a Trap, Nova or backward hop
 ; from leaving a clear or loss before the player can see the result.
 MACRO RESULT_KEYS

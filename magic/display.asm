@@ -167,8 +167,6 @@ ENDM
 Present:
 IF DEF(COLLECTION)
     ld a,[wMode]
-    cp DEAD
-    jp z,SendScorecard
     cp RESULTS
     jp nc,SendScorecard
     call hTransfer

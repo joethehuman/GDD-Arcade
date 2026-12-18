@@ -36,6 +36,15 @@ FONT.update({
 })
 
 
+# The four ramps in the shared loss screen match Court's stable UI
+# palettes 3 through 6. Ordered paper, hearts, crown and ghost.
+LOSS_INKS = (
+    ("110f25", "393956", "9c9ebb", "fff2ce"),
+    ("110f25", "493049", "c8415b", "ff7581"),
+    ("110f25", "4d3646", "d58b42", "ffda69"),
+    ("110f25", "2c3752", "55adc9", "78ffec"),
+)
+
 FACE_LETTERS = {
     "A": ("0110", "1001", "1111", "1001", "1001"),
     "B": ("1110", "1001", "1110", "1001", "1110"),
