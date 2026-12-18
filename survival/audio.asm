@@ -294,7 +294,7 @@ starSound:
     dw 1923
     db 0
 ; Save the repeated alarm for the lock itself. The lower call at the
-; bell leaves a little quiet before the first target is marked.
+; bell leaves a little quiet before the first brace.
 entranceSound:
     ld a,31
     ld [alertWait],a
@@ -313,11 +313,16 @@ entranceSound:
 warningSound:
     ld a,26
     ld [alertWait],a
-    ld a,[doubleCharge]
+    ld a,[rushIndex]
     and a
     ld hl,.second
-    jr nz,melody
+    jr nz,.follow
     ld hl,.notes
+    jr melody
+.follow:
+    dec a
+    jr z,melody
+    ld hl,.third
     jr melody
 .notes:
     db 9
@@ -336,6 +341,18 @@ warningSound:
     dw 1745
     db 8
     dw 1798
+    db 0
+.third:
+    db 4
+    dw 1745
+    db 4
+    dw 1798
+    db 4
+    dw 1849
+    db 4
+    dw 1798
+    db 7
+    dw 1871
     db 0
 melody:
     ld a,l

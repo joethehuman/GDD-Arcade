@@ -59,7 +59,7 @@ def enter(g, first, second):
     sweep(g, 5)
     assert g("mode") == CHOOSE
     g.choose(second)
-    sweep(g, 5)
+    sweep(g, 9 if {first, second} == {1, 2} else 5)
     assert g("mode") == NEXT
     g.step(32)
     g.step(2, "a")

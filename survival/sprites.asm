@@ -251,11 +251,10 @@ drawBoss:
 .direction:
     ld a,[bossState]
     and a
-    jr nz,.locked
-    ld a,[bossDown]
+    jr z,.chase
+    ld a,[aimFixed]
     and a
     jr z,.chase
-.locked:
     ld a,[rushX]
     bit 7,a
     jr z,.pose
@@ -286,8 +285,8 @@ drawBoss:
     cp 3
     ld a,12
     jr z,.apply
-    ; Once the Champion locks the visor it stays shut through both
-    ; rushes and the brake. The cracked panel means 3× is live.
+    ; The visor stays shut through the whole sequence. The cracked
+    ; panel means 3× is live.
     ld a,[wave]
     cp FINAL
     jr nz,.brace
@@ -312,7 +311,10 @@ drawBoss:
     ld a,[bossState]
     cp 1
     jr nz,.draw
-    ld a,[time]
+    ld a,[aimFixed]
+    and a
+    jr nz,.flash            ; solid flash when the heading is fixed
+    ld a,[bossDelay]
     and 15
     cp 5
     jr nc,.draw
@@ -436,8 +438,7 @@ showAim:
     jr z,.stunned
     cp 1
     ret nz
-    ; First reserve a tell outside both bodies, including a point-blank
-    ; lock. The exact target is an OBJ and three guide ticks are BG marks.
+    ; Indicate the incoming attack over the boss. Leave the floor clear.
     call .above
     ld d,16
     ld e,12
@@ -445,20 +446,16 @@ showAim:
     cp FINAL
     jr nz,.alarm
     inc d
-    ld a,[doubleCharge]
+    ld a,[rushIndex]
     and a
     jr z,.alarm
+    ld d,8                  ; three bars on the last shield
+    dec a
+    jr nz,.alarm
     ld d,36                 ; two bars on the second shield
     res 3,e
 .alarm:
     call .separate
-    call optional
-    ld hl,marks
-    ld d,8
-    ld e,12
-    ld b,[hl]
-    inc hl
-    ld c,[hl]
     jp optional
 .above:
     ld a,[bx]
@@ -529,7 +526,7 @@ showAim:
     jp optional
 
 ; Keep the small badge clear of Donut's 16px silhouette. Offset along
-; the open edge of the shield, never move the actual target reticle.
+; the open edge so the star still points to the rear of the shield.
 .separate:
     ld a,[px]
     sub b

@@ -179,9 +179,11 @@ rushDX: ds 1
 rushDY: ds 1
 rushMajor: ds 1
 rushErrors: ds 2
-marks: ds 8          ; fixed reticle, then midpoint and quarters of the rush
-crashX: ds 1
-crashY: ds 1
+aimX: ds 1
+aimY: ds 1
+aimFixed: ds 1      ; end of tracking, before the first moving tick
+shieldCarry: ds 1   ; Keeper banks thirds of a point across front hits
+    ds 6              ; preserve wave initialization time and subsequent offsets
 bossDown: ds 1
 ; Transient work variables
 entity: ds 1
@@ -211,7 +213,7 @@ flankX: ds 1
 flankY: ds 1        ; midpoint of the announced gate pair
 bossAdds: ds 1
 lastPack: ds 1
-doubleCharge: ds 1
+rushIndex: ds 1     ; 0, 1, 2 in a Championship sequence
 guardFace: ds 1     ; shield right, left, down, up
 curtain: ds 1
 leadWait: ds 1

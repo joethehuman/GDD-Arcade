@@ -30,7 +30,17 @@ Ordinary kills pay 30 and crystals 20 before the boss bell. In one blast, the se
 
 **Powers take effect as soon as you play.** Fast Cast reduces the 20-tick spell interval to 14, then 10. Mongo orbits and bites. The second level adds a clockwork double on the opposite side. Dash Blast detonates at the end of a dash, making the landing point a tactical choice. Level two doubles the damage and widens the radius. An active full Nova takes precedence.
 
-When the score stops, its place shows the boss. A braced stance or a closed visor gives you time to break away. In the Championship, wait for the second lock before choosing the next turn. The shield on the health bar stops automatic bolts during the locks, brake and rushes. Nova, Mongo and Dash Blast still get through. Aim the second rush at a nearby wall and step clear. For 54 ticks after the second crash, the star and 3× reward every hit. The Dozer takes double damage during its star. On the Keeper, follow the arrow behind the shield. The arrow becomes 2× when Donut is in position. Front hits still count at normal strength.
+## Reading a boss
+
+When the score freezes, watch the boss. A badge and alarm announce a charge. The boss keeps tracking Donut during the windup. When the flash holds steady the direction is set. Step across the charge or dash through it. The boss always travels in a straight line once moving.
+
+| Stage | Dodge | Counterattack |
+| --- | --- | --- |
+| 3 · Murder Dozer | Sidestep one direct rush. | Close in after the wall crash. The gold star gives **2×** damage. |
+| 6 · The Keeper | Let the shield turn toward you, then cross behind the lunge. | The shield absorbs two thirds of front damage. Follow the arrow around back. During recovery the arrow turns into **2×** when you reach the opening. |
+| 9 · Championship | Dodge the first charge, then change direction on the second. It leads your movement. Below half health, expect a faster third charge straight at Donut. | The shield blocks automatic bolts. Nova, Mongo and Dash Blast still work. Wait for the **gold star** after the final crash for **3×** damage. |
+
+Count the stripes on the Champion’s shield to match the rush number beside the health bar. A short brake between rushes leaves the armor closed. Only the star starts the 54-tick window for triple damage.
 
 ## Build and reproduce
 
@@ -55,15 +65,17 @@ The recordings contain frame counts and full held-button sets, starting from pow
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Green Room | 223 | 1,423 | 4,350 | 223 | 1,423 | 4,350 |
 | Feeding Time | 1,537 | 2,977 | 13,990 | 1,515 | 2,955 | 14,020 |
-| Murder Dozer | 3,143 | 4,223 | 23,810 | 3,077 | 4,300 | 22,670 |
-| Loading Dock | 4,350 | 5,670 | 35,520 | 4,431 | 5,751 | 33,270 |
-| Night Shift | 5,792 | 7,232 | 46,810 | 5,895 | 7,335 | 44,130 |
-| The Keeper | 7,354 | 8,539 | 56,110 | 7,457 | 8,613 | 53,210 |
-| Pen Break | 8,691 | 10,251 | 67,550 | 8,766 | 10,326 | 64,210 |
-| Last Call | 10,373 | 12,053 | 80,940 | 10,448 | 12,128 | 77,950 |
-| Championship | 12,175 | 13,868 | 89,380 | 12,250 | 13,691 | 86,840 |
+| Murder Dozer | 3,143 | 4,228 | 23,810 | 3,077 | 4,309 | 22,470 |
+| Loading Dock | 4,350 | 5,670 | 35,520 | 4,431 | 5,751 | 33,070 |
+| Night Shift | 5,792 | 7,232 | 46,810 | 5,895 | 7,335 | 43,930 |
+| The Keeper | 7,354 | 8,549 | 56,010 | 7,457 | 8,627 | 52,810 |
+| Pen Break | 8,701 | 10,261 | 67,450 | 8,780 | 10,340 | 63,810 |
+| Last Call | 10,383 | 12,063 | 80,840 | 10,462 | 12,142 | 77,550 |
+| Championship | 12,185 | 13,445 | 90,180 | 12,264 | 13,734 | 86,240 |
 
-Clear is the first card with the heart bonus in the direct build. Mixed takes 14,011 frames with 787 crystals, an eight-link blast and four hearts at the end. Fast takes 13,834 frames with 773 crystals, a six-link blast and four hearts. [A third recording](no-wave3-xp.json) checks that even the Dozer can be beaten with no crystals during its stage.
+Clear is the first card with the heart bonus in the direct build. Mixed takes 13,588 frames with 760 crystals, an eight-link blast and three hearts at the end. Fast takes 13,877 frames with 758 crystals, a six-link blast and two hearts. [A third recording](no-wave3-xp.json) checks that the Dozer can be beaten without collecting any crystals during its stage.
+
+The [corner check](corner_check.py) tests both headings at every corner, including a change of direction after the Champion commits. The [visibility check](oam_check.py) compares each rush against its original straight path and checks the actual shield, star damage and warning badges on two complete routes.
 
 ## Historical Batch 2A play observations
 
@@ -76,11 +88,11 @@ These earlier routes describe the build before the cartridge feedback. See the [
 
 ## Measurements and boundaries
 
-The table describes the 256 KiB **local direct cartridge**. Its three game banks use 35,330 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
+The table describes the 256 KiB **local direct cartridge**. Its three game banks use 35,317 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
 
 | Resource | Used | Remaining in allocation |
 | --- | ---: | ---: |
-| Bank 2, code and tables | 13,748 B | 2,636 B |
+| Bank 2, code and tables | 13,735 B | 2,649 B |
 | Bank 5, tiles, shutters, colors and music | 11,214 B | 5,170 B |
 | Bank 12, nine maps and attributes | 10,368 B | 6,016 B |
 | WRAM0 game span | 3,648 B, including 1,000 B padding | 192 B before the common stack |
@@ -88,7 +100,7 @@ The table describes the 256 KiB **local direct cartridge**. Its three game banks
 | VRAM bank 0 | 4,048 B for 253 tiles, 1,152 B for maps | 2,992 B total |
 | VRAM bank 1 | 4,096 B for 256 tiles, 1,152 B for attributes | 2,944 B total |
 
-The [integrated collection](../arcade/README.md#quiet-screens) uses 11,891 bytes of bank 2, leaving 4,493 bytes. The shared cards live in fixed ROM. Bank 5 contains 11,017 bytes and bank 12 matches the direct build. Three more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
+The [integrated collection](../arcade/README.md#quiet-screens) uses 11,882 bytes of bank 2, leaving 4,502 bytes. The shared cards live in fixed ROM. Bank 5 contains 11,017 bytes and bank 12 matches the direct build. Three more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
 
 The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is 4,560 dots in VBlank. At double speed, [two 576-byte DMA transfers](https://github.com/gbdev/pandocs/blob/master/src/VDMA.md) take 1,152 machine cycles, before setup, palette work and [OAM transfer](https://github.com/gbdev/pandocs/blob/master/src/OAM_DMA_Transfer.md). Rearm the ten dynamic shutter tiles during a preceding card. Avoid adding new tile transfers to that first gameplay blank. Live play replaces only changed cells, warnings, HUD, Donut's ramp, objects and occasional shutter poses.
 

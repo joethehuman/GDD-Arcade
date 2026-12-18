@@ -356,7 +356,7 @@ LEVELS = EXTRA + 9
 MILESTONES = (2000, 10000, 20000, 32000, 45000, 60000)
 NAMES = (b"NONE", b"FAST CAST", b"MONGO", b"DASH BLAST")
 COURT_INPUTS = json.loads(Path("arcade/court-inputs.json").read_text())
-TOTALS = (4350, 13720, 22310, 32650, 43420, 52510, 63160, 76290, 84860)
+TOTALS = (4350, 13720, 22710, 33050, 43820, 53010, 63660, 76790, 85860)
 
 
 def court_route(c, key):
@@ -490,7 +490,7 @@ def wave_replay(c):
     assert powers(c) == (0, 2, 0)
     court_route(c, "3-mongo")
     c.step(45)
-    result(c, 1, 8960, 8960, 85230, gain=370)
+    result(c, 1, 9460, 9460, 86330, gain=470)
     assert not c["sCourtGain"] and c["sCourtLeft"] == 2
     assert c.profile(1)[SKILL+2] == 1 and c["hFresh"] == 15
     c.shot("bite-club-replay")
@@ -499,7 +499,7 @@ def wave_replay(c):
     c.launch()
     c.step(2100)
     assert field(c, 1, "mode") == 3
-    assert live(c, 1)[1] == 8960 and sum(c.records(1)) == 85230
+    assert live(c, 1)[1] == 9460 and sum(c.records(1)) == 86330
     loss_card(c, 1)
     c.shot("wave-loss")
     c.tap("start", 6)
@@ -701,7 +701,7 @@ def gallery(image, data):
         assert not c["hFresh"] and not c["hUnread"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
-        for game, total in enumerate((130820, 85230, 10280)):
+        for game, total in enumerate((130820, 86330, 10280)):
             assert c["hArcadeChoice"] == game + 1
             assert sum(c.records(game)) == total == c.picker_score()
             picker_segments(c, (18, 9, 9))
@@ -1280,7 +1280,7 @@ def check(image):
     print("Map bends, per-game cursor memory, pause exits and Court upgrades passed.", flush=True)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
-    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 85230 / 10280.", flush=True)
+    print("36 stages, 27 gates and 18 earned trophies. Totals 130820 / 86330 / 10280.", flush=True)
     upgrade_map(image)
     upgrade_awards(image)
     configurations(image, unspent, boss, replay)

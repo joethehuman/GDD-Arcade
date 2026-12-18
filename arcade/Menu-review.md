@@ -49,7 +49,7 @@ Donut carries one power across all nine stages, including replays. Press **Start
 | Mongo | A companion circles and bites enemies | A twin attacks from the other side |
 | Dash Blast | Landing a dash deals two damage nearby | A wider burst deals four damage |
 
-An expanding Nova takes priority over Dash Blast. **Crowd Control** is a trophy for clearing a stage after defeating at least five enemies with one blast. If Loading Dock also raises your total from 22,310 to 32,650, you see a separate **+1 Upgrade Point** above the trophy. The trophy stays yours however you spend the point.
+An expanding Nova takes priority over Dash Blast. **Crowd Control** is a trophy for clearing a stage after defeating at least five enemies with one blast. If Loading Dock also raises your total from 22,710 to 33,050, you see a separate **+1 Upgrade Point** above the trophy. The trophy stays yours however you spend the point.
 
 Each stage starts with four hearts, zero points and empty crystal and chain meters. In a duel, reinforcements and pickups stop paying points. Crystals still fuel attacks. A swift victory earns 4,500. Each fading star costs 500 down to 1,000. Pause to check the bonus. See [boss tactics and scoring](../survival/README.md).
 

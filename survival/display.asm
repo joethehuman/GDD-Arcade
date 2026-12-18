@@ -417,17 +417,20 @@ hud:
     and a
     jr z,.bar
     call boltGuard
+    jr nz,.shield
+    ld a,[bossState]
+    cp 3
     jr z,.weak
+    call vulnerable
+    jr nz,.bar
+.shield:
     ld [hl],34
     jr .bar
 .weak:
-    ld a,[bossState]
-    cp 3
-    jr nz,.bar
     call vulnerable
     jr nz,.multiply
     ; Front side during a Keeper recovery. Point to the opening until
-    ; Donut reaches it. The target marker itself stays on the shield.
+    ; Donut reaches it. The gold star stays behind the shield.
     ld a,[guardFace]
     add 39
     cp 42
@@ -612,7 +615,7 @@ hud:
     ENDR
 
 ; A whole approach introduces the boss. The cue then stays put through
-; the charge, including the second lock. Show the Keeper's multiplier
+; each numbered rush and brake. Show the Keeper's multiplier
 ; only on the side that actually pays it. Seven bytes per label.
 duelCue:
     ld a,[bossState]
@@ -625,10 +628,13 @@ duelCue:
     cp FINAL
     jr nz,.show
     ld hl,.first
-    ld a,[doubleCharge]
+    ld a,[rushIndex]
     and a
     jr z,.show
     ld hl,.second
+    dec a
+    jr z,.show
+    ld hl,.third
     jr .show
 .star:
     call vulnerable
@@ -663,10 +669,11 @@ duelCue:
 .dodge:  db " DODGE "
 .first:  db " RUSH 1"
 .second: db " RUSH 2"
+.third:  db " RUSH 3"
 .behind: db " BEHIND"
 .double: db " HIT X2"
 .triple: db " HIT X3"
-ASSERT @ - .dozer == 9*7
+ASSERT @ - .dozer == 10*7
 
 ; Fill B eight-pixel cells, A pixels lit.
 gauge:
@@ -1080,7 +1087,7 @@ makeCard:
     dw 0
 .hintDozer:
     ROW 4,8,MINT,"MURDER DOZER"
-    ROW 1,10,SPLIT,"SIDESTEP THE MARK"
+    ROW 2,10,SPLIT,"DODGE THE CHARGE"
     ROW 2,11,SPLIT,"HIT AFTER A CRASH"
     ROW 3,12,GOLD,"2X AT THE STAR"
     dw 0
@@ -1113,7 +1120,7 @@ makeCard:
     dw 0
 .hintChampion:
     ROW 4,8,MINT,"CHAMPIONSHIP"
-    ROW 1,10,SPLIT,"DODGE BOTH RUSHES"
+    ROW 3,10,SPLIT,"DODGE 2 THEN 3"
     ROW 1,11,SPLIT,"ARMOR BLOCKS BOLTS"
     ROW 3,12,GOLD,"3X AT THE STAR"
     dw 0

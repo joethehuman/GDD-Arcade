@@ -185,14 +185,16 @@ bg[251] = cell("11111111/00000000/11111111/00000000/00000000/00000000/00000000/0
 (build / "tiles.bin").write_bytes(b"".join(bg))
 obj = [master(i) for i in range(144)]
 # Bright head and taper, followed by the collector glints, Nova,
-# the two common warnings, the star and target, impact, debris and trail.
+# the two common warnings, the star, impact, debris and trail.
 for index, tile in enumerate((0, 1, 13, None, None, None, 9, 10, 2, 3, 24,
-                              None, None, None, 16, 17, 23, 8, 78, 79, 7, 6,
+                              None, None, None, 16, 17, 23, None, 78, 79, 7, 6,
                               136, 137, None, None, 4, 140, 139, 5, None, 141)):
     if tile is not None:
         obj[tile] = master(index, fx)
 for i, tile in enumerate((18, 11, 19, 12, 14, 15, 22, 25, 26, 27, 76, 77)):
     obj[tile] = master(i, cast)
+# The three-stripe shield uses the former target slot in OBJ bank 1.
+obj[8] = cell("33333333/31313123/31313123/31313123/32222223/03122130/00333300/00033000")
 obj[138] = cell("00000000/00000000/00032000/00233000/00022000/00000000/00000000/00000000")
 # Four poses per boss view. Leave player tiles 80–103 and Mongo 142–143 intact.
 for view, start in enumerate((28, 44, 60, 104, 120)):

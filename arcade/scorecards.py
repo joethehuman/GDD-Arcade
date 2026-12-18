@@ -205,7 +205,7 @@ def scorecard_tiles(f, badges):
     emit("ResultWords", words)
     print("ResultWordsEnd:", file=f)
     for name, text in (("DozerHint", "HIT AFTER CRASH"), ("KeeperHint", "HIT FROM BEHIND"),
-                       ("QueenHint", "DODGE 2 RUSHES")):
+                       ("QueenHint", "2 THEN 3 RUSHES")):
         c = Canvas(112, 8)
         c.text(0, 0, text, narrow=True)
         c.text(81, 0, "BOSS +", narrow=True)

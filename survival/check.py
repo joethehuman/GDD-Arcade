@@ -159,24 +159,24 @@ def clear_run(path):
                     assert g.gb.screen.image.size == (160, 144)
         assert events == [(223, PLAY, 1, 0), (1423, CHOOSE, 1, 4350),
                           (1537, PLAY, 2, 4350), (2977, CHOOSE, 2, 13990),
-                          (3143, PLAY, 3, 13990), (4196, VICTORY, 3, 23610),
-                          (4223, NEXT, 3, 23810), (4350, PLAY, 4, 23810),
+                          (3143, PLAY, 3, 13990), (4201, VICTORY, 3, 23610),
+                          (4228, NEXT, 3, 23810), (4350, PLAY, 4, 23810),
                           (5670, CHOOSE, 4, 35520), (5792, PLAY, 5, 35520),
                           (7232, NEXT, 5, 46810), (7354, PLAY, 6, 46810),
-                          (8512, VICTORY, 6, 55810), (8539, CHOOSE, 6, 56110),
-                          (8691, PLAY, 7, 56110), (10251, NEXT, 7, 67550),
-                          (10373, PLAY, 8, 67550), (12053, NEXT, 8, 80940),
-                          (12175, PLAY, 9, 80940), (13841, VICTORY, 9, 88980),
-                          (13868, WON, 9, 89380)], events
-        assert dozer and sound and hits == 7 and g("heart") == 4
-        assert g.decimal("stars") == 787 and g("bestChain") == 8
+                          (8522, VICTORY, 6, 55810), (8549, CHOOSE, 6, 56010),
+                          (8701, PLAY, 7, 56010), (10261, NEXT, 7, 67450),
+                          (10383, PLAY, 8, 67450), (12063, NEXT, 8, 80840),
+                          (12185, PLAY, 9, 80840), (13418, VICTORY, 9, 89880),
+                          (13445, WON, 9, 90180)], events
+        assert dozer and sound and hits == 9 and g("heart") == 3, hits
+        assert g.decimal("stars") == 760 and g("bestChain") == 8
         assert (g("rapid"), g("mongo"), g("impact")) == (1, 2, 1)
         print(f"{g.frame} frames, {events}")
         print(f"OAM {peak_count}/40, scanline {peak_line}/10, latest active LY {latest}, {hits} contacts")
         g.step(3, "a")
         g.step(3)
         assert g("mode") == PLAY and g("wave") == 0 and g.decimal("score") == 0
-        assert g.decimal("best") == 8938 and not any(g(n) for n in ("rapid", "mongo", "impact"))
+        assert g.decimal("best") == 9018 and not any(g(n) for n in ("rapid", "mongo", "impact"))
 
 
 def controls(path):
@@ -322,8 +322,8 @@ def no_final_xp(path):
             if g("wave") == 2 and g("mode") in (PLAY, NEXT):
                 assert g.decimal("stars") == 116 and not g("surge")
         g.step(38)
-        assert g("mode") == NEXT and g.decimal("score") == 2119
-        assert g("heart") == 3 and g("rapid") == 0 and g("mongo") == 2
+        assert g("mode") == NEXT and g.decimal("score") == 2059
+        assert g("heart") == 2 and g("rapid") == 0 and g("mongo") == 2
     print("Dozer defeated without collecting any crystals in wave three")
 
 
@@ -346,13 +346,13 @@ def fast_cast(path):
                     mode = g("mode")
                     if mode in (CHOOSE, NEXT, WON):
                         settled.append((g.frame, g("wave")+1, g.decimal("score")*10))
-        assert settled == [(1423, 1, 4350), (2955, 2, 14020), (4300, 3, 22670),
-                           (5751, 4, 33270), (7335, 5, 44130), (8613, 6, 53210),
-                           (10326, 7, 64210), (12128, 8, 77950), (13691, 9, 86840)], settled
-        assert bosses == {3, 6, 9} and mode == WON and g("heart") == 4
+        assert settled == [(1423, 1, 4350), (2955, 2, 14020), (4309, 3, 22470),
+                           (5751, 4, 33070), (7335, 5, 43930), (8627, 6, 52810),
+                           (10340, 7, 63810), (12142, 8, 77550), (13734, 9, 86240)], settled
+        assert bosses == {3, 6, 9} and mode == WON and g("heart") == 2
         assert (g("rapid"), g("mongo"), g("impact")) == (2, 0, 2)
-        assert g.decimal("stars") == 773 and g("bestChain") == 6
-        assert g.decimal("best") == 8684
+        assert g.decimal("stars") == 758 and g("bestChain") == 6
+        assert g.decimal("best") == 8624
         print(f"Fast Cast II and Dash Blast II in {g.frame} frames, {settled}")
 
 
@@ -364,7 +364,7 @@ def variants(path):
                 g.choose(first)
                 sweep(g, 5)
                 g.choose(second)
-                sweep(g, 5)
+                sweep(g, 9 if {first, second} == {1, 2} else 5)
                 assert g("mode") == NEXT, (first, second)
                 g.step(32)
                 g.step(2, "a")

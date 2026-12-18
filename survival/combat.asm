@@ -412,9 +412,25 @@ missiles:
 ; HL points to a living target. Damage, release its occupied scanlines and
 ; place the star at the cell where the enemy actually fell.
 damage:
-    call damageFactor
+    ; Keep ordinary hits on the same cycle budget. Only a real boss hit
+    ; spends the shield remainder returned by the damage calculation.
+    push bc
+    ld b,a
+    ld a,l
+    cp BOSS_SLOT
+    jp nz,.apply
+    call bossFactor
+    ld a,e
+    ld [shieldCarry],a
+    ld a,b
+    and a
+    jr nz,.apply
+    pop bc
+    jp clangSound
+.apply:
     ld a,[hl]
     sub b
+    pop bc
     jr z,.gone
     jr c,.gone
     ld [hl],a
@@ -441,7 +457,7 @@ damage:
 .small:
     jr rewardFoe
 
-; The Championship visor closes from first lock through second impact.
+; The Championship visor closes from the first brace until the final impact.
 ; Only automatic bolts deflect. Mongo, a Dash Blast or Nova can still hit.
 ; Return NZ while closed. Use the same test for the armor icon.
 boltGuard:
@@ -457,18 +473,21 @@ boltGuard:
     xor a
     ret
 
-; Read Donut's position at impact for the Keeper's rear bonus. All hits
-; during the Champion's shorter opportunity earn the triple multiplier.
+; Read Donut's side at impact for every Keeper hit, including Nova.
+; Behind the shield, hits count in full and double during the star.
 damageFactor:
     ld b,a
     ld a,l
     cp BOSS_SLOT
     ret nz
+bossFactor:
+    ld a,[shieldCarry]
+    ld e,a
+    call vulnerable
+    jr z,.shield
     ld a,[bossState]
     cp 3
     ret nz
-    call vulnerable
-    ret z
     ld a,[wave]
     cp FINAL
     jr nz,.double
@@ -479,6 +498,21 @@ damageFactor:
     ret
 .double:
     sla b
+    ret
+.shield:
+    ; One point per three damage. Carry fractions across attacks so
+    ; single bolts still contribute and every power pays the same rate.
+    ld a,e
+    add b
+    ld b,0
+.divide:
+    cp 3
+    jr c,.remainder
+    sub 3
+    inc b
+    jr .divide
+.remainder:
+    ld e,a
     ret
 vulnerable:
     ld a,[wave]

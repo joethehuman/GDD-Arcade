@@ -3,6 +3,7 @@
 Game.step ends at a PyBoy frame boundary partway through simulating the
 next tick. Compare actors and physical OAM immediately after the ROM has
 transferred the complete display list, before it reads the new D-pad.
+Observe raw damage separately to verify the shield and star multipliers.
 The uninstrumented cold-boot playthrough remains in check.py.
 """
 
@@ -11,19 +12,18 @@ from hashlib import sha256
 
 from check import BUILD, CLEAR, PLAY, ROM, SYMS, WON, Game, check_oam, sweep
 from dock_check import enter
+from corner_check import observe_rush
 
 
 def inspect_cues(g, report):
     count = g("cueCount")
     assert count <= 3 and bool(g("storedEnd")) == bool(count)
     start = SYMS["cueMap"]
-    # Locks, runners and marked entrances all reuse the same three cells.
+    # Three cells are reserved for runners and marked entrances.
     cells = {256*g.mem[i] + g.mem[i+1] for i in range(start, start+2*count, 2)}
     if count:
-        if g("cueTile") == 240:
-            assert g("boss") and g("bossState") == 1
-            report["locks"] += 1
-        elif g("runnerWind") or g("runnerGate"):
+        assert g("cueTile") in (242, 244)
+        if g("runnerWind") or g("runnerGate"):
             assert g("wave") in (4, 7) and count in (2, 3)
             report["runners"] += 1
         else:
@@ -71,42 +71,59 @@ def inspect_cues(g, report):
         assert bar[offset] == expected
 
 
+def behind_keeper(g, x, y):
+    face = g("guardFace")
+    delta = (g("px")-x, g("py")-y)[face//2]
+    return delta > 0 if face & 1 else delta < 0
+
+
+def verify_impact(g):
+    if g.pending is not None:
+        assert (g("boss"), g("shieldCarry")) == g.pending, (g.frame, g.pending)
+        g.pending = None
+
+
+def before_hit(g):
+    # Observe raw power before the calculation. Verify before the next
+    # hit or display, even when multiple attacks land on a single tick.
+    verify_impact(g)
+    regs = g.gb.register_file
+    if regs.HL != SYMS["boss"]:
+        return
+    x, y = g.mem[regs.HL+1:regs.HL+3]
+    stage, phase = g("wave")+1, g("bossState")
+    power, carry = regs.A, g("shieldCarry")
+    if stage == 6 and not behind_keeper(g, x, y):
+        power, carry = divmod(power + carry, 3)
+        g.shield_hits += 1
+    elif phase == 3:
+        power *= 3 if stage == 9 else 2
+        g.star_hits.add(stage)
+    elif stage == 9 and phase:
+        assert power != 1, "auto-cast penetrated the closed visor"
+    g.pending = max(0, g("boss")-power), carry
+
+
 def inspect_boss(g, x, y, raw, slot):
     phase = g("bossState")
-    if phase == 1:
-        marks = g.mem[SYMS["marks"]:SYMS["marks"]+8]
-        destination = (g("crashX"), g("crashY"))
-        # The reticle indicates aim. Quarter marks span the trip to the
-        # actual crash, even for a short shield rush or a diagonal exit.
-        assert raw[slot+4:slot+6] == [marks[1]+12, marks[0]+4]
-        for k, start in enumerate((x, y)):
-            mid = (start + destination[k]) // 2
-            assert marks[2+k::2] == [mid, (start+mid)//2, (mid+destination[k])//2]
-        warning = 36 if g("wave") == 5 else 35
-        if g("bossDelay") == warning:
-            g.lock = (marks, destination)
-            g.remaining = warning
-        assert g.lock == (marks, destination) and g.remaining == g("bossDelay")
-        g.remaining -= 1
-    elif phase in (2, 3, 4):
-        assert not g.remaining
-        if phase != 2:
-            assert (x, y) == g.lock[1]
+    observe_rush(g, x, y, raw, slot)
     if phase == 0:
         cue = {2: b" DOZER ", 5: b" KEEPER", 8: b" CHAMP!"}[g("wave")]
     elif phase == 3:
         cue = b" HIT X3" if g("wave") == 8 else b" HIT X2"
     elif g("wave") == 8:
-        cue = b" RUSH 2" if g("doubleCharge") else b" RUSH 1"
+        cue = (b" RUSH 1", b" RUSH 2", b" RUSH 3")[g("rushIndex")]
     else:
         cue = b" DODGE "
-    if phase == 3 and g("wave") == 5:
+    if g("wave") == 5:
         face = g("guardFace")
-        delta = (g("px")-x, g("py")-y)[face//2]
-        behind = delta > 0 if face & 1 else delta < 0
-        if not behind:
-            cue = b" BEHIND"
-        expected = 246 if behind else (39, 40, 41, 44)[face]
+        behind = behind_keeper(g, x, y)
+        if phase == 3:
+            if not behind:
+                cue = b" BEHIND"
+            expected = 246 if behind else (39, 40, 41, 44)[face]
+        else:
+            expected = 37 if behind else 34
         assert g.mem[0x9804] == expected, (g.frame, face, delta, expected)
     assert bytes(g.mem[0x980d:0x9814]) == cue, (g.frame, phase, cue)
     # Ordinary points stop at the bell, including pickups and chains.
@@ -117,6 +134,7 @@ def inspect_boss(g, x, y, raw, slot):
 
 
 def inspect(g):
+    verify_impact(g)
     if g("mode") != PLAY:
         return
     assert g.mem[0xff40] == 0x93
@@ -142,12 +160,6 @@ def inspect(g):
             assert g("wave") == 5 and (60 <= first < 76 or 104 <= first < 136)
         slot = 4*(4+4+len(expected))
         inspect_boss(g, x, y-8, raw, slot)
-        if g("bossState") == 1:
-            shield = [16, 12]
-            if g("wave") == 8:
-                shield = [36, 4] if g("doubleCharge") else [17, 12]
-            assert raw[slot+2:slot+4] == shield and raw[slot+6] == 8
-            assert g("cueCount") == 3 and g("cueTile") == 240
         if g("bossState") == 3:
             assert raw[slot+2] == 23 and raw[slot+3] == 12 + bool(g("time") & 8), (
                 g.frame, x, y, g("guardFace"))
@@ -172,6 +184,8 @@ def inspect(g):
             base = 144 + (wave-1)*8 + row*2
             assert g.mem[1, p:p+4] == [8, 8, 40, 40]
             assert g.mem[p:p+4] == [base, base+1, base+1, base]
+    if g("boss") and g("bossState") == 1:
+        report["locks"] += 1
     inspect_cues(g, report)
     # A fresh enemy has four more held frames after the first display.
     # The designated runner keeps its existing crouch and sprint.
@@ -206,20 +220,23 @@ def inspect(g):
 def observe(twins):
     with Game(ROM) as g:
         g.observed = {}
+        g.locks, g.active = [], None
+        g.pending, g.shield_hits, g.star_hits = None, 0, set()
         g.arrivals, g.glints = set(), 0
         g.previous_cues = set()
         # PyBoy can swallow exceptions raised inside Cython hooks. Reraise
         # outside the hook so even a single bad update fails the check.
         failures = []
 
-        def guarded(game):
+        def guarded(callback):
             if not failures:
                 try:
-                    inspect(game)
+                    callback(g)
                 except Exception as failure:
                     failures.append(failure)
 
-        g.gb.hook_register(2, SYMS["input_update"], guarded, g)
+        g.gb.hook_register(2, SYMS["input_update"], guarded, inspect)
+        g.gb.hook_register(2, SYMS["damage"], guarded, before_hit)
         if twins:
             enter(g, 1, 1)
             sweep(g, 5)
@@ -232,12 +249,14 @@ def observe(twins):
             g.advance()
             sweep(g, 5)
             g.advance()
-            sweep(g, 7)
+            sweep(g, 11)
         else:
             g.play(0, sum(frames for frames, keys in CLEAR))
         if failures:
             raise failures[0]
         assert g("mode") == WON and g("mongo") == 2
+        assert g.shield_hits and g.star_hits == {3, 6, 9}, (g.shield_hits, g.star_hits)
+        assert {lock["rush"] for lock in g.locks} == {1, 2, 3}
         assert g.arrivals == {0, 1, 2} and g.glints
         assert g.observed[4]["ticks"] == 1320
         assert all(report["objects"] <= 40 and report["line"] <= 10
@@ -255,5 +274,5 @@ if __name__ == "__main__":
                   mixed=observe(False), twins=observe(True))
     (BUILD / "visibility.json").write_text(json.dumps(report, indent=2)+"\n")
     print("All live enemies represented in physical OAM at the expected coordinates.")
-    print("Monitored updates", sum(v["ticks"] for key in ("hand", "twins")
+    print("Monitored updates", sum(v["ticks"] for key in ("mixed", "twins")
                                    for v in report[key].values()))

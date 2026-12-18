@@ -101,21 +101,6 @@ signalCell:
     ld [hl+],a
     ret
 
-lockCues:
-    ld a,3
-    ld [cueCount],a
-    ld a,240
-    ld [cueTile],a
-    ld hl,cueMap
-    FOR n,1,4
-        ld a,[marks+2*n]
-        ld b,a
-        ld a,[marks+2*n+1]
-        ld c,a
-        call signalCell
-    ENDR
-    ret
-
 ; Two arrows ahead of a crouching runner. The separate service lamps
 ; that frame the Pen Break Vespa flank use three arrows down the same wall.
 runnerCues:

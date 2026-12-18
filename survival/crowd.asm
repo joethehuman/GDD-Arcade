@@ -1243,8 +1243,8 @@ bossEnter:
     call faceGuard
     jp entranceSound
 
-; Track the larger axis in the approach. This becomes the fixed shield
-; direction from the instant the Keeper plants until recovery ends.
+; Face Donut on the larger axis. Return the gap on that axis in A.
+; The Keeper holds this facing from commitment through recovery.
 faceGuard:
     ld a,[bx]
     ld b,a
@@ -1268,15 +1268,20 @@ faceGuard:
     inc a
 .y:
     cp c
-    jr c,.set
+    jr c,.wide
     jr z,.set
     ld d,e
+    jr .set
+.wide:
+    ld a,c
 .set:
+    ld e,a
     ld a,d
     ld [guardFace],a
+    ld a,e
     ret
 
-; Chase -> lock direction and telegraph -> rush to the wall -> vulnerability.
+; Chase -> brace and track -> commit -> straight rush -> brake or star.
 dozer:
     ld a,[boss]
     and a
@@ -1298,7 +1303,7 @@ dozer:
 .recoil:
     ld a,[hl]
     and a
-    jr z,.lock
+    jr z,.brace
     ld a,[bossState]
     and a
     ret nz
@@ -1341,26 +1346,69 @@ dozer:
     inc [hl]
     call laneCues
     jp dockBell
-.lock:
-    ld a,[wave]
-    cp FINAL
-    jr nz,.aimNow
-    xor a                   ; do not move or retry a blocked entrance
-    ld [bossAdds],a
-    ld [cutoff],a
-.aimNow:
+.brace:
+    xor a
+    ld [aimFixed],a
+    ld [cueCount],a
+    ld [hl],35
     ld a,1
     ld [bossState],a
-    ld [hl],35
     ld a,[wave]
+    cp DOZER
+    jr z,.signal
     cp KEEPER
-    jr nz,.mark
+    jr nz,.sequence
     inc [hl]
-.mark:
-    ; Freeze one target for the whole warning, including the lead shown
-    ; on the second Championship charge. No course correction in flight.
+    jr .signal
+.sequence:
+    xor a                   ; don't retry blocked entrants during the rushes
+    ld [bossAdds],a
+    ld [cutoff],a
+    ld a,[rushIndex]
+    and a
+    jr z,.signal
+    ld [hl],30
+    dec a
+    jr z,.signal
+    ld [hl],26
+.signal:
+    jp warningSound
+
+.aim:
+    ld a,[hl]
+    and a
+    jp z,.launch
+    ld a,[aimFixed]
+    and a
+    ret nz
+    call faceGuard
+    ; Leave room for an ordinary sidestep at short range, even on rush 3.
+    ld c,a
+    ld b,16
+    cp 37
+    jr c,.window
+    ld a,[wave]
+    cp DOZER
+    jr z,.window
+    ld b,11
+    cp KEEPER
+    jr z,.window
+    ld b,6
+    ld a,[rushIndex]
+    cp 2
+    jr nz,.window
+    ld b,4
+.window:
+    ; Read Donut exactly once when the remaining time enters this window.
+    ; C holds the current gap and HL still points to bossDelay.
+    ld a,b
+    cp [hl]
+    ret c
+    ld a,1
+    ld [aimFixed],a
+    ld a,c
     call markTarget
-    ld a,[marks]
+    ld a,[aimX]
     ld b,a
     ld a,[bx]
     ld c,a
@@ -1368,7 +1416,7 @@ dozer:
     ld [rushDX],a
     ld a,d
     ld [rushX],a
-    ld a,[marks+1]
+    ld a,[aimY]
     ld b,a
     ld a,[by]
     ld c,a
@@ -1393,23 +1441,7 @@ dozer:
     srl a
     ld [rushErrors],a
     ld [rushErrors+1],a
-    ; The reticle stays on the target. Space the floor crosses over
-    ; the actual sweep, even for a lock right on top of the player.
-    call forecast
-    ld a,[crashX]
-    ld b,a
-    ld a,[bx]
-    ld c,a
-    ld hl,marks+2
-    call .positions
-    ld a,[crashY]
-    ld b,a
-    ld a,[by]
-    ld c,a
-    ld hl,marks+3
-    call .positions
-    call lockCues
-    jp warningSound
+    ret
 .vector:
     ld a,b
     ld d,1
@@ -1419,34 +1451,14 @@ dozer:
     cpl
     inc a
     ret
-.positions:
-    ld a,b
-    add c
-    rra
-    ld [hl+],a
-    inc hl
-    ld d,a
-    add c
-    rra
-    ld [hl+],a
-    inc hl
-    ld a,d
-    add b
-    rra
-    ld [hl],a
-    ret
-.aim:
-    ld a,[hl]
-    and a
-    ret nz
-    ld [cueCount],a
+.launch:
     ld a,2
     ld [bossState],a
     ld [hl],20
     call rushSound
 .rush:
-    ; Three separate Bresenham steps, even against a nearby wall. Keep the
-    ; exact direction beyond the old target, with no homing during the rush.
+    ; Keep stepping on the committed heading all the way to the wall.
+    ; No reads of Donut's position or D-pad during the rush.
     ld a,[wave]
     cp FINAL
     call z,chargeTrail
@@ -1457,7 +1469,11 @@ dozer:
     and a
     jr z,.stop
 .roll:
-    ld c,3
+    ; Dozer and Keeper always use index zero. The Champion accelerates
+    ; across a sequence, taking three, four, then five pixel steps.
+    ld a,[rushIndex]
+    add 3
+    ld c,a
     ld a,[rushMajor]
     ld b,a
 .segment:
@@ -1505,15 +1521,27 @@ dozer:
     ld a,[wave]
     cp FINAL
     jr nz,.single
-    ld a,[doubleCharge]
-    xor 1
-    ld [doubleCharge],a
+    ld a,[rushIndex]
+    and a
+    jr z,.again
+    cp 2
+    jr z,.open
+    ; Test only at the second wall. Never cancel an earned star.
+    ld a,[boss]
+    cp CHAMPION_HP / 2
+    jr c,.again
+.open:
+    xor a
+    ld [rushIndex],a
     ld b,54
-    jr z,.crash
-    ; A short brake separates the first impact from the second aim.
+    jr .crash
+.again:
+    ld hl,rushIndex
+    inc [hl]
+    ; A short brake separates each impact from the next full warning.
     ld a,4
     ld [bossState],a
-    ld a,12
+    ld a,10
     jr .delay
 .single:
     cp KEEPER
@@ -1529,87 +1557,10 @@ dozer:
     ld [bossDelay],a
     jp crashSound
 
-; Project once, on the lock frame. D/E count pixels left to the two
-; walls. H/L match the half-step errors in .segment, including X before
-; Y on a corner exit. No change to the live vector or accumulators.
-forecast:
-    ld a,[bx]
-    sub 8
-    ld d,a
-    ld a,[by]
-    sub 16
-    ld e,a
-    call .reflect
-    ld a,[rushMajor]
-    ld b,a
-    srl a
-    ld h,a
-    ld l,a
-    ld a,[wave]
-    cp KEEPER
-    ld c,145
-    jr nz,.step
-    ld c,60                 ; 20 ticks of three steps
-.step:
-    ld a,[rushDX]
-    add h
-    jr c,.x
-    cp b
-    jr c,.yStep
-.x:
-    sub b
-    inc d
-    dec d
-    jr z,.end
-    dec d
-.yStep:
-    ld h,a
-    ld a,[rushDY]
-    add l
-    jr c,.y
-    cp b
-    jr c,.next
-.y:
-    sub b
-    inc e
-    dec e
-    jr z,.end
-    dec e
-.next:
-    ld l,a
-    dec c
-    jr nz,.step
-.end:
-    call .reflect
-    ld a,d
-    add 8
-    ld [crashX],a
-    ld a,e
-    add 16
-    ld [crashY],a
-    ret
-.reflect:
-    ; Inside the 144 x 112 movement box, distance to the left/top
-    ; already equals the local coordinate. Mirror a positive axis.
-    ld a,[rushX]
-    bit 7,a
-    jr nz,.vertical
-    ld a,144
-    sub d
-    ld d,a
-.vertical:
-    ld a,[rushY]
-    bit 7,a
-    ret nz
-    ld a,112
-    sub e
-    ld e,a
-    ret
-
 ; The first run scatters up to three real crystals behind the treads.
-; Cut back across that line for Nova, or keep clear of the second mark.
+; Cut back across that line for Nova, or avoid the return charge.
 chargeTrail:
-    ld a,[doubleCharge]
+    ld a,[rushIndex]
     and a
     ret nz
     ld a,[bossDelay]
@@ -1623,23 +1574,35 @@ chargeTrail:
     ld c,a
     jp drop
 
-; Only the second lock leads a moving player. In open space leave a
-; diagonal turn open. A cardinal run in the outer tile can be intercepted
-; after the corner. The remaining distance always fits along the next edge.
-DEF WALL_LEAD = 104
-ASSERT WALL_LEAD <= 128-16
+; The second rush alone tries to meet a moving Donut. Estimate travel
+; from the major-axis gap (A) plus the remaining brace. Lead a run
+; along the rail around one corner, and shorten diagonal leads.
 markTarget:
+    ; At four steps per tick a walking target covers roughly 3/8 of
+    ; the gap in flight, plus nine pixels over the final six ticks.
+    srl a
+    ld h,a
+    srl a
+    srl a
+    ld l,a
+    ld a,h
+    sub l
+    add 9
+    ld d,a                  ; 9..63 pixels, shorter than either wall
     ld a,[px]
     ld b,a
     ld a,[py]
     ld c,a
-    ld a,[doubleCharge]
+    ld a,[rushIndex]
+    cp 1
+    jp nz,.save
+    ld a,[dashTime]
     and a
-    jp z,.save
+    ld a,[dashDir]
+    jr nz,.heading
     ld a,[moveDir]
+.heading:
     ld e,a
-
-    ; The 35-tick signal stays fixed even if Donut changes course.
     cp 4
     jr nc,.vertical
     and a
@@ -1650,15 +1613,12 @@ markTarget:
     cp 120
     jr c,.normal
 .horizontal:
-    ld d,WALL_LEAD
     bit 1,e
     ld a,b
     jr nz,.west
     add d
-    jr c,.eastOver    ; x152 + 104 wraps. Subtracting 152 still gives 104.
-    cp 152
+    cp 153
     jp c,.x
-.eastOver:
     sub 152
     ld b,152
     jr .side
@@ -1666,9 +1626,9 @@ markTarget:
     sub 8
     cp d
     jp nc,.x
-    ld d,a
-    ld a,WALL_LEAD
-    sub d
+    ld h,a
+    ld a,d
+    sub h
     ld b,8
 .side:
     ld h,a
@@ -1693,12 +1653,11 @@ markTarget:
     cp 144
     jr c,.normal
 .updown:
-    ld d,WALL_LEAD
     bit 2,e
     ld a,c
     jr nz,.north
     add d
-    cp 128
+    cp 129
     jp c,.up
     sub 128
     ld c,128
@@ -1707,9 +1666,9 @@ markTarget:
     sub 16
     cp d
     jp nc,.up
-    ld d,a
-    ld a,WALL_LEAD
-    sub d
+    ld h,a
+    ld a,d
+    sub h
     ld c,16
 .barrier:
     ld h,a
@@ -1727,13 +1686,18 @@ markTarget:
     jp .save
 .normal:
     ld a,e
-    ld d,56
     and 3
     jr z,.up
     ld a,e
     and 12
     jr z,.x
-    ld d,40
+    ld a,d
+    srl a
+    srl a
+    ld h,a
+    ld a,d
+    sub h
+    ld d,a
 .x:
     ld a,b
     bit 1,e
@@ -1775,7 +1739,7 @@ markTarget:
     ld c,a
 .save:
     ld a,b
-    ld [marks],a
+    ld [aimX],a
     ld a,c
-    ld [marks+1],a
+    ld [aimY],a
     ret

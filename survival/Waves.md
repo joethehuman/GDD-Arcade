@@ -53,7 +53,7 @@ Every clock below starts at the first live tick. All formations respect the safe
 
 **12 seconds, then defeat the 32-HP boss.** Cold steel idlers, striped plates and chewed tread marks frame a blue service grid. Gate 8 starts H B G G / G H B G / G B H G / B G H B. Intervals are 17 then 14 ticks. G/B/H speeds are 148/214/116. A heavy absorbs four bolt hits and can shut an escape path. Keep a lane open before the bell.
 
-The Dozer enters opposite Donut at x8 or x152 and her current height. After 55 ticks of approach, it locks the target for 35, then takes three major-axis steps per tick along the marked line to the first wall. A braced pose and alarm mark the lock. The reticle freezes on the target. The crosses span the route to the actual stop, at one quarter, half and three quarters of the trip. The wall star means 35 ticks of double damage. The next approach lasts 45 ticks. Sidestep and dash back for an orbit bite, or save Nova for the exposed wall. Close on the first star for the full bonus, or play it safely and keep the extra heart. At most 25 reinforcements enter. Press A to continue.
+The Dozer enters opposite Donut at x8 or x152 and her current height. It approaches for 55 ticks and braces for 35. The alarm, exclamation point and flashing hull warn of the charge. It follows Donut with its aim until 16 ticks before launch. Sidestep when the flash holds steady. The Dozer travels straight to the wall at three major-axis steps per tick. The star opens 35 ticks of double damage. Dash back for an orbit bite or save Nova for the exposed hull. Later approaches last 45 ticks. Up to 25 reinforcements can enter.
 
 ### 4 · Loading Dock
 
@@ -73,7 +73,9 @@ Stepping aside is usually enough. A player heading for a fresh crystal can dash 
 
 **12 seconds, then defeat the 64-HP boss.** A split shield separates bronze crenels. Fluted pillars bracket long floor shadows. Gate 20 cycles H G H G / G H B H twice at 18 then 15 ticks, G/B/H speeds 145/212/106. A single wasp interrupts each group of slower knights.
 
-The Keeper enters across the field and faces the larger gap in x or y. After 60 ticks of approach he plants his shield for 36, then lunges along the frozen line for up to 20 ticks at the Dozer's speed. Facing stays fixed until the 52-tick recovery ends. A gold star marks the back. An arrow at the health bar points to it until Donut crosses, then changes to 2×. Hits from that side at impact deal double damage. The front always takes normal damage. The next approach lasts 45 ticks. At most six reinforcements enter. The lower cap leaves a way around after the first lunge. Preserve hearts by circling the shield, or dash behind the plant and chain Mongo bites with a close Nova. The rear opening teaches when a high-risk crossing pays for itself. Bank the boss and heart awards, then pick the fourth and final power.
+The Keeper enters across the field and faces the larger gap in x or y. He approaches for 60 ticks, then plants for 36. He tracks Donut until 11 ticks before launch, with extra time at close range. He then keeps his facing through a straight lunge of up to 20 ticks at three steps per tick and a 52-tick recovery.
+
+The shield beside the bar indicates reduced damage. From the front, every three points of incoming damage deal one point. Fractions carry across attacks. The rear takes normal damage, doubled during recovery. Check Donut's side at the moment of impact for bolts, bites, Dash Blast and Nova. An arrow points to the starred opening during recovery and changes to 2× once she crosses behind. Later approaches last 45 ticks. Up to six reinforcements can enter.
 
 ### 7 · Pen Break
 
@@ -96,13 +98,21 @@ At 14, 17, 21 and 24 seconds send the marked pair instead of a normal packet. St
 
 ### 9 · Championship
 
-**12 seconds, then defeat the 88-HP champion.** A trophy, checked pennants and laurels frame a royal arena. Gate 0 reprises H B G G / B G H B / G B H G / B H G H at 17 then 15 ticks, G/B/H speeds 148/215/104. H/B pincers arrive at 2, 5 and 9 seconds. Clear a side and save Nova for the second impact.
+**12 seconds, then defeat the 88-HP champion.** A trophy, checked pennants and laurels frame a royal arena. Gate 0 reprises H B G G / B G H B / G B H G / B H G H at 17 then 15 ticks, G/B/H speeds 148/215/104. H/B pincers arrive at 2, 5 and 9 seconds. Clear a side and save Nova for the gold star.
 
-The reinforced Dozer approaches for 55 ticks and locks for 35. It takes three steps per tick to the wall, brakes for 12 ticks, then acquires a separate 35-tick lock. The armor closes when the first lock appears. RUSH 1 and RUSH 2 match one and two marks in the shield. A shield above the charger during the lock and beside the health bar throughout both rushes warns that automatic bolts will do no damage. Nova, Dash Blast and Mongo still deal damage. A second wall crash opens 54 ticks of triple damage from every attack, indicated by a star over the champion and the red 3× at the health bar. Normal bolt damage resumes on approach. The bottom chevrons indicate faster casting. The first rush of each pair drops up to three crystals on the path. Risk a turn through them to ready B before the star. The next approach lasts 45 ticks.
+The Champion approaches for 55 ticks, then braces. Each warning has its own alarm, numbered HUD cue and one, two or three stripes on the visor badge. There is no target or floor line. The boss commits near the end of the warning. The heading stays fixed from then until the wall. As in the Keeper fight, if Donut is within 36 pixels on both axes during the final 16 ticks, the boss commits early to allow a sidestep.
 
-After the first star expires, signal a far-side lane for 36 ticks. Try one heavy followed by a wasp six ticks later, in the same formation as Last Call. After the second star, try one wasp. The warning commits to the wall and half. Cancel unfilled positions at lock. No reinforcement spawns during either rush, the brake or the star.
+| Rush | Warning | Aim fixed before launch | Steps per tick | What to do |
+| --- | ---: | ---: | ---: | --- |
+| 1 | 35 ticks | 6 ticks | 3 | Sidestep the direct charge. It leaves up to three crystals. |
+| 2 | 30 ticks | 6 ticks | 4 | Break the predicted path. Try reversing or cutting in from the edge. |
+| 3 | 26 ticks | 4 ticks | 5 | Dodge a fresh direct charge. Save a dash if the return lane is tight. |
 
-On the second signal the champion reads the heading once. A stationary player is marked in place. In open space it leads by 56 pixels on an axis or 40 per diagonal axis. Running parallel within eight pixels of the movement limit predicts a point 104 pixels along the wall, carrying any excess around the corner. The reticle, three crosses and heading then stay fixed. Turning back, stopping before the marked point or moving inward breaks the interception. Blindly hugging the edge is risky. Bring the second charge along a wall, leave the center open, then close in during the star for extra hits. Defeat the champion for the remaining boss bonus and the last heart award. In the collection, A returns to the map and B retries. In the standalone game A starts a new run.
+After the second impact, add the third rush if the Champion has **less than 44 of 88 HP**. Once a star opens it lasts the full 54 ticks unless the fight ends. An attack that takes the boss below half during the star adds a third rush to the next sequence. Each intermediate impact has a 10-tick brake before the next warning. The shield stays up from the first brace through the last rush. It blocks automatic bolts. Nova, Mongo and Dash Blast still hit. The final crash opens the visor for **triple damage** from every attack. The gold star and red 3× mark the opening.
+
+The second rush leads Donut by approximately three eighths of the major-axis gap plus nine pixels, reduced by one quarter per axis on a diagonal. It uses the active dash heading or the direction held at commitment. A stationary player is targeted in place. A cardinal run parallel to a wall within eight pixels of the edge can carry the prediction around the next corner. Donut can dodge by changing course after commitment.
+
+Later approaches last 45 ticks. After the first star, signal a far-side lane for 36 ticks. Try one heavy followed by a wasp six ticks later, in the same formation as Last Call. After the second star, try one wasp. The warning commits to the wall and half. Cancel unfilled positions at the first brace. Reinforcements only enter during approach. Defeat the Champion to collect the remaining boss bonus and the heart award. In the collection, A retries the finale and B returns to the map. In the standalone game A starts a new run.
 
 ## Additional circuits
 
