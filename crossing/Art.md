@@ -32,6 +32,10 @@ The 41 [Aseprite masters](art/) use indexed color at 16 pixels high. See the [ed
 
 ## Moving footholds and effects
 
+Only ride lanes carry moving scenery. [The strip compiler](tiles.py) scrolls the whole lane, so traffic uses an uninterrupted bottom rule or two continuous rails. A dash under a swimmer would travel with it. Keep safe banks, the dock and the gate wall in the fixed map.
+
+Use the dim blue-green ink for broken reflections between decks and a longer curl of wind between Over City’s awnings. The strokes follow the deck on rows 4–7, below the mint lip and above the wake. Keep pontoon ripples eight pixels wide so [the dive](dive.asm) can repeat one water tile across a submerged deck. [Visibility](visibility.py) checks the gaps in all eight compiled phases, including the diving fill and the two paw markers.
+
 | Boards | Name and tell | Adaptation |
 | --- | --- | --- |
 | 2, 3, 7 | [Freight crates](art/Crates.aseprite) · three brass cross-braced boxes | A dungeon supply load floats. The lower rail repeats the support width. |
