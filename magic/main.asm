@@ -61,9 +61,8 @@ ENDC
     call InitGraphics
     call InitSound
 IF DEF(COLLECTION)
-    ld a,[sCursor]
-    dec a
-    ld [wStage],a
+    ldh a,[sCursor]
+    call ChoosePair
 ENDC
     call LoadStage
     call Draw
@@ -229,15 +228,15 @@ ResetStage:
     call Clear
 IF DEF(COLLECTION)
     ld a,[wStage]
+    srl a
     inc a
     ld hl,wBest
     call GetStageBest
-ELSE
+ENDC
     ld hl,wCheckpoint
     ld de,wScore
     ld b,SCORE_BYTES
     call Copy
-ENDC
     call StageEntry
     ld de,4
     add hl,de
@@ -264,7 +263,12 @@ ENDC
     ld [wGround],a
     ld a,5
     ld [wCoyote],a
+    ld a,[wStage]
+    bit 0,a
     ld a,3
+    jr z,.fresh
+    ld a,[wEntryHp]
+.fresh:
     ld [wHp],a
     call StagePressure
     ld a,TIMER_START
@@ -420,7 +424,7 @@ ENDC
     and a
     ret nz
 IF DEF(COLLECTION)
-    ; Bank before the victory animation can be interrupted by Select.
+    ; Apply both room bonuses. Only the second room banks a stage.
     call RoomPayout
 ENDC
     ld a,CELEBRATE
@@ -447,11 +451,10 @@ Celebrate:
     jp Fall
 .bonus:
 IF DEF(COLLECTION)
-    call RecordAccent
-    ld a,RESULTS
-    ld [wMode],a
-    call FormatCard
-    jp Fanfare
+    ld a,[wStage]
+    bit 0,a
+    call nz,RecordAccent
+    jp ShowCard
 
 RoomPayout:
 ENDC
@@ -470,56 +473,108 @@ ENDC
     ld b,0
     call Award
 IF DEF(COLLECTION)
-    ld hl,sMagic+P_SKILL
+    ld hl,wPairChain
     ld a,[wLongest]
+    call ImproveSkill
+    ld a,[wPounces]
+    cp 1
+    jr nz,.room
+    ld hl,wSweeps
+    inc [hl]
+.room:
+    ld a,[wStage]
+    bit 0,a
+    ret z
+
+    ; Only a finished pair publishes its best chain, final hearts and
+    ; single-room sweep. Nothing in a failed attempt reaches the profile.
+    ld hl,sMagic+P_SKILL
+    ld a,[wPairChain]
     call ImproveSkill
     inc l
     ld a,[wHp]
     call ImproveSkill
     inc l
-    ld a,[wPounces]
-    cp 1
-    call z,ImproveSkill
+    ld a,[wSweeps]
+    and a
+    ld a,1
+    call nz,ImproveSkill
+    ldh a,[sCursor]
+    ld hl,sMagic+P_MAGIC_RESUME
+    cp [hl]
+    jr nz,.bank
+    ; Keep the old total until CompleteStage has measured the gain.
+    ld b,1+SCORE_BYTES
+    call Clear
+.bank:
     ld hl,wScore
     ld de,wBest
     jp CompleteStage
-ELSE
-    ld a,RESULTS
-    ld [wMode],a
-    call FormatCard
-    jp Fanfare
+
+; A = one-based stop. An older save with an unmatched room keeps its
+; points and opens its partner exactly once, with a full allotment of HP.
+ChoosePair:
+    ASSERT ROOM_COUNT == 2*MAP_STAGES
+    ld c,a
+    dec a
+    add a
+    ld [wStage],a
+    xor a
+    ld [wPairChain],a
+    ld [wSweeps],a
+    ld hl,wCheckpoint
+    ld b,SCORE_BYTES
+    call Clear
+    ld a,[sMagic+P_MAGIC_RESUME]
+    cp c
+    ret nz
+    ld a,3
+    ld [wEntryHp],a
+    ld hl,wStage
+    inc [hl]
+    ld hl,sMagic+P_MAGIC_CREDIT
+    ld de,wCheckpoint
+    ld b,SCORE_BYTES
+    jp Copy
 ENDC
 
+ShowCard:
+    ld a,RESULTS
+    ld [wMode],a
+    ld a,120
+    ld [wCountdown],a
+    call FormatCard
+    jp Fanfare
+
 NextStage:
+    ld a,[wStage]
+    bit 0,a
+    jr z,.interval
 IF DEF(COLLECTION)
     RESULT_KEYS
     bit PAD_B,a
     jp nz,ArcadeMap
     bit PAD_START,a
-    jp nz,ResetStage
+    jr nz,.replay
     bit PAD_A,a
     ret z
-    ld a,[wStage]
-    cp ROOM_COUNT-1
-    jp z,ResetStage
+    ldh a,[sCursor]
+    cp MAP_STAGES
+    jr z,.choose
     inc a
-    ld [wStage],a
+    jr .choose
+.replay:
+    ldh a,[sCursor]
+.choose:
+    call ChoosePair
     jp LoadStage
 ELSE
     ld a,[input_pressed]
     bit PAD_A,a
     ret z
     ld a,[wStage]
-    inc a
-    cp ROOM_COUNT
-    jr z,.again
-    ld [wStage],a
-    ld hl,wScore
-    ld de,wCheckpoint
-    ld b,SCORE_BYTES
-    call Copy
-    jp LoadStage
-.again:
+    cp ROOM_COUNT-1
+    jr nz,.advance
     xor a
     ld [wStage],a
     ld [wRunChain],a
@@ -528,6 +583,29 @@ ELSE
     call Clear
     jp LoadStage
 ENDC
+.interval:
+    ; A skips the brief intermission. READY still needs a new button.
+    ld a,[input_pressed]
+    bit PAD_A,a
+    jr nz,.heal
+    ld hl,wCountdown
+    dec [hl]
+    ret nz
+.heal:
+    ld a,[wHp]
+    cp 3
+    jr nc,.full
+    inc a
+.full:
+    ld [wEntryHp],a
+.advance:
+    ld hl,wStage
+    inc [hl]
+    ld hl,wScore
+    ld de,wCheckpoint
+    ld b,SCORE_BYTES
+    call Copy
+    jp LoadStage
 
 Clock:
     ld hl,wTicks

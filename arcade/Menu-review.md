@@ -11,7 +11,8 @@ Everyone shares one automatic save. A fresh game starts with Stage 1 open in eac
 | Map | Each game remembers where you left the crown until power-off. The first visit starts at the newest open stage. Hold to move along a row. Tap again at a bend or use Up and Down to switch rows. Checks mark completed stages. The diamond marks the next one. Locked stops flash. |
 | Launch | A plays or replays. Start opens **Upgrades** on every Court stage. In Magic and Puddle, Start also plays. B or Select returns to games. Release to launch. Select cancels a held launch. |
 | Pause | Start opens on **Resume**. Release the D-pad, then use Up or Down and A. **Stage Map** is always second. B or Start closes pause from any row. Court’s third row opens **Controls**. Magic can pause before the first move. |
-| Last heart lost | A retries and B opens the map. In Puddle, retry keeps the lit gates. In Court, Start opens Upgrades. |
+| Magic room break | A moves on immediately. Otherwise Room 2 opens after two seconds and waits for fresh input. |
+| Last heart lost | A retries and B opens the map. Magic retries the current room. In Puddle, retry keeps the lit gates. In Court, Start opens Upgrades. |
 | Restart Stage | In Puddle, move down twice from Resume and press A. The question opens on **Cancel**. To restart, press Down, release and tap A alone. B backs out. Start resumes. |
 | Clear | A plays the next stage. After the last stage A retries it. B opens the map. Start opens Upgrades in Court or retries an ordinary clear in Magic and Puddle. Release B briefly before pressing it on a result so a last trap, Nova or hop stays in the game. |
 | Trophy room | Use the D-pad to choose. Start switches Goals and Skills. A opens a case. Left and Right browse all 18. A jumps to the next unread trophy while stars remain. B steps back. Select returns to the title or picker. |
@@ -20,19 +21,23 @@ Gold buttons show what you can press now. In Puddle, look above the gates for **
 
 ## Scores and replays
 
-Only a clear saves a score. Even if you pass your best on the way, losing leaves that record and the total alone. All three games show **YOU DIED** with a floating Donut, the stage and your next choices. In Magic, A restarts the stage with zero points. In Court, the card shows which wave you reached. A starts again at wave 1 unless the card says **Boss Retry**.
+Only a clear saves a score. Even if you pass your best on the way, losing leaves that record and the total alone. All three games show **YOU DIED** with a floating Donut, the stage and your next choices. In Magic, A restores your score and hearts from the start of the current room. In Court, the card shows which wave you reached. A starts again at wave 1 unless the card says **Boss Retry**.
 
 In Puddle the first two misses cost one heart each. After a brief impact, Donut returns to her last safe bank automatically. A timeout sends her back to the dock with a fresh clock. Lose the last heart and A retries with three hearts, keeping the lit gates and their points.
 
-Each game keeps its own total. Magic has 18 stages. Court and Puddle have nine each. On a clear, **STAGE** shows this attempt. **TOTAL** adds the best score from each completed stage. Beat that score on a replay and the new score takes its place.
+Each game has nine stages and keeps its own total. On a clear, **STAGE** shows this attempt. **TOTAL** adds the best score from each completed stage. Beat that score on a replay and the new score takes its place.
 
-For example, 740 in Moon Court and 3,980 in Furnace give Magic a total of 4,720. Improve Moon Court to 2,390 and the card shows **STAGE 2390** and **TOTAL 6370** with **NEW STAGE BEST** underneath. A tie shows **MATCHED BEST**. A lower replay shows **BEST 2390**. The total stays at 6,370 in both cases. You can still win a trophy on a replay.
+A run worth 740 in Moon Court and 3,980 in Furnace posts **STAGE 4720**. Replay both rooms and score 2,390 and 3,980. The new best is 6,370, so the total rises by 1,650. A tie shows **MATCHED BEST**. A lower replay shows **BEST 6370**. You can still earn a trophy on a replay.
 
 ### Magic Missile Mayhem
 
-B traps a foe in a blue seal. Hold A to jump higher. Jump through a seal, then land on top to burst it. Press Down on a shelf to drop through. If you held Down during the fall, release and press it again. Watch for purple just before a foe escapes. From stage 7, move off the gold line before the red bolt arrives. Let it fade before crossing back. At zero seconds you can keep playing, with less time between strikes.
+Each [map stop](../magic/README.md#nine-stages) covers two rooms. The top row shows the stage and **1/2** or **2/2**. Clear Room 1 to keep your points and regain one heart, up to three. The clock and chain start over. Room 2 waits for a new direction, jump or cast.
 
-Stars mark the largest group that will pop together. The gold meter shows the time to keep a scoring chain alive, even across separate landings. The first pop pays 100, then 200, 400, 800, 1,600, 3,200 and 6,400 until you take a hit or let the meter empty. A four-pop chain earns 1,500. Four isolated pops with a full break between them earn 400. Clearing the whole stage in one pounce adds 500. Each spare second adds 10. Each stage starts with three hearts and zero points.
+Losing the last heart in Room 2 costs the points earned since you entered it. Press A to try that room again with the same starting points and hearts. Leaving for the map or picker gives up this checkpoint. Once both rooms are clear, Start replays the whole stage.
+
+B traps a foe in a blue seal. Hold A to jump higher. Jump through a seal, then land on top to burst it. Press Down on a shelf to drop through. If you held Down during the fall, release and press it again. Watch for purple just before a foe escapes. From Bell Tower in Stage 4, move off the gold line before the red bolt arrives. Let it fade before crossing back. At zero seconds you can keep playing, with less time between strikes.
+
+Stars mark the largest group that will pop together. The gold meter shows the time to keep a scoring chain alive, even across separate landings. The first pop pays 100, then 200, 400, 800, 1,600, 3,200 and 6,400 until you take a hit or let the meter empty. A four-pop chain earns 1,500. Four isolated pops with a full break between them earn 400. Clearing a room in one pounce adds 500. Sweep both rooms for 1,000. Each room also pays 10 per spare second.
 
 ### Royal Court Chaos
 
@@ -86,7 +91,7 @@ Each new highest row earns 10. A close departure or centered landing can add 20.
 
 ## All 18 trophies
 
-Goals count unique stages. Earn skills by meeting the condition and finishing the stage, including on replay. A locked case shows the best progress so far. When one clear earns several prizes, their names cycle on the result card. You can leave immediately and still find them all in the trophy room. Opening one card clears just its star. A power cycle restores the remaining stars without repeating the unlock chime. Clear all 36 stages to open Grand Champion and see who gets the crown. You can earn any remaining skill trophies later.
+Goals count unique stages. Earn skills by meeting the condition and finishing the stage, including on replay. A locked case shows the best progress so far. When one clear earns several prizes, their names cycle on the result card. You can leave immediately and still find them all in the trophy room. Opening one card clears just its star. A power cycle restores the remaining stars without repeating the unlock chime. Clear all 27 stages to open Grand Champion and see who gets the crown. You can earn any remaining skill trophies later.
 
 | Shelf | Trophy | Unlock |
 | --- | --- | --- |
@@ -94,14 +99,14 @@ Goals count unique stages. Earn skills by meeting the condition and finishing th
 | Goals | Dozer Dodger | Defeat the Murder Dozer in Court stage 3. |
 | Goals | Mongo Approves | Clear Puddle stage 3. |
 | Goals | Triple Threat | Clear one stage in each game. |
-| Goals | Halfway to Royalty | Clear 18 different stages. |
-| Goals | Best in Show | Clear all 18 Magic stages. |
+| Goals | Halfway to Royalty | Clear 14 different stages. |
+| Goals | Best in Show | Clear all nine Magic stages. |
 | Goals | Long Live the Queen | Clear all nine Court stages. |
 | Goals | Puddle Queen | Clear all nine Puddle stages. |
-| Goals | Grand Champion | Clear all 36 stages. |
-| Magic | Chain of Command | Clear a stage with a chain of at least five. |
-| Magic | Flawless Coat | Clear a stage with all three hearts. |
-| Magic | One and Done | Clear a stage with a single successful pounce. |
+| Goals | Grand Champion | Clear all 27 stages. |
+| Magic | Chain of Command | Reach a chain of five in either room, then finish the stage. |
+| Magic | Flawless Coat | Finish Room 2 with all three hearts. |
+| Magic | One and Done | Clear either room in one pounce and finish the stage. |
 | Court | Crowd Control | Win a stage after defeating at least five enemies with one blast. |
 | Court | Velvet Rope | Clear stage 3 or later with all three hearts. |
 | Court | Bite Club | Win a stage in which Mongo damages the boss. |
@@ -116,6 +121,10 @@ Goals count unique stages. Earn skills by meeting the condition and finishing th
 Each slot holds an 80-byte payload, CRC-16/CCITT-FALSE and a final commit marker. The [layout](api.inc) includes a contiguous clear count, recomputed total, three skill records, per-stage bests, game-specific fields, format, game ID and wrapping generation. Court saves three purchased levels in one byte and the equipped power in another. The balance is the number of milestones reached minus the levels bought. Puddle uses working memory for unfinished gates, order, misses and speed awards. [Unlock rules](pages.asm) derive both shelves from these fields. The current ribbon is temporary. An unread star never grants a trophy.
 
 The inactive copy is invalidated, written, read back and marked valid last. Only then is the other copy refreshed. An interrupted update leaves the prior or new complete record. Loading checks marker, format, game, bounds and CRC and chooses the newer valid generation. A failed result write displays **NOT SAVED**. Puddle also shows **SAVE FAILED!** as the last gate lights. The last verified save is still the safe point. Neither copy can protect against total loss of battery RAM.
+
+**Earlier Magic saves.** The game adds the two old room bests for each pair and keeps earned trophies. An odd number of clears leaves **ROOM 2 READY** on the map. That room starts with three hearts and your saved first-room points. Those points already count toward the total. They transfer to the new stage record once. This old checkpoint survives leaving the game until you finish the pair.
+
+Opening a save leaves it untouched. The next successful Magic clear writes the new format. Keep a backup before returning to an older ROM, which cannot read the paired Magic records. Court and Puddle keep their existing formats.
 
 The save retains Court’s original full-health marker of 4. A three-heart finish now writes that marker. The trophy shelf reads an earlier 3/4 finish as 2/3 and an earlier 4/4 as 3/3. Viewing an older record leaves its stored value intact.
 

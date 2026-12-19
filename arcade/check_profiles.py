@@ -17,11 +17,13 @@ from check import GAMES, LINK, ROM, VARS, platform
 OUT = ROM.parent / "selector"
 SYM = dict(LINK)
 PAGES = [SYM[k] for k in ("sMagic", "sArena", "sRiver")]
-LENGTHS = (18, 9, 9)
+LENGTHS = (9, 9, 9)
 DIGIT, BLANK = [int(re.search(rf"^DEF {name} EQU (\d+)$",
                             (ROM.parent / "menu.inc").read_text(), re.MULTILINE)[1])
                 for name in ("MenuDigits", "MenuBlank")]
 TOTAL, SKILL, BESTS, EXTRA = 1, 7, 10, 37
+FLAGS, RESUME, CREDIT = EXTRA, EXTRA+1, EXTRA+2
+LEGACY_VERSION, MAGIC_VERSION = 0xd2, 0xd3
 
 
 def bcd(points):
@@ -73,7 +75,8 @@ class Cart:
         d = self.profile(game)
         result = [points(d[k:k+3]) for k in range(BESTS, BESTS+3*LENGTHS[game], 3)]
         assert not any(result[d[0]:])
-        assert points(d[TOTAL:TOTAL+3]) == min(sum(result), 9_999_990)
+        credit = points(d[CREDIT:CREDIT+3]) if game == 0 and d[RESUME] else 0
+        assert points(d[TOTAL:TOTAL+3]) == min(sum(result)+credit, 9_999_990)
         return result
 
     def ram(self):
@@ -181,14 +184,14 @@ def fresh_start(image):
         c.picker(0)
         c.map(0)
         c.launch()
-        for n, keys in platform.decode(platform.SINGLES[0]):
+        for n, keys in platform.decode(platform.SINGLES[0]+" "+platform.NEXT+" "+platform.SINGLES[1]):
             c.step(n, *keys)
         updated = c.copies(0)
         assert updated[:256] == old[:256] and without_stars(updated)[512:] == old[512:]
     with boot(image, updated) as c:
-        assert c.records(0)[:2] == [740, 0]
+        assert c.records(0)[:2] == [1560, 0]
         c.picker(0)
-        assert c.picker_score() == 740
+        assert c.picker_score() == 1560
         c.map(0, 2)
 
 
@@ -221,7 +224,7 @@ def recover(image, before, after):
 
     # Invalid versions, game ids and progress must fail closed even with
     # a matching checksum. Leave the other two games completely alone.
-    for offset, value in ((77, 0xd3), (78, 2), (0, 19)):
+    for offset, value in ((77, 0xd4), (78, 2), (0, 10), (0, 19), (RESUME, 1), (RESUME, 10)):
         data = bytearray(after)
         bad = bytearray(newer[:80])
         bad[offset] = value
@@ -232,6 +235,79 @@ def recover(image, before, after):
             assert c.ram() == data
 
 
+def room_save(rooms, court=0, puddle=0):
+    """Previous collection format, including per-room bests in decimal tens."""
+    ram = bytearray(8192)
+    for game, count in enumerate((rooms, court, puddle), 1):
+        d = bytearray(80)
+        d[0] = count
+        d[77:80] = bytes((LEGACY_VERSION, game, 255))
+        if game == 1 and rooms:
+            d[SKILL:SKILL+3] = bytes((4, 2, 1))
+            previous = 0
+            for i, total in enumerate(platform.SCORES[:rooms]):
+                start = BESTS + 3*i
+                d[start:start+3] = bcd(total-previous)
+                previous = total
+            d[1:4] = bcd(previous)
+        start = 256*game
+        ram[start:start+83] = ram[start+128:start+211] = encode(d)
+    return ram
+
+
+def convert_rooms(image):
+    # Exercise every valid old stopping point, including the last unmatched
+    # room. No write on boot, map, launch, pause or return to the picker.
+    totals = (0, *platform.SCORES)
+    for n in range(19):
+        data = room_save(n)
+        with boot(image, data) as c:
+            profile = c.profile(0)
+            assert profile[77] == MAGIC_VERSION and profile[0] == n//2
+            assert profile[SKILL:SKILL+3] == data[256+SKILL:256+SKILL+3]
+            assert c.records(0)[:n//2] == [totals[i]-totals[i-2] for i in range(2, n+1, 2)]
+            assert profile[RESUME] == (n//2+1 if n%2 else 0)
+            credit = totals[n]-totals[n-1] if n%2 else 0
+            assert points(profile[CREDIT:CREDIT+3]) == credit
+            c.picker(0)
+            assert c.picker_score() == totals[n]
+            c.map(0)
+            c.launch()
+            assert c["MagicRoomIndex"] == (16 if n == 18 else n)
+            score = VARS[GAMES[0]]["wScore"]
+            assert points(c.m[score:score+3]) == credit and c["wHp"] == 3
+            c.tap("start", 5)
+            c.exit()
+            assert c.ram() == data
+
+    # Old thresholds can grant awards the shorter progress bars would miss.
+    for old, trophy in (((3, 0, 0), 0), ((1, 1, 1), 3), ((17, 1, 0), 4)):
+        data = room_save(*old)
+        with boot(image, data) as c:
+            assert c.profile(0)[FLAGS] & (1 << trophy)
+            assert c.m[SYM["sMedals"]+trophy] and not c["hUnread"]
+            assert c.ram() == data
+
+    # An invalid old length or a paired format on another game cannot
+    # claim a checksum-valid slot. The other channels still load.
+    for channel, index, invalid in ((1, 0, 19), (2, 77, MAGIC_VERSION), (3, 77, MAGIC_VERSION)):
+        ram = room_save(2, 1, 1)
+        start = 256*channel
+        d = ram[start:start+80]
+        d[index] = invalid
+        ram[start:start+83] = ram[start+128:start+211] = encode(d)
+        with boot(image, ram) as c:
+            assert c["sTotal"] == 2 and c.profile(channel-1)[0] == 0 and c.ram() == ram
+
+    # Saturate the sum of a pair in the same way as an ordinary stage.
+    ram = room_save(2)
+    d = ram[256:336]
+    d[BESTS:BESTS+6] = bcd(9_999_990)+bcd(10)
+    ram[256:339] = ram[384:467] = encode(d)
+    with boot(image, ram) as c:
+        assert c.records(0)[0] == 9_999_990 and c.ram() == ram
+
+
 def boundaries(image, full):
     # Synthetic carry and cap checks. Recompute a deliberately stale total.
     for score in (99990, 9999990):
@@ -239,7 +315,7 @@ def boundaries(image, full):
         channel = d[256:336]
         channel[0] = 2
         channel[1:4] = bcd(60)
-        channel[BESTS:BESTS+54] = bcd(score)+bcd(30)+bytes(48)
+        channel[BESTS:EXTRA] = bcd(score)+bcd(30)+bytes(21)
         d[256:339] = d[384:467] = encode(channel)
         with boot(image, d) as c:
             c.picker(0)

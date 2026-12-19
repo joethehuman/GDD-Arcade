@@ -21,7 +21,7 @@ from trophies import inscriptions, trophy_pages, trophy_words
 
 BUILD = Path("build/arcade")
 TITLES = ("MAGIC MISSILE MAYHEM", "ROYAL COURT CHAOS", "PRINCESS PUDDLE JUMPER")
-LENGTHS = (18, 9, 9)
+LENGTHS = tuple(map(len, NAMES))
 
 # The painted plates keep their own ground. The action row shares a palette
 # with the two tiles where ARCADE and the portrait meet.

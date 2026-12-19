@@ -1,4 +1,4 @@
-# Magic Missile Mayhem · Eighteen stages
+# Magic Missile Mayhem · Nine stages, eighteen rooms
 
 The eighteen built rooms use [a shared set of records](stages.py) for every visible ledge, landing and patrol. The first three keep the reviewed ledges from `f295db6`. The [art inventory](Art.md) covers the source masters. The [verification report](Verification.md) compares full score chains, deliberate solo catches and alternate routes.
 
@@ -8,11 +8,11 @@ Watching a group bunch up is half the fun. The decision comes when one more care
 
 Fukio Mitsuji describes varying stress and the relief of a burst across a whole game in [his BEEP! interview](https://shmuplations.com/bubblebobble/). That is why a crowded room leads into a compact setup puzzle. [Code the Classics, pp. 50–54](https://magazines-static.raspberrypi.org/books/full_pdfs/000/000/034/original/Code_the_Classics-book.pdf#page=52) describes how Bubble Bobble combines platform placement, drifting traps and limited capture duration. Its [advanced jump techniques](https://strategywiki.org/wiki/Bubble_Bobble/Gameplay) let a familiar button acquire a second use. [Arcade strategy notes](https://raine.1emulation.com/zzapraine/issue2/bublbobl.html) describe taking advantage of bubbles that rise and collect. Our seals give Donut a moment to land, then draw toward center inside a bounded current. That preserves a quick hop, a deliberate held rebound and ordinary stairs to every required target. Every enemy can be taken alone.
 
-Six sets of three give the room to learn, press, then regroup. High Keep brings seven targets early. Its middle knight walks away from the landing first. Feed Run cuts back to four and invites a patient player to turn the knight into the fourth link.
+The [nine map stops](README.md#nine-stages) pair consecutive rooms. The numbers below index the 18 room layouts and their six art and music sets. High Keep brings seven targets early. Its middle knight walks away from the landing first. Feed Run cuts back to four and invites a patient player to turn the knight into the fourth link.
 
 ## Rules shared by all rooms
 
-- **Start and finish.** First movement, A or B wakes the room. Three hearts at entry. Clear every enemy, with no combination or time requirement. A hit breaks the scoring chain, gives 70 simulation steps of protection and costs one heart. At zero hearts, A retries. In the collection every room starts at zero points, the clear card highlights a pounce or chain result, and only a surviving clear can improve the permanent room best. A replays the last stage and B opens its map. The standalone build restores cumulative entry points, keeps a session best, reports the run chain at ALL CLEAR and starts another run with A. Select leaves the collection game. Start pauses during play.
+- **Start and finish.** First movement, A or B wakes each room. A stage starts with three hearts. Clear every enemy in both rooms, with no combination or time requirement. A hit breaks the scoring chain, gives 70 simulation steps of protection and costs one heart. Enter Room 2 with the first room’s score and one heart restored, up to three. At zero hearts, A restores the current room’s entry score and hearts. A completed pair can improve the stage best. On the final card A replays Stage 9 and B opens its map. The standalone build keeps a cumulative score, reports the run chain at ALL CLEAR and starts another run with A. Select leaves the collection game. Start pauses during play.
 - **Motion.** Left and Right accelerate to 1.875 px per step. A tap rises 19–23 px in the first eight steps, a nine-step press 27 px, a twelve-step press 33 px, a held jump up to 39 px. A rebound starts 14 px above the orb’s feet. Release for a 3 px kick or hold for up to another 34 px. An orb already high in the air may put Donut directly onto the shelf above. Hold Down in descent to reach 4 px per step. The next shelf catches Donut. Release and press Down again to drop through just that shelf. A new cast or jump can queue for seven steps. The ledge grace counter starts at five. A simulation step is one active frame at about 59.73 Hz, excluding hit stops and pause.
 - **Contact.** Paws can overhang a shelf by 3 px at either end. A live enemy hits if the centers are at most 7 px apart and Donut’s paws are between 5 px above and 9 px below its feet. Rising from at least 12 px below lets her jump up through a guarded shelf. Cast, dodge or land clear on the way back. A hit adds a four-frame stop, seven steps of recoil and 70 steps of protection. The three hearts reset every room.
 - **Trap and release.** B casts forward 5 px per step up to 75 px, with 6 px horizontal and 7 px vertical tolerance. The next shot is available after 15 steps and passes existing seals. A seal lasts 144 to 224 active steps. It holds for the first 40, rises at one pixel per eight steps while 136 or more remain, then one per four until the warning, and drifts toward x80 inside the patrol. Its lift stops at its room limit or 16 px above the catch, whichever comes first. Committed divers keep their horizontal mark. Purple in the last 47 steps signals imminent escape. The last 16 allow it to sink back to its catch height. Sides and upward passes are safe. Descend within 10 px of the center to burst. Stars mark the biggest linked group, breaking ties by spawn order. Other pairs still pop together. Seals wait while the fuse travels and a fresh cast may join it. Both preview and propagation require |Δx| ≤ 52, |Δy| ≤ 34 and |Δx| + |Δy| ≤ 64, measured at feet. A linked neighbor lights a six-step fuse and can propagate again. A burst pauses normal motion for three frames and grants at least twelve protected steps for the rebound.
@@ -29,9 +29,9 @@ Six sets of three give the room to learn, press, then regroup. High Keep brings 
 
 ## Stage pressure
 
-[The timing table](storm.asm) adds the movement increment to the patrol and rush speeds above. Waiting actors still wait. Each group below reads from left to right in stage order. Times count active steps. The first four stages introduce basic movement and control of the seals.
+[The timing table](storm.asm) adds the movement increment to the patrol and rush speeds above. Waiting actors still wait. Each row reads from left to right in room order. Times count active steps. The first four stages introduce basic movement and control of the seals.
 
-| Stage | Extra speed in sixteenths of a pixel | Seal life | Quiet | Gold line |
+| Room | Extra speed in sixteenths of a pixel | Seal life | Quiet | Gold line |
 | --- | --- | --- | --- | --- |
 | 1–3 | 0 / 1 / 0 | 208 / 224 / 216 | — | — |
 | 4–6 | 2 / 1 / 2 | 208 / 216 / 208 | — | — |
@@ -40,7 +40,7 @@ Six sets of three give the room to learn, press, then regroup. High Keep brings 
 | 13–15 | 6 / 6 / 7 | 180 / 172 / 164 | 118 / 110 / 102 | 46 / 49 / 43 |
 | 16–18 | 8 / 9 / 10 | 164 / 176 / 144 | 91 / 78 / 66 | 41 / 39 / 36 |
 
-At the end of each quiet interval a falling whistle and a gold line fix the target to the center of Donut's current tile. A red bolt follows for 12 steps. Its center must be less than 8 px from Donut's center to deal damage. Hit protection, a live fuse or a cleared stage prevents damage. Move sideways. Changing height alone leaves you exposed. When the bonus timer reaches zero, each new quiet interval is halved and rounded down. The gold warning and the strike keep their usual duration. Pause freezes this sequence.
+At the end of each quiet interval a falling whistle and a gold line fix the target to the center of Donut's current tile. A red bolt follows for 12 steps. Its center must be less than 8 px from Donut's center to deal damage. Hit protection, a live fuse or a cleared room prevents damage. Move sideways. Changing height alone leaves you exposed. When the bonus timer reaches zero, each new quiet interval is halved and rounded down. The gold warning and the strike keep their usual duration. Pause freezes this sequence.
 
 ## 01–03 · Court, furnace and keep
 

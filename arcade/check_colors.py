@@ -61,6 +61,9 @@ def menus(image, game):
             c.step(900)
             inks(c, 1, UI_NIGHT, UI_RED, UI_HEART[2], left=120)
         else:
+            inks(c, 0, UI_NIGHT, UI_GOLD, left=32, right=56)
+            inks(c, 0, UI_NIGHT, UI_ICE, left=56, right=72)
+            inks(c, 0, UI_NIGHT, left=72, right=80)
             inks(c, 17, UI_NIGHT, UI_GOLD, UI_CREAM, right=112)
             inks(c, 17, UI_NIGHT, UI_ICE, left=112)
         c.exit()
@@ -74,6 +77,13 @@ def clear(image, game, fail):
         with failed_readback(c) if fail else nullcontext():
             if game == 0:
                 room(c, platform.SINGLES[0])
+                inks(c, 1, UI_NIGHT, UI_GOLD, left=32, right=128)
+                inks(c, 4, UI_NIGHT, UI_ICE)
+                inks(c, 6, UI_NIGHT, UI_CREAM)
+                inks(c, 10, UI_NIGHT, UI_RED, UI_HEART[2])
+                inks(c, 16, UI_NIGHT, UI_GOLD, UI_CREAM)
+                c.tap("a", 45)
+                room(c, platform.SINGLES[1])
             elif game == 1:
                 court_route(c, 1)
             else:

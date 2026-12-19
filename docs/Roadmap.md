@@ -1,12 +1,16 @@
 # Arcade handoff
 
+## Nine stages per game
+
+[Magic’s paired stages](Nine-stages.md) keep all 18 rooms on a nine-stop map. The collection now has 27 stages. Check the break, the second-room retry and the last two stages on the handheld. The [save tests](../arcade/check_profiles.py) cover every previous room count, including half-finished pairs. Only Magic changes its record format.
+
 ## Shared interface
 
 The [interface guide](../arcade/Interface.md) and [shared palette](../art/interface.py) apply to the launcher and all three games. Keep the existing layouts. Run `make -j1 check-colors` for a focused check of active, disabled, selected, saved and failed states.
 
 ## Three hearts
 
-The [balance pass](Three-hearts.md) keeps 18 Magic rooms and nine stages in each of Court and Puddle. It updates damage, recovery, the HUD and pacing. Review the pacing by hand, especially Iron Tangle against Royal Regatta, the last two Magic rooms, and Championship from Royal Guard through the boss. Grouping Magic into nine multi-room stages remains a separate design decision.
+The [balance pass](Three-hearts.md) keeps 18 Magic rooms and nine stages in each of Court and Puddle. It updates damage, recovery, the HUD and pacing. Review the pacing by hand, especially Iron Tangle against Royal Regatta, the last two Magic rooms, and Championship from Royal Guard through the boss.
 
 ## Court waves
 

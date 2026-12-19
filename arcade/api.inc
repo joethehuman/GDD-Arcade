@@ -84,12 +84,19 @@ MACRO BOOT_TILES
 ENDM
 
 ; The three profile pages share a prefix. Scores are packed BCD in tens.
+DEF MAP_STAGES EQU 9
+DEF HALF_STAGES EQU (MAP_STAGES*3+1)/2
 DEF P_CLEARS  EQU 0
 DEF P_TOTAL   EQU 1
 ; Bytes 4..6 remain reserved so current records keep their offsets.
 DEF P_SKILL   EQU 7       ; three personal high-water marks, one per challenge
 DEF P_BESTS   EQU 10
-DEF P_EXTRA   EQU P_BESTS + 9 * ARCADE_SCORE_BYTES
+DEF P_EXTRA   EQU P_BESTS + MAP_STAGES * ARCADE_SCORE_BYTES
+; Magic uses nine stage bests in $d3. These fields preserve progress
+; from the $d2 release, including the first room of an incomplete pair.
+DEF P_MAGIC_FLAGS  EQU P_EXTRA     ; earned goals 0, 3 and 4, by trophy index
+DEF P_MAGIC_RESUME EQU P_EXTRA + 1 ; saved half-stage, one based, or zero
+DEF P_MAGIC_CREDIT EQU P_EXTRA + 2 ; points already earned in that first room
 DEF P_VERSION EQU 77
 DEF P_GAME    EQU 78
 DEF P_SERIAL  EQU 79

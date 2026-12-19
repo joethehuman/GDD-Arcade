@@ -334,11 +334,18 @@ CardFrame:
     db 3,5,6,4,0  ; Puddle
     ASSERT @ - .ramps == 3 * (ACTIONS + 1)
 
-; Quiet cards borrow the selected map name. It is already centered
-; in the common alphabet, so the three games need no private decoder.
+; Magic pauses and losses name the room in play. Only a full stage
+; clear uses the landmark on the map.
 CardName:
     ld de,sCard+4*32
-    jr PlaceName
+CurrentName:
+    ldh a,[hArcadeGame]
+    cp MAGIC_BANK
+    jr nz,PlaceName
+    ld hl,wRoomName
+    ld a,ICE
+    ld b,20
+    jp PaintText
 ResultName:
     ld de,sCard+10*32
 PlaceName:
@@ -351,10 +358,10 @@ PlaceName:
     ldh a,[hArcadeGame]
     cp MAGIC_BANK
     jr z,.room
-    ld hl,CardNames+18*20
+    ld hl,CardNames+MAP_STAGES*20
     cp SURVIVAL_BANK
     jr z,.room
-    ld hl,CardNames+27*20
+    ld hl,CardNames+2*MAP_STAGES*20
 .room:
     ldh a,[sCursor]
     dec a
@@ -522,6 +529,8 @@ LossCard::
     ld hl,.layout
     call CardLines
     ldh a,[hArcadeGame]
+    cp MAGIC_BANK
+    jr z,.magic
     cp SURVIVAL_BANK
     jr nz,.stage
     ld hl,.attempt
@@ -547,21 +556,24 @@ LossCard::
     add '0'
     ld [sCard+12*32+16],a
     jr .named
+.magic:
+    ld hl,.room
+    call CardLines
+    ld a,[MagicRoomIndex]
+    and 1
+    add '1'
+    ld [sCard+12*32+16],a
+    ldh a,[sCursor]
+    add '0'
+    ld [sCard+12*32+7],a
+    jr .named
 .stage:
     ldh a,[sCursor]
-    ld de,sCard+12*32+12
-    cp 10
-    jr nc,.two
     add '0'
-    ld [de],a
-    jr .named
-.two:
-    inc de
-    ld c,'0'
-    call TileNumber
+    ld [sCard+12*32+12],a
 .named:
     ld de,sCard+14*32
-    call PlaceName
+    call CurrentName
     xor a
     ldh [hRibbonClock],a
     ld hl,GhostHigh
@@ -601,6 +613,9 @@ ENDM
     LOSS_CELLS 6,13,HONEY,2
     CENTER 10,PAPER,"MONGO IS APPALLED!"
     LINE 12,6,HONEY,"STAGE   "
+    db $ff
+.room:
+    LINE 12,1,HONEY,"STAGE 1   ROOM 1  "
     db $ff
 .attempt:
     LINE 12,1,HONEY,"STAGE 1   WAVE 1  "
@@ -678,20 +693,9 @@ StageHeading:
         inc de
     ENDR
     ldh a,[sCursor]
-    ld hl,sCard+32+10
-    cp 10
-    jr c,.units
-    inc hl
-    push hl
-    inc de ; TileNumber writes units at DE, tens immediately before
-    ld c,'0'
-    call TileNumber
-    pop hl
-    jr .word
-.units:
     add '0'
     ld [de],a
-.word:
+    ld hl,sCard+32+10
     pop af
     REPT 5
         ld [hl+],a
@@ -950,23 +954,81 @@ RetryKeys:
     ld hl,KeysCourtRetry
     jp ResultFooter
 
+; First-room break. No stage best, trophy ribbon or save until Room 2.
+; HL = current points, B = sweeps, A = remaining hearts before recovery.
+MagicInterval::
+    push af
+    push bc
+    call CardBase
+    call CardName
+    ld hl,.layout
+    call CardLines
+    ldh a,[sCursor]
+    add '0'
+    ld [sCard+12*32+7],a
+    ld hl,sPoints
+    ld a,[sPointsWidth]
+    ld b,a
+    ld c,10
+    ld de,sCard+6*32
+    ld a,PAPER
+    call CenterText
+    pop bc
+    ld a,b
+    and a
+    ld hl,.bonus
+    call nz,CardLines
+    pop af
+    cp 3
+    ld hl,.full
+    jr nc,.hearts
+    ld hl,.heal
+.hearts:
+    call CardLines
+    ld a,[MagicRoomIndex]
+    ld hl,RoomNames+20
+    ld bc,20
+    call Strip
+    ld de,sCard+13*32
+    ld b,20
+    ld a,ICE
+    call PaintText
+    ld hl,KeysAdvance+1  ; A NEXT
+    ld de,sCard+16*32+8
+    ld a,ACTIONS
+    ld b,4
+    jp PartialStrip
+.layout:
+    CENTER 1,HONEY,"ROOM 1 CLEAR"
+    LINE 12,1,HONEY,"STAGE 1   ROOM 2"
+    db $ff
+.bonus:
+    CENTER 8,HONEY,"ONE POUNCE +500"
+    db $ff
+.full:
+    CENTER 10,BLUSH,"***"
+    db $ff
+.heal:
+    CENTER 10,BLUSH,"+1 HEART"
+    db $ff
+
 MagicClear::
-    ; One real highlight below the result. The booklet explains points.
+    ; B is the best chain across both rooms, D the number of sweeps.
     push bc
     push de
     call ClearCard
     ldh a,[sCursor]
-    cp 18
+    cp MAP_STAGES
     jr z,.last
     call ClearHeading
     pop de
     pop bc
     ld a,d
-    cp 1
-    jr nz,.normal
+    and a
+    jr z,.normal
     ld a,b
     cp 7
-    jr nc,.perfect
+    jp nc,.perfect
 .normal:
     push bc
     push de
@@ -982,20 +1044,17 @@ MagicClear::
     pop bc
 .feat:
     ld a,d
+    cp 2
+    ld hl,.both
+    jp z,CardLines
     cp 1
     ld hl,.one
     jp z,CardLines
     ld a,b
     cp 2
     jr nc,.streak
-    ld a,d
-    add '0'
-    push af
-    ld hl,.pounces
-    call CardLines
-    pop af
-    ld [sCard+12*32+5],a
-    ret
+    ld hl,.rooms
+    jp CardLines
 .streak:
     add '0'
     push af
@@ -1005,8 +1064,11 @@ MagicClear::
     ld [sCard+12*32+12],a
     ret
 .final:
-    CENTER 1,HONEY,"ALL 18 STAGES"
+    CENTER 1,HONEY,"ALL 9 STAGES"
     CENTER 10,ICE,"BRAVO, CHAMPION!"
+    db $ff
+.both:
+    CENTER 12,HONEY,"TWO SWEEPS +1000"
     db $ff
 .one:
     CENTER 12,HONEY,"ONE POUNCE +500"
@@ -1014,10 +1076,16 @@ MagicClear::
 .perfect:
     ; A seven-foe pounce has five lines below the score. Alternate
     ; whole and half rows so each label has the same 12-pixel pitch.
+    push de
     ld de,sCard+9*32
     call PlaceName
     ld hl,.bow
     call CardLines
+    pop de
+    ld a,d
+    cp 2
+    ld hl,.both
+    call z,CardLines
     ld de,sCard+9*32
     ld a,ICE+8
     call .shift
@@ -1066,8 +1134,8 @@ MagicClear::
 .chain:
     LINE 12,6,PAPER,"CHAIN 0"
     db $ff
-.pounces:
-    LINE 12,5,PAPER,"0 POUNCES"
+.rooms:
+    CENTER 12,PAPER,"BOTH ROOMS CLEAR"
     db $ff
 
 MagicBreak::
@@ -1081,7 +1149,11 @@ MagicBreak::
     pop bc
     ld a,b
     add '0'
-    ld [sCard+9*32+15],a
+    ld [sCard+9*32+11],a
+    ld a,[MagicRoomIndex]
+    and 1
+    add '1'
+    ld [sCard+9*32+7],a
     ld de,sCard+12*32
     jp PauseChoices
 .lost:
@@ -1091,7 +1163,7 @@ MagicBreak::
     ret z
     jp LossCard
 .left:
-    LINE 9,4,ICE,"FOES LEFT  0"
+    LINE 9,2,ICE,"ROOM 1   0 LEFT"
     db $ff
 
 PuddleClear::

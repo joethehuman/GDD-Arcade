@@ -88,7 +88,8 @@ ASSERT @ == $c170
 wSession:
 input_held: ds 1
 input_pressed: ds 1
-wStage: ds 1
+MagicRoomIndex::
+wStage: ds 1        ; zero-based room, also indexes the art, music and pressure tables
 wBest: ds SCORE_BYTES
 wCheckpoint: ds SCORE_BYTES
 wFrame: ds 1        ; display cadence, including paused and frozen frames
@@ -105,8 +106,13 @@ wTopText: ds 1
 wScoreText: ds SCORE_WIDTH
 wBestText: ds SCORE_WIDTH
 wActionText: ds 20
-wRoomName: ds 20
+wRoomName:: ds 20
 wRunChain: ds 1     ; biggest burst streak in a cleared room this run
+
+; These survive a Room 2 retry. The score on entry is in wCheckpoint.
+wEntryHp: ds 1
+wPairChain: ds 1
+wSweeps: ds 1
 
 ; The first paint saves a column. On a retry the previous column
 ; survives the attempt reset just long enough to restore the wall.

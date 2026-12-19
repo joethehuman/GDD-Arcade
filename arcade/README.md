@@ -4,7 +4,7 @@
 
 Press **Start → Down → A** during play for the current stage on its map. Select returns to the picker on the same game. Each game remembers its own last map stop until power-off. B steps back, including from a result to its map. On every Court map and result, Start opens Upgrades. B closes it and A plays from the original screen. Puddle keeps Restart Stage behind its own confirmation.
 
-- [Magic Missile Mayhem](../magic/README.md) · [18 stages](../magic/Rooms.md)
+- [Magic Missile Mayhem](../magic/README.md) · [9 stages, 18 rooms](../magic/README.md#nine-stages)
 - [Royal Court Chaos](../survival/README.md) · [9 stages](../survival/Waves.md)
 - [Princess Puddle Jumper](../crossing/README.md) · [9 stages](../crossing/Boards.md)
 
@@ -29,7 +29,7 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 15 | Rotating trophy titles, Court boss cues, the middle upgrade row and [Ghost Donut](ghost.py) |
 | 28–31 | Illustrated maps and trophy room art |
 
-The shared interface build links 300,355 bytes into a 512 KiB ROM. Home banks have 2,861 bytes free in Magic, 2,957 in Court and 7,454 in Puddle. Bank 15 has 10,560 bytes free and bank 31 has 1,810. Fixed ROM has 2,660 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 739 bytes of WRAM bank 1 and 15 bytes of HRAM unallocated. The Court wave and boss retry state uses 337 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
+The nine-stage build links 295,247 bytes into a 512 KiB ROM. Free space in the three home banks is 3,798 bytes in Magic, 2,867 in Court and 7,780 in Puddle. Fixed ROM has 2,552 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 727 bytes of WRAM bank 1 and 15 bytes of HRAM unallocated. The Court encounter state uses 343 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -43,8 +43,9 @@ Cold boot loads signed type and ornaments, reads the automatic save and shows th
 
 Three little-endian packed decimal bytes store six digits in tens with an implied final zero. The maximum display is 9,999,990. See [the player guide](Menu-review.md) for save boundaries. Never test against a player's save. Hardware writes, erases and save tests require Joe's authorization.
 
-The [save code](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. The game reads only the current `$d2` stage records. An empty cartridge starts at stage 1 in each game. Map positions occupy working memory outside the 80 saved bytes. Optional [unread markers](Menu-review.md#unread-trophies) use separate SRAM. The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
+The [save code](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. Court and Puddle use `$d2`. Magic accepts both the original `$d2` room records and `$d3` paired records. An empty cartridge starts at stage 1 in each game. Map positions occupy working memory outside the 80 saved bytes. Optional [unread markers](Menu-review.md#unread-trophies) use separate SRAM. The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
 
+- [Magic](../docs/Nine-stages.md) uses nine bests at offsets 10–36. In the paired format, offset 37 preserves previously earned goals, 38 identifies an old unfinished stage and 39–41 hold its first room’s score. The live Room 2 retry uses working memory.
 - [Court](../survival/powers.asm) stores three two-bit levels at offset 46 and the equipped power at 47. The old stage choices at 37–45 remain unused. [CourtEarned](save.asm) compares the total with the same packed-decimal thresholds used by the display. The balance is earned points less purchases. Invalid levels grant no power. Only the equipped level is copied into the combat counters on stage entry.
 - [Puddle](../crossing/play.asm) commits on the third gate. The first two rescues, order, misses and quick crossings belong to the active attempt. [Restart Stage](../crossing/pause.asm) abandons that attempt without writing to SRAM.
 

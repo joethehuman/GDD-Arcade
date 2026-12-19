@@ -31,7 +31,8 @@ The visible screen is 160 × 144 pixels, or 20 × 18 cells of 8 × 8. Rows and c
 | --- | --- |
 | [Picker](menu.py) | Keep the three names and progress tracks with their badges. Their blocks start at rows 2, 6 and 10. Row 14 holds totals, news or a warning. |
 | [Stage map](routes.py) | Title over the illustrated path. Row 12 pairs the gold stage number on the left with the ice name aligned right. Row 14 holds scope, best, balance or warning. |
-| [Pause and loss](scorecards.asm) | Heading at row 1. Pause uses the stage name on row 4 and the normal score line on row 6. Keep the existing wide-score fallback. Preserve the pointer, B shortcut and portrait space. |
+| [Pause and loss](scorecards.asm) | Heading at row 1. Pause uses the current Magic room or the Court or Puddle stage name on row 4 and the normal score line on row 6. Keep the existing wide-score fallback. Preserve the pointer, B shortcut and portrait space. |
+| [Magic room break](scorecards.asm) | Row 1 identifies the cleared room. Rows 4–10 show its name, score, bonus and recovery. Rows 12–13 identify the next room. Reserve the full result card for a finished stage. |
 | [Clear](scorecards.asm) | Pair STAGE and TOTAL on row 4 with two-row digits below. Row 8 carries record status. Preserve the bonus and trophy space. Use the existing final-stage variants. |
 | [Trophies](trophies.py) | Keep the shelf grid, state line, detail art and inscriptions. Switching shelf or case must keep labels and icons in sync. |
 
@@ -43,7 +44,7 @@ Keep the same three heart tiles at the far left of row 0 in all games. Spend one
 
 | Game | Row 0 | Controls and meters |
 | --- | --- | --- |
-| Magic | Hearts, stage or combo, clock and score | Row 17 has A Jump, B Trap and foes left. |
+| Magic | Hearts, stage or combo, ice room fraction, clock and score | Row 17 has A Jump, B Trap and foes left. |
 | Court | Hearts, gold wave fraction, cream objective and ice count. A gold crown marks a hunt. Boss name and health replace the wave during a duel. | Row 17 has Dash, Nova, the chain, Surge and six crystal sockets. The intermission shows awards and the next wave. |
 | Puddle | Hearts, gold stage number, ice gate fraction and score | Row 1 shows A Up, B Down and the clock. A rescue briefly shows who made it and the points earned. |
 

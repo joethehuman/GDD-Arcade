@@ -1,6 +1,6 @@
 # Magic Missile Mayhem
 
-Trap a moving enemy with B, jump with A and land on top of the blue seal. A fresh catch waits for your jump, then floats up and in. Stars pick out the biggest group that will burst together. The blue number below counts that group. The gold meter above counts down to your next scoring pop. Take an easy pair now or try to connect a whole stage before the first trap breaks.
+Trap a moving enemy with B, jump with A and land on top of the blue seal. A fresh catch waits for your jump, then floats up and in. Stars pick out the biggest group that will burst together. The count below shows how many enemies remain. The gold meter above counts down to your next scoring pop. Take an easy pair now or try to connect a whole room before the first trap breaks.
 
 | Control | What it does |
 | --- | --- |
@@ -10,30 +10,36 @@ Trap a moving enemy with B, jump with A and land on top of the blue seal. A fres
 | Down in the air | Fall faster. Donut still lands on the next shelf. |
 | Down on a shelf | A fresh press drops through that shelf. If you held Down on the way in, release it first. |
 | Start | Pause or resume. In the collection you can pause before the first move. B closes pause. Press Down then A in pause to open the current stage on the map. |
-| After losing the last heart | A retries the stage at zero. In the collection, B returns to the map. |
-| Collection results | A advances. Start retries. B returns to the stage on the map. After stage 18, A retries it. |
+| After losing the last heart | A restores the score and hearts you had on entry to this room. In the collection, B returns to the map. |
+| Between rooms | A skips the two-second break. Room 2 opens with the points from Room 1 and one heart restored, up to three. |
+| Collection results | A advances. Start retries both rooms. B opens the map. After Stage 9, A replays Stage 9. |
 | Select | Return to the arcade selector. The direct development ROM reopens Moon Court after button release. |
 
-Take a moment to read each stage. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. The Tuskling Knight raises its goblet and braces before charging. The purple Brindled Vespa takes off in short arcs. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.
+Take a moment to read each room. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. The Tuskling Knight raises its goblet and braces before charging. The purple Brindled Vespa takes off in short arcs. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.
 
-Clear all enemies to advance. Each stage gives three hearts. A hit or an empty gold meter breaks the combo. The first pop pays 100, then 200, 400 and so on through 6,400 for the seventh. Separate quick landings can earn the same rising combo. Bursting the entire stage in one pounce pays another 500. Each second left is worth 10. Play continues at zero. Each stage keeps its [best clear](../arcade/Menu-review.md). The game total adds those 18 records. The direct build keeps its cumulative session score, restores the entry score on retry and starts another run after the last card.
+Clear all enemies in both rooms. Each stage starts with three hearts. A hit or an empty gold meter breaks the combo. The first pop pays 100, then 200, 400 and so on through 6,400 for the seventh. Separate quick landings can earn the same rising combo. Bursting an entire room in one pounce pays another 500. Each second left is worth 10. Play continues at zero. Each stage keeps its [best clear](../arcade/Menu-review.md). The game total adds those nine records. The direct build keeps its cumulative session score, restores the entry score on retry and starts another run after the last card.
 
 ## When the sky turns gold
 
-Patrol speeds and trap lifetimes vary by room. Crowded rooms and split approaches give a little more time to connect seals. At stage 7 the first gold line pins down where lightning will strike. Move a little to one side, even on a high shelf. The line stays behind. Cross again when the red bolt fades. Later stages shorten the warning from one second to just over half a second. Letting the 40-second bonus run out brings strikes closer together. The warning stays just as long. Pause shows the room, score and number of foes left.
+Patrol speeds and trap lifetimes vary by room. Crowded rooms and split approaches give a little more time to connect seals. Lightning first appears in Bell Tower, the opening room of Stage 4. A gold line marks the target. Move a little to one side, even on a high shelf. The line stays behind. Cross again when the red bolt fades. Later stages shorten the warning from one second to just over half a second. Letting the 40-second bonus run out brings strikes closer together. The warning stays just as long. Pause shows the room, score and number of foes left.
 
-## Six sets of three
+## Nine stages
 
-The stage number briefly gives way to the scoring chain. A Jump, B Trap and the number of enemies left stay in place along the bottom. The stars on the seals mark the largest connected group. The clear card shows a result from that round.
+The map names each stage after one of its landmarks. The gold stage number briefly gives way to the scoring chain. The room fraction, timer and score stay visible. The bottom row keeps A Jump, B Trap and the enemy count in place.
 
-| Stages | Try this |
-| --- | --- |
-| 01–03 · Moon Court to High Keep | Hold B for the floor pair. Learn when to release A to stay under the next shelf. |
-| 04–06 · Hatchery | Stop casting before the knight. Walk close, wait for the rush and drop onto the linked seals. |
-| 07–09 · Over City | Let the line mark your old spot. Sidestep and trap the enemies on the balconies. |
-| 10–12 · Iron Tangle | Race above a whole platform of traps, then use a falling enemy to connect two tiers. |
-| 13–15 · Sand Castle | Use a Vespa for a shortcut. Leave yourself a way out of the bowl. |
-| 16–18 · Broadcast finale | Choose your flank. A seven-link finish can cascade down both sides of the crown. |
+| Stage | Room 1 | Room 2 | What changes |
+| --- | --- | --- | --- |
+| 1 | Moon Court | Furnace | Four moving targets give way to five around the furnace. |
+| 2 | High Keep | Feed Run | A seven-foe climb gives way to a four-foe chase along the floor. |
+| 3 | Open Cages | Hatchery | Split patrols and a charging knight put more pressure on landings. |
+| 4 | Bell Tower | Sky Market | Lightning starts over the balconies. |
+| 5 | Rooftops | Platform 83 | A fast approach leads to a long lower run below four targets. |
+| 6 | Transfer | Iron Tangle | Six enemies, then seven, with less space between strikes. |
+| 7 | Sand Castle | Watchtower | Fewer targets leave room to breathe as the patrols speed up. |
+| 8 | Hump Town | Trophy Hall | The bowl and the tiered hall each demand a different route. |
+| 9 | Backstage | Best in Show | Seven foes in each room, the fastest patrols and the shortest lightning warnings. |
+
+The 40-second bonus and chain restart in Room 2. Your first-room score stays with you through retries. Returning to the map or picker abandons an unfinished run. [Earlier saves](../docs/Nine-stages.md#bringing-an-earlier-save-forward) with an unmatched room keep that credit until the stage is complete.
 
 [Room specifications](Rooms.md) · [Art direction and inventory](Art.md) · [Verification and limits](Verification.md) · [Feed Run timing and original experiment](Feed%20Run.md)
 

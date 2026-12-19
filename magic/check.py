@@ -268,18 +268,28 @@ class Audit:
             title = bytes(game.gb.memory[0x9c00+14*32:0x9c00+14*32+20])
             assert title == bytes(game.read("RoomName", i) for i in range(20))
             action = bytes(game.gb.memory[0x9c00+16*32:0x9c00+16*32+20])
-            assert action.strip() == (b"a PLAY AGAIN" if len(self.cards)==len(ROUTES) else b"a NEXT STAGE")
+            heading = bytes(game.gb.memory[0x9c00+4*32:0x9c00+4*32+20])
+            if len(self.cards) % 2:
+                assert b"ROOM 1 CLEAR" in heading
+            elif len(self.cards) < len(ROUTES):
+                assert f"STAGE {len(self.cards)//2} CLEAR".encode() in heading
+            else:
+                assert b"ALL CLEAR!" in heading
+            next_key = b"a NEXT ROOM" if len(self.cards) % 2 else b"a NEXT STAGE"
+            assert action.strip() == (b"a PLAY AGAIN" if len(self.cards) == len(ROUTES) else next_key)
         elif not card:
             if self.showing_card or not self.arenas:
                 self.arenas.append(frame)
                 self.room_kills = 0
             hud = bytes(game.gb.memory[0x9800:0x9814])
             assert hud[:3] == bytes((1, 1, 1))
-            assert hud[8] == 3 and hud[9:11].isdigit()
+            fraction = self.tiles["RoomFraction"]
+            assert hud[7:10] == bytes((fraction + (len(self.arenas)-1) % 2, fraction+2, 32))
+            assert hud[10] == 3 and hud[11:13].isdigit()
             if hud[4] == 4:
                 assert 8 <= hud[6] <= 15 and hud[5:6] in b"1234567"
             else:
-                assert hud[4:7].strip() == f"S{len(self.arenas)}".encode(), (frame, hud)
+                assert hud[4:6] == f"S{(len(self.arenas)+1)//2}".encode(), (frame, hud)
             room = f"{len(self.arenas):02}"
             if frame == self.arenas[-1]+5:
                 self.snap(game, room + "-entry")

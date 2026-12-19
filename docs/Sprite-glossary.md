@@ -13,7 +13,7 @@ A detail for the booklet comes from Book 1, chapter 6. Carl can look up a hidden
 
 ### Princess Donut
 
-**Player · All 36 stages · Book 1**
+**Player · All 27 stages · Book 1**
 
 A gold tiara, pale ruff and dark patches in a tortoiseshell coat. Jump and cast in Magic, steer the auto-cast in Court, then guide the party across in Puddle Jumper.
 
@@ -785,26 +785,28 @@ All 18 are emblems drawn for the collection. [Trophy art and inscriptions](../ar
 
 | Shelf | Engraving | Emblem | What earns it |
 | --- | --- | --- | --- |
-| Goals | Spellbound | Wand | Clear room 3. |
-| Goals | Dozer Dodger | Dozer | Defeat the Murder Dozer in wave 3. |
+| Goals | Spellbound | Wand | Clear Magic Stage 3. |
+| Goals | Dozer Dodger | Dozer | Defeat the Murder Dozer in Stage 3. |
 | Goals | Mongo Approves | Mongo | Clear board 3. |
 | Goals | Triple Threat | Three sparks | Clear one stage in each game. |
-| Goals | Halfway to Royalty | Hourglass | Clear 18 different stages. |
-| Goals | Best in Show | Rosette | Clear all 18 rooms. |
-| Goals | Long Live the Queen | Diadem | Clear all nine waves. |
+| Goals | Halfway to Royalty | Hourglass | Clear 14 different stages. |
+| Goals | Best in Show | Rosette | Clear all nine Magic stages. |
+| Goals | Long Live the Queen | Diadem | Clear all nine Court stages. |
 | Goals | Puddle Queen | Sailboat | Clear all nine boards. |
-| Goals | Grand Champion | Cup | Clear all 36 stages. |
-| Magic | Chain of Command | Links | Clear a room with a chain of at least five. |
-| Magic | Flawless Coat | Heart | Clear a room with all three hearts. |
-| Magic | One and Done | Paw | Clear a room with a single successful pounce. |
-| Court | Crowd Control | Nova | Win a wave after defeating at least five enemies with one blast. |
-| Court | Velvet Rope | Shield | Clear wave 3 or later with all four hearts. |
-| Court | Bite Club | Fang | Win a wave in which Mongo damages the boss. |
+| Goals | Grand Champion | Cup | Clear all 27 stages. |
+| Magic | Chain of Command | Links | Make a chain of five in either room and finish the stage. |
+| Magic | Flawless Coat | Heart | Finish Room 2 with all three hearts. |
+| Magic | One and Done | Paw | Sweep either room in one pounce and finish the stage. |
+| Court | Crowd Control | Nova | Win a stage after defeating at least five enemies with one blast. |
+| Court | Velvet Rope | Shield | Clear Stage 3 or later with all three hearts. |
+| Court | Bite Club | Fang | Win a stage in which Mongo damages the boss. |
 | Puddle | Dry Clean Only | Parasol | Rescue all three gates on a board without a miss. |
 | Puddle | Express Delivery | Stopwatch | Rescue three different gates on one board, each before the third clock deduction. The clock starts on the first hop of each successful crossing and counts 180 active ticks. |
 | Puddle | Perfect Balance | Bullseye | Bank a gate after earning two or more CENTER bonuses on new rows during that crossing. |
 
 ## Set dressing by stage
+
+M01–M18 identify individual room masters. Each [Magic stage](../magic/README.md#nine-stages) uses the next two in order.
 
 The settings are suggestions from the books. Room architecture, lighting, scenery placement and venue names are the production design for this collection.
 

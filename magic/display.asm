@@ -224,15 +224,26 @@ ENDC
 
 FormatCard:
 IF DEF(COLLECTION)
-    ld a,[wLongest]
-    ld b,a
-    ld a,[wPounces]
-    ld d,a
     ld hl,wScore
+    ld a,[wStage]
+    bit 0,a
+    jr nz,.clear
+    ld a,[wSweeps]
+    ld b,a
+    ld a,[wHp]
+    jp MagicInterval
+.clear:
+    ld a,[wPairChain]
+    ld b,a
+    ld a,[wSweeps]
+    ld d,a
     jp MagicClear
 ELSE
-    ld hl,Header
+    ld hl,Interval
     ld a,[wStage]
+    bit 0,a
+    jr z,.header
+    ld hl,Header
     cp ROOM_COUNT-1
     jr nz,.header
     ld hl,FinalHeader
@@ -240,14 +251,16 @@ ELSE
     ld de,wHeader
     ld b,20
     call Copy
-    ld hl,Advance
+    ld hl,NextRoom
     ld a,[wStage]
+    bit 0,a
+    jr z,.message
     cp ROOM_COUNT-1
     jr z,.again
-    inc a
-    call Decimal
-    ld de,wHeader+8
-    call Digits
+    srl a
+    add '1'
+    ld [wHeader+9],a
+    ld hl,Advance
     jr .message
 .again:
     ld hl,Replay
@@ -332,11 +345,15 @@ HUD:
     jr nz,.heart
 .score:
     HUD_SCORE wScore,wHUD+13,'0',' '
-    ; The gold field normally identifies the room. Only a live chain
-    ; can borrow it, keeping the timer, hearts and score stationary.
+    ; Only the stage number yields to the chain. The room fraction,
+    ; hearts, time and score stay in place until the last enemy falls.
+    ld a,[wStage]
+    and 1
+    add RoomFraction
+    ld [wHUD+7],a
     ld a,[wComboTime]
     and a
-    jr z,.room
+    jr z,.stage
     dec a
     swap a
     and 7
@@ -348,26 +365,17 @@ HUD:
     add '0'
     ld [wHUD+5],a
     jr .time
-.room:
+.stage:
     ld a,[wStage]
-    inc a
-    cp 10
-    jr nc,.tens
-    add '0'
-    ld [wHUD+6],a
-    ld a,'S'
+    srl a
+    add '1'
     ld [wHUD+5],a
-    jr .time
-.tens:
-    call Decimal
-    ld de,wHUD+5
-    call Digits
     ld a,'S'
     ld [wHUD+4],a
 .time:
     ld a,[wSeconds]
     call Decimal
-    ld de,wHUD+9
+    ld de,wHUD+11
     call Digits
     ld a,[wMode]
 IF !DEF(COLLECTION)
@@ -400,7 +408,7 @@ ENDC
     ld b,40
     jp Copy
 
-Bar: db 2,2,2,"     ",3,"40         "
+Bar: db 2,2,2,"    ",RoomFraction,RoomFraction+2," ",3,"40       "
     ASSERT @ - Bar == 20
 MACRO PROMPT
 \1: db \2
@@ -409,7 +417,9 @@ ENDM
 IF !DEF(COLLECTION)
 SweepRow: db "ONE POUNCE  +500"
 EmptyRow: ds 16,' '
-    PROMPT Header,      "* STAGE 01 CLEAR   *"
+    PROMPT Header,      "*  STAGE 1 CLEAR   *"
+    PROMPT Interval,    "  * ROOM 1 CLEAR *  "
+    PROMPT NextRoom,    "    a NEXT ROOM     "
     PROMPT FinalHeader, " *   ALL CLEAR!   * "
     PROMPT Advance,     "    a NEXT STAGE    "
     PROMPT Replay,      "    a PLAY AGAIN    "

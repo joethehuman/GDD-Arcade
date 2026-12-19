@@ -673,7 +673,7 @@ ProgressText:
     add a
     ld c,0
     rl c
-    ; Maximum product is 35*12. HL and DE hold the destination and count.
+    ; Maximum product is 26*12. HL and DE hold the destination and count.
 .bar:
     sub b
     jr nc,.lit
@@ -751,4 +751,4 @@ ProgressValues:
 .show:
     ret
 .targets:
-    db 3,3,3,3,18,18,9,9,36
+    db 3,3,3,3,HALF_STAGES,MAP_STAGES,MAP_STAGES,MAP_STAGES,3*MAP_STAGES

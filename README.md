@@ -4,11 +4,13 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 
 | Game | Scope | Guide | Build |
 | --- | --- | --- | --- |
-| Magic Missile Mayhem | 18 stages | [Stages](magic/Rooms.md) | `make magic` |
+| Magic Missile Mayhem | 9 stages and 18 rooms | [Stage pairs](magic/README.md#nine-stages) | `make magic` |
 | Royal Court Chaos | 9 stages | [Stages](survival/Waves.md) | `make survival` |
 | Princess Puddle Jumper | 9 stages and 27 gates | [Stages](crossing/Boards.md) | `make crossing` |
 
 The [arcade interface guide](arcade/Interface.md) covers shared colors, typography, layout and controls. Run `make -j1 check-colors` to check the collection’s rendered menu and HUD colors.
+
+**Nine stages per game.** Magic pairs its 18 rooms in order. The first room carries its score into the second and restores one heart, up to three. Finishing both rooms posts a single stage score. See [retries and older saves](docs/Nine-stages.md).
 
 **Three hearts.** Every stage starts with three whole hearts. The HUD keeps the controls and live counts in place. Puddle returns you to the last safe bank after a hit. Court can drop a heart while you are hurt. Magic gives nearby seals a little more room to connect. See the [player guide](arcade/Menu-review.md) for retries and the [balance notes](docs/Three-hearts.md) for the stage changes and checks.
 
@@ -28,7 +30,7 @@ Everyone shares one automatic save. Each game adds up its best scores by stage. 
 
 Download the `.gbc` and matching `.sha256` from the private release. Keep their filenames and run `shasum -a 256 -c goddamnit-donut-arcade-v1.0-rc1_*.sha256` in the download folder. For offline play, download and open the self-contained HTML preview. Use the arrow keys, **Z** for A, **X** for B, **Enter** for Start and **P** for Select. Use **Power cycle** to hear the opening from the beginning. The preview has separate, local test data.
 
-Release between presses. A opens the picker, map and stage in turn. Start pauses live play. Select leaves a game. B from the title or Select from the picker opens the trophy room. Clearing all 36 stages unlocks the personal ending regardless of remaining skill trophies.
+Release between presses. A opens the picker, map and stage in turn. Start pauses live play. Select leaves a game. B from the title or Select from the picker opens the trophy room. Clearing all 27 stages unlocks the personal ending regardless of remaining skill trophies.
 
 The release candidate uses flags to resume unfinished boards. In the current collection, Puddle saves at the third gate.
 
@@ -51,7 +53,7 @@ make -j1 check-menus
 "$PYTHON" crossing/visibility.py build/arcade/arcade.gbc
 ```
 
-The report checks header, mapper, checksums, bank ownership and memory budgets. The inventory verifies all 72 editable masters in this revision. The controller route uses disposable data to exercise opening, records, 36 stages, 27 gates, 18 trophies, powers, restarts, fresh saves and recovery. The visibility check compares rendered moving edges against their contact tables.
+The report checks header, mapper, checksums, bank ownership and memory budgets. The inventory verifies all 72 editable masters in this revision. The controller route uses disposable data to exercise opening, records, 27 stages, 18 rooms, 27 gates, 18 trophies, powers, restarts, fresh saves and recovery. The visibility check compares rendered moving edges against their contact tables.
 
 ### Reproduce from committed sources
 

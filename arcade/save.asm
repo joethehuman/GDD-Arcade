@@ -24,6 +24,7 @@ hMatched: ds 1
 sPage: ds 1
 
 DEF FORMAT EQU $d2
+DEF PAIRED_MAGIC EQU $d3
 DEF MARK EQU $a5
 DEF MIRROR EQU $80
 DEF SRAM_PAGE EQU $a1
@@ -94,7 +95,7 @@ LoadSaves:
     ENDR
     xor a
     ld [$0000],a
-    ret
+    jp PairMagicRooms
 
 ; H is the WRAM page. D is the SRAM page. C is the game ID.
 LoadChannel:
@@ -115,8 +116,8 @@ LoadChannel:
     call ReadCopy
     ld l,P_VERSION
     ld a,[hl]
-    cp FORMAT
-    jr z,.valid
+    and a ; ReadCopy accepts only known formats.
+    jr nz,.valid
     ; No valid copy. Start empty without modifying the cartridge.
     ld a,FORMAT
     ld [hl+],a
@@ -126,6 +127,8 @@ LoadChannel:
     ; A prior release kept unfinished replays here. Leave both cartridge
     ; copies alone on load. Retire only the obsolete fields on a future save.
     ld a,h
+    cp HIGH(sMagic)
+    ret z ; convert only after the other games' clear counts are known
     cp HIGH(sRiver)
     jp nz,TotalBests
     ld l,P_EXTRA
@@ -153,8 +156,15 @@ ReadCopy:
     sub P_SIZE+2-P_VERSION
     ld e,a
     ld a,[de]
+    ld b,a
     cp FORMAT
+    jr z,.game
+    cp PAIRED_MAGIC
     jr nz,.bad
+    ld a,c
+    cp MAGIC_BANK
+    jr nz,.bad
+.game:
     inc e
     ld a,[de]
     cp c
@@ -162,13 +172,41 @@ ReadCopy:
     ld a,e
     sub P_GAME
     ld e,a
+    ld a,b
+    cp PAIRED_MAGIC
+    jr z,.paired
+    ; Only a legacy Magic record can describe ten to eighteen rooms.
+    ld b,MAP_STAGES+1
+    ld a,c
+    cp MAGIC_BANK
+    jr nz,.limit
+    ld b,2*MAP_STAGES+1
+.limit:
     ld a,[de]
-    cp 10
-    jr c,.crc
-    cp 19
+    cp b
     jr nc,.bad
-    dec c
+    jr .crc
+.paired:
+    ld a,[de]
+    cp MAP_STAGES+1
+    jr nc,.bad
+    inc a
+    ld b,a
+    ; A carried first room must belong to the next playable stop.
+    ld a,e
+    add P_MAGIC_RESUME
+    ld e,a
+    ld a,[de]
+    and a
+    jr z,.restore
+    cp MAP_STAGES+1
+    jr nc,.bad
+    cp b
     jr nz,.bad
+.restore:
+    ld a,e
+    and MIRROR
+    ld e,a
 .crc:
     call ProfileCrc
     ld a,[de]
@@ -213,6 +251,128 @@ ReadCopy:
     pop de
     pop hl
     ret
+
+; Resolve the two mirrors and their generations before translating a
+; room save. This uses only WRAM. A later completed stage is the first
+; opportunity to write the new format through the regular verified path.
+PairMagicRooms:
+    ld hl,sMagic+P_VERSION
+    ld a,[hl]
+    cp PAIRED_MAGIC
+    jp z,TotalBests
+    ld [hl],PAIRED_MAGIC
+
+    ; Old thresholds for Spellbound, Triple Threat and Halfway.
+    ld a,[sMagic]
+    ld b,a
+    ld c,0
+    cp 3
+    jr c,.triple
+    set 0,c
+.triple:
+    and a
+    jr z,.half
+    ld a,[sArena]
+    and a
+    jr z,.half
+    ld a,[sRiver]
+    and a
+    jr z,.half
+    set 3,c
+.half:
+    ld a,[sArena]
+    add b
+    ld hl,sRiver
+    add [hl]
+    cp 18
+    jr c,.pairs
+    set 4,c
+.pairs:
+    push bc
+    ld a,b
+    srl a
+    ld [sMagic],a
+    ld b,a
+    ld hl,sMagic+P_BESTS
+    ld de,sMagic+P_BESTS
+    jr z,.remainder
+    ; Read six bytes and write three. Stage records never overtake
+    ; the unread rooms. Add the two scores in packed decimal tens.
+.loop:
+    REPT ARCADE_SCORE_BYTES
+        ld a,[hl+]
+        ld [de],a
+        inc e
+    ENDR
+    ld a,e
+    sub ARCADE_SCORE_BYTES
+    ld e,a
+    and a
+    REPT ARCADE_SCORE_BYTES
+        ld a,[de]
+        adc [hl]
+        daa
+        ld [de],a
+        inc l
+        inc e
+    ENDR
+    jr nc,.next
+    ld a,$99
+    REPT ARCADE_SCORE_BYTES
+        dec e
+        ld [de],a
+    ENDR
+    REPT ARCADE_SCORE_BYTES
+        inc e
+    ENDR
+.next:
+    dec b
+    jr nz,.loop
+.remainder:
+    pop bc
+    push de
+    ; Read the unpaired score before clearing the old high records.
+    ; On a new-format save this credit is separate from the nine bests.
+    ld de,sMagic+P_MAGIC_CREDIT
+    bit 0,b
+    jr z,.even
+    REPT ARCADE_SCORE_BYTES
+        ld a,[hl+]
+        ld [de],a
+        inc e
+    ENDR
+    srl b
+    inc b
+    jr .meta
+.even:
+    xor a
+    ld b,a
+    REPT ARCADE_SCORE_BYTES
+        ld [de],a
+        inc e
+    ENDR
+.meta:
+    ld a,b
+    ld [sMagic+P_MAGIC_RESUME],a
+    ld a,c
+    ld [sMagic+P_MAGIC_FLAGS],a
+    pop hl
+.clear:
+    ld a,l
+    cp P_EXTRA
+    jr nc,.tail
+    xor a
+    ld [hl+],a
+    jr .clear
+.tail:
+    ld l,P_MAGIC_CREDIT+ARCADE_SCORE_BYTES
+    ld b,P_VERSION-(P_MAGIC_CREDIT+ARCADE_SCORE_BYTES)
+    xor a
+.unused:
+    ld [hl+],a
+    dec b
+    jr nz,.unused
+    jp TotalBests
 
 ; Write the inactive half first. Compare all payload bytes and the CRC
 ; before committing. Refresh the other copy only after that marker sticks.
@@ -333,7 +493,7 @@ CommitProfile::
     ret
 
 ; Stars are hints, never proof of an unlock. One independent three-byte
-; entry per trophy lives outside the six $d2 slots.
+; entry per trophy lives outside the six profile slots.
 ; The one-based acquisition order is written last. A torn entry can lose
 ; a star, never a score, a checkpoint, an award or another unread star.
 DEF STAR_PAGE EQU $a400
@@ -698,6 +858,20 @@ TotalBests:
     ld [hl+],a
     ld [hl+],a
     ld [hl],a
+    ld a,h
+    cp HIGH(sMagic)
+    jr nz,.records
+    ld a,[sMagic+P_MAGIC_RESUME]
+    and a
+    jr z,.records
+    ld l,P_TOTAL
+    ld de,sMagic+P_MAGIC_CREDIT
+    REPT ARCADE_SCORE_BYTES
+        ld a,[de]
+        ld [hl+],a
+        inc e
+    ENDR
+.records:
     ld a,b
     and a
     ret z

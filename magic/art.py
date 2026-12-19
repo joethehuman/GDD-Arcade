@@ -315,6 +315,15 @@ def interface():
     BG[5] = grid("00030000 00333000 03333300 33333330 00333000 00333000 00333000 00000000")
     BG[6] = grid("00000000 03333330 03233230 00333300 00033000 00333300 03333330 00000000")
     BG[7] = grid("00333300 03222230 32111123 32133123 32111123 03222230 00333300 00000000")
+    # Fit 1/2 and 2/2 into two tiles so the clock keeps a full cell
+    # of breathing room. Both use the existing five-pixel figures.
+    INC.append("DEF RoomFraction EQU 22")
+    slash = ("0003", "0003", "0030", "0030", "0300", "3000", "3000", "0000")
+    for index, digit in enumerate("12", 22):
+        BG[index] = tuple(row[1:6] + "0" + mark[:2]
+                          for row, mark in zip(BG[ord(digit)], slash))
+    BG[24] = tuple(mark[2:] + "0" + row[1:6]
+                   for row, mark in zip(BG[ord("2")], slash))
     BG[ord("+")] = grid("00000000 00030000 00030000 03333300 00030000 00030000 00000000 00000000")
     BG[ord("-")] = grid("00000000 00000000 00000000 03333300 00000000 00000000 00000000 00000000")
     for n in range(8):
@@ -420,7 +429,7 @@ def stage_art(i, stage, trims):
             else:
                 put(x, y//8, rivet if (x-l)%4 == 2 else span, 5)
     for x in range(20):
-        pal = 2 if x <= 2 else 1 if 4 <= x <= 6 else 3 if 8 <= x <= 10 else 0
+        pal = 2 if x <= 2 else 1 if 4 <= x <= 6 else 3 if 7 <= x <= 12 else 0
         put(x, 0, 32, pal)
         put(x, 17, 32, 0)
     screen.write(f"stage{i}")
@@ -430,7 +439,7 @@ def stage_art(i, stage, trims):
 
 def results():
     page = Page()
-    page.line(4, "* STAGE 01 CLEAR   *", 1)
+    page.line(4, "*  STAGE 1 CLEAR   *", 1)
     page.line(7, "TIME BONUS  +000", 3)
     page.line(8, " ", 1)
     page.line(9, "TOP CHAIN     X0", 0)
@@ -485,8 +494,9 @@ def compile_all():
     (BUILD / "stages.inc").write_text("".join(
         f'    dw Map{i}\n    db BANK(Map{i}), {counts[i]//2}\n'
         f'    dw Actors{i}\n    db {stage["start"]}, {len(stage["foes"])}\n'
-        for i, stage in enumerate(STAGES)) + "RoomNames:\n" +
-        "".join(f'    db "{t.center(20)}"\n' for t in titles) +
+        for i, stage in enumerate(STAGES)) + "RoomNames::\nIF DEF(COLLECTION)\n" +
+        "".join(f'    db "{stage["name"].upper().center(20)}"\n' for stage in STAGES) +
+        "ELSE\n" + "".join(f'    db "{t.center(20)}"\n' for t in titles) + "ENDC\n" +
         "Hop: db " + ", ".join(map(str, HOP)) + "\n")
     (BUILD / "art.inc").write_text("\n".join(INC) + "\n")
     print(f"Magic Platformer: {len(BG)} common + {counts} room BG, {len(OBJECTS)} OBJ tiles")

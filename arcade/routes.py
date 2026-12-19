@@ -8,24 +8,16 @@ from lettering import Canvas, Page, strip, twinkle, width
 from interface import UI_CREAM, UI_GOLD, UI_ICE, UI_NIGHT, UI_RED
 
 NAMES = [
+    # One landmark per two rooms. The room order and names live in magic/stages.py.
     (
         "MOON COURT",
-        "FURNACE",
         "HIGH KEEP",
-        "FEED RUN",
-        "OPEN CAGES",
         "HATCHERY",
-        "BELL TOWER",
         "SKY MARKET",
-        "ROOFTOPS",
         "PLATFORM 83",
-        "TRANSFER",
         "IRON TANGLE",
         "SAND CASTLE",
-        "WATCHTOWER",
-        "HUMP TOWN",
         "TROPHY HALL",
-        "BACKSTAGE",
         "BEST IN SHOW",
     ),
     (
@@ -53,26 +45,7 @@ NAMES = [
 ]
 # Each chapter occupies a horizontal band. The middle band runs right to left.
 TRACK = [
-    (
-        (2, 4),
-        (5, 4),
-        (8, 4),
-        (11, 4),
-        (14, 4),
-        (17, 4),
-        (17, 7),
-        (14, 7),
-        (11, 7),
-        (8, 7),
-        (5, 7),
-        (2, 7),
-        (2, 10),
-        (5, 10),
-        (8, 10),
-        (11, 10),
-        (14, 10),
-        (17, 10),
-    ),
+    ((2, 4), (8, 4), (17, 4), (17, 7), (8, 7), (2, 7), (2, 10), (8, 10), (17, 10)),
     ((3, 4), (9, 4), (16, 4), (16, 7), (9, 7), (3, 7), (3, 10), (9, 10), (16, 10)),
     ((2, 4), (9, 4), (17, 4), (17, 7), (9, 7), (2, 7), (2, 10), (9, 10), (17, 10)),
 ]
@@ -489,6 +462,7 @@ def segment(c, a, b, g):
 
 def node_table(c, g):
     route = TRACK[g]
+    assert len(route) == len(NAMES[g]) == 9
     # Each entry is (offset in plane, run of following path offsets, $ffff).
     words = []
     for j, (x, y) in enumerate(route):
@@ -569,13 +543,15 @@ def map_page(g, title):
         return row.patterns()
 
     # The first stop shows the scale of the run.
-    intro = ("18 STAGES", "9 STAGES   3 BOSSES", "9 STAGES   27 GATES")
+    intro = ("9 STAGES   18 ROOMS", "9 STAGES   3 BOSSES", "9 STAGES   27 GATES")
     notes = [
         strip("SAVE FAILED!", ink=1, top=1),
         strip(intro[g], ink=2, top=1),
         strip("NO SCORE YET", top=1),
         record(),
     ]
+    if g == 0:
+        notes.append(strip("ROOM 2 READY", ink=2, top=1))
     if g == 1:
         for n in range(1, 7):
             notes.append(strip(f"{n} POINT{'S' if n != 1 else ''} TO SPEND", ink=2, top=1))

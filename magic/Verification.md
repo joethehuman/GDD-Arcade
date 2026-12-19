@@ -1,8 +1,12 @@
 # Magic Missile Mayhem · Local review
 
-## Challenge review · December 17
+## Nine-stage review
 
-The current [timing table](Rooms.md#stage-pressure) applies to both builds. The direct image tested with PyBoy 2.7.0 has SHA-256 `4b68a848bc1873197239b22a3361eda5bcb86de8ce29e75ddc3ec048ebede80d`. Both controller runs below start from power on, clear all 18 stages and finish every stage with three hearts.
+The [paired stage checks](../docs/Nine-stages.md) use the collection ROM. The two direct controller runs through all 18 rooms still score 130,820 with one pounce per room and 15,710 with 102 separate landings. [The HUD check](check.py) follows both the stage and room number on each entry. The collection also checks that only the second room publishes a record.
+
+## Archive · Challenge review · December 17
+
+The direct image tested with PyBoy 2.7.0 has SHA-256 `4b68a848bc1873197239b22a3361eda5bcb86de8ce29e75ddc3ec048ebede80d`. Both controller runs below start from power on, clear all 18 stages and finish every stage with three hearts.
 
 | Route | Landings | Score | Frames including cards | Peak objects / row | Latest sampled LY |
 | --- | ---: | ---: | ---: | ---: | ---: |

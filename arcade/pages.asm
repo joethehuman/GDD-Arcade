@@ -1,7 +1,7 @@
 ; All fields below are menu-only working memory. The dispatcher clears both
 ; work RAM windows before any banked game can use them.
 DEF Caption EQU $c500
-DEF MapCoords EQU $c920         ; plane offsets of the 18 possible stops
+DEF MapCoords EQU $c920         ; plane offsets of the nine stops
 DEF CrownIndex EQU $c944
 DEF CrownInk EQU $c945
 DEF FlashTimer EQU $c946
@@ -26,12 +26,7 @@ Slot:
     ret
 MapScreen:
     call Slot
-    ld b,9
-    ldh a,[hArcadeChoice]
-    cp 1
-    jr nz,.short
-    ld b,18
-.short:
+    ld b,MAP_STAGES
     ld a,b
     ldh [sLength],a
     ld a,[hl]
@@ -120,12 +115,7 @@ MapScreen:
     call SyncInks
     jr .wait
 .move:
-    ld e,3
-    ldh a,[sLength]
-    cp 9
-    jr z,.size
-    ld e,6
-.size:
+    ld e,3 ; three turns of three on every map
     ldh a,[sCursor]
     bit 2,b
     jr nz,.up
@@ -402,7 +392,17 @@ CaptionText:
     ldh a,[sCursor]
     cp [hl]
     jr c,.cleared
+    jr z,.cleared
+    ; A pending second room can come from an older Magic save.
+    ld a,h
+    cp HIGH(sMagic)
     jr nz,.special
+    ld a,[sMagic+P_MAGIC_RESUME]
+    ld hl,sCursor
+    cp [hl]
+    jr nz,.special
+    ld b,3
+    jr .action
 .cleared:
     inc b
     call BestAddress
@@ -655,9 +655,15 @@ Recount:
         cp b
         call Medal
     ENDR
+    ; Keep older achievements even when two rooms now count as one
+    ; stage. New progress is always measured against the nine-stop maps.
     ld hl,sMedals
+    ld a,[sMagic+P_MAGIC_FLAGS]
+    and 1
+    jr nz,.spell
     ldh a,[sScores]
     cp 3
+.spell:
     call Medal
     ldh a,[sScores+1]
     cp 3
@@ -665,6 +671,9 @@ Recount:
     ldh a,[sScores+2]
     cp 3
     call Medal
+    ld a,[sMagic+P_MAGIC_FLAGS]
+    and 1 << 3
+    jr nz,.all
     ld de,sScores
     ld b,3
 .each:
@@ -680,20 +689,24 @@ Recount:
     scf
 .all:
     call Medal
+    ld a,[sMagic+P_MAGIC_FLAGS]
+    and 1 << 4
+    jr nz,.half
     ldh a,[sTotal]
-    cp 18
+    cp HALF_STAGES
+.half:
     call Medal
     ldh a,[sScores]
-    cp 18
+    cp MAP_STAGES
     call Medal
     ldh a,[sScores+1]
-    cp 9
+    cp MAP_STAGES
     call Medal
     ldh a,[sScores+2]
-    cp 9
+    cp MAP_STAGES
     call Medal
     ldh a,[sTotal]
-    cp 36
+    cp 3*MAP_STAGES
     jp Medal
 Medal:
     ld a,0
