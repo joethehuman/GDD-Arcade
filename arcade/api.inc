@@ -95,7 +95,7 @@ DEF P_EXTRA   EQU P_BESTS + MAP_STAGES * ARCADE_SCORE_BYTES
 ; Magic uses nine stage bests in $d3. These fields preserve progress
 ; from the $d2 release, including the first room of an incomplete pair.
 DEF P_MAGIC_FLAGS  EQU P_EXTRA     ; earned goals 0, 3 and 4, by trophy index
-DEF P_MAGIC_RESUME EQU P_EXTRA + 1 ; saved half-stage, one based, or zero
+DEF P_MAGIC_LEGACY EQU P_EXTRA + 1 ; stage with an old single-room best, or zero
 DEF P_MAGIC_CREDIT EQU P_EXTRA + 2 ; points already earned in that first room
 DEF P_VERSION EQU 77
 DEF P_GAME    EQU 78

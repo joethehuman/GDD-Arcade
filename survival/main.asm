@@ -206,7 +206,7 @@ IF DEF(COLLECTION)
     jp z,.advance
     cp WON
     jp z,FinalResult
-    jp retryStage
+    jp startWave
 ELSE
     cp CHOOSE
     jp z,.upgrade
@@ -219,7 +219,7 @@ ELSE
     ld a,[input_pressed]
     and A_PRESS
     ret z
-    jp retryStage
+    jp startWave
 .other:
     ld a,[input_pressed]
     and CONFIRM
@@ -456,8 +456,6 @@ ENDC
     jp nz,knockout
     jp checkObjective
 waveClear:
-    xor a
-    ld [savedDuel],a
     ld a,$50
     call points
     ; Transfer the old fourth heart's 100 points to completion.

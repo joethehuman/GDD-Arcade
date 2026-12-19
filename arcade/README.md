@@ -29,7 +29,7 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 15 | Rotating trophy titles, Court boss cues, the middle upgrade row, [Ghost Donut](ghost.py), [ending art](ending.py) and both closing scores |
 | 28–31 | Illustrated maps and trophy room art |
 
-This revision links 324,731 bytes into a 512 KiB ROM. Free space in the three home banks is 3,797 bytes in Magic, 2,826 in Court and 6,857 in Puddle. Fixed ROM has 1,903 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 727 bytes of WRAM bank 1 and 14 bytes of HRAM unallocated. The Court encounter state uses 343 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
+This revision links 324,126 bytes into a 512 KiB ROM. Free space in the three home banks is 3,844 bytes in Magic, 2,952 in Court and 6,862 in Puddle. Fixed ROM has 2,010 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 992 bytes of WRAM bank 1 and 14 bytes of HRAM unallocated. Court encounter state uses 78 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -45,7 +45,7 @@ Three little-endian packed decimal bytes store six digits in tens with an implie
 
 The [save code](save.asm) loads the previous best on stage entry, compares only a successful attempt and recomputes the total from the individual records. Court and Puddle use `$d2`. Magic accepts both the original `$d2` room records and `$d3` paired records. An empty cartridge starts at stage 1 in each game. Map positions occupy working memory outside the 80 saved bytes. Optional [unread markers](Menu-review.md#unread-trophies) use separate SRAM. The [trophy master](trophies.py) supplies both shelves and all 18 inscriptions.
 
-- [Magic](../docs/Nine-stages.md) uses nine bests at offsets 10–36. In the paired format, offset 37 preserves previously earned goals, 38 identifies an old unfinished stage and 39–41 hold its first room’s score. The live Room 2 retry uses working memory.
+- [Magic](../docs/Nine-stages.md) uses nine bests at offsets 10–36. In the paired format, offset 37 preserves previously earned goals, 38 identifies a stage with an unmatched room best and 39–41 hold that score. It stays in the total as a historical record. Both formats enter Room 1 with zero stage points. A full clear keeps the higher best and retires the separate entry.
 - [Court](../survival/powers.asm) stores three two-bit levels at offset 46 and the equipped power at 47. The old stage choices at 37–45 remain unused. [CourtEarned](save.asm) compares the total with the same packed-decimal thresholds used by the display. The balance is earned points less purchases. Invalid levels grant no power. Only the equipped level is copied into the combat counters on stage entry.
 - [Puddle](../crossing/play.asm) commits on the third gate. The first two rescues, order, misses and quick crossings belong to the active attempt. [Restart Stage](../crossing/pause.asm) abandons that attempt without writing to SRAM.
 
@@ -59,7 +59,7 @@ Both paths use the same [two pages](ending.asm) at normal speed. Their four glin
 
 Magic's [room bounds](../magic/Rooms.md) total 131,200. Puddle's [board bounds](../crossing/Boards.md) total 12,120. The speed award and per-crossing deadline use independent clocks.
 
-Court also fits seven places. The [program](../survival/program.asm) has 20,460 timed ticks, at most one admission per tick and 402 finite enemies. Each paid enemy can give 20 for a kill, 20 for a crystal and at most 230 extra in a ten-tick blast with 14 starting enemies and ten arrivals. Budget 300 per paid enemy, 11 trails of six crystals at 20, 21 crowns at 300, three bosses at 4,500, 34 waves at 500 and nine stage bonuses at 1,900. The total stays below 6.4 million. Hunt escorts and boss reinforcements carry no ordinary points. A retry restores the score from the start of the fight.
+Court also fits seven places. The [program](../survival/program.asm) has 20,460 timed ticks, at most one admission per tick and 402 finite enemies. Each paid enemy can give 20 for a kill, 20 for a crystal and at most 230 extra in a ten-tick blast with 14 starting enemies and ten arrivals. Budget 300 per paid enemy, 11 trails of six crystals at 20, 21 crowns at 300, three bosses at 4,500, 34 waves at 500 and nine stage bonuses at 1,900. The total stays below 6.4 million. Hunt escorts and boss reinforcements carry no ordinary points. A retry clears every wave and boss award from the failed attempt.
 
 ## Quiet screens
 

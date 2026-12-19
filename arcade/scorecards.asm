@@ -534,16 +534,10 @@ LossCard::
     cp SURVIVAL_BANK
     jr nz,.stage
     ld hl,.attempt
-    ld a,[savedDuel]
-    and a
-    jr nz,.retry
     ld a,[objective]
     cp 3
     jr nz,.where
-    ld hl,.restart
-    jr .where
-.retry:
-    ld hl,.checkpoint
+    ld hl,.boss
 .where:
     call CardLines
     ldh a,[sCursor]
@@ -620,11 +614,8 @@ ENDM
 .attempt:
     LINE 12,1,HONEY,"STAGE 1   WAVE 1  "
     db $ff
-.checkpoint:
-    LINE 12,1,HONEY,"STAGE 1 BOSS RETRY"
-    db $ff
-.restart:
-    LINE 12,1,HONEY,"STAGE 1 FROM START"
+.boss:
+    LINE 12,1,HONEY,"STAGE 1   BOSS    "
     db $ff
 PURGE LOSS_CELLS
 
@@ -1455,7 +1446,7 @@ CourtEditor::
     add '0'
     ld [sCard+3*32+2],a
 .progress:
-    call .previewChange
+    call PointProgress
     ld de,sCard+7*32+1
     call EquippedLine
     ld hl,KeysUpgrade
@@ -1497,43 +1488,6 @@ CourtEditor::
     ldh a,[hPickCursor]
     ld hl,sOwned
     jp ShowPower
-; Warn before a purchase or switch that will give up a boss retry.
-; An unselected power can be upgraded without losing it.
-.previewChange:
-    ld a,[savedDuel]
-    and a
-    jp z,PointProgress
-    ldh a,[hPickCursor]
-    ld e,a
-    ld d,0
-    ld hl,sOwned
-    add hl,de
-    ld a,[sEquipped]
-    and a
-    jr z,.buy
-    dec a
-    cp e
-    jr z,.buy
-    ld a,[hl]
-    and a
-    jp z,PointProgress
-    ld hl,.swap
-    jp CardLines
-.buy:
-    ld a,[sCourtLeft]
-    and a
-    jp z,PointProgress
-    ld a,[hl]
-    cp 2
-    jp nc,PointProgress
-    ld hl,.rank
-    jp CardLines
-.swap:
-    CENTER 5,BLUSH,"SWAP LOSES RETRY"
-    db $ff
-.rank:
-    CENTER 5,BLUSH,"BUY LOSES RETRY"
-    db $ff
 .title:
     LINE 1,3,HONEY,"UPGRADES"
     db $ff

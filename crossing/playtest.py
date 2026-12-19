@@ -460,7 +460,8 @@ def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False)
 def retry(d, reason):
     d.note("miss")
     assert d["Mode"] == DEAD and d["Miss"] == reason, (d["Mode"], d["Miss"], reason)
-    saved = d["Bits"], d.word("Score"), d.word("Best"), d["Stage"]
+    saved = d.word("Best"), d["Stage"]
+    claims = d["Bits"], d.word("Score")
     if d["Hearts"]:
         lanes = d.names["wLanes"]
         phases = bytes(d.p.memory[lanes:lanes+64])
@@ -474,12 +475,15 @@ def retry(d, reason):
         assert (d["Bonus"], d["Clock"], d["Deadline"]) == (15, 60, 60)
         assert d["Seconds"] == max(11, 19-d["Stage"])
     else:
+        claims = 0, d.word("Before")
         d.tick(1, "a")
         assert (d["Row"], d["X"], d["Bonus"], d["Pending"], d["Hearts"]) == (7, 72, 15, 0, 3)
+        assert not any(d[k] for k in ("Count", "First", "Falls", "Quick", "Clean", "MostCenters"))
     assert d["Mode"] == PLAY
     d.tick(5)
     d.note("retry")
-    assert saved == (d["Bits"], d.word("Score"), d.word("Best"), d["Stage"])
+    assert saved == (d.word("Best"), d["Stage"])
+    assert claims == (d["Bits"], d.word("Score"))
 
 
 def traffic_miss(d):

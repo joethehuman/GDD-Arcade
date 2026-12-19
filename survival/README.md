@@ -28,7 +28,7 @@ The top row shows hearts, the current wave and a count of seconds, enemies or cr
 
 **Recovery.** When you are hurt, a red heart can take the place of a crystal or crystal stack. It restores one heart up to three, with all the same crystal rewards. The crowd clears between waves. You can still move and collect remaining drops. The [scheduled recovery stops](Waves.md#stage-routes) restore a missing heart on top of the pickups. A free Royal Favor gives you a quicker dash, longer reach on foot or another second of Surge for this attempt.
 
-**Points and retries.** See [Court points](../arcade/Menu-review.md#court-points) for every award. A boss loss lets you return to the start of that fight with the score and resources you brought in. Press A on **Boss Retry**. A change of equipped power or rank, a trip to the map or a return to games forfeits that checkpoint. Death in a normal wave sends you back to wave 1 of the same stage. Old records stay intact until beaten.
+**Points and retries.** See [Court points](../arcade/Menu-review.md#court-points) for every award. If you lose the last heart in any wave or at a boss, press A to start at Wave 1 of that stage. Purchased upgrades, equipment and previous records stay with you. Stage points, charge, Surge, Royal Favors and temporary trophy progress start fresh.
 
 **Powers take effect as soon as you play.** Fast Cast reduces the 20-tick spell interval to 14. At MAX it takes 12 ticks in waves and 10 in boss fights. Surge halves each interval. The collection map shows the equipped rank or **NO POWER** if you have points and no power equipped. Mongo orbits and bites. The second level adds a clockwork double on the opposite side. Dash Blast detonates at the end of a dash, making the landing point a tactical choice. Level two doubles the damage and widens the radius. An active full Nova takes precedence.
 
@@ -61,7 +61,7 @@ python survival/campaign_check.py
 
 The direct cartridge is `build/survival/arcade-survival.gbc`. The map and symbols are alongside it. `check.py --rom PATH` can verify a copied image. `make arcade` assembles those gameplay sources with the collection save and cards. See the [credits](../CREDITS.md) for the editable art sources. Use the relevant checks for the change. The optional `--pressure` sweep in `campaign_check.py` is for a wider balance study.
 
-The [collection check](../arcade/check_court.py) starts with a blank test cartridge, buys Fast Cast twice, clears all nine stages and replays Murder Dozer with Mongo. A second pass independently counts all rewards, checks cast intervals, Nova refills and the wave HUD, and compares the final save. Three separate retry routes verify the boss entry state and the equipment warning. The reference clear takes 38,324 gameplay ticks and earns 114,250 points. See `build/arcade/court.json` for each objective and its totals.
+The [collection check](../arcade/check_court.py) starts with a blank test cartridge, buys Fast Cast twice, clears all nine stages and replays Murder Dozer with Mongo. A second pass independently counts all rewards, checks cast intervals, Nova refills and the wave HUD, and compares the final save. Three boss losses check a fresh Wave 1. The routes cover buying and equipping Mongo, keeping that choice through power-off and re-earning the full Stage 6 and 9 scores. The reference clear takes 38,324 gameplay ticks and earns 114,250 points. See `build/arcade/court.json` for each objective and its totals.
 
 The direct recordings start from power-on with held-button sets. Route discovery used game state for observation. Playback uses no memory edits or saved states. [Mixed](clear.json) takes Mongo, Dash Blast, Fast Cast and Mongo. [Fast](fast-cast.json) takes Fast Cast twice and Dash Blast twice.
 
@@ -85,19 +85,19 @@ These earlier routes describe the build before the cartridge feedback. See the [
 
 ## Measurements and boundaries
 
-The table describes the 256 KiB **local direct cartridge**. Its three game banks use 38,297 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
+The table describes the 256 KiB **local direct cartridge**. Its three game banks use 38,194 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
 
 | Resource | Used | Remaining in allocation |
 | --- | ---: | ---: |
-| Bank 2, code and tables | 14,590 B | 1,794 B |
-| Bank 5, tiles, shutters, colors and music | 13,351 B | 3,033 B |
+| Bank 2, code and tables | 14,487 B | 1,897 B |
+| Bank 5, tiles, shutters, colors and music | 13,339 B | 3,045 B |
 | Bank 12, nine maps and attributes | 10,368 B | 6,016 B |
 | WRAM0 game span | 3,648 B, including 1,000 B padding | 192 B before the common stack |
-| WRAM bank 1 | 576 B card colors, 16 B call routine, 211 B runtime, 343 B encounters, 256 B stack | 2,694 B |
+| WRAM bank 1 | 576 B card colors, 16 B call routine, 211 B runtime, 78 B encounters, 256 B stack | 2,959 B |
 | VRAM bank 0 | 4,064 B for 254 tiles, 1,152 B for maps | 2,976 B total |
 | VRAM bank 1 | 4,096 B for 256 tiles, 1,152 B for attributes | 2,944 B total |
 
-The [integrated collection](../arcade/README.md#quiet-screens) uses 13,545 bytes of bank 2, leaving 2,839 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,174 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
+The [integrated collection](../arcade/README.md#quiet-screens) uses 13,432 bytes of bank 2, leaving 2,952 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,174 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
 
 The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is 4,560 dots in VBlank. At double speed, [two 576-byte DMA transfers](https://github.com/gbdev/pandocs/blob/master/src/VDMA.md) take 1,152 machine cycles, before setup, palette work and [OAM transfer](https://github.com/gbdev/pandocs/blob/master/src/OAM_DMA_Transfer.md). Rearm the ten dynamic shutter tiles during a preceding card. Avoid adding new tile transfers to that first gameplay blank. Live play replaces only changed cells, warnings, HUD, Donut's ramp, objects and occasional shutter poses.
 

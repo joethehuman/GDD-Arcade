@@ -14,7 +14,8 @@ import sys
 
 from check_menus import (GAMES, ROM, VARS, boot, card_row, court, court_choices,
                          court_save, court_steps, field, live, loss_card,
-                         upgrade_awards, upgrade_map, wave_replay)
+                         editor, powers, result, TOTALS, upgrade_awards, upgrade_map,
+                         wave_replay, wave_start)
 from check_profiles import SKILL, SYM, encode
 from survival.check import check_oam
 
@@ -145,7 +146,7 @@ class Audit:
         self.frozen = 0
         if self.goal.startswith("B"):
             if not self.round["active"]:
-                assert self("boss") == self.limit and self("savedDuel")
+                assert self("boss") == self.limit and not self("bossDown")
         else:
             remaining = self("remaining")
             if self.goal.startswith("S"):
@@ -327,85 +328,92 @@ def mongo_reach(image):
                 assert {"twin", "second target"} <= audit.seen
 
 
-class Duel:
-    """Sample the first playable frame of each boss attempt."""
-    def __init__(self, c):
-        self.c = c
-        self.error = None
-        self.starts = []
-        self.fighting = False
-        observe(c, self, {"input_update": self.frame})
-
-    def frame(self):
-        if field(self.c, 1, "mode") == 5:  # Pause and Controls stay in the same fight.
-            return
-        live_boss = field(self.c, 1, "mode") == 1 and field(self.c, 1, "boss") > 0
-        if live_boss and not self.fighting:
-            m = self.c.m
-            self.starts.append((bytes(m[RAM["waveVars"]:RAM["endVars"]]),
-                                bytes(m[RAM["tour"]:RAM["tourEnd"]]),
-                                bytes(m[RAM["enemies"]:RAM["boss"]+8])))
-        self.fighting = live_boss
-
-
 def boss_retries(image, stage):
-    """Die repeatedly, inspect Upgrades, then deliberately change powers."""
+    """Lose a real duel. A must recreate the first wave of this map stop."""
     with boot(image, court_save(60000, (2, 0, 0), 1, stage-1)) as c:
         def read(name):
             return field(c, 1, name)
 
+        def resources():
+            # Compare the same tick of two openings, including enemies, drops,
+            # charges, shots, temporary bonuses and the scheduled wave data.
+            return tuple(bytes(c.m[RAM[first]:RAM[first]+size]) for first, size in (
+                ("enemies", 15*8), ("drops", 32*4), ("waveVars", RAM["endVars"]-RAM["waveVars"]),
+                ("tour", RAM["tourEnd"]-RAM["tour"])))
+
         c.picker(1)
         c.map(1)
         original = c.ram()
-        duel = Duel(c)
-        # Equalize the map launch with the recording's Next action.
         c.tap("a", 13)
-        steps = court_steps(stage)
-        launch = next(steps), next(steps)
-        assert launch == ((3, ["a"]), (5, []))
-        for count, keys in steps:
+        wave_start(c)
+        fresh = resources()
+        steps = list(court_steps(stage))
+        assert steps[:2] == [(3, ["a"]), (5, [])]
+        for count, keys in steps[2:]:
             c.step(count, *keys)
             if read("boss"):
                 break
-        assert read("savedDuel") == 1 and read("boss")
+        assert read("boss") and read("objective") == 3 and live(c, 1)[0] > 0
+        assert bool(read("favor")) == (stage >= 4)
         c.tap("start", 7)
+        assert read("mode") == 5
+        fight = resources()
         c.tap("down", 5)
         c.tap("down", 5)
         c.tap("a", 7)
         assert card_row(c, 13)[7:].strip() == b"6 SHOTS/SEC"
         c.tap("b", 5)
+        assert resources() == fight
         c.tap("b", 5)
-        for attempt in range(3):
-            c.step(1800)
-            if duel.error is not None:
-                raise duel.error
-            assert len(duel.starts) == attempt+1 and duel.starts[0] == duel.starts[-1]
-            assert read("mode") == 3 and c.ram() == original
-            loss_card(c, 1)
-            if attempt == 2:
-                break
-            if attempt:
-                c.tap("start")
-                c.tap("b")
+        c.step(1800)
+        assert read("mode") == 3 and read("heart") == 0 and c.ram() == original
+        loss_card(c, 1)
+        c.shot(f"boss-{stage}-loss")
+        if stage == 3:
+            # The editor always shows normal balance information, even on
+            # an active purchase or a switch. B returns to the same loss.
+            c.tap("start")
+            editor(c, (2, 0, 0), 1)
+            c.tap("down")
             c.tap("a")
-            assert read("savedDuel") == 1 and read("boss")
-
-        # A purchase for the bench leaves the original retry available.
-        c.tap("start")
-        c.tap("down")
-        c.tap("a")
-        c.tap("b")
-        assert read("savedDuel")
-        loss_card(c, 1)
-        c.tap("start")
-        c.tap("down")
-        assert card_row(c, 5).strip() == b"SWAP LOSES RETRY"
-        c.tap("start")
-        c.tap("b")
-        assert not read("savedDuel")
-        loss_card(c, 1)
-        c.tap("a")
-        assert read("bout") == 1 and not read("favor") and read("mongo") == 1
+            editor(c, (2, 1, 0), 1)
+            c.tap("start")
+            editor(c, (2, 1, 0), 2)
+            c.tap("a")
+            editor(c, (2, 2, 0), 2)
+            c.tap("b")
+            loss_card(c, 1)
+            purchased = c.copies(1)
+            c.step(28, "a")
+            wave_start(c)
+            assert powers(c) == (0, 2, 0) and read("bout") == 1
+            assert c.ram() == purchased
+        else:
+            if stage == 6:
+                c.tap("start")
+                editor(c, (2, 0, 0), 1)
+                c.tap("b")
+                loss_card(c, 1)
+            c.tap("a", 5)
+            wave_start(c)
+            assert read("mode") == 1 and read("time") == 7 and read("restTicks") == 71
+            assert resources() == fresh and powers(c) == (2, 0, 0) and c.ram() == original
+            c.shot(f"boss-{stage}-retry")
+            # No second attempt at the duel alone. Play the whole stage,
+            # pick another favor and earn the original clear score exactly.
+            for count, keys in steps[2:]:
+                c.step(count, *keys)
+            c.step(48)
+            assert read("favor") and c["sArena"] == stage
+            score = TOTALS[stage-1] - TOTALS[stage-2]
+            result(c, 1, score, score, 60000+score)
+            return
+    with boot(image, purchased) as c:
+        c.picker(1)
+        c.map(1, stage)
+        c.launch()
+        wave_start(c)
+        assert powers(c) == (0, 2, 0) and c.ram() == purchased
 
 
 def heart_expiry(image):
@@ -485,4 +493,4 @@ if __name__ == "__main__":
     for stage in stages:
         ticks = sum(w["counts"]["active"]+w["counts"]["break"] for w in stage["encounters"])
         print(stage["stage"], ticks, sum(stage["points"].values()), "points")
-    print("34 waves, 6 Royal Favors, 3 duels and retries, records, replay, equipment and awards passed.")
+    print("34 waves, 6 Royal Favors, 3 duels and Wave 1 retries, records, replay, equipment and awards passed.")

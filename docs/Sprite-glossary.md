@@ -709,7 +709,7 @@ Brief points feedback. The arch sparkles confirm a rescue.
 
 **Read the lane · All boards · Signal · Play cue**
 
-A faint shadow, scuff and droplets. A red burst or blue splash on a miss. A miss costs one heart and the clean bonus. Every miss sends Donut back to the bottom dock with a full clock and clears provisional points. After the last heart, A retries the crossing. Lit gates and their points survive the retry.
+A faint shadow, scuff and droplets. A red burst or blue splash on a miss. A miss costs one heart and the clean bonus. With hearts left, Donut returns to the dock with a full clock. Lit gates and their points survive. The failed crossing’s provisional points disappear. After the last heart, A resets all three gates and the stage score.
 
 Shows takeoff, landing, impact or water. There is nothing to collect.
 

@@ -49,6 +49,8 @@ def scenario(name, script, mode, hp, score, pounces, longest):
         if mode == RESULTS:
             award = bytes(g.gb.memory[0x9c00+8*32+2:0x9c00+8*32+18])
             assert award == (b"ONE POUNCE  +500" if pounces == 1 else b" " * 16)
+        if name == "retry":
+            assert g.read("Stage") == 2 and not g.read("Ticks")
         if name == "tall":
             assert g.read("Y") == 96 and g.read("Ground")
         if name == "hold":
@@ -96,7 +98,7 @@ def main():
         counter=scenario("counter", SHELF, RESULTS, 3, 22320, 1, 4),
         hold=scenario("hold", "350:b", PLAY, 3, 19940, 0, 0),
         death=scenario("death", "43:b 54:r 515", DEAD, 0, 19940, 0, 0),
-        retry=scenario("retry", "43:b 54:r 515 45:a 20", READY, 3, 19940, 0, 0))
+        retry=scenario("retry", "43:b 54:r 515 45:a 20", READY, 3, 6370, 0, 0))
     assert runs["lure"]["score"] > runs["early"]["score"]
     data = dict(sha256=sha256(BUILT.read_bytes()).hexdigest(), runs=runs,
                 successful_waits_of_60=window())

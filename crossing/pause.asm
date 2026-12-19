@@ -8,10 +8,7 @@ PauseInput:
     cp PAUSE_RELOAD
     jr nz, .buttons
 IF !DEF(COLLECTION)
-    ld hl, wBefore
-    ld de, wScore
-    ld bc, 3
-    call Copy
+    call RestoreRunScore
 ENDC
     jp NewStage
 .buttons:
@@ -81,6 +78,14 @@ SetPausePage:
     xor a
     ld [wChoice], a
     ret
+
+IF !DEF(COLLECTION)
+RestoreRunScore:
+    ld hl, wBefore
+    ld de, wScore
+    ld bc, 3
+    jp Copy
+ENDC
 
 RestartBoard:
     ; No cartridge transaction. Reset this attempt on the next frame.

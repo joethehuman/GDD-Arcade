@@ -1,6 +1,6 @@
 # Playing Goddamnit Donut Arcade
 
-Everyone shares one automatic save. A fresh game starts with Stage 1 open in each game, zero points and no trophies. Finish a stage to open the next one for good. Each stage starts with three full hearts. One hit costs one heart. Retries are unlimited.
+Everyone shares one automatic save. A fresh game starts with Stage 1 open in each game, zero points and no trophies. Finish a stage to open the next one for good. Each attempt starts with three full hearts and zero stage points. One hit costs one heart. Keep playing while you have hearts. Retries are unlimited.
 
 **B steps back one screen.** On a result, B takes you to the stage you just played on the map. During play, use **Start → Down → A** to get there. **Select** takes you to the game picker.
 
@@ -12,7 +12,7 @@ Everyone shares one automatic save. A fresh game starts with Stage 1 open in eac
 | Launch | A plays or replays. Start opens **Upgrades** on every Court stage. In Magic and Puddle, Start also plays. B or Select returns to games. Release to launch. Select cancels a held launch. |
 | Pause | Start opens on **Resume**. Release the D-pad, then use Up or Down and A. **Stage Map** is always second. B or Start closes pause from any row. Court’s third row opens **Controls**. Magic can pause before the first move. |
 | Magic room break | A moves on immediately. Otherwise Room 2 opens after two seconds and waits for fresh input. |
-| Last heart lost | A retries and B opens the map. Magic retries the current room. In Puddle, retry keeps the lit gates. In Court, Start opens Upgrades. |
+| Last heart lost | A starts the whole stage again. B opens the map. In Court, Start opens Upgrades. |
 | Restart Stage | In Puddle, move down twice from Resume and press A. The question opens on **Cancel**. To restart, press Down, release and tap A alone. B backs out. Start resumes. |
 | Clear, stages 1–8 | A plays the next stage. B opens the map. Start opens Upgrades in Court or retries the stage in Magic and Puddle. Release B briefly before pressing it on a result so a last trap, Nova or hop stays in the game. |
 | Clear, Stage 9 | A returns to **Games**. On the first verified clear that completes the collection, A opens the **Ending**. B returns to Stage 9 on the map. Start replays Magic or Puddle and opens Upgrades in Court. To replay Court, press B then A. |
@@ -23,9 +23,9 @@ Gold buttons show what you can press now. In Puddle, look below the dock for **A
 
 ## Scores and replays
 
-Only a clear saves a score. Even if you pass your best on the way, losing leaves that record and the total alone. All three games show **YOU DIED** with a floating Donut, the stage and your next choices. In Magic, A restores your score and hearts from the start of the current room. In Court, the card shows which wave you reached. A starts again at wave 1 unless the card says **Boss Retry**.
+Only a clear saves a score. Even if you pass your best on the way, losing leaves that record and the total alone. **YOU DIED** shows where you fell. A new attempt always starts at the dock with 0/3, in Room 1 or at Wave 1. A retry, a voluntary restart, a replay and returning after leaving or powering off all follow this rule.
 
-In Puddle, any miss returns Donut to the bottom dock with a full countdown. The first two returns are automatic. After losing the last heart, press A to refill all three and try the crossing again. Lit gates and their points stay with you during this attempt.
+Pause keeps your place, including any temporary bonuses. In Puddle the first two misses return Donut to the bottom dock with a full countdown. Lit gates and their points stay with you only while that attempt lasts.
 
 Each game has nine stages and keeps its own total. On a clear, **STAGE** shows this attempt. **TOTAL** adds the best score from each completed stage. Beat that score on a replay and the new score takes its place.
 
@@ -37,7 +37,7 @@ Take Carl, Mongo and then Donut to three different gold gates. Choose their gate
 
 Banks let you line up and wait while the clock runs. Each gate has a hazard or ride in front of it. In Over City watch the slow lemur before the giraffe. At Platform 83 line up on the middle bank before the second run. Iron Tangle has no bank. Use the gap behind the slow janitor to read the three lanes ahead.
 
-Watch the next mint edge before boarding. Stages 3, 4, 7, 8 and 9 have four arrangements. A last-heart retry changes the arrangement and keeps earned gates. On stages 7–9, red and white stripes identify a pontoon that can sink. Its timer starts at touchdown. When the ends dip and bubbles rise, look for a way across. Red exclamation marks are the last warning. B always leads back to a bank from a striped deck.
+Watch the next mint edge before boarding. Stages 3, 4, 7, 8 and 9 have four arrangements. A last-heart retry changes the arrangement, clears the gates and restores your chance at a clean stage. On stages 7–9, red and white stripes identify a pontoon that can sink. Its timer starts at touchdown. When the ends dip and bubbles rise, look for a way across. Red exclamation marks are the last warning. B always leads back to a bank from a striped deck.
 
 Each new highest row earns 10. A close departure or centered landing can add 20. A gate pays 100 plus a speed award starting at 150 and dropping by 10 each second after the first hop. A clean stage adds 100. Any miss costs the clean bonus. A miss also wipes the points and centered landings from the failed crossing. The speed award starts fresh on the next trip. B on the loss card returns to the map. Reaching the third gate saves the stage score, skill progress and the next unlock.
 
@@ -45,7 +45,7 @@ Each new highest row earns 10. A close departure or centered landing can add 20.
 
 Each [map stop](../magic/README.md#nine-stages) covers two rooms. The top row shows the stage and **1/2** or **2/2**. Clear Room 1 to keep your points and regain one heart, up to three. The clock and chain start over. Room 2 waits for a new direction, jump or cast.
 
-Losing the last heart in Room 2 costs the points earned since you entered it. Press A to try that room again with the same starting points and hearts. Leaving for the map or picker gives up this checkpoint. Once both rooms are clear, Start replays the whole stage.
+Finish both rooms in the same attempt. Losing your last heart in Room 2 ends the stage attempt, including any chains or sweeps. After a clear, Start replays the pair.
 
 B traps a foe in a blue seal. Hold A to jump higher. Jump through a seal, then land on top to burst it. Press Down on a shelf to drop through. If you held Down during the fall, release and press it again. Watch for purple just before a foe escapes. From Bell Tower in Stage 4, move off the gold line before the red bolt arrives. Let it fade before crossing back. At zero seconds you can keep playing, with less time between strikes.
 
@@ -65,9 +65,9 @@ There are **34 waves across nine stages**. The top row keeps the wave number, ob
 
 Red hearts can drop while you’re hurt. Each restores one heart up to three, and still counts as a crystal for Nova and Surge. If crystals share that spot, you get the whole stack. A heart stays for about eight seconds unless the next wave starts or the space fills up. Between waves you have about two seconds to collect drops and recharge. Surge holds during the break. At a [scheduled recovery](../survival/Waves.md#stage-routes), a missing heart refills automatically.
 
-After wave 2 in stages 4–9, pick a free **Royal Favor** with Up or Down and A. **Quick Dash** cuts the recharge time by a quarter. **Crystal Magnet** collects from farther away on foot. **Long Surge** adds a second to each new Surge. A favor lasts through this attempt, including a boss retry.
+After wave 2 in stages 4–9, pick a free **Royal Favor** with Up or Down and A. **Quick Dash** cuts the recharge time by a quarter. **Crystal Magnet** collects from farther away on foot. **Long Surge** adds a second to each new Surge. A favor lasts for this attempt, including the boss fight.
 
-Lose to a boss in stage 3, 6 or 9 and press A to return to the start of the fight with the same hearts, score, position, charge and favor. You can browse Upgrades or buy for a power on the bench. Changing the active power or its level gives up the retry. Look for the warning before you confirm. Leaving for the map or games also gives up the retry.
+Lose your last heart in any wave or against a boss in Stage 3, 6 or 9 and A restarts that stage at Wave 1. Earn your next favor by clearing Wave 2 again where offered. Your purchased levels and equipped power stay with you. You can buy or switch powers from the defeat screen before trying again.
 
 The first stage opens directly in the arena. **Controls** in pause shows the buttons and equipped power. B returns to pause. A or Start resumes play.
 
@@ -136,7 +136,7 @@ Each slot holds an 80-byte payload, CRC-16/CCITT-FALSE and a final commit marker
 
 The inactive copy is invalidated, written, read back and marked valid last. Only then is the other copy refreshed. An interrupted update leaves the prior or new complete record. Loading checks marker, format, game, bounds and CRC and chooses the newer valid generation. A failed result write displays **NOT SAVED**. Puddle also shows **SAVE FAILED!** as the last gate lights. The last verified save is still the safe point. Neither copy can protect against total loss of battery RAM.
 
-**Earlier Magic saves.** The game adds the two old room bests for each pair and keeps earned trophies. An odd number of clears leaves **ROOM 2 READY** on the map. That room starts with three hearts and your saved first-room points. Those points already count toward the total. They transfer to the new stage record once. This old checkpoint survives leaving the game until you finish the pair.
+**Earlier Magic saves.** Paired room bests and earned trophies carry over. The best for any unmatched room stays in the total. Start its stage in Room 1 with zero points. On your first full clear the higher of the old room best and the new pair score becomes the stage best. Only the improvement adds to the total.
 
 Opening a save leaves it untouched. The next successful Magic clear writes the new format. Keep a backup before returning to an older ROM, which cannot read the paired Magic records. Court and Puddle keep their existing formats.
 

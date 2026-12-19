@@ -8,7 +8,7 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 | Magic Missile Mayhem | 9 stages and 18 rooms | [Stage pairs](magic/README.md#nine-stages) | `make magic` |
 | Royal Court Chaos | 9 stages, 34 waves and 3 bosses | [Stages](survival/Waves.md) | `make survival` |
 
-**Handheld review after RC2.5.** The picker starts on Puddle, followed by Magic and Court. See the [gameplay reference](docs/Gameplay.md) for the integrated rules and the [player guide](arcade/Menu-review.md) for all 18 trophies. The earlier RC1 download and its hardware checklist describe the December 13 cartridge.
+**Handheld review · Full-stage retries.** Finish all three rescues, both rooms or every wave and boss in one attempt. Losing the last heart ends the attempt. Press A to start that stage again with three hearts and zero points. Retries are unlimited. The picker starts on Puddle, followed by Magic and Court. See the [gameplay reference](docs/Gameplay.md) for the integrated rules and the [player guide](arcade/Menu-review.md) for all 18 trophies. The earlier RC1 download and its hardware checklist describe the December 13 cartridge.
 
 The [arcade interface guide](arcade/Interface.md) covers shared colors, typography, layout and controls. Run `make -j1 check-colors` to check the collection’s rendered menu and HUD colors.
 
@@ -18,7 +18,7 @@ The [arcade interface guide](arcade/Interface.md) covers shared colors, typograp
 
 **Three hearts.** Every stage starts with three whole hearts. The HUD keeps the controls and live counts in place. In Puddle every missed crossing starts over at the bottom dock with a full clock. Completed rescues and their points stay with you for the attempt. Court can drop a heart while you are hurt. Magic gives nearby seals a little more room to connect. See the [player guide](arcade/Menu-review.md) for retries and the [balance notes](docs/Three-hearts.md) for the stage changes and checks.
 
-**Court waves · December 18, 2026.** Royal Court Chaos has [34 waves and three bosses](survival/Waves.md) across the nine map stops. Follow the clock, target or crown. Between waves, collect crystals and watch for heart recovery. From Loading Dock onward, choose one free Royal Favor per stage. A retries a failed boss from the opening bell. The [player guide](arcade/Menu-review.md#royal-court-chaos) covers powers and scoring.
+**Court waves · December 18, 2026.** Royal Court Chaos has [34 waves and three bosses](survival/Waves.md) across the nine map stops. Follow the clock, target or crown. Between waves, collect crystals and watch for heart recovery. From Loading Dock onward, choose one free Royal Favor per stage. After a boss loss, A returns to Wave 1. Earn the favor again after Wave 2. The [player guide](arcade/Menu-review.md#royal-court-chaos) covers powers and scoring.
 
 **Court upgrades · December 18, 2026.** Press **Start → Down → A** during play for the current stage on its map. **Select** goes to games. **B** steps back in menus and opens the map from a result. Press **Start** on a Court map or result to spend points earned from your total best score. Equip one power for all stages, then press **B** to return. The [player guide](arcade/Menu-review.md) covers scores, upgrades and trophies.
 
@@ -28,7 +28,7 @@ Everyone shares one automatic save. Each game adds up its best scores by stage. 
 
 **[v1.0-rc1 · Private release candidate](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0-rc1)** is the approved Batch 4 collection from `2e8bd24`. The tag remains frozen for physical testing on the ModRetro Chromatic. The three games share one 512 KiB color-only ROM with MBC5 and 8 KiB of battery-backed RAM.
 
-[Release notes](docs/Release-v1.0-rc1.md) · [Hardware checklist](docs/Hardware-checklist.md) · [Player guide](arcade/Menu-review.md) · [Roadmap and checkpoints](docs/Roadmap.md)
+[Release notes](docs/Release-v1.0-rc1.md) · [Hardware checklist](docs/Hardware-checklist.md) · [Player guide](arcade/Menu-review.md) · [Roadmap and build history](docs/Roadmap.md)
 
 ## Play the earlier candidate
 
@@ -62,7 +62,9 @@ The report checks header, mapper, checksums, bank ownership and memory budgets. 
 
 ### Reproduce from committed sources
 
-Use the archive procedure below with this review commit. The collection SHA-256 is `872f3adcbe2f23997917ea36c747032ecee3ebea0dfb3a846b2075a83cbb85c2`. To compare existing Puddle art and collisions, run `"$PYTHON" crossing/visibility.py build/arcade/arcade.gbc path/to/RC2.5.gbc --rc25`.
+Use the archive procedure below with this review commit. The 512 KiB collection SHA-256 is `5b8345a8d99be5a2f6f83380c080d25dfe0bbb0efe86668659766da660f39369`. Check retries with `make -j1 check-menus check-court` and `"$PYTHON" crossing/check_rides.py`. See the [handheld checks](docs/Roadmap.md#full-stage-retries).
+
+For Dock Return at `fa06e61`, the collection SHA-256 is `872f3adcbe2f23997917ea36c747032ecee3ebea0dfb3a846b2075a83cbb85c2`. To compare existing Puddle art and collisions, run `"$PYTHON" crossing/visibility.py build/arcade/arcade.gbc path/to/RC2.5.gbc --rc25`.
 
 For RC2.5 at `a071e2d`, use the archive procedure below with the candidate commit and compare the collection against SHA-256 `b6a490412a5ab1a7a225b2c77db3620b4639d877d7caa81a63675d4af4c5d86d`. The [Puddle checks](crossing/README.md#build-and-test) cover the revised starts, temporary decks and HUD.
 

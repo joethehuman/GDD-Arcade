@@ -286,6 +286,15 @@ ELSE
     ; Room cards describe this clear. ALL CLEAR celebrates the best
     ; chain of the whole run, even after a cautious finish or a retry.
     ld a,[wLongest]
+    ld hl,wPairChain
+    cp [hl]
+    jr c,.pair
+    ld [hl],a
+.pair:
+    ld a,[wStage]
+    bit 0,a
+    jr z,.room
+    ld a,[hl]
     ld hl,wRunChain
     cp [hl]
     jr c,.peak
@@ -295,6 +304,7 @@ ELSE
     cp ROOM_COUNT-1
     ld a,[hl]
     jr z,.show
+.room:
     ld a,[wLongest]
 .show:
     add '0'

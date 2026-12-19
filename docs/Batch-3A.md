@@ -4,7 +4,7 @@ Approved at `1ff8004` from `daaa261`. The notes below describe the 3A interface.
 
 ## Player experience
 
-The [player guide](../arcade/Menu-review.md) covers the controls, ranks, checkpoints, scoring and all 18 unlock rules. Keep the dedication, portrait and final inscription. The picker shows the three game totals. Each map opens on the next available stop or the final stop. It labels replays, earned power choices and resumable boards. Long rows support held navigation.
+The [player guide](../arcade/Menu-review.md) covers the controls, ranks, retries, scoring and all 18 unlock rules. Keep the dedication, portrait and final inscription. The picker shows the three game totals. Each map opens on the next available stop or the final stop. It labels replays, earned power choices and resumable boards. Long rows support held navigation.
 
 On each pause or clear, line up **SCORE** for this attempt, **BEST** for this stage and **TOTAL** for this game. Award only the improvement. A lower clear can earn a trophy. Results name each new trophy in turn and accept input immediately. Stars and the Next action keep every unread case accessible across game changes in the same session.
 

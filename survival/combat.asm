@@ -740,7 +740,7 @@ drop:
     cp DUEL
     jr nz,.normal
     ; One bonus chance from the Keeper's guards or the Champion's
-    ; trail. A retry restores this chance alongside the opening health.
+    ; trail. This extra chance belongs to the fight.
     ld a,[wave]
     cp KEEPER
     jr c,.gem

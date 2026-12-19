@@ -352,7 +352,7 @@ def no_final_xp(path):
         for count, keys in tape:
             g.step(count, keys)
             assert g("mode") != DEAD
-            # The wave index changes before the checkpoint copy completes.
+            # The stage index changes before the new arena is ready.
             if g("wave") == 2 and g("mode") in (PLAY, NEXT):
                 assert g.decimal("stars") == 184 and not g("surge")
         g.step(38)

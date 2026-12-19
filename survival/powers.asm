@@ -1,8 +1,6 @@
 ; Collection only. Purchased levels belong to Donut. The combat code sees
 ; exactly one effect, projected into its existing three counters at entry.
 enterCourt:
-    xor a
-    ld [savedDuel],a
     call ReadUpgrades
     ld a,[sCursor]
     dec a
@@ -100,26 +98,6 @@ editPowers:
     inc a
     ld [sEquipped],a
 .save:
-    ; Browsing, confirming the same power and buying a bench level
-    ; leave the entrance intact. Any change to the active build starts
-    ; a fresh attempt, even if the player then changes back.
-    ld a,[savedDuel]
-    and a
-    jr z,.write
-    ld a,[sEquipped]
-    dec a
-    ld e,a
-    ld d,0
-    ld hl,sOwned
-    add hl,de
-    ld a,[hl]
-    ld hl,upgrades
-    add hl,de
-    cp [hl]
-    jr z,.write
-    xor a
-    ld [savedDuel],a
-.write:
     ld a,[sOwned+2]
     swap a
     ld b,a

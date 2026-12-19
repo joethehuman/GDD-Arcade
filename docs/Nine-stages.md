@@ -15,10 +15,10 @@ Stage 9 puts seven enemies in each room. In Stage 6 the quiet intervals before l
 | Start a stage | Zero points and three hearts. The room waits for a new movement, jump or cast. |
 | Clear Room 1 | Add the time bonus and 500 for a one-pounce sweep, if earned. A skips the two-second break. |
 | Enter Room 2 | Keep the points and restore one heart, capped at three. Reset the clock to 40, start a new chain and wait for fresh input. |
-| Lose the last heart | A restores this room’s starting score and hearts. B returns to the map and ends the attempt. Select leaves for the picker. |
+| Lose the last heart | A starts Room 1 of the same stage with zero points, three hearts and a fresh clock. B returns to the map. Select leaves for the picker. |
 | Finish both rooms | Post one combined score. Only the amount above the previous stage best increases the game total. Start replays both rooms. A advances through Stage 8. After Stage 9, A returns to Games or opens the ending. |
 
-A first-room victory alone never changes the save. A second-room victory posts the record before the celebration, so Select during the animation keeps the clear. The [collection controller checks](../arcade/check_menus.py) include a one-heart Moon Court finish worth 1,080 points. Two successive losses after earning 100 in Furnace both restore two hearts and 1,080 points. The final score on that route is 5,060.
+A first-room victory alone never changes the save. A second-room victory posts the record before the celebration, so Select during the animation keeps the clear. The [collection controller checks](../arcade/check_menus.py) include a one-heart Moon Court finish worth 1,080 points. Furnace opens with two hearts. Each of two losses there at 1,180 sends A back to Moon Court at zero. Completing both rooms on the next attempt scores 5,060. A separate replay verifies that abandoned sweeps and chains never count toward trophies.
 
 ## Trophies
 
@@ -30,8 +30,8 @@ One and Done counts a single pounce that clears either room. Chain of Command us
 
 The [loader](../arcade/save.asm) checks both copies and chooses the newest valid generation before converting anything. It pairs the old Magic room bests in working memory. The first subsequent successful Magic stage writes the paired format. A previous ROM cannot read that new Magic format. Keep an older save separately if you plan to go back.
 
-- Seven old rooms become three complete stages and **Stage 4 · Room 2**. The map shows **ROOM 2 READY**. Sky Market opens with three hearts and the saved Bell Tower score.
-- Those points already belong to the total. They carry through an earlier replay, a failed attempt or a power cycle. Clearing Sky Market moves the credit into the Stage 4 record exactly once.
+- Seven old room clears become three complete stages, with Stage 4 open. Stage 4 starts in Bell Tower with three hearts and zero stage points. Clear it and Sky Market together.
+- Bell Tower’s old best stays in the total through earlier replays, failures and cold boots. The first full clear keeps the higher of that old record and the new pair score. Only the difference can increase the total. This also applies to a paired save with an unmatched room.
 - The format preserves earlier Spellbound, Triple Threat and Halfway to Royalty awards even when the new count is lower. The two trophy shelves, unread markers, Court purchases and Puddle records keep their existing locations.
 
 The [save checks](../arcade/check_profiles.py) cover all 19 possible prior room counts, score saturation, invalid lengths and interrupted updates. Test only with disposable saves. Physical play and battery retention remain to be checked.
@@ -39,6 +39,6 @@ The [save checks](../arcade/check_profiles.py) cover all 19 possible prior room 
 ## Handheld review
 
 - Take a hit twice in Moon Court. Check that Furnace opens with two hearts and the same points. Hold A through the break. Enemies should wait for a new press.
-- Lose in Furnace after scoring. Check the two-heart retry and the reset to the first room’s points. After winning, replay both rooms and compare the stage best.
+- Lose in Furnace after scoring. Press A and check Moon Court, three hearts and zero points. After winning, replay both rooms and compare the stage best.
 - Compare Transfer and Iron Tangle with Backstage and Best in Show. Check whether the lightning warnings, traps and rising numbers stay readable during a chain.
 - Use disposable progress for any cartridge test. Confirm that a completed stage survives a power cycle and an unfinished new pair leaves the prior record alone.

@@ -209,52 +209,12 @@ openBout:
     call click
     jp draw
 .boss:
-    ; Snapshot before the boss (or its first shot) exists. No crystal
-    ; drops at entry and no clock cycles charged during a retry card.
-    ld a,1
-    ld [savedDuel],a
     xor a
     ld [seconds],a
-    ld hl,waveVars
-    ld de,duelVars
-    ld bc,endVars-waveVars
-    call copy
-    ld hl,tour
-    ld de,duelTour
-    ld bc,tourEnd-tour
-    call copy
-enterDuel:
-    ; Both first entry and retries open on exactly the same downbeat.
     call startBeat
     call bossEnter
     call friendPos
     jp draw
-
-retryStage:
-    ld a,[savedDuel]
-    and a
-    jp z,startWave
-    call emptyRing
-    ld hl,drops
-    ld bc,DROPS*4
-    call clear
-    ld hl,duelVars
-    ld de,waveVars
-    ld bc,endVars-waveVars
-    call copy
-    ld hl,duelTour
-    ld de,tour
-    ld bc,tourEnd-tour
-    call copy
-IF DEF(COLLECTION)
-    xor a
-    ld [sCourtFrom],a
-ENDC
-    ld a,PLAY
-    ld [mode],a
-    ld a,2
-    ld [swapScene],a
-    jp enterDuel
 
 interlude:
     ld a,28

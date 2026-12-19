@@ -550,8 +550,6 @@ def map_page(g, title):
         strip("NO SCORE YET", top=1),
         record(),
     ]
-    if g == 0:
-        notes.append(strip("ROOM 2 READY", ink=2, top=1))
     if g == 1:
         # Each set starts with six unspent balances, then two ranks per
         # power. Replays reserve seven full-width digits at x96 for BEST.

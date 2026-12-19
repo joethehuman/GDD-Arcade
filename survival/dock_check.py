@@ -75,7 +75,7 @@ def pressure():
     for first, second in combinations_with_replacement(range(3), 2):
         with Game(ROM) as g:
             enter(g, first, second)
-            checkpoint = tuple(g.decimal(n) for n in ("score", "stars"))
+            prior_totals = tuple(g.decimal(n) for n in ("score", "stars"))
             powers = [g(n) for n in ("rapid", "mongo", "impact")]
             report = {}
             for route in ("idle", "stationary_nova", "square40", "vertical"):
@@ -99,7 +99,7 @@ def pressure():
                     g.step(5, keys)
                 g.step(20)
                 report[route] = {"hp": g("heart"), "tick_sample": t,
-                                 "wave_points": (g.decimal("score")-checkpoint[0])*10}
+                                 "wave_points": (g.decimal("score")-prior_totals[0])*10}
                 if route == "vertical":
                     break
                 assert g("mode") == DEAD, (first, second, route)
@@ -107,7 +107,7 @@ def pressure():
                 g.step(2, "a")
                 g.step(3)
                 assert (g("mode"), g("wave"), g("heart")) == (PLAY, 3, 3)
-                assert checkpoint == tuple(g.decimal(n) for n in ("score", "stars"))
+                assert prior_totals == tuple(g.decimal(n) for n in ("score", "stars"))
                 assert powers == [g(n) for n in ("rapid", "mongo", "impact")]
                 assert g.decimal("best") == high
             results[f"{first}{second}"] = report

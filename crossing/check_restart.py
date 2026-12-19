@@ -42,11 +42,17 @@ def confirm(d):
 
 def reset(d, entry=0):
     d.tick(2, "a")
+    fresh(d, entry)
+
+
+def fresh(d, entry=0):
     assert d["Mode"] == PLAY and d.word("Score") == entry and d["Hearts"] == 3
-    for field in ("Count", "Bits", "Falls", "Last", "Quick", "Started", "Hop",
-                  "Queue", "Hold", "Repeat", "Centers", "Pending", "Flash", "Miss"):
+    for field in ("Count", "Bits", "First", "Falls", "Last", "Quick", "Started", "Hop",
+                  "Queue", "Hold", "Repeat", "Centers", "Pending", "Flash", "Miss", "Clean",
+                  "MostCenters", "Dive", "Dwell", "PausePage", "Choice", "BankTime"):
         assert not d[field], field
     assert (d["X"], d["Row"], d["Farthest"], d["Clock"], d["Bonus"]) == (72, 7, 7, 60, 15)
+    assert (d["Seconds"], d["Deadline"]) == (max(11, 19-d["Stage"]), 60)
 
 
 def keys(c, message):
@@ -209,14 +215,19 @@ def replay(image):
 
 
 def direct_map(image):
-    """A retains lit gates. B returns to the map, discarding the attempt."""
+    """A retries from scratch. B opens the map. Neither restores gates."""
     for gates in range(3):
         for miss in (False, True):
             with boot(image) as c:
                 d = play(c)
+
+                def gate_rows():
+                    # Both planes of the heart, stage, score and gate rows.
+                    return tuple(bytes(c.m[b, 0x9800:0x9860]) for b in (0, 1))
+
+                original = gate_rows()
                 for gate in range(gates):
                     cross(d, gate, board_records=True)
-                original = bytes(c.m[0, 0x9800:0x9807])
                 assert d["Count"] == gates
                 if miss:
                     keep = d["Bits"], d["Quick"], d.word("Score")
@@ -235,10 +246,14 @@ def direct_map(image):
                     assert c["sCardTint"] and not any(c.ram())
                     loss_card(c, 2)
                     c.shot(f"miss-{gates}")
-                    c.tap("a", 4)
-                    assert d["Mode"] == PLAY and d["Count"] == gates
-                    assert (d["Bits"], d["Quick"], d.word("Score")) == keep
-                    assert bytes(c.m[0, 0x9800:0x9807]) == original
+                    lanes = d.names["wLanes"]
+                    phases = bytes(c.m[lanes:lanes+64])
+                    c.step(1, "a")
+                    fresh(d)
+                    assert bytes(c.m[lanes:lanes+64]) == phases
+                    c.step(22, "a")
+                    assert not d["Started"] and gate_rows() == original
+                    c.step(1)
                     assert not c["sCardTint"] and not any(c.ram())
                     assert d["Hearts"] == 3
                     c.step(3 * (18*60+17) + 10)
@@ -349,6 +364,11 @@ def solo():
         confirm(d)
         reset(d, entry)
         assert d["Stage"] == 2 and d.word("Best") == best
+        cross(d, 2)
+        for _ in range(3):
+            d.tick((d["Seconds"] - 1)*60 + d["Deadline"] + 1)
+            retry(d, 5)
+        assert d["Stage"] == 2 and not d["Bits"] and d.word("Score") == entry
     finally:
         d.stop()
 

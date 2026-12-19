@@ -1,9 +1,10 @@
 """Exercise the new moving decks on the collection with buttons and disposable SRAM."""
 from hashlib import sha256
 
-from check_restart import Crossing, ROM, boot, confirm, cross, pause, reset
-from check_party import starts
+from check_restart import Crossing, ROM, boot, confirm, cross, fresh, pause, reset
+from check_party import badges, starts
 from check_ending import records
+from check_profiles import SKILL
 from dive_test import CALM, board_float, exercise, reach_bank
 from playtest import CLEAR, DEAD, HOP, PLAY, retry
 from tiles import STARTS
@@ -34,7 +35,7 @@ def sideways(d):
 
 
 def missed_attempt(image, initial, stage, delay, plan, last):
-    """Retain two rescues across three timeouts and a change of arrangement."""
+    """Keep two rescues until the last heart. Re-earn all three on the next layout."""
     with boot(image, initial) as c:
         d = launch(c, stage, delay)
         for slot in range(3):
@@ -51,18 +52,34 @@ def missed_attempt(image, initial, stage, delay, plan, last):
             assert d["Mode"] == DEAD and d["Miss"] == 5
             if hearts:
                 retry(d, 5)
-            else:
+            elif last:
+                # Test both the earliest impact retry (last == 0) and
+                # the settled loss card without adding another run.
                 c.step(19)
             assert d["Mode"] == (PLAY if hearts else DEAD) and d["Hearts"] == hearts
             assert d["Variant"] == plan and rescued() == kept and c.ram() == initial
-        c.tap("a", 4)
-        assert d["Hearts"] == 3 and d["Falls"] == 3 and d["Mode"] == PLAY
-        assert rescued() == kept and d["Variant"] == (plan+1) % 4
-        assert d["Row"] == 7 and not d["Pending"] and not d["Dive"]
-        cross(d, last, board_records=True)
+        assert bool(d["Landing"]) == (last == 0)
+        frame = d["Frame"]
+        c.step(1, "a")
+        fresh(d)
+        # Gate art must be restored in time for the HUD palette handoff.
+        assert d["Frame"] == (frame+1) % 256 and d["LogicLY"] < 129
+        assert 144 <= d["UploadLY"] < 154
+        assert d["Variant"] == (plan+1) % 4 and c.ram() == initial
+        c.step(6)
+        badges(d, ())
+        awards = 0
+        order = ((last+1) % 3, (last+2) % 3, last)
+        for i, slot in enumerate(order, 1):
+            cross(d, slot, board_records=True)
+            awards += d["Last"]*10
+            assert d["Count"] == d["Clean"] == i and d.word("Score")*10 == awards
+            if i < 3:
+                badges(d, order[:i])
+                assert c.ram() == initial
         assert d["Mode"] == CLEAR and d["Bits"] == 7
-        assert d.word("Score") == kept[0] + d["Last"]
-        assert c.records(2)[stage-1] == d.word("Score")*10
+        assert c.records(2)[stage-1] == awards
+        assert c.profile(2)[SKILL:SKILL+3] == bytes((3, d["Quick"], d["MostCenters"]))
         earned = c.copies(2)
     with boot(image, earned) as c:
         assert c["sRiver"] == stage and c.ram() == earned

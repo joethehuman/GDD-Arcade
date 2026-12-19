@@ -91,7 +91,7 @@ input_pressed: ds 1
 MagicRoomIndex::
 wStage: ds 1        ; zero-based room, also indexes the art, music and pressure tables
 wBest: ds SCORE_BYTES
-wCheckpoint: ds SCORE_BYTES
+wRunScore: ds SCORE_BYTES ; direct run total through the last completed pair
 wFrame: ds 1        ; display cadence, including paused and frozen frames
 wCpuLine: ds 1      ; LY after simulation and OAM assembly
 wRoomBank: ds 1
@@ -107,10 +107,11 @@ wScoreText: ds SCORE_WIDTH
 wBestText: ds SCORE_WIDTH
 wActionText: ds 20
 wRoomName:: ds 20
-wRunChain: ds 1     ; biggest burst streak in a cleared room this run
+wRunChain: ds 1     ; direct run, completed pairs only
 
-; These survive a Room 2 retry. The score on entry is in wCheckpoint.
-wEntryHp: ds 1
+; A stage spans two rooms. Only the intermission keeps these fields.
+wHp: ds 1
+wScore: ds SCORE_BYTES
 wPairChain: ds 1
 wSweeps: ds 1
 
@@ -129,7 +130,6 @@ wStormWait: ds 1
 wStormPhase: ds 1
 wMode: ds 1
 wCountdown: ds 1
-wScore: ds SCORE_BYTES
 wCombo: ds 1
 wLongest: ds 1
 wComboTime: ds 1
@@ -148,7 +148,6 @@ wGroup: ds 1
 wHoldOrbs: ds 1
 wFreeze: ds 1
 wTicks: ds 1
-wHp: ds 1
 wX: ds 1
 wY: ds 1
 wBeforeY: ds 1

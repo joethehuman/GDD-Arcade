@@ -1,5 +1,7 @@
 # Arcade · interface review
 
+This report covers an earlier build. For current full-stage retries, permanent upgrades and save behavior, use the [gameplay reference](Gameplay.md).
+
 Local review of the December playtest. The visual baseline is the collection built from `d9e31ae`, SHA-256 `19cce58c873b0caa819e1e420140694261aa09cbf6d5e1baa7cb4aa0a7c3b7f6`. Continue the existing playtest branch. The three games, rules, controls, timing, sprite masters, sound, profile format and artwork are fixed for this pass. Joe reviews before any merge or cartridge work.
 
 ## Stage scores · December 16
@@ -75,7 +77,7 @@ The power offer originally previewed three simultaneous 1/2 values on a fresh wa
 
 ## Manual handoff
 
-See [the collection guide](../arcade/Menu-review.md) for the controls, all trophies, ranks, checkpoints and legacy behavior. These details have a permanent home off the playfield.
+See [the collection guide](../arcade/Menu-review.md) for the controls, all trophies, ranks, retries and legacy behavior. These details have a permanent home off the playfield.
 
 | Topic | What to explain |
 | --- | --- |
@@ -83,7 +85,7 @@ See [the collection guide](../arcade/Menu-review.md) for the controls, all troph
 | [Magic](../magic/Rooms.md) | Stars mark the largest linked group. The 120-step gold meter can span separate landings. Points double from 100 through 6,400 on the seventh pop. A one-pounce room adds 500. Each remaining second adds 10. Zero on the clock is safe. |
 | [Court](../survival/Waves.md) | The nearest foe draws the automatic cast. A dashes and B triggers Nova. Crystals shorten its wait, six refill it and trigger Surge. Ordinary enemies pay 30 and crystals 20. Surge doubles both and halves the cast interval. A blast adds 20 for its second kill, 40 for the third, then another 20 per extra step. A clear pays 100 per remaining heart. |
 | Court duels | At the bell ordinary points stop. Crystals still refuel Nova and speed up casts. The multiplier by the boss bar applies to damage. A fast win pays 4,500. Each expired star costs 500 down to a minimum of 1,000. Start shows the current award. |
-| [Puddle](../crossing/README.md) | Donut escorts Carl, Mongo and finally herself into any open gold arch. New rows are worth 10. A close departure or centered landing can add 20. A gate pays 100 plus the remaining speed award, which starts at 150 and loses 10 per second after the first hop. Crossing all three without a miss adds 100. A fall forfeits the climb and the clean bonus. Gates already saved stay lit. |
+| [Puddle](../crossing/README.md) | Donut escorts Carl, Mongo and finally herself into any open gold arch. New rows are worth 10. A close departure or centered landing can add 20. A gate pays 100 plus the remaining speed award, which starts at 150 and loses 10 per second after the first hop. Crossing all three without a miss adds 100. A fall forfeits the climb and the clean bonus. Lit gates survive only while a heart remains. |
 
 ## Comparison method
 

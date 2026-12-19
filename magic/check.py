@@ -342,7 +342,9 @@ def tour(rom, singles=False):
                 data = (OUT / f"{name}.2bpp").read_bytes()
                 assert bytes(game.gb.memory[bank, start:start + len(data)]) == data, (stage, name)
             assert game.read("Longest") == (1 if singles else longest)
-            assert game.read("RunChain") == (1 if singles else max(LONGEST[:stage+1]))
+            chains = [1]*len(LONGEST) if singles else LONGEST
+            assert game.read("PairChain") == max(chains[stage - stage%2:stage+1])
+            assert game.read("RunChain") == max(chains[:(stage+1)//2*2], default=0)
             shown = game.read("RunChain" if stage == len(routes)-1 else "Longest")
             assert game.gb.memory[0x9c00+9*32+17] == ord("0") + shown
             if singles:
@@ -479,13 +481,14 @@ def recovery(rom):
         assert abs(game.read("Actors", 17) - game.read("X")) <= 7
         game.play("12:b 3 10:b 1")
         assert game.read("Mode") == DEAD and game.read("Stage") == 1
-        assert game.points() == 2490 and game.points("Checkpoint") == 2390
-        game.play("3:a")
+        assert game.points() == 2490 and game.points("RunScore") == 0
+        game.play("10:a")
         assert game.read("Mode") == READY and game.read("Hp") == 3
-        game.play("50:a 15")
-        assert game.read("Stage") == 1 and game.read("Left") == 5
-        assert game.read("Ticks") == 0 and game.read("X") == 24
-        assert game.points() == 2390 and game.points("Best") == 2490
+        game.play("43:a 15")
+        assert game.read("Stage") == 0 and game.read("Left") == 4
+        assert game.read("Ticks") == 0 and game.read("X") == 21
+        assert game.points() == 0 and game.points("Best") == 2490
+        assert not game.read("PairChain") and not game.read("RunChain")
         game.play("30:b 10:s")
         assert game.read("Mode") == PAUSED
         assert not (game.gb.memory[0xff26] & 15)
@@ -502,20 +505,20 @@ def recovery(rom):
         assert game.read("Mode") == RESULTS and game.read("Stage") == 2
         assert game.points() == 19940 and game.read("Hp") == 3
     with Session(rom) as game:
-        # A six-digit checkpoint, natural defeat, late casts and
+        # A six-digit run total, natural defeat, late casts and
         # single-frame retry in the last room. No WRAM fixtures.
         game.play(" ".join(x+" "+NEXT for x in ROUTES[:-1]))
-        assert game.points() == SCORES[-2] == game.points("Checkpoint") >= 100_000
+        assert game.points() == SCORES[-2] > game.points("RunScore") == SCORES[-3] >= 100_000
         game.play("12:b 22:r 2:a 40 520:r 8:b 1 8:b")
         assert game.read("Mode") == DEAD and game.read("Stage") == 17
         assert game.points() == game.points("Best") == SCORES[-2]+100
         game.gb.screen.image.save(OUT / "evidence" / "18-loss.png")
         game.play("1:a 18")
         assert game.read("Mode") == READY and game.read("Hp") == 3
-        assert game.read("Ticks") == 0 and game.read("Stage") == 17
-        assert game.points() == SCORES[-2] and game.points("Best") == SCORES[-2]+100
-        game.gb.screen.image.save(OUT / "evidence" / "18-retry.png")
-        game.play(ROUTES[-1])
+        assert game.read("Ticks") == 0 and game.read("Stage") == 16
+        assert game.points() == SCORES[-3] and game.points("Best") == SCORES[-2]+100
+        game.gb.screen.image.save(OUT / "evidence" / "17-retry.png")
+        game.play(ROUTES[-2]+" "+NEXT+" "+ROUTES[-1])
         assert game.read("Mode") == RESULTS and game.points() == SCORES[-1]
     with Session(rom) as game:
         # Earlier seven-link setups should still be acknowledged when

@@ -1,7 +1,7 @@
 """Verify every gate order and authored start on the collection with disposable RAM.
 
-Only complete stages survive power cycles. The order and score remain intact
-on a miss. Previous release partials must never cover a completed stage.
+Only complete stages survive power cycles. Rescues survive an ordinary miss
+while hearts remain. Previous release partials must never cover a completed stage.
 """
 from itertools import permutations
 from pathlib import Path
@@ -142,7 +142,7 @@ def main():
         ram = earned
     interrupt(image, ram)
     print(tested, "clears,", tested*3, "rescues,", tested*2,
-          "unsaved partials, timeout retry and 9 legacy slots OK")
+          "unsaved partials, timeout recovery and 9 legacy slots OK")
 
 
 if __name__ == "__main__":

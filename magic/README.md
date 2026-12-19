@@ -10,7 +10,7 @@ Trap a moving enemy with B, jump with A and land on top of the blue seal. A fres
 | Down in the air | Fall faster. Donut still lands on the next shelf. |
 | Down on a shelf | A fresh press drops through that shelf. If you held Down on the way in, release it first. |
 | Start | Pause or resume. In the collection you can pause before the first move. B closes pause. Press Down then A in pause to open the current stage on the map. |
-| After losing the last heart | A restores the score and hearts you had on entry to this room. In the collection, B returns to the map. |
+| After losing the last heart | A retries the pair from Room 1 with three hearts and zero stage points. In the collection, B returns to the map. |
 | Between rooms | A skips the two-second break. Room 2 opens with the points from Room 1 and one heart restored, up to three. |
 | Collection results | A advances through Stage 8. After Stage 9, A returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion). Start replays both rooms. B opens the map. |
 | Select | Return to the arcade selector. The direct development ROM reopens Moon Court after button release. |
@@ -39,7 +39,7 @@ The map names each stage after one of its landmarks. The gold stage number brief
 | 8 | Hump Town | Trophy Hall | The bowl and the tiered hall each demand a different route. |
 | 9 | Backstage | Best in Show | Seven foes in each room, the fastest patrols and the shortest lightning warnings. |
 
-The 40-second bonus and chain restart in Room 2. Your first-room score stays with you through retries. Returning to the map or picker abandons an unfinished run. [Earlier saves](../docs/Nine-stages.md#bringing-an-earlier-save-forward) with an unmatched room keep that credit until the stage is complete.
+The 40-second bonus and chain restart in Room 2. Finish both rooms in one attempt to save your score and skills. Losing the last heart or leaving ends the attempt. [Earlier saves](../docs/Nine-stages.md#bringing-an-earlier-save-forward) keep the value of an unmatched room best in the total. The direct cartridge carries forward the run total through the last completed pair.
 
 [Room specifications](Rooms.md) · [Art direction and inventory](Art.md) · [Verification and limits](Verification.md) · [Feed Run timing and original experiment](Feed%20Run.md)
 

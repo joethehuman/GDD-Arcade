@@ -833,10 +833,6 @@ makeCard:
     jr nz,.finishRun
     ld hl,.lose
     call writeCard
-    ld a,[savedDuel]
-    and a
-    ld hl,.duelRetry
-    call nz,writeCard
     ld a,[wave]
     add '1'
     ld [cardMap+2*32+9],a
@@ -1078,9 +1074,6 @@ makeCard:
     GLYPH 3,14,GOLD,96
     ROW 5,14,GOLD,"RETRY STAGE"
     ROW 3,16,SPLIT,"SELECT TO EXIT"
-    dw 0
-.duelRetry:
-    ROW 5,14,GOLD,"RETRY BOSS "
     dw 0
 .kept:
     ROW 4,4,MINT,"POWERS KEPT"

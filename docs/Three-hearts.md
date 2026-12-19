@@ -1,12 +1,12 @@
 # Three hearts · Balance review
 
-Every stage starts with three whole hearts. Taking a hit spends one. The [shared palette](../art/interface.py) supplies the red hearts in the first three cells, gold buttons, cream actions and ice progress counts. The [HUD guide](../arcade/Interface.md#during-play) shows the layout. Each map now has nine stages. [Magic](Nine-stages.md) pairs its eighteen rooms.
+Each stage starts with three hearts and zero stage points. Taking a hit spends one. Losing the last one ends the attempt in all three games. A retries from the start, including both Magic rooms and all Court waves before a boss. The [shared palette](../art/interface.py) supplies the red hearts in the first three cells, gold buttons, cream actions and ice progress counts. The [HUD guide](../arcade/Interface.md#during-play) shows the layout. Each map now has nine stages. [Magic](Nine-stages.md) pairs its eighteen rooms.
 
 There is no opening lesson or live advice. Traps change color, linked groups wear stars, a diving deck sinks and bosses signal their attacks on the field. Pause still shows the score. Court keeps its optional control reference.
 
 ## Princess Puddle Jumper
 
-One set of hearts covers Carl, Mongo and Donut. Every miss costs one heart and discards the failed climb. After the 16-frame impact, Donut returns to the original dock with both clocks reset. Completed rescues and their points survive. A retry after the third miss refills the hearts and keeps the lit gates. Restart Stage clears the board. Any miss forfeits the clean bonus.
+One set of hearts covers Carl, Mongo and Donut. Every miss costs one heart and discards the failed climb and clean bonus. With hearts left, the 16-frame impact returns Donut to the original dock with both clocks reset. Completed rescues and their points survive within that attempt. A retry after the third miss and Restart Stage both begin at 0/3 with fresh bonuses.
 
 The [crossing clocks](../crossing/Boards.md) run 18, 17, 16, 15, 14, 13, 12, 11 and 11 seconds. The opening boards ask for a decision sooner. More space between Drek packs and a different train phase make the middle crossings less brittle. Stage 7 offers a change of pace on the water. Stage 8 combines moving traffic with three transfers. Stage 9 starts with three lanes of opposing traffic before a safe bank, a diving pontoon and a westbound plank. It keeps the same clock as Stage 8 so the far gate remains a viable first choice.
 

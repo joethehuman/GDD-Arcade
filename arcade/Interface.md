@@ -10,7 +10,7 @@ Use these roles for every screen in the three-game cartridge. Start from the clo
 | --- | --- | --- | --- |
 | `UI_GOLD` | `$377F` | `#F8D868` | Enabled key face, heading, selected answer, new best, earned bonus, NEW |
 | `UI_ICE` | `$77EF` | `#78F8E8` | Stage name, objective count, TOTAL and its value, progress, balance, EARNED |
-| `UI_RED` | `$41DF` | `#F87080` | Loss, danger, failed save, restart question, forfeiting a retry, last three seconds |
+| `UI_RED` | `$41DF` | `#F87080` | Loss, danger, failed save, restart question, last three seconds |
 | `UI_CREAM` | `$67DF` | `#F8F0C8` | Ordinary type, action verb, score, stored best, unselected option |
 | `UI_MUTED` | `$5E73` | `#9898B8` | Unavailable key, LOCKED, secondary caption |
 | `UI_NIGHT` | `$1022` | `#100820` | Card and HUD ground, including gaps |
@@ -62,7 +62,7 @@ Keep the same three heart tiles at the far left of row 0 in all games. Spend one
 | Court BG slot | 3 | 5 | 6 | 4 | 7 |
 | Puddle BG slot | 3 | 5 | 6 | 4 | 0 |
 
-Keep the slot table in `CardFrame` in sync with the games. Magic and Court temporarily lend BG7 to the footer and restore lighting or Nova on return. Puddle borrows BG3–6 on cards and keeps the full next board in memory until play. Check the first frame after pause, retry and advance whenever a palette changes hands.
+On a loss, show the stage and where the attempt ended. A Retry restarts the whole stage. Use the same prompt at a boss. Keep the slot table in `CardFrame` in sync with the games. Magic and Court temporarily lend BG7 to the footer and restore lighting or Nova on return. Puddle borrows BG3–6 on cards and keeps the full next board in memory until play. Check the first frame after pause, retry and advance whenever a palette changes hands.
 
 ## Check a change
 

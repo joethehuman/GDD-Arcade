@@ -392,17 +392,7 @@ CaptionText:
     ldh a,[sCursor]
     cp [hl]
     jr c,.cleared
-    jr z,.cleared
-    ; A pending second room can come from an older Magic save.
-    ld a,h
-    cp HIGH(sMagic)
     jr nz,.special
-    ld a,[sMagic+P_MAGIC_RESUME]
-    ld hl,sCursor
-    cp [hl]
-    jr nz,.special
-    ld b,3
-    jr .action
 .cleared:
     inc b
     call BestAddress

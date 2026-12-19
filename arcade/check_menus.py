@@ -1,4 +1,4 @@
-"""Controller routes, stage records, local retries and cold boots. Run make check-menus.
+"""Controller routes, stage records, full-stage retries and cold boots. Run make check-menus.
 
 An optional path must be a byte-identical review copy of the linked ROM.
 Every boot uses an in-memory cartridge. Only synthetic or play-earned
@@ -13,7 +13,7 @@ from pathlib import Path
 import sys
 
 from check import GAMES, ROM, VARS, platform
-from check_profiles import (BESTS, CREDIT, EXTRA, LENGTHS, MAGIC_VERSION, RESUME, SKILL, STARS,
+from check_profiles import (BESTS, CREDIT, EXTRA, LENGTHS, MAGIC_VERSION, ROOM_STAGE, SKILL, STARS,
                             SYM, bcd, boot, boundaries, convert_rooms, encode, fresh_start,
                             points, recover, room_save, without_stars)
 from check_routes import ORDERS
@@ -248,7 +248,7 @@ def loss_card(c, game):
         name = ROOMS[index]["name"].upper()
     if game == 1:
         if field(c, 1, "objective") == 3:
-            label += " BOSS RETRY" if field(c, 1, "savedDuel") else " FROM START"
+            label += "   BOSS"
         else:
             label += f"   WAVE {field(c, 1, 'bout')}"
     assert card_row(c, 12).strip() == label.encode()
@@ -300,6 +300,15 @@ LAST_HEART = ("1:a 198 36:lab 15:b 11:lab 15:rab 67:rb 30:lab 19:bd 15:ab 15:lab
 FURNACE_LOSS = "24:b 30:ra 8:a 18:ra 625:r"
 
 
+def magic_start(c, stage, best=0):
+    assert c["sCursor"] == stage and field(c, 0, "wStage") == (stage-1)*2
+    assert live(c, 0) == (0, best)
+    assert field(c, 0, "wHp") == 3 and field(c, 0, "wSeconds") == 40
+    for name in ("Mode", "Ticks", "Fraction", "StormPhase", "Guard", "Pounces", "Combo",
+                 "Longest", "PairChain", "Sweeps", "Buffered", "CastBuffer"):
+        assert not field(c, 0, "w"+name), name
+
+
 def magic_retry(image):
     with boot(image) as c:
         c.picker(0)
@@ -310,30 +319,28 @@ def magic_retry(image):
         loss_card(c, 0)
         c.step(35, "a")
         c.step(4)
-        assert field(c, 0, "wMode") == 0 and field(c, 0, "wHp") == 3
-        assert live(c, 0) == (0, 0) and not any(c.ram())
-        interval(c, LAST_HEART, 1080)
-        assert field(c, 0, "wHp") == 2
-        c.tap("start", 6)
-        assert card_row(c, 4).strip() == b"FURNACE"
-        assert card_row(c, 9).strip() == b"ROOM 2   5 LEFT"
-        c.tap("start", 6)
+        magic_start(c, 1)
         for _ in range(2):
+            interval(c, LAST_HEART, 1080)
+            assert field(c, 0, "wHp") == 2
+            c.tap("start", 6)
+            assert card_row(c, 4).strip() == b"FURNACE"
+            assert card_row(c, 9).strip() == b"ROOM 2   5 LEFT"
+            c.tap("start", 6)
             room(c, FURNACE_LOSS)
             loss_card(c, 0)
             assert live(c, 0) == (1180, 0) and not any(c.ram())
             c.step(45, "a")
             c.step(5)
-            assert field(c, 0, "wMode") == 0 and field(c, 0, "wHp") == 2
-            assert live(c, 0) == (1080, 0)
+            magic_start(c, 1)
+        interval(c, LAST_HEART, 1080)
         room(c, platform.ROUTES[1])
         result(c, 0, 5060, 5060, 5060)
         assert c.profile(0)[SKILL:SKILL+3] == bytes((5, 2, 1))
         c.tap("start", 45)
-        assert field(c, 0, "wStage") == 0 and field(c, 0, "wHp") == 3
-        assert live(c, 0) == (0, 5060)
-    # A sweep in Room 1 must survive a Room 2 loss. Leaving for the map
-    # instead of pressing A abandons the unbanked first room.
+        magic_start(c, 1, 5060)
+    # Abandon a Room 1 sweep via the map, then via A. Clear both rooms
+    # with singles to prove neither its chain nor its sweep gets banked.
     with boot(image) as c:
         c.picker(0)
         c.map(0)
@@ -346,11 +353,15 @@ def magic_retry(image):
         assert not any(c.ram())
         interval(c, platform.ROUTES[0], 2390)
         room(c, FURNACE_LOSS)
+        loss_card(c, 0)
+        assert field(c, 0, "wSweeps") == 1 and field(c, 0, "wPairChain") == 4
         c.tap("a", 15)
+        magic_start(c, 1)
+        interval(c, platform.SINGLES[0], 740)
         room(c, platform.SINGLES[1])
-        result(c, 0, 3210, 3210, 3210)
-        assert c.profile(0)[SKILL:SKILL+3] == bytes((4, 3, 1))
-        assert card_row(c, 12).strip() == b"ONE POUNCE +500"
+        result(c, 0, 1560, 1560, 1560)
+        assert c.profile(0)[SKILL:SKILL+3] == bytes((1, 3, 0))
+        assert b"POUNCE" not in card_row(c, 12)
 
 
 def magic(c):
@@ -391,7 +402,7 @@ def magic(c):
     loss_card(c, 0)
     c.shot("room-loss")
     c.tap("a", 12)
-    assert live(c, 0) == (2390, 6370) and field(c, 0, "wStage") == 1
+    magic_start(c, 1, 6370)
     c.exit()
     assert c.picker_score() == 6370
     picker_segments(c, (1, 0, 0))
@@ -438,9 +449,6 @@ def lightning(image, data):
         c.picker(0)
         c.map(0)
         c.launch()
-        interval(c, platform.ROUTES[16], 13580)
-        assert field(c, 0, "wStage") == 17
-
         def observe():
             return tuple(field(c, 0, "w"+k) for k in
                          ("StormShown", "StormX", "StormWait", "Hp", "X"))
@@ -448,7 +456,12 @@ def lightning(image, data):
         def arena():
             return tuple(bytes(c.m[i, 0x9820:0x9a20]) for i in (0, 1))
 
+        room_one = arena()
+        best = live(c, 0)[1]
+        interval(c, platform.ROUTES[16], 13580)
+        assert field(c, 0, "wStage") == 17
         clean = arena()
+        assert clean != room_one
         c.step(67, "b")
         assert observe()[:2] == (1, 20)
         marked = arena()
@@ -474,7 +487,10 @@ def lightning(image, data):
         c.step(620, "b")
         assert field(c, 0, "wMode") == 2 and observe()[3] == 0
         c.tap("a", 12)
-        assert field(c, 0, "wMode") == 0 and arena() == clean
+        magic_start(c, 9, best)
+        assert arena() == room_one
+        interval(c, platform.ROUTES[16], 13580)
+        assert arena() == clean
         c.step(99, "b")
         assert observe()[0] == 1 and observe()[3] == 3
         c.step(11, "b")
@@ -582,7 +598,10 @@ def editor(c, levels, equipped):
 
 def wave_start(c):
     assert live(c, 1)[0] == 0
-    for key in ("stars", "bestChain", "xp", "surge", "chainSize", "bossBite"):
+    assert field(c, 1, "wave")+1 == c["sCursor"] and field(c, 1, "bout") == 1
+    for key in ("stars", "bestChain", "xp", "surge", "chainSize", "bossBite", "bossPrize",
+                "boss", "bossDown", "favor", "wasHit", "invincible", "dashWait", "novaWait",
+                "dashBuffer", "novaBuffer", "heartOffers", "waveHeart", "heartSlot", "dropHead"):
         assert not field(c, 1, key), key
     assert field(c, 1, "heart") == 3
 
@@ -835,14 +854,21 @@ def unfinished(image, data, two):
             assert d["Hearts"] == hearts and not d["Pending"]
             assert d["Mode"] == int(not hearts) and c.ram() == data
         c.tap("a", 12)
-        assert d["Falls"] == 3 and d["Bits"] == 1 and d["Hearts"] == 3
-        assert not d["Pending"]
+        assert d["Hearts"] == 3 and live(c, 2) == (0, 0)
+        assert not any(d[k] for k in ("Falls", "Bits", "First", "Pending", "Clean", "Quick", "MostCenters"))
+        # Lose a heart in the new attempt. Only this miss cancels its clean bonus.
+        d.tick((d["Seconds"]-1)*60 + d["Deadline"] + 24)
+        assert d["Hearts"] == 2 and d["Falls"] == 1
+        cross(d, 0, board_records=True)
+        score = d["Last"]*10
         cross(d, 1, board_records=True)
+        score += d["Last"]*10
         assert not any(c.records(2))
         cross(d, 2, quick=True, board_records=True)
         assert d["Load"] and c["sRiver"] == 1
-        assert c.profile(2)[SKILL] < 3 and not any(c.profile(2)[EXTRA:EXTRA+4])
-        score = live(c, 2)[0]
+        assert not c.profile(2)[SKILL] and not any(c.profile(2)[EXTRA:EXTRA+4])
+        score += d["Last"]*10
+        assert live(c, 2)[0] == score
         assert score < 1140 and c.records(2)[0] == score
         c.step(1, "a")
         c.step(36)
@@ -993,6 +1019,58 @@ def pause_cards(image, two):
                 assert bytes(c.m[bank, 0x8000:0x9800]) == patterns[bank], (game, bank)
             c.exit()
             assert c.ram() == two
+
+
+def abandon_replays(image, completed):
+    """Abandon a scored replay during play. A map return and cold boot start alike."""
+    for game in range(3):
+        def fresh(c):
+            best = c.records(game)[8]
+            assert best and c["sAwards"] == 18 and c["sCursor"] == 9
+            assert live(c, game) == (0, best) and c.ram() == completed
+            if game == 0:
+                magic_start(c, 9, best)
+            elif game == 1:
+                wave_start(c)
+                assert powers(c) == (2, 0, 0)
+            else:
+                d = Crossing(c)
+                assert d["Stage"] == 9 and d["Hearts"] == 3 and d["Row"] == 7
+                assert not any(d[k] for k in ("Count", "Bits", "Pending", "Clean", "Falls", "Quick", "MostCenters"))
+
+        with boot(image, completed) as c:
+            c.picker(game)
+            c.map(game, 9)
+            c.tap("a", 13)
+            fresh(c)
+            if game == 0:
+                interval(c, platform.ROUTES[16], 13580)
+                c.tap("right", 7)
+            elif game == 1:
+                for n, keys in list(court_steps(9))[2:]:
+                    c.step(n, *keys)
+                    if field(c, 1, "favor") and field(c, 1, "mode") == 1:
+                        break
+                assert field(c, 1, "bout") == 3 and field(c, 1, "favor")
+            else:
+                d = Crossing(c)
+                for slot in (0, 1):
+                    cross(d, slot, board_records=True)
+                assert d["Count"] == 2
+            assert live(c, game)[0] > 0
+            mid_stage = c.ram()
+            assert mid_stage == completed
+            c.tap("start", 7)
+            c.tap("down", 7)
+            c.tap("a", 32)
+            assert not c["hArcadeGame"] and c["sCursor"] == 9
+            c.launch()
+            fresh(c)
+        with boot(image, mid_stage) as c:
+            c.picker(game)
+            c.map(game, 9)
+            c.launch()
+            fresh(c)
 
 
 def map_memory(image, completed):
@@ -1463,14 +1541,14 @@ def simultaneous(image, replay):
         assert not c["hUnread"] and c.ram() == read_all
 
 
-def legacy_checkpoint(image):
+def legacy_room_best(image):
     # An intervening replay can save a paired profile before the old
     # unfinished stage is played. Its first room must survive that write.
     old = room_save(7, 2, 1)
     with boot(image, old) as c:
         c.picker(0)
         c.map(0)
-        c.shot("magic-room-two-ready")
+        c.shot("magic-legacy-map")
         c.tap("right")
         assert c["sCursor"] == 3
         c.launch()
@@ -1479,9 +1557,9 @@ def legacy_checkpoint(image):
         assert live(c, 0) == (11150, 11150) and c["sMagic"] == 3
         pending = c.copies(0)
         assert pending[333] == MAGIC_VERSION and pending[335] == 0
-        assert pending[256+RESUME] == 4 and pending[512:1024] == old[512:1024]
+        assert pending[256+ROOM_STAGE] == 4 and pending[512:1024] == old[512:1024]
         c.tap("a", 42)
-        assert field(c, 0, "wStage") == 7 and live(c, 0) == (2390, 0)
+        magic_start(c, 4)
     # A verified new mirror wins across serial 255 -> 0. A torn marker
     # falls back to the old format and the exact same pending room.
     for offset in (256, 384):
@@ -1492,16 +1570,17 @@ def legacy_checkpoint(image):
                 mixed[offset+82] = 0
             with boot(image, mixed) as c:
                 assert c.profile(0)[79] == (255 if torn else 0)
-                assert c.profile(0)[RESUME] == 4 and c.ram() == mixed
+                assert c.profile(0)[ROOM_STAGE] == 4 and c.ram() == mixed
     with boot(image, pending) as c:
         c.picker(0)
         assert c.picker_score() == 35860
         c.map(0)
         c.launch()
-        assert field(c, 0, "wStage") == 7 and live(c, 0) == (2390, 0)
+        magic_start(c, 4)
+        interval(c, platform.ROUTES[6], 2390)
         room(c, platform.ROUTES[7])
         result(c, 0, 6370, 6370, 39840, gain=3980)
-        assert not any(c.profile(0)[RESUME:CREDIT+3])
+        assert not any(c.profile(0)[ROOM_STAGE:CREDIT+3])
         after = c.copies(0)
     with boot(image, after) as c:
         assert c["sMagic"] == 4 and sum(c.records(0)) == 39840
@@ -1510,6 +1589,30 @@ def legacy_checkpoint(image):
         c.tap("right")
         c.launch()
         assert field(c, 0, "wStage") == 6 and live(c, 0) == (0, 6370)
+
+    # A lower full clear cannot erase a legitimate high from a single
+    # room or underflow the total. A later improvement pays only its delta.
+    with boot(image, room_save(1)) as c:
+        c.picker(0)
+        assert c.picker_score() == 2390
+        c.map(0)
+        c.launch()
+        magic_start(c, 1)
+        interval(c, platform.SINGLES[0], 740)
+        room(c, platform.SINGLES[1])
+        result(c, 0, 1560, 2390, 2390, False)
+        assert c["sMagic"] == 1 and not any(c.profile(0)[ROOM_STAGE:CREDIT+3])
+        before = c.copies(0)
+    with boot(image, before) as c:
+        c.picker(0)
+        assert c.picker_score() == 2390
+        c.map(0, 2)
+        c.tap("left")
+        c.launch()
+        magic_start(c, 1, 2390)
+        interval(c, platform.ROUTES[0], 2390)
+        room(c, platform.ROUTES[1])
+        result(c, 0, 6370, 6370, 6370, gain=3980)
 
 
 def capped_gain(image, data):
@@ -1573,10 +1676,11 @@ def check(image):
     lightning(image, two)
     gallery(image, without_stars(full), puddle_total)
     pause_cards(image, two)
+    abandon_replays(image, two)
     map_memory(image, two)
     pause_routes(image, two)
     court_choices(image)
-    print("Map bends, per-game cursor memory, pause exits and Court upgrades passed.", flush=True)
+    print("Maps, pause exits, cold returns to scored replays and Court upgrades passed.", flush=True)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
     print(f"27 stages, 18 rooms, 27 gates and 18 earned trophies. Totals 130820 / {REPLAY_TOTAL} / {puddle_total}.", flush=True)
@@ -1589,7 +1693,7 @@ def check(image):
     print("Pauses, replays, losses, every equipped power, input release and unfinished stages passed.", flush=True)
     fresh_start(image)
     convert_rooms(image)
-    legacy_checkpoint(image)
+    legacy_room_best(image)
     recover(image, before, after)
     boundaries(image, full)
     capped_gain(image, before)

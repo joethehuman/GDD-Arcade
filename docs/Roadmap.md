@@ -1,8 +1,14 @@
 # Arcade handoff
 
+## Full-stage retries
+
+This review continues Dock Return at `fa06e61`. In each game a retry goes through the [fresh stage rules](Gameplay.md). Keep all three rescues, both rooms or every wave and boss together. A pause keeps live progress. A map return, replay, retry, restart or cold boot always starts the stage over. Only a clear posts a score and skills. Save IDs, equipment and earlier records stay intact.
+
+On the Chromatic, spend a last heart at 2/3 on Platform 83, in Best in Show and against the Champion. Check the new stage opening, the effect of a held A and whether the change from the defeat card is clear. Compare a full Championship attempt with Fast Cast and another favorite power. Check the effort of reaching the boss again before considering balance changes.
+
 ## Dock return · Handheld review
 
-Starting from RC2.5 at `a071e2d`, the picker and trophy shelves put Puddle first. Save IDs, records and unlock rules stay in place. Each Puddle rescue now needs a full crossing. See the [updated lanes and timing checks](../crossing/Boards.md) for stages 4–6 and the [gameplay reference](Gameplay.md) for the booklet changes. The private candidate awaits Joe’s handheld review.
+Starting from RC2.5 at `a071e2d`, the picker and trophy shelves put Puddle first. Save IDs, records and unlock rules stay in place. Each Puddle rescue now needs a full crossing. See the [updated lanes and timing checks](../crossing/Boards.md) for stages 4–6 and the [gameplay reference](Gameplay.md) for the booklet changes.
 
 ## RC2.5 · Handheld review
 
@@ -18,7 +24,7 @@ The three approved changes to [Mongo](../survival/Waves.md#field-and-scoring), [
 
 ## Nine stages per game
 
-[Magic’s paired stages](Nine-stages.md) keep all 18 rooms on a nine-stop map. The collection now has 27 stages. Check the break, the second-room retry and the last two stages on the handheld. The [save tests](../arcade/check_profiles.py) cover every previous room count, including half-finished pairs. Only Magic changes its record format.
+[Magic’s paired stages](Nine-stages.md) keep all 18 rooms on a nine-stop map. The collection now has 27 stages. Check the break, the return to Room 1 after losing in Room 2 and the last two stages on the handheld. The [save tests](../arcade/check_profiles.py) cover every previous room count, including half-finished pairs. Only Magic changes its record format.
 
 ## Shared interface
 
@@ -32,7 +38,7 @@ The [balance pass](Three-hearts.md) keeps 18 Magic rooms and nine stages in each
 
 **December 18, 2026 · Private review on `codex/court-waves`.** The [encounters](../survival/Waves.md) turn nine short stops into 17 timed waves, 11 finite crowds, six crown hunts and three boss fights. The [player guide](../arcade/Menu-review.md#royal-court-chaos) distinguishes the six temporary choices from permanent purchases. Older stage bests and purchases carry over. Only a complete stage can replace a saved score.
 
-Run `make -j1 check-court` for a cold collection playthrough, a second run comparing each award with the live score, tests of all three boss retries and a Mongo replay. The [controller recording](../arcade/court-inputs.json) takes about 11 minutes from boot through the Championship. Check by hand whether the first change of objective reads clearly, how the recovery beats feel in Pen Break and Last Call, and how the last boss feels with each power. Cartridge work and release approval remain separate.
+Run `make -j1 check-court` for a cold collection playthrough, a second run comparing each award with the live score, a Wave 1 restart after losing to each boss and a Mongo replay. The [controller recording](../arcade/court-inputs.json) takes about 11 minutes from boot through the Championship. Check by hand whether the first change of objective reads clearly, how the recovery beats feel in Pen Break and Last Call, and how the last boss feels with each power. Cartridge work and release approval remain separate.
 
 ## Menu update
 

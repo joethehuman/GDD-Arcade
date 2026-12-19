@@ -22,7 +22,7 @@ DIGIT, BLANK = [int(re.search(rf"^DEF {name} EQU (\d+)$",
                             (ROM.parent / "menu.inc").read_text(), re.MULTILINE)[1])
                 for name in ("MenuDigits", "MenuBlank")]
 TOTAL, SKILL, BESTS, EXTRA = 1, 7, 10, 37
-FLAGS, RESUME, CREDIT = EXTRA, EXTRA+1, EXTRA+2
+FLAGS, ROOM_STAGE, CREDIT = EXTRA, EXTRA+1, EXTRA+2
 LEGACY_VERSION, MAGIC_VERSION = 0xd2, 0xd3
 
 
@@ -75,7 +75,7 @@ class Cart:
         d = self.profile(game)
         result = [points(d[k:k+3]) for k in range(BESTS, BESTS+3*LENGTHS[game], 3)]
         assert not any(result[d[0]:])
-        credit = points(d[CREDIT:CREDIT+3]) if game == 0 and d[RESUME] else 0
+        credit = points(d[CREDIT:CREDIT+3]) if game == 0 and d[ROOM_STAGE] else 0
         assert points(d[TOTAL:TOTAL+3]) == min(sum(result)+credit, 9_999_990)
         return result
 
@@ -225,7 +225,7 @@ def recover(image, before, after):
 
     # Invalid versions, game ids and progress must fail closed even with
     # a matching checksum. Leave the other two games completely alone.
-    for offset, value in ((77, 0xd4), (78, 2), (0, 10), (0, 19), (RESUME, 1), (RESUME, 10)):
+    for offset, value in ((77, 0xd4), (78, 2), (0, 10), (0, 19), (ROOM_STAGE, 1), (ROOM_STAGE, 10)):
         data = bytearray(after)
         bad = bytearray(newer[:80])
         bad[offset] = value
@@ -267,16 +267,16 @@ def convert_rooms(image):
             assert profile[77] == MAGIC_VERSION and profile[0] == n//2
             assert profile[SKILL:SKILL+3] == data[256+SKILL:256+SKILL+3]
             assert c.records(0)[:n//2] == [totals[i]-totals[i-2] for i in range(2, n+1, 2)]
-            assert profile[RESUME] == (n//2+1 if n%2 else 0)
+            assert profile[ROOM_STAGE] == (n//2+1 if n%2 else 0)
             credit = totals[n]-totals[n-1] if n%2 else 0
             assert points(profile[CREDIT:CREDIT+3]) == credit
             c.picker(0)
             assert c.picker_score() == totals[n]
             c.map(0)
             c.launch()
-            assert c["MagicRoomIndex"] == (16 if n == 18 else n)
+            assert c["MagicRoomIndex"] == min(16, n - n%2)
             score = VARS[GAMES[0]]["wScore"]
-            assert points(c.m[score:score+3]) == credit and c["wHp"] == 3
+            assert points(c.m[score:score+3]) == 0 and c["wHp"] == 3
             c.tap("start", 5)
             c.exit()
             assert c.ram() == data

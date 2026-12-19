@@ -49,7 +49,7 @@ CrcTable:
         ENDR
     ENDR
 
-SECTION "Checkpoints", ROM0
+SECTION "Save profiles", ROM0
 ; DE -> payload. Return BC = CRC, DE at the checksum field.
 ProfileCrc:
     ld bc,$ffff
@@ -200,9 +200,9 @@ ReadCopy:
     jr nc,.bad
     inc a
     ld b,a
-    ; A carried first room must belong to the next playable stop.
+    ; A historical room best must belong to the next playable stop.
     ld a,e
-    add P_MAGIC_RESUME
+    add P_MAGIC_LEGACY
     ld e,a
     ld a,[de]
     and a
@@ -361,7 +361,7 @@ PairMagicRooms:
     ENDR
 .meta:
     ld a,b
-    ld [sMagic+P_MAGIC_RESUME],a
+    ld [sMagic+P_MAGIC_LEGACY],a
     ld a,c
     ld [sMagic+P_MAGIC_FLAGS],a
     pop hl
@@ -530,7 +530,7 @@ SavedChampion:
 ; Stars are hints, never proof of an unlock. One independent three-byte
 ; entry per trophy lives outside the six profile slots.
 ; The one-based acquisition order is written last. A torn entry can lose
-; a star, never a score, a checkpoint, an award or another unread star.
+; a star, never a score, an unlock, an award or another unread star.
 DEF STAR_PAGE EQU $a400
 DEF TROPHY_COUNT EQU 18
 ASSERT HIGH(STAR_PAGE) >= SRAM_PAGE + 3 && LOW(STAR_PAGE) == 0
@@ -767,6 +767,30 @@ BestAddress:
     ld l,a
     ret
 
+; DE = Magic's HUD best. Only a full clear can retire a pre-pairing
+; room record. Treat it as the previous best, never as live points.
+; Keep P_TOTAL intact so CompleteStage credits only an improvement.
+ApplyRoomBest::
+    ldh a,[sCursor]
+    ld hl,sMagic+P_MAGIC_LEGACY
+    cp [hl]
+    ret nz
+    ld [hl],0
+    inc l
+    ld b,ARCADE_SCORE_BYTES
+    call CopyLine
+    ldh a,[sCursor]
+    call BestAddress
+    ld de,sMagic+P_MAGIC_CREDIT
+    REPT ARCADE_SCORE_BYTES
+        ld a,[de]
+        ld [hl+],a
+        xor a
+        ld [de],a
+        inc e
+    ENDR
+    ret
+
 ; Called on every stage entry including retry, before awarding any points.
 ; A = stage, HL = game's read-only best for the HUD and pause card.
 GetStageBest::
@@ -897,7 +921,7 @@ TotalBests:
     ld a,h
     cp HIGH(sMagic)
     jr nz,.records
-    ld a,[sMagic+P_MAGIC_RESUME]
+    ld a,[sMagic+P_MAGIC_LEGACY]
     and a
     jr z,.records
     ld l,P_TOTAL

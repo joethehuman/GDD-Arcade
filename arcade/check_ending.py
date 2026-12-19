@@ -210,7 +210,7 @@ def existing(image, data):
 
 
 def back_out(image):
-    # A saved half-pair is still one room short. Read the locked case,
+    # An old single-room best unlocks no ending. Read the locked case,
     # finish the pair, then leave via the map instead of watching.
     with boot(image, room_save(17, 9, 9)) as c:
         assert c["sTotal"] == 26
@@ -221,7 +221,12 @@ def back_out(image):
         c.tap("select")
         c.map(0, 9)
         c.launch()
+        assert field(c, 0, "wStage") == 16 and live(c, 0) == (0, 0)
+        room(c, platform.ROUTES[16])
+        assert not c["hCelebrate"] and c["sTotal"] == 26
+        c.tap("a", 42)
         room(c, platform.ROUTES[17])
+        result(c, 0, 27160, 27160, platform.SCORES[-1], gain=13580)
         footer(c, 0, True)
         c.copies(0)
         c.tap("b", 44)

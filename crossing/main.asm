@@ -661,45 +661,11 @@ IF !DEF(COLLECTION)
     ld bc, 3
     call Copy
 ENDC
-    ld a, 3
-    ld [wHearts], a
-    xor a
-    ld [wBits], a
-    ld [wCount], a
-    ld [wFirst], a
-    ld [wFalls], a
-    ld [wLast], a
-    ld [wBankTime], a
-    ld [wPausePage], a
-    ld [wChoice], a
     ld hl, Stage1 ; same address in every board bank
     ld de, wGates
     ld bc, (2 << 8) | 3
     ld a, [wNextBank]
     ld [wStageBank], a
-    call ArcadeCopy
-    ; Copy the fixed rows and attributes only. Render will replace each
-    ; moving strip in full. Skipping them keeps the heaviest stage change
-    ; inside the same frame, ahead of the dock's palette handoff.
-    ld de, wMap
-    ld bc, 3 << 8
-    ld a, [wStageBank]
-    call ArcadeCopy
-    FOR row, 1, 7
-        ld a, [wLanes + row * LANE_SIZE]
-        and a
-        jr nz, .moving{d:row}
-        ld hl, Stage1 + GRID_OFFSET + FIELD_MAP + row * 64
-        ld de, wMap + FIELD_MAP + row * 64
-        ld bc, 2 << 8
-        ld a, [wStageBank]
-        call ArcadeCopy
-.moving{d:row}:
-    ENDR
-    ld hl, Stage1 + GRID_OFFSET + 15 * 32
-    ld de, wMap + 15 * 32
-    ld bc, (3 + 18) << 8
-    ld a, [wStageBank]
     call ArcadeCopy
     ; A new session round changes the opening offsets, never mid-crossing.
     ld hl, wLanes + LANE_SIZE
@@ -730,6 +696,45 @@ ENDC
     add hl, de
     dec b
     jr nz, .align
+
+; After a loss the traffic is already in place. Keep its phases, rotate
+; the ride plan and reload the gate art along with all attempt counters.
+NewAttempt:
+    ld a, 3
+    ld [wHearts], a
+    xor a
+    ld [wBits], a
+    ld [wCount], a
+    ld [wFirst], a
+    ld [wFalls], a
+    ld [wLast], a
+    ld [wBankTime], a
+    ld [wPausePage], a
+    ld [wChoice], a
+    ld hl, Stage1 + GRID_OFFSET
+    ; Copy the fixed rows and attributes only. Render will replace each
+    ; moving strip in full. Skipping them keeps the heaviest stage change
+    ; inside the same frame, ahead of the dock's palette handoff.
+    ld de, wMap
+    ld bc, 3 << 8
+    ld a, [wStageBank]
+    call ArcadeCopy
+    FOR row, 1, 7
+        ld a, [wLanes + row * LANE_SIZE]
+        and a
+        jr nz, .moving{d:row}
+        ld hl, Stage1 + GRID_OFFSET + FIELD_MAP + row * 64
+        ld de, wMap + FIELD_MAP + row * 64
+        ld bc, 2 << 8
+        ld a, [wStageBank]
+        call ArcadeCopy
+.moving{d:row}:
+    ENDR
+    ld hl, Stage1 + GRID_OFFSET + 15 * 32
+    ld de, wMap + 15 * 32
+    ld bc, (3 + 18) << 8
+    ld a, [wStageBank]
+    call ArcadeCopy
     call InitRides
     call TuneStage
 IF DEF(COLLECTION)
@@ -805,10 +810,10 @@ ELSE
 ENDC
     bit 4, a
     ret z
-    ld a,3
-    ld [wHearts],a
-    call InitRides
-    jp Spawn
+IF !DEF(COLLECTION)
+    call RestoreRunScore
+ENDC
+    jp NewAttempt
 .card:
 IF DEF(COLLECTION)
     RESULT_KEYS

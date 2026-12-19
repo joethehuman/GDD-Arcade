@@ -1,7 +1,7 @@
 """Isolated score and HUD boundary probes on the actual cartridge.
 
 Only the initial numeric counters are primed in emulated RAM. The award,
-comparison, display, checkpoint, death and retry run as ordinary game code.
+comparison, display, stage clear, death and retry run as ordinary game code.
 Two display-only fixtures separately prime a double-digit chain and timers.
 Keep these artificial starting totals out of gameplay replays and records.
 """
@@ -96,7 +96,7 @@ def probe(path):
             assert digits(g, 0, 4, 3) == "1/2"
             assert g.mem[0x9a2b:0x9a34] == [49, 50, 246 * boost] + [111]*5 + [102]
             g.gb.screen.image.save(target / f"chain-fixture-{boost}.png")
-    print("Survival counters passed 99,990 + 10, checkpoint, retry, record, reset, 9,999,990 and XP caps")
+    print("Survival counters passed 99,990 + 10, stage clear, retry, record, reset, 9,999,990 and XP caps")
     print("Double-digit chain retained five crystals with Surge both on and off")
 
 

@@ -111,7 +111,7 @@ lastLine: ds 1
 heroRamp: ds 1
 runVars:
 wave: ds 1          ; zero based
-banked: ds 3        ; checkpoint excludes all points from the current wave
+banked: ds 3        ; direct run total through the previous completed stage
 pickupBank: ds 2
 bestBank: ds 1
 upgrades:
@@ -281,7 +281,6 @@ noLoot: ds 1 ; Hunt escorts and their drops never pay, even after the bell
 healed: ds 1
 restTicks: ds 1
 barTint: ds 1
-savedDuel:: ds 1
 ; Per-wave authored fields, copied from the art bank at each announcement.
 boutData:
 objective:: ds 1
@@ -310,9 +309,4 @@ specialWait: ds 1
 special: ds 1
 formationWait: ds 1
 tourEnd:
-; The boss begins on a clean floor. The actor, traffic and drop arrays
-; are empty at this instant. Timing, position, score, gauges and awards
-; are copied together so repeated retries never roll up damage or points.
-duelVars: ds endVars-waveVars
-duelTour: ds tourEnd-tour
 ASSERT @ <= $df00

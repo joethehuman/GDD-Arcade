@@ -2,7 +2,7 @@
 
 ## Nine-stage review
 
-The [paired stage checks](../docs/Nine-stages.md) use the collection ROM. The two direct controller runs through all 18 rooms still score 130,820 with one pounce per room and 15,710 with 102 separate landings. [The HUD check](check.py) follows both the stage and room number on each entry. The collection also checks that only the second room publishes a record.
+The [paired stage checks](../docs/Nine-stages.md) use the collection ROM. The two direct controller runs through all 18 rooms still score 130,820 with one pounce per room and 15,710 with 102 separate landings. [The HUD check](check.py) follows both the stage and room number on each entry. The collection also checks that only the second room publishes a record. Losing there returns A to Room 1 and clears both rooms’ provisional scores and skills. The archived room-only retries below predate this rule.
 
 ## Archive · Challenge review · December 17
 

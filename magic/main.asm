@@ -223,6 +223,27 @@ ENDC
     CHECK_EXIT wBest
     ret
 ResetStage:
+    ; Room 2 follows a live Room 1 clear. Every other entrance is a
+    ; fresh pair, including the fast retry that reuses Room 1's art.
+    ld a,[wStage]
+    bit 0,a
+    jr nz,.room
+    ld a,3
+    ld [wHp],a
+    xor a
+    ld [wPairChain],a
+    ld [wSweeps],a
+IF DEF(COLLECTION)
+    ld hl,wScore
+    ld b,SCORE_BYTES
+    call Clear
+ELSE
+    ld hl,wRunScore
+    ld de,wScore
+    ld b,SCORE_BYTES
+    call Copy
+ENDC
+.room:
     ld hl,wAttempt
     ld b,wAttemptEnd-wAttempt
     call Clear
@@ -233,10 +254,6 @@ IF DEF(COLLECTION)
     ld hl,wBest
     call GetStageBest
 ENDC
-    ld hl,wCheckpoint
-    ld de,wScore
-    ld b,SCORE_BYTES
-    call Copy
     call StageEntry
     ld de,4
     add hl,de
@@ -263,13 +280,6 @@ ENDC
     ld [wGround],a
     ld a,5
     ld [wCoyote],a
-    ld a,[wStage]
-    bit 0,a
-    ld a,3
-    jr z,.fresh
-    ld a,[wEntryHp]
-.fresh:
-    ld [wHp],a
     call StagePressure
     ld a,TIMER_START
     ld [wSeconds],a
@@ -359,8 +369,12 @@ ELSE
     ld a,[input_pressed]
 ENDC
     bit PAD_A,a
-    jp nz,ResetStage
-    ret
+    ret z
+    ld hl,wStage
+    bit 0,[hl]
+    jp z,ResetStage
+    res 0,[hl]
+    jp LoadStage
 .playing:
     ld a,[input_pressed]
     bit PAD_START,a
@@ -499,43 +513,19 @@ IF DEF(COLLECTION)
     and a
     ld a,1
     call nz,ImproveSkill
-    ldh a,[sCursor]
-    ld hl,sMagic+P_MAGIC_RESUME
-    cp [hl]
-    jr nz,.bank
-    ; Keep the old total until CompleteStage has measured the gain.
-    ld b,1+SCORE_BYTES
-    call Clear
-.bank:
+    ld de,wBest
+    call ApplyRoomBest
     ld hl,wScore
     ld de,wBest
     jp CompleteStage
 
-; A = one-based stop. An older save with an unmatched room keeps its
-; points and opens its partner exactly once, with a full allotment of HP.
+; A = one-based stop. Always enter its first room.
 ChoosePair:
     ASSERT ROOM_COUNT == 2*MAP_STAGES
-    ld c,a
     dec a
     add a
     ld [wStage],a
-    xor a
-    ld [wPairChain],a
-    ld [wSweeps],a
-    ld hl,wCheckpoint
-    ld b,SCORE_BYTES
-    call Clear
-    ld a,[sMagic+P_MAGIC_RESUME]
-    cp c
-    ret nz
-    ld a,3
-    ld [wEntryHp],a
-    ld hl,wStage
-    inc [hl]
-    ld hl,sMagic+P_MAGIC_CREDIT
-    ld de,wCheckpoint
-    ld b,SCORE_BYTES
-    jp Copy
+    ret
 ENDC
 
 ShowCard:
@@ -574,11 +564,17 @@ ELSE
     ret z
     ld a,[wStage]
     cp ROOM_COUNT-1
-    jr nz,.advance
+    jr z,.newRun
+    ld hl,wScore
+    ld de,wRunScore
+    ld b,SCORE_BYTES
+    call Copy
+    jr .advance
+.newRun:
     xor a
     ld [wStage],a
     ld [wRunChain],a
-    ld hl,wCheckpoint
+    ld hl,wRunScore
     ld b,SCORE_BYTES
     call Clear
     jp LoadStage
@@ -597,14 +593,10 @@ ENDC
     jr nc,.full
     inc a
 .full:
-    ld [wEntryHp],a
+    ld [wHp],a
 .advance:
     ld hl,wStage
     inc [hl]
-    ld hl,wScore
-    ld de,wCheckpoint
-    ld b,SCORE_BYTES
-    call Copy
     jp LoadStage
 
 Clock:
@@ -633,7 +625,7 @@ Clock:
     ret
 
 ; BC is a packed BCD award in tens. Carry through all three bytes.
-; The 18 stages bound a perfect run at 131,200. Saturate even if later
+; The 18 rooms bound a perfect run at 131,200. Saturate even if later
 ; expansions exceed the seven-digit display.
 Award:
     ld hl,wScore

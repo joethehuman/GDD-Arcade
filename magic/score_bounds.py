@@ -36,11 +36,11 @@ def probe():
         game.gb.screen.image.save(OUT / "score-result.png")
         game.play("15:a 60 24:b 30:ra 8:a 18:ra 625:r")
         assert game.read("Mode") == DEAD and game.points() == 102_480
-        assert game.points("Checkpoint") == 102_380
+        assert game.points("RunScore") == 0
         game.play("3:a 30")
         assert game.read("Mode") == READY
-        assert game.points() == 102_380 and game.points("Best") == 102_480
-        assert digits(game, 0x980d) == " 102380"
+        assert game.points() == 0 and game.points("Best") == 102_480
+        assert digits(game, 0x980d) == "      0"
         game.gb.screen.image.save(OUT / "score-retry.png")
     with Session(BUILT) as game:
         game.play("180")
@@ -53,7 +53,7 @@ def probe():
         game.gb.screen.image.save(OUT / "score-cap.png")
     report = dict(sha256=hashlib.sha256(BUILT.read_bytes()).hexdigest(),
                   fixture="set wScore in WRAM at ready", first_award=100_090,
-                  room_one=102_380, retry=102_380, retained_best=102_480,
+                  room_one=102_380, retry=0, retained_best=102_480,
                   saturation=9_999_990)
     (OUT / "score-bounds.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))

@@ -1,13 +1,13 @@
 # Goddamnit Donut Arcade
 ## Collection gameplay reference
 
-**Three games, nine stages each.** Stage 1 is open in each game. Clear a stage to unlock the next permanently. Each stage starts with three hearts. A hit costs one. Retries are unlimited.
+**Three games, nine stages each.** Stage 1 is open in each game. Clear a stage to unlock the next permanently. Every attempt starts with three hearts and zero stage points. A hit costs one heart. Keep playing while you have hearts left. Lose the last one and the attempt ends. Press A to try the whole stage again, as often as you like.
 
 **Choose and pause.** Press A or Start on the dedication and again on the title. Release between presses. The picker starts on Princess Puddle Jumper, followed by Magic Missile Mayhem and Royal Court Chaos. Use the D-pad to choose a game and a stage. A plays. B steps back. Start pauses. B or Start resumes from pause. Start → Down → A takes you to the current stage map. Select leaves play for the game picker.
 
-**Results.** A advances after stages 1–8. After Stage 9 it returns to Games or offers the ending. B opens the map. Start replays Magic or Puddle and opens Court upgrades. To replay a Court clear, press B then A. On a loss, A retries.
+**Results.** A advances after stages 1–8. After Stage 9 it returns to Games or offers the ending. B opens the map. Start replays Magic or Puddle and opens Court upgrades. To replay a Court clear, press B then A. Pausing keeps your place. Restarting, replaying or leaving and coming back begins a fresh attempt.
 
-**One automatic save.** Each game’s TOTAL adds its nine stage bests. A better clear replaces the previous best. Ties, lower scores and losses leave it intact. Replays can earn trophies. Unlocks, purchases, equipment, records and unread stars survive power-off. Leaving a stage gives up live retry checkpoints. If a result says NOT SAVED, the last verified save is the safe point.
+**One automatic save.** Each game’s TOTAL adds its nine stage bests. A better clear replaces the previous best. Ties, lower scores and losses leave it intact. Replays can earn trophies. Unlocks, purchases, equipment, records and unread stars survive power-off. Powering off ends an unfinished attempt. If a result says NOT SAVED, the last verified save is the safe point.
 
 ## Princess Puddle Jumper
 
@@ -17,7 +17,7 @@
 
 **Two clocks.** Each dock starts a deadline of 18 seconds on Stage 1, falling by one second per stage to 11 on stages 8 and 9. The speed bonus starts on the first hop. Earn 10 per new highest row, another 20 for a close departure or centered landing on a new row, and 100 per gate plus up to 150 for speed. That bonus falls by 10 every 60 ticks. A clean stage adds 100.
 
-**Recovery.** Every miss costs one heart and the clean bonus. Start the crossing again at the bottom dock with a full countdown and a fresh speed bonus. Keep rescued friends and their points. Lose the points and precision progress from the failed trip. After the last heart, A refills all three hearts and keeps the lit gates. Only gate three saves the stage.
+**Recovery.** A miss costs one heart, the clean bonus and the points and precision progress from that crossing. With hearts left, return to the bottom dock with a full clock and speed bonus. Completed rescues and their points stay with you. After the last heart, A opens all three gates again. Start at 0/3 with a fresh chance at the clean bonus. Only the third rescue saves the stage.
 
 **Banks.** Rest and line up while the clock runs. Every gate has traffic or a ride in front of it. Watch for the slower lemur in Over City. Line up on Platform 83’s only bank before crossing the two monorails and the Drek pack. Iron Tangle has no bank. Look for room behind the slow janitor before you commit to the last three lanes.
 
@@ -27,11 +27,11 @@
 
 **18 rooms in nine pairs.** Run and steer with Left and Right. Tap A for a low jump or hold to go higher. Hold B to cast repeatedly. Press Down to drop through a shelf or fall faster. Trap foes in blue seals and land on top to pop them. Stars mark the largest linked group. Purple warns of escape. From Stage 4, move off the gold line before lightning strikes.
 
-**Scoring and recovery.** Pops pay 100, 200, 400, 800, 1,600, 3,200 and 6,400 while the chain holds. A hit or empty chain meter breaks the chain. A one-pounce sweep adds 500 per room. Each second left on the 40-second clock adds 10. Play continues at zero. Room 2 carries the points, restores one heart up to three and resets the chain and timer. A retries the current room with its entry hearts and score. Both rooms must clear to save. Older unmatched room records keep their Room 2 credit.
+**Scoring and recovery.** Pops pay 100, 200, 400, 800, 1,600, 3,200 and 6,400 while the chain holds. A hit or empty chain meter breaks the chain. A one-pounce sweep adds 500 per room. Each second left on the 40-second clock adds 10. Play continues at zero. Room 2 carries the points, restores one heart up to three and resets the chain and timer. Clear both rooms in one attempt. Losing the last heart in either room sends the next attempt back to Room 1.
 
 ## Royal Court Chaos
 
-**34 waves plus three bosses.** Steer in eight directions. Donut fires at the nearest threat. A dashes and B triggers Nova. Survive the clock, defeat the quota or hunt the gold crowns. Each crystal shortens Nova’s recharge. Every sixth refills it and starts Surge for faster casting and double ordinary kill and crystal points. Red hearts heal one and give crystal credit. Scheduled breaks restore one missing heart. An ordinary loss restarts the stage.
+**34 waves plus three bosses.** Steer in eight directions. Donut fires at the nearest threat. A dashes and B triggers Nova. Survive the clock, defeat the quota or hunt the gold crowns. Each crystal shortens Nova’s recharge. Every sixth refills it and starts Surge for faster casting and double ordinary kill and crystal points. Red hearts heal one and give crystal credit. Scheduled breaks restore one missing heart. Clear every wave and any boss in one attempt.
 
 **Permanent upgrades.** Earn one point at Court totals of 2,000, 10,000, 20,000, 32,000, 45,000 and 60,000. Press Start on a Court map or result. Up and Down choose, A buys a level, Start equips for free and B returns. Purchases save immediately. The first purchase equips automatically. One power applies across all stages. You can save points. The map shows the equipped power and LV1 or MAX. With unspent points and an empty slot it reads **NO POWER**. To check the active power during play, pause and choose Controls.
 
@@ -39,9 +39,9 @@
 - Mongo circles and bites. Moving gives him longer reach against ordinary and crowned foes. He skips targets on cooldown. MAX adds a twin.
 - Dash Blast deals two damage on landing, then four over a wider area at MAX. An expanding Nova takes priority.
 
-**Royal Favors.** After wave 2 of stages 4–9, choose one free benefit with Up, Down and A. Quick Dash cuts recharge by a quarter. Crystal Magnet extends pickup reach on foot. Long Surge adds a second. The favor lasts for this attempt, including boss retries.
+**Royal Favors.** After wave 2 of stages 4–9, choose one free benefit with Up, Down and A. Quick Dash cuts recharge by a quarter. Crystal Magnet extends pickup reach on foot. Long Surge adds a second. The favor lasts through the rest of this attempt, including the boss. Earn a new choice after Wave 2 on each retry.
 
-**Bosses.** Sidestep Murder Dozer in Stage 3 and strike the star for double damage. Get behind The Keeper in Stage 6 for double damage during recovery. In Stage 9, the Champion leads the second rush and adds a third below half health. The shield blocks bolts. Mongo, Nova and Dash Blast still hit. The final crash opens a triple-damage window. A on Boss Retry restores the fight’s entry state. Leaving or changing the active power or its level forfeits that retry.
+**Bosses.** Sidestep Murder Dozer in Stage 3 and strike the star for double damage. Get behind The Keeper in Stage 6 for double damage during recovery. In Stage 9, the Champion leads the second rush and adds a third below half health. The shield blocks bolts. Mongo, Nova and Dash Blast still hit. The final crash opens a triple-damage window. After a boss loss, A takes you back to Wave 1 of that stage. Your purchased upgrades and equipped power stay with you.
 
 **Points.** Survive and Defeat pay 10 per kill and crystal. One blast adds 10 for the second kill, 20 for the third and so on. A crown pays 300 in the first three seconds, 200 in the next three and 100 after that. Bosses pay 4,500 down to 1,000 in steps of 500. Hunts and bosses suspend ordinary points. Add 500 per wave, 1,100 per stage, 100 per remaining heart and 500 for taking no hits.
 
