@@ -11,7 +11,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
-from interface import face_button
+from interface import UI_ACTIONS, UI_INKS, face_button
 from royal_inks import DONUT
 
 BUILD = Path("build")
@@ -137,7 +137,7 @@ SCENES = (
     ("Tangle",   {0: "0101010101", 4: "9652856359", 7: "7456456857"}),
     ("Harbor",   {0: "0101010101", 3: "3526544533", 5: "7584568547", 7: "7546584587"}),
     ("Akula",    {0: "1000100010", 4: "7652546457", 7: "3456544653"}),
-    ("Regatta",  {0: "0101010101", 4: "6542454356", 7: "3544454453"}),
+    ("Regatta",  {0: "0101010101", 3: "6542454356", 7: "3544454453"}),
 )
 
 # Gates and six lanes from the top. Positive speeds move right in sixteenths
@@ -164,12 +164,12 @@ STAGES = (
         ("Wagon", 64, -15, 52), ("Lemur", 72, 15, 24),
     )),
     ((24, 72, 136), (
-        None, ("Drek", 88, 14, 58), ("Monorail", 72, -16, 25), None,
+        None, ("Drek", 96, 14, 58), ("Monorail", 72, -16, 25), None,
         ("Train", 72, 16, 66), ("Jikininki", 56, -16, 20),
     )),
     ((40, 88, 136), (
-        ("Jikininki", 80, 16, 44), ("Monorail", 64, -16, 52), ("Express", 80, 16, 32),
-        None, ("Drek", 80, -16, 4), ("Train", 96, 16, 48),
+        ("Jikininki", 96, 16, 44), ("Monorail", 72, -16, 43), ("Express", 96, 16, 32),
+        None, ("Drek", 96, -15, 4), ("Train", 72, 16, 48),
     )),
     ((24, 72, 120), (
         ("Pontoon", 96, -14, 29), ("Crates", 88, 13, 4), None,
@@ -177,14 +177,13 @@ STAGES = (
     )),
     ((40, 72, 136), (
         ("Cargo", 88, 14, 26), ("Plank", 80, -15, 41), ("Pontoon", 88, 13, 8),
-        None, ("Jelly", 64, 16, 22), ("School", 88, -15, 74),
+        None, ("Jelly", 72, 16, 22), ("School", 88, -15, 74),
     )),
     ((24, 88, 136), (
-        ("Plank", 88, -16, 46), ("Pontoon", 72, 15, 22), ("Cargo", 96, -14, 56),
-        None, ("Skiff", 96, -16, 9), ("Shoal", 80, 16, 44),
+        ("Plank", 88, -16, 46), ("Pontoon", 72, 15, 22), None,
+        ("OctoShark", 88, 16, 56), ("Skiff", 64, -16, 9), ("Shoal", 88, 16, 44),
     )),
 )
-
 
 
 def atlas(editor, name):
@@ -267,6 +266,9 @@ def static_tiles(editor):
         ids[title] = block([r[x:x + 16] for r in ART["Doors"][0]])[0]
     ids["Cap"] = add(("22222222", "03333330", "00222200", "00000000") + ("00000000",) * 4)
     ids["Sill"] = add(("00000000",) * 4 + ("00000000", "00222200", "03333330", "22222222"))
+    # The same two Dungeon-Tiles cels used in Magic and Court. They live in
+    # the identical prefix of each board, including during a direct prefetch.
+    EFFECTS.update(Heart=base[26], EmptyHeart=base[27])
     ids["Spawn"] = SHARED_SLOTS + len(EFFECTS)
     ids["Dip"] = block([row.replace(".", "0") for row in ART["Dive"][0]])[0]
     ids.update((name, SHARED_SLOTS + i) for i, name in enumerate(EFFECTS))
@@ -425,10 +427,10 @@ def stage(stops, lanes, number, glyphs, ids, streams):
             SET.append(pattern([r[x:x + 8] for r in ART["Landing"][0][y:y + 8]]))
     grid, attrs = bytearray(576), bytearray(576)
     # Place, party progress, current score. Only the latter two move.
-    heading = f"STAGE {number} 0/3        0"
+    heading = f"    S{number}  0/3        0"
     assert len(heading) == 20
     grid[:20] = bytes(glyphs[ch] for ch in heading)
-    attrs[:20] = bytes([1] * 7 + [0] + [2] * 3 + [0] * 9)
+    attrs[:20] = bytes([4]*3 + [0, 5, 5, 0, 0] + [6]*3 + [0]*9)
     attrs[47:52] = bytes([1] * 5)
     source, stamps = SCENES[number - 1]
     colors = []
@@ -566,6 +568,9 @@ def main(editor):
                'Covers:', db(b"".join(TILE)), 'CoversEnd:',
                'SECTION "Crossing colors", ROMX, BANK[CROSSING_BANK]',
                'Palettes:', db(b"".join(rgb555(c) for colors in INKS for c in colors)),
+               'IF !DEF(COLLECTION)',
+               'UIColors:', db(b"".join(rgb555(c) for row in UI_INKS for c in row)),
+               'ActionColors:', db(b"".join(rgb555(c) for c in UI_ACTIONS)), 'ENDC',
                'StageNames:', '    dw ' + ', '.join('BoardName' + str(i) for i in range(len(NAMES)))]
     for i, name in enumerate(NAMES):
         assert len(name) <= 16

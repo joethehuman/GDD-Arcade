@@ -10,6 +10,8 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 
 The [arcade interface guide](arcade/Interface.md) covers shared colors, typography, layout and controls. Run `make -j1 check-colors` to check the collection’s rendered menu and HUD colors.
 
+**Three hearts.** Every stage starts with three whole hearts. The HUD keeps the controls and live counts in place. Puddle returns you to the last safe bank after a hit. Court can drop a heart while you are hurt. Magic gives nearby seals a little more room to connect. See the [player guide](arcade/Menu-review.md) for retries and the [balance notes](docs/Three-hearts.md) for the stage changes and checks.
+
 **Court waves · December 18, 2026.** Royal Court Chaos has [34 waves and three bosses](survival/Waves.md) across the nine map stops. Follow the clock, target or crown. Between waves, collect crystals and watch for heart recovery. From Loading Dock onward, choose one free Royal Favor per stage. A retries a failed boss from the opening bell. The [player guide](arcade/Menu-review.md#royal-court-chaos) covers powers and scoring.
 
 **Court upgrades · December 18, 2026.** Press **Start → Down → A** during play for the current stage on its map. **Select** goes to games. **B** steps back in menus and opens the map from a result. Press **Start** on a Court map or result to spend points earned from your total best score. Equip one power for all stages, then press **B** to return. The [player guide](arcade/Menu-review.md) covers scores, upgrades and trophies.

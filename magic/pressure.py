@@ -53,7 +53,7 @@ def restore(g, checkpoint):
 
 def shelf(g, room, checkpoint):
     """Compare a recently caught goblin under both sizes of one-way shelf."""
-    offset, extra, high, plane = {4: (9, 6, 12, 96), 13: (24, 9, 9, 104)}[room]
+    offset, extra, high, plane = {4: (9, 6, 12, 96), 13: (24, 12, 9, 104)}[room]
     for length in range(1, 27):
         g.play(f"16:b {offset}:r {extra}")
         assert g.read("Actors") == 2 and abs(g.read("Actors", 1) - g.read("X")) <= 4
@@ -74,6 +74,10 @@ def check_links(g):
     """Independently group captured actors from their post-update positions."""
     if g.read("Mode") != PLAY:
         return
+    # During a chain, freeze the orbs and protect Donut from lightning.
+    # That protection must end as soon as the last fuse has resolved.
+    if g.read("Fuses"):
+        assert any(g.read("Actors", i) in (3, 4) for i in range(0, 7*16, 16))
     ice = {}
     for i in range(0, 7*16, 16):
         if g.read("Actors", i) == 2:
@@ -86,7 +90,7 @@ def check_links(g):
         joins = {i}
         for j, (u, v) in ice.items():
             dx, dy = abs(x-u), abs(y-v)
-            if dx <= 48 and dy <= 32 and dx+dy <= 60:
+            if dx <= 52 and dy <= 34 and dx+dy <= 64:
                 joins.add(j)
         touched = [a for a in groups if a & joins]
         groups = [a for a in groups if not a & joins] + [joins.union(*touched)]

@@ -33,8 +33,7 @@ def menus(image, game):
             c.tap("b", 36)
         c.launch()
         if game == 1:
-            inks(c, 16, UI_NIGHT, UI_GOLD, UI_CREAM)
-            c.tap("a", 120)
+            c.step(60)
         c.tap("start", 10)
         inks(c, 4, UI_NIGHT, UI_ICE)
         inks(c, 6, UI_NIGHT, UI_CREAM)
@@ -50,15 +49,20 @@ def menus(image, game):
             inks(c, 10, UI_NIGHT, UI_RED)
             c.tap("b", 7)
         c.tap("start", 7)
+        inks(c, 0, UI_NIGHT, UI_RED, UI_HEART[2], right=24)
         if game == 1:
+            inks(c, 0, UI_NIGHT, UI_GOLD, left=32, right=56)
+            inks(c, 0, UI_NIGHT, UI_CREAM, left=72, right=136)
+            inks(c, 0, UI_NIGHT, UI_ICE, left=136)
             inks(c, 17, UI_NIGHT, left=40, right=48)
             inks(c, 17, UI_NIGHT, UI_LILAC, left=56, right=88)
         elif game == 2:
             inks(c, 1, UI_NIGHT, UI_GOLD, UI_CREAM, right=120)
-            c.step(1100)
+            c.step(900)
             inks(c, 1, UI_NIGHT, UI_RED, UI_HEART[2], left=120)
         else:
-            inks(c, 17, UI_NIGHT, UI_GOLD, UI_CREAM)
+            inks(c, 17, UI_NIGHT, UI_GOLD, UI_CREAM, right=112)
+            inks(c, 17, UI_NIGHT, UI_ICE, left=112)
         c.exit()
 
 

@@ -52,9 +52,9 @@ def scenario(name, script, mode, hp, score, pounces, longest):
         if name == "tall":
             assert g.read("Y") == 96 and g.read("Ground")
         if name == "hold":
-            # The per-step hint flag may be between writes at LY 0.
+            # The controls stay put even while the Knight is charging.
             assert g.read("Actors", 49) == 152 and g.read("Actors", 55) < 64
-            assert bytes(g.gb.memory[0x9a20:0x9a34]) == b"LURE KNIGHT 3 LINKED"
+            assert bytes(g.gb.memory[0x9a20:0x9a34]) == b"a JUMP b TRAP 4 LEFT"
         g.gb.screen.image.save(TRIAL / (name + ".png"))
         (TRIAL / (name + ".json")).write_text(json.dumps(g.inputs) + "\n")
     stats.pop("last", None)
@@ -81,7 +81,7 @@ def window():
                 wins.append(n)
         # Anchor the leading and trailing misses too. A cast at the
         # first glint should still leave a gap, and a late cast costs HP.
-        assert wins == list(range(33, 46)), wins
+        assert wins == list(range(29, 44)), wins
         return wins
 
 

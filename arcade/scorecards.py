@@ -186,7 +186,7 @@ def scorecard_tiles(f, badges):
     save("AllStages", c)
     spare = {bytes(16): book[bytes(16)]}
     lookup = bytearray(2*(ord("Z")-31))
-    for letter in sorted(set("".join(NAMES[0]) + "ONE POUNCE +500 B TRAPS A JUMPS STARS POP TOGETHER")):
+    for letter in sorted(set("".join(NAMES[0]) + "ONE POUNCE +500")):
         glyph = strip(letter, 1)
         for j, half in enumerate((bytes(8)+glyph[:8], glyph[8:]+bytes(8))):
             lookup[2*(ord(letter)-32)+j] = spare.setdefault(half, split+len(spare)-1)
@@ -208,12 +208,6 @@ def scorecard_tiles(f, badges):
         words.extend(c.patterns())
     emit("ResultWords", words)
     print("ResultWordsEnd:", file=f)
-    for name, text in (("DozerHint", "HIT AFTER CRASH"), ("KeeperHint", "HIT FROM BEHIND"),
-                       ("QueenHint", "2 THEN 3 RUSHES")):
-        c = Canvas(112, 8)
-        c.text(0, 0, text, narrow=True)
-        c.text(81, 0, "BOSS +", narrow=True)
-        emit(name, c.patterns())
     # Both halves of the middle row's level fit in the trophy slots
     # while viewing upgrades. Neither map nor gameplay VRAM is touched.
     halves_by_level = bytearray()

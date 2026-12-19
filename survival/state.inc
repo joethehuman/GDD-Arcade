@@ -42,7 +42,7 @@ DEF RUNNER = 3
 DEF CONFIRM = %10010000
 DEF A_PRESS = %00010000
 DEF B_PRESS = %00100000
-DEF HEARTS = 4
+DEF HEARTS = 3
 DEF MOBS = 14
 DEF DROPS = 32
 DEF SHOTS = 3
@@ -239,6 +239,12 @@ takenY: ds 1
 takenTicks: ds 1
 entryTicks: ds MOBS
 ASSERT HIGH(entryTicks) == HIGH(entryTicks + MOBS - 1)
+; A heart shares an existing crystal stack and its entire payout.
+heartOffers: ds 1   ; ordinary hearts offered this stage
+waveHeart: ds 1     ; at most one drop per wave, even after expiry
+heartSlot: ds 1     ; low byte of the stack's life counter, zero if absent
+heartCell: ds 2     ; BG address, high then low
+heartInk: ds 1      ; bit 7 requests one attribute write
 endVars:
 ASSERT endVars <= $d400 ; collection profiles start here
 

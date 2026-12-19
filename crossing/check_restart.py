@@ -41,7 +41,7 @@ def confirm(d):
 
 def reset(d, entry=0):
     d.tick(2, "a")
-    assert d["Mode"] == PLAY and d.word("Score") == entry
+    assert d["Mode"] == PLAY and d.word("Score") == entry and d["Hearts"] == 3
     for field in ("Count", "Bits", "Falls", "Last", "Quick", "Started", "Hop",
                   "Queue", "Hold", "Repeat", "Centers", "Pending", "Flash", "Miss"):
         assert not d[field], field
@@ -67,7 +67,7 @@ def controls(image):
         keys(c, " a UP   b DOWN")
         # Pause in flight. Neither cancel nor held navigation may add a turn.
         c.step(4, "right")
-        keys(c, "LEAD CARL")
+        keys(c, " a UP   b DOWN")
         pause(d)
         frozen = d["X"], d["Hop"], d["Aim"], d["Clock"], d["Seconds"], d["Deadline"], c.m[0xc100:0xc140]
         c.step(40, "down")
@@ -103,9 +103,17 @@ def controls(image):
         reset(d)
         c.step(25, "a")
         assert not d["Started"] and not any(c.ram())
-        # An actual miss before the first gate is local to the attempt.
+        # A collision costs one heart, with no card or repeating input.
         c.step(200, "up")
-        assert d["Mode"] == 1 and d["Falls"] == 1
+        assert d["Mode"] == PLAY and d["Falls"] == 1 and d["Hearts"] == 2
+        assert not c["hCardKind"] and not d["Hop"] and d["Pending"] == d["SafePoints"]
+        assert d["Row"] == d["SafeRow"] == 2 and d["X"] == 72 and d["Seconds"] < 18
+        c.step(2)
+        for left in (1, 0):
+            c.step((d["Seconds"] - 1)*60 + d["Deadline"] + 20)
+            assert d["Hearts"] == left and not any(c.ram())
+            assert bool(c["hCardKind"]) == (left == 0)
+        assert d["Mode"] == DEAD and d["Falls"] == 3
         loss_card(c, 2)
         assert c["sCardTint"] and c.m[0xff40] == 0x89
         c.tap("a", 4)
@@ -139,18 +147,18 @@ def deadline(image):
         pause(d)
         confirm(d)
         reset(d)
-        assert (d["Seconds"], d["Deadline"]) == (22, 60)
-        stage = bytes(c.m[0, 0x9800:0x9807])
-        c.step(22*60-1)
+        assert (d["Seconds"], d["Deadline"]) == (18, 60)
+        stage = bytes(c.m[0, 0x9803:0x9807])
+        c.step(18*60-1)
         assert d["Mode"] == PLAY and d["Seconds"] == 1
         c.step(2)
         assert d["Mode"] == DEAD and d["Miss"] == 5 and not any(c.ram())
-        keys(c, "TIME UP")
-        assert d["Landing"] and not c["hCardKind"]
-        c.step(30, "a")  # Fast retry during the impact skips the portrait.
+        keys(c, " a UP   b DOWN")
+        assert d["Hearts"] == 2 and d["Landing"] and not c["hCardKind"]
+        c.step(30, "a")  # Holding a key through recovery cannot launch a hop.
         assert not c["hCardKind"] and not c["sCardTint"]
-        assert d["Mode"] == PLAY and not d["Started"] and d["Seconds"] == 22
-        assert bytes(c.m[0, 0x9800:0x9807]) == stage
+        assert d["Mode"] == PLAY and not d["Started"] and d["Seconds"] == 18
+        assert bytes(c.m[0, 0x9803:0x9807]) == stage
         c.step(1)
         # A and B must generate precisely the same hops and repeats as
         # the D-pad. Walk to the median, then back toward the dock.
@@ -211,6 +219,11 @@ def direct_map(image):
                 assert d["Count"] == gates
                 if miss:
                     keep = d["Bits"], d["Quick"], d.word("Score")
+                    for left in (2, 1):
+                        c.step((d["Seconds"] - 1)*60 + d["Deadline"] + 17)
+                        assert d["Mode"] == PLAY and d["Hearts"] == left
+                        assert (d["Bits"], d["Quick"], d.word("Score")) == keep
+                        assert not c["hCardKind"] and not c["sCardTint"]
                     c.step((d["Seconds"] - 1)*60 + d["Deadline"])
                     for ticks in range(15, -1, -1):
                         c.step(1)
@@ -226,7 +239,8 @@ def direct_map(image):
                     assert (d["Bits"], d["Quick"], d.word("Score")) == keep
                     assert bytes(c.m[0, 0x9800:0x9807]) == original
                     assert not c["sCardTint"] and not any(c.ram())
-                    c.step(22*60+40)
+                    assert d["Hearts"] == 3
+                    c.step(3 * (18*60+17) + 10)
                     loss_card(c, 2)
                     c.tap("b", 32)
                 else:

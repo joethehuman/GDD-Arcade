@@ -319,7 +319,8 @@ def arena(stage):
     """One map and its attributes. All interior floor markings are walkable."""
     cells = [0] * (18 * 32)
     attr = [0] * (18 * 32)
-    attr[:20] = [4]*5 + [5]*8 + [3]*7
+    # The opening banner uses gold from the very first frame.
+    attr[:20] = [4]*4 + [5]*16
     # Gold keycaps. The two action names and their meters keep their own colors.
     attr[17*32:17*32+20] = [5] + [6]*4 + [3, 5] + [7]*4 + [5]*3 + [6]*6
     for y in range(1, 17):

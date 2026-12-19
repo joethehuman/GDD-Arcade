@@ -20,30 +20,30 @@ StagePressure:
     ld [wStormWait],a
     ld a,[hl]
     ld [wWarning],a
-    ld [wFirstStorm],a
     ret
 
 ; Added sixteenths of a pixel per tick, seal life, quiet ticks, warning.
-; Keep the opening lessons and Feed Run's stationary sentry puzzle.
+; Extra trap time in crowded and split-start rooms. Feed Run is the
+; faster single-lane break. Keep the storm most frequent in Best in Show.
 .settings:
     db   0, 208,   0,   0  ; 1
-    db   0, 208,   0,   0  ; 2
-    db   0, 208,   0,   0  ; 3
-    db   0, 208,   0,   0  ; 4
-    db   1, 204,   0,   0  ; 5
-    db   2, 200,   0,   0  ; 6
+    db   1, 224,   0,   0  ; 2
+    db   0, 216,   0,   0  ; 3
+    db   2, 208,   0,   0  ; 4
+    db   1, 216,   0,   0  ; 5
+    db   2, 208,   0,   0  ; 6
     db   2, 196, 210,  60  ; 7
-    db   3, 192, 190,  58  ; 8
-    db   4, 188, 174,  56  ; 9
+    db   3, 200, 184,  58  ; 8
+    db   4, 192, 168,  56  ; 9
     db   4, 184, 154,  53  ; 10
-    db   5, 180, 140,  50  ; 11
-    db   5, 176, 126,  48  ; 12
-    db   6, 172, 118,  46  ; 13
-    db   6, 168, 110,  45  ; 14
+    db   5, 188, 140,  50  ; 11
+    db   5, 180, 126,  48  ; 12
+    db   6, 180, 118,  46  ; 13
+    db   6, 172, 110,  49  ; 14
     db   7, 164, 102,  43  ; 15
-    db   8, 160,  91,  41  ; 16
-    db   9, 156,  78,  39  ; 17
-    db  10, 152,  66,  36  ; 18
+    db   8, 164,  91,  41  ; 16
+    db   9, 176,  78,  39  ; 17
+    db  10, 144,  66,  36  ; 18
     ASSERT @ - .settings == 4*ROOM_COUNT
 
 DEF STORM_FLASH EQU 12
@@ -102,8 +102,6 @@ Storm:
     ldh [rNR14],a
     ret
 .strike:
-    xor a
-    ld [wFirstStorm],a
     ld [hl],STORM_FLASH
     ld a,2
     ld [wStormPhase],a

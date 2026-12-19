@@ -18,7 +18,7 @@ waveSpawn:
     ld a,[wave]
     cp FINAL
     jr nz,.budget
-    ; After the lesson, one announced flank on each of the next two
+    ; After the first rush, one announced flank on each of the next two
     ; approaches. Admit only in the gap before the next locked target.
     ld a,[bossState]
     and a
@@ -717,9 +717,9 @@ herd:
     jp c,.each
     ret
 .speed:
-    db 113,0,0,0, 138,206,106,0, 148,214,116,0
+    db 122,0,0,0, 138,206,106,0, 148,214,116,0
     db 152,215,128,0
-    db 154,216,126,0, 145,212,106,0, 164,218,148,0
+    db 154,216,126,0, 145,212,106,0, 160,218,136,0
     db 176,222,156,0, 148,215,104,0
 
 runnerTarget:
@@ -910,7 +910,7 @@ bossEnter:
     ld b,0
     jr nz,.champion
     ; Make room for circling behind the shield after the first rush.
-    ld b,6
+    ld b,4
     ld c,60
     ld a,64
     jr .setup
@@ -1240,7 +1240,7 @@ dozer:
     cp KEEPER
     ld b,35
     jr nz,.crash
-    ld b,52
+    ld b,60 ; a full second to clear the Keeper’s shield
 .crash:
     ld a,3
     ld [bossState],a

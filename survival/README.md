@@ -9,8 +9,7 @@ Clear 34 waves and three boss fights in nine arenas. Auto-cast buys space, cryst
 | D-pad | Move in eight directions. Donut’s single auto-cast aims for the nearest enemy. Cross a cyan crystal to collect it. |
 | A | Dash up to 32 pixels through a crowd. A neutral tap uses the last heading. A flush hit into a wall spends nothing. Turn within five ticks to redirect it. Recharge in 64 ticks. |
 | B | Nova starts ready and bursts around Donut. Recharge in 240 ticks, shortened by 12 per crystal. |
-| First lesson | A or Start begins. B goes back to the map in the collection. |
-| Start during play | Pause on Resume. In the collection, B closes pause. Down then A opens the map. Down twice then A opens How to Play, with controls and a preview of the active power. B returns to pause. A or Start resumes from help. |
+| Start during play | Pause on Resume. In the collection, B closes pause. Down then A opens the map. Down twice then A opens Controls and shows the active power. B returns to pause. A or Start resumes from Controls. |
 | Select | Return to the same picker row. The standalone build returns to its own opening. |
 | Court map | A plays the selected stage. Start opens Upgrades. B returns to games. |
 | Royal Favor | After wave 2 in stages 4–9, use Up and Down to preview the three free choices and A to take one. |
@@ -19,15 +18,15 @@ Clear 34 waves and three boss fights in nine arenas. Auto-cast buys space, cryst
 
 **One power across all nine stages.** The Court total adds the best score from each cleared stage. It awards one upgrade point at 2,000, 10,000, 20,000, 32,000, 45,000 and 60,000. A better replay can earn points. A tie or loss cannot. Buy two levels per power in any order. Your first purchase equips automatically. Switching is free. You can keep unspent points and play whenever you like.
 
-The collection starts each stage with fresh score, crystal and chain counters. [The automatic save](../arcade/Menu-review.md) keeps the best clear of each stage. The direct build restores the cumulative entry score, crystals, chain record and powers on retry. It keeps a session best and offers another run after the win.
+The collection goes straight to the first bell. Each stage starts with three full hearts and fresh score, crystal and chain counters. [The automatic save](../arcade/Menu-review.md) keeps the best clear of each stage. The direct build restores the cumulative entry score, crystals, chain record and powers on retry. It keeps a session best and offers another run after the win.
 
-The cyan and violet buttons are outlined while charging and solid when ready. Every sixth crystal fills Nova and starts a Surge. It halves the spell interval and doubles ordinary kill and crystal points for 156 ticks in stages 1–7 and 96 ticks in stages 8–9. The two late stages offer extra crystal trails. Pass within 11 pixels of a crystal on foot or 23 while dashing. The clear screen gives a new trophy and an upgrade point separate rows. In Upgrades, the arrow previews the highlighted power. When you have another point to spend, the preview compares the first and second levels.
+Dash and Nova show a gold button when ready and an outline with a filling bar while charging. Every sixth crystal fills Nova and starts a Surge. It halves the spell interval and doubles ordinary kill and crystal points for 156 ticks in stages 1–7 and 96 ticks in stages 8–9. The two late stages offer extra crystal trails. Pass within 11 pixels of a crystal on foot or 23 while dashing. The clear screen gives a new trophy and an upgrade point separate rows. In Upgrades, the arrow previews the highlighted power. When you have another point to spend, the preview compares the first and second levels.
 
 A short release guard filters out Nova taps before B can leave a result for the map. A six-tick guard keeps a last dash from skipping the clear. Release held inputs before pressing again. The direct build still offers choices after stages 1, 2, 4 and 6 and combines the selected effects.
 
-Watch the six cyan diamonds at bottom right. If five are bright, spend B on a nearby group and grab the next crystal for another burst. DASH and NOVA mean ready. A bar in place of a word means recharging. Catching the sixth crystal can reset a bar in the same instant. A gold 2× means double ordinary points. In Hunts and duels the bolt shows faster casting. A link and count replace the wave number for a moment after a multi-kill. During a duel that count moves down beside the crystals.
+The top row shows hearts, the current wave and a count of seconds, enemies or crowns left. In a duel, the boss name, health bar and armor or damage symbol take the place of the objective. The lower row holds Dash, Nova, multi-kills, Surge and six crystal sockets. Pause to see your score. A gold 2× means double ordinary points. In Hunts and duels the bolt indicates faster casting.
 
-**Between bells.** Survive the clock, defeat the finite roster or hunt the crowned targets. The crowd clears between waves. You can move and pick up crystals during the short break. Four hearts last the stage, with one-heart recoveries at the [marked stops](Waves.md#stage-routes). A free Royal Favor gives you a quicker dash, longer reach on foot or another second of Surge for this attempt.
+**Recovery.** When you are hurt, a red heart can take the place of a crystal or crystal stack. It restores one heart up to three, with all the same crystal rewards. The crowd clears between waves. You can still move and collect remaining drops. The [scheduled recovery stops](Waves.md#stage-routes) restore a missing heart on top of the pickups. A free Royal Favor gives you a quicker dash, longer reach on foot or another second of Surge for this attempt.
 
 **Points and retries.** See [Court points](../arcade/Menu-review.md#court-points) for every award. A boss loss lets you return to the start of that fight with the score and resources you brought in. Press A on **Boss Retry**. A change of equipped power or rank, a trip to the map or a return to games forfeits that checkpoint. Death in a normal wave sends you back to wave 1 of the same stage. Old records stay intact until beaten.
 
@@ -40,10 +39,10 @@ When the score freezes, watch the boss. A badge and alarm announce a charge. The
 | Stage | Dodge | Counterattack |
 | --- | --- | --- |
 | 3 · Murder Dozer | Sidestep one direct rush. | Close in after the wall crash. The gold star gives **2×** damage. |
-| 6 · The Keeper | Let the shield turn toward you, then cross behind the lunge. | The shield absorbs two thirds of front damage. Follow the arrow around back. During recovery the arrow turns into **2×** when you reach the opening. |
+| 6 · The Keeper | Let the shield turn toward you, then cross behind the lunge. | The shield absorbs half of front damage. Follow the arrow around back. During recovery the arrow turns into **2×** when you reach the opening. |
 | 9 · Championship | Dodge the first charge, then change direction on the second. It leads your movement. Below half health, expect a faster third charge straight at Donut. | The shield blocks automatic bolts. Nova, Mongo and Dash Blast still work. Wait for the **gold star** after the final crash for **3×** damage. |
 
-Count the stripes on the Champion’s shield to match the rush number beside the health bar. A short brake between rushes leaves the armor closed. Only the star starts the 54-tick window for triple damage.
+The stripes on the Champion’s shield show which rush is coming. A short brake between rushes leaves the armor closed. Only the star starts the 54-tick window for triple damage.
 
 ## Build and reproduce
 
@@ -62,14 +61,14 @@ python survival/campaign_check.py
 
 The direct cartridge is `build/survival/arcade-survival.gbc`. The map and symbols are alongside it. `check.py --rom PATH` can verify a copied image. `make arcade` assembles those gameplay sources with the collection save and cards. See the [credits](../CREDITS.md) for the editable art sources. Use the relevant checks for the change. The optional `--pressure` sweep in `campaign_check.py` is for a wider balance study.
 
-The [collection check](../arcade/check_court.py) starts with a blank test cartridge, buys Fast Cast twice, clears all nine stages and replays Murder Dozer with Mongo. A second pass independently counts all rewards, checks the wave HUD and compares the final save. Three separate retry routes verify the boss entry state and the equipment warning. The reference clear takes 38,680 gameplay ticks and earns 113,900 points. See `build/arcade/court.json` for each objective and its totals.
+The [collection check](../arcade/check_court.py) starts with a blank test cartridge, buys Fast Cast twice, clears all nine stages and replays Murder Dozer with Mongo. A second pass independently counts all rewards, checks the wave HUD and compares the final save. Three separate retry routes verify the boss entry state and the equipment warning. The reference clear takes 38,879 gameplay ticks and earns 114,290 points. See `build/arcade/court.json` for each objective and its totals.
 
 The direct recordings start from power-on with held-button sets. Route discovery used game state for observation. Playback uses no memory edits or saved states. [Mixed](clear.json) takes Mongo, Dash Blast, Fast Cast and Mongo. [Fast](fast-cast.json) takes Fast Cast twice and Dash Blast twice.
 
 | Direct recording | Frames | Final score | Crystals | Hearts left |
 | --- | ---: | ---: | ---: | ---: |
-| Mixed | 40,770 | 114,390 | 1,885 | 3 |
-| Fast | 39,843 | 117,190 | 1,848 | 4 |
+| Mixed | 40,950 | 115,950 | 1,904 | 2 |
+| Fast | 40,518 | 116,610 | 1,854 | 1 |
 
 [A third recording](no-wave3-xp.json) checks the Dozer without collecting any crystals during its stage.
 

@@ -156,9 +156,9 @@ bites:
     ld d,a
     ld a,l
     cp BOSS_SLOT
-    ld a,7
+    ld a,8
     jr nz,.limit
-    ld a,11
+    ld a,13
 .limit:
     cp d
     jr c,.next
@@ -168,7 +168,7 @@ bites:
     ld a,[hl]
     and a
     jr nz,.skip
-    ld [hl],19
+    ld [hl],16
     ld a,l
     sub 6
     ld l,a
@@ -503,18 +503,13 @@ bossFactor:
     sla b
     ret
 .shield:
-    ; One point per three damage. Carry fractions across attacks so
-    ; single bolts still contribute and every power pays the same rate.
+    ; The Keeper blocks half of frontal damage. Carry the odd point
+    ; across hits so two single bolts still take one point off the bar.
     ld a,e
     add b
-    ld b,0
-.divide:
-    cp 3
-    jr c,.remainder
-    sub 3
-    inc b
-    jr .divide
-.remainder:
+    ld b,a
+    srl b
+    and 1
     ld e,a
     ret
 vulnerable:
@@ -658,9 +653,8 @@ drop:
     inc l
     inc l
     inc l
-    ld [hl],145
-    ld a,21
-    jp tileEdit
+    ld d,21
+    jr .stamp
 .other:
     dec l
     dec l
@@ -684,8 +678,9 @@ drop:
     ld b,[hl]
     inc l
     ld c,[hl]
-    xor a
-    call tileEdit
+    dec l
+    dec l
+    call removeDrop
     pop hl
     pop bc
     ld a,l
@@ -697,8 +692,102 @@ drop:
     inc l
     ld [hl],c
     inc l
+    ld d,20
+.stamp:
+    ; HL points at the lifetime. A stacked crystal must not erase an
+    ; existing heart. The next eligible kill can also promote a stack.
+    ld a,[heartSlot]
+    cp l
+    jr z,.heart
     ld [hl],145
-    ld a,20
+    and a
+    jr nz,.gem
+    ld a,[waveHeart]
+    and a
+    jr nz,.gem
+    ld a,[heart]
+    cp HEARTS
+    jr nc,.gem
+    ld a,[objective]
+    cp DUEL
+    jr nz,.normal
+    ; One bonus chance from the Keeper's guards or the Champion's
+    ; trail. A retry restores this chance alongside the opening health.
+    ld a,[wave]
+    cp KEEPER
+    jr c,.gem
+    jr .offer
+.normal:
+    ; A new chance opens in waves 1, 3 and 5 (only wave 1 in stages
+    ; 1-3). Unused chances carry forward, up to one per wave.
+    ld a,[wave]
+    cp DOCK
+    ld a,1
+    jr c,.chance
+    ld a,[bout]
+    inc a
+    srl a
+.chance:
+    ld e,a
+    ld a,[heartOffers]
+    cp e
+    jr nc,.gem
+    ; At two hearts, keep the pickup clear of Donut's silhouette.
+    ; On her last heart, allow even a point-blank rescue.
+    ld a,[heart]
+    cp 1
+    jr z,.count
+    push de
+    ld a,[px]
+    ld d,a
+    ld a,[py]
+    ld e,a
+    call range
+    pop de
+    cp 18
+    jr c,.gem
+.count:
+    ld a,[heartOffers]
+    inc a
+    ld [heartOffers],a
+.offer:
+    ld a,1
+    ld [waveHeart],a
+    ld a,l
+    ld [heartSlot],a
+.heart:
+    ld [hl],240 ; eight seconds to sweep it up
+    ld hl,heartCell
+    call signalCell
+    ld a,$80 | ROSE
+    ld [heartInk],a
+    ld a,26
+    jp tileEdit
+.gem:
+    ld a,d
+    jp tileEdit
+
+; HL points at the quantity. Both expiry and recycling restore the
+; original attribute (including inlay bank and reflection flags).
+removeDrop:
+    ld a,l
+    or 3
+    ld d,a
+    ld a,[heartSlot]
+    cp d
+    jr nz,.tile
+    xor a
+    ld [heartSlot],a
+    ld a,[heartCell]
+    add HIGH(floorColors)-$98
+    ld h,a
+    ld a,[heartCell+1]
+    ld l,a
+    ld a,[hl]
+    or $80
+    ld [heartInk],a
+.tile:
+    xor a
     jp tileEdit
 
 collect:
@@ -760,8 +849,13 @@ collect:
     xor a
     ld [hl],a
     push hl
-    xor a
-    call tileEdit
+    ld a,l
+    or 3
+    ld d,a
+    ld a,[heartSlot]
+    cp d
+    call z,collectHeart
+    call removeDrop
 .stack:
     call pickup
     ld hl,tally
@@ -785,7 +879,7 @@ collect:
     jr nz,.next
     ld [hl],a
     push hl
-    call tileEdit
+    call removeDrop
     pop hl
 .next:
     ld a,l
@@ -793,6 +887,16 @@ collect:
     ld l,a
     cp DROPS*4
     jr c,.loop
+    ret
+
+collectHeart:
+    ; A scheduled heal may already have filled this heart at the bell.
+    ; Leave wasHit set. All crystals still charge Nova exactly once.
+    ld a,[heart]
+    cp HEARTS
+    ret nc
+    inc a
+    ld [heart],a
     ret
 
 pickup:

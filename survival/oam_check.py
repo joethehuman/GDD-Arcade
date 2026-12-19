@@ -33,8 +33,13 @@ def inspect_cues(g, report):
         for address in cells:
             assert 0x9820 <= address < 0x9a20
             assert g.mem[address] == tile and g.mem[1, address] == 5
+    # Hazard cues can temporarily cover a heart. Both layers must
+    # return when the cue or the heart goes away.
+    heart = int.from_bytes(g.mem[SYMS["heartCell"]:SYMS["heartCell"]+2], "big") if g("heartSlot") else 0
+    if heart and heart not in cells:
+        assert (g.mem[heart], g.mem[1, heart]) == (26, 4)
     # No stale warnings or stray gold attributes on the next visible map.
-    for address in g.previous_cues - cells:
+    for address in g.previous_cues - cells - {heart}:
         assert not 240 <= g.mem[address] <= 245
         assert g.mem[1, address] == g.mem[SYMS["floorColors"]+address-0x9800]
     g.previous_cues = cells
@@ -48,9 +53,8 @@ def inspect_cues(g, report):
     colors = g.mem[1, 0x9a20:0x9a34]
     assert colors == [5]+[6]*4+[3, 5]+[7]*4+[5]*3+[6]*6, (g.frame, g("wave"), g("bout"), colors)
     assert bar[5] == 0
-    if not g("boss") and g("objective") != 2:
-        score = str(g.decimal("score")*10).encode().rjust(7, b"\0")
-        assert bytes(g.mem[0x980d:0x9814]) == score
+    hp = g("heart")
+    assert 1 <= hp <= 3 and g.mem[0x9800:0x9804] == [26]*hp + [27]*(3-hp) + [0]
     if not g("novaWait"):
         assert bytes(bar[7:11]) == b"NOVA"
     if not g("dashWait"):
@@ -63,17 +67,20 @@ def inspect_cues(g, report):
         if xp == 5:
             report["last_gem"] += 1
     if not g("boss") and not g("bossDown"):
-        place = [38, *str(n).encode()] if g("chainTime") else [48+g("bout"), 47, 48+g("boutCount")]
-        assert g.mem[0x9805:0x9809] == place + [0]*(4-len(place)), (g.frame, g.mem[0x9804:0x980c], place)
+        place = [48+g("bout"), 47, 48+g("boutCount")]
+        assert g.mem[0x9804:0x9809] == place + [0, 0]
         kind = g("objective")
         value = g("remaining" if kind else "seconds")
-        assert g.mem[0x9809:0x980d] == [(25, 253, 61)[kind], *f"{value:02}".encode(), 0]
+        word = (b"SURVIVE ", b"DEFEAT  ", b"HUNT  " + bytes([61]) + b" ")[kind]
+        assert bytes(g.mem[0x9809:0x9811]) == word
+        amount = f"{value:2}".encode().replace(b" ", b"\0")
+        assert bytes(g.mem[0x9811:0x9814]) == amount + (b" " if kind else b"S")
         if kind == 2 and g("enemies"):
             x, y = g.mem[SYMS["enemies"]+1:SYMS["enemies"]+3]
             objects = list(zip(*[iter(g.mem[0xfe00:0xfea0])]*4))
             assert (y + (20 if y < 20 else 4), x+4, 61, 1) in objects
     expected = [0, boost, 0]
-    if g("bossPrize") and g("chainTime"):
+    if g("chainTime"):
         expected = [38, *str(n).encode()][-2:] + [boost]
     assert bar[11:14] == expected, (g.frame, g("chainTime"), boost, bar)
     for offset, ready_tile, wait in ((0, 96, "dashWait"), (6, 97, "novaWait")):
@@ -106,7 +113,7 @@ def before_hit(g):
     stage, phase = g("wave")+1, g("bossState")
     power, carry = regs.A, g("shieldCarry")
     if stage == 6 and not behind_keeper(g, x, y):
-        power, carry = divmod(power + carry, 3)
+        power, carry = divmod(power + carry, 2)
         g.shield_hits += 1
     elif phase == 3:
         power *= 3 if stage == 9 else 2
@@ -119,20 +126,11 @@ def before_hit(g):
 def inspect_boss(g, x, y, raw, slot):
     phase = g("bossState")
     observe_rush(g, x, y, raw, slot)
-    if phase == 0:
-        cue = {2: b" DOZER ", 5: b" KEEPER", 8: b" CHAMP!"}[g("wave")]
-    elif phase == 3:
-        cue = b" HIT X3" if g("wave") == 8 else b" HIT X2"
-    elif g("wave") == 8:
-        cue = (b" RUSH 1", b" RUSH 2", b" RUSH 3")[g("rushIndex")]
-    else:
-        cue = b" DODGE "
+    cue = {2: b" DOZER ", 5: b" KEEPER", 8: b" CHAMP!"}[g("wave")]
     if g("wave") == 5:
         face = g("guardFace")
         behind = behind_keeper(g, x, y)
         if phase == 3:
-            if not behind:
-                cue = b" BEHIND"
             expected = 246 if behind else (39, 40, 41, 44)[face]
         else:
             expected = 37 if behind else 34

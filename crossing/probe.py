@@ -16,7 +16,6 @@ class Observer(Driver):
         self.lamps = {}
         self.uploads = {}
         self.rewards = [0, 0]
-        self.prompts = {"RIDE MINT TOPS": 0, "TAP A AT GOLD": 0, "BUBBLES = DIP": 0}
         self.sights = 0
         self.tiles = {line.split()[1]: int(line.split()[3])
                       for line in (BUILD / "crossing.inc").read_text().splitlines()
@@ -80,17 +79,6 @@ class Observer(Driver):
         assert not signals, (frame, signals)
 
     def inspect_rewards(self):
-        # The first boat and first timed deck need to explain the move
-        # even when a near miss or precision award is still flashing.
-        if not (self["Count"] or self["Edge"] or self["Dive"]):
-            prompt = {(2, 2): "RIDE MINT TOPS", (2, 1): "TAP a AT GOLD",
-                      (7, 5): "BUBBLES = DIP"}.get((self["Stage"], self["Row"]))
-            warning = self["Flash"] and self["Feedback"] >= 3
-            if prompt and not warning:
-                text = prompt.ljust(15)
-                assert self.bg[32:47] == bytes(self.font[c] for c in text), self.bg[32:47]
-                assert self.attr[32:47] == bytes(c == "a" for c in text)
-                self.prompts[prompt.upper()] += 1
         # The narrow aim and the short precision flash have separate
         # OAM slots. Keep the flash out of the way during urgent cues.
         if not self["Hop"]:
@@ -167,9 +155,7 @@ def check_preload():
                                   for _, lanes in STAGES for row in lanes)
         assert all(min(count) for count in d.water.values())
         assert all(d.rewards) and d.sights
-        assert all(d.prompts.values())
         return dict(frames=d.p.frame_count, rewards=d.rewards, sights=d.sights,
-                    prompts=d.prompts,
                     uploads=d.uploads, verified_pages=len(d.pages), water=d.water,
                     lamps={key: [min(ticks), max(ticks), sum(ticks.values())]
                            for key, ticks in d.lamps.items()})

@@ -10,9 +10,6 @@ enterCourt:
     ld a,[sEdit]
     and a
     jr nz,.menu
-    ld a,[sArena]
-    and a
-    jp z,makeCard ; teach the controls before the first Green Room
     jp startWave
 .menu:
     xor a
@@ -157,6 +154,12 @@ finishWave:
     cp DOZER
     jr c,.friend
     ld a,[heart]
+    ; Retain the save format's full-health marker, including on
+    ; cartridges with a three-out-of-four record from a prior build.
+    cp HEARTS
+    jr nz,.record
+    ld a,4
+.record:
     call ImproveSkill
 .friend:
     inc l

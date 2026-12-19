@@ -13,7 +13,6 @@ MoveFoes:
     ld a,[wFuses]
     ld [wHoldOrbs],a
     xor a
-    ld [wLure],a
     ld [wFuses],a
     ld hl,wActors
 .each:
@@ -207,8 +206,6 @@ Patrol:
     ld a,[hl]
     cp d
     jr nz,.slide
-    ld a,1
-    ld [wLure],a
     inc l
     ld [hl],1
     FIELD 7
@@ -231,12 +228,8 @@ Patrol:
     FIELD 7
     ld [hl],80
 .paw:
-    ld a,2
-    ld [wLure],a
     ret
 .running:
-    ld a,3
-    ld [wLure],a
     ld b,27
     jr .slide
 .rush:
@@ -306,8 +299,6 @@ Patrol:
     jr nz,.set
     FIELD 7
     ld [hl],0
-    xor a
-    ld [wLure],a
 .set:
     FIELD 1
     ld [hl],b
@@ -724,17 +715,17 @@ InReach:
     ld a,d
     sub [hl]
     call Abs
-    cp 49
+    cp 53
     jr nc,.outside
     ld b,a
     inc l
     ld a,e
     sub [hl]
     call Abs
-    cp 33
+    cp 35
     jr nc,.outside
     add b
-    cp 61
+    cp 65
     pop hl
     ret
 .outside:
@@ -744,8 +735,7 @@ InReach:
     ret
 
 ; Build the connected components of the live orbs. Mark exactly one
-; largest component with stars. Its size in the footer predicts a single
-; landing, independent of the running score chain in the top bar.
+; largest component with stars directly on the trapped enemies.
 RefreshLinks:
     ld a,[wLinksDirty]
     and a

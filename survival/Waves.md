@@ -13,14 +13,28 @@ The clock runs only in **Survive**. **Defeat** counts actual kills from a fixed 
 | 3 · Murder Dozer | Survive 18s · Defeat 32 · Boss | 2 | 0:44 |
 | 4 · Loading Dock | Survive 18s · Defeat 36 · Survive 16s · Hunt 3 | 2 | 1:02 |
 | 5 · Night Shift | Defeat 36 · Survive 20s · Hunt 3 · Survive 22s | 2 | 1:12 |
-| 6 · The Keeper | Hunt 3 · Survive 20s · Defeat 36 · Boss | 1, 3 | 1:02 |
+| 6 · The Keeper | Hunt 3 · Survive 20s · Defeat 36 · Boss | 1, 3 | 1:03 |
 | 7 · Pen Break | Survive 18s · Defeat 40 · Survive 20s · Hunt 4 · Survive 24s | 2, 4 | 1:39 |
-| 8 · Last Call | Defeat 36 · Survive 18s · Survive 16s · Hunt 4 · Defeat 48 · Survive 25s | 2, 4 | 1:49 |
-| 9 · Championship | Survive 22s · Defeat 40 · Hunt 4 · Survive 22s · Survive 26s · Boss | 2, 5 | 1:59 |
+| 8 · Last Call | Defeat 36 · Survive 18s · Survive 16s · Hunt 4 · Defeat 48 · Survive 25s | 2, 4 | 1:50 |
+| 9 · Championship | Survive 22s · Defeat 40 · Hunt 4 · Survive 22s · Survive 26s · Boss | 2, 5 | 2:02 |
+
+## Recovery
+
+Each stage starts with three hearts. The schedule above restores one missing heart at each listed break. A separate pickup can replace a crystal after Donut takes damage. A heart restores one whole heart up to three and still pays out the entire crystal stack. A later crystal landing on the same spot keeps the heart visible. It lasts about eight seconds or until the next bell, subject to the normal 32-cell limit.
+
+| Stage | When a new pickup becomes available | Extra boss chance |
+| --- | --- | --- |
+| 1–3 | Wave 1 | — |
+| 4–5 | Waves 1 and 3 | — |
+| 6 | Waves 1 and 3 | Keeper reinforcements |
+| 7–8 | Waves 1, 3 and 5 | — |
+| 9 | Waves 1, 3 and 5 | Champion fight, including the charge trail |
+
+An unused chance carries into a later ordinary wave of the same stage. Only one heart can appear per wave, even if the player misses it. At two hearts, ordinary waves wait for a drop away from Donut. At one, a nearby defeat can help immediately. A boss retry restores the extra chance along with the entry state. Healing preserves the hit history used for scoring.
 
 ## Encounters
 
-**1 · Green Room.** Warm Up introduces automatic aim, a first chain and the route back through crystals. Crowd Control sends groups of 8, 10 and 12 Goblins. Try spending Nova on a cluster when the fifth diamond lights and taking the sixth crystal on the return.
+**1 · Green Room.** Opening Bell brings in Goblins every 29 ticks when space allows. Crowd Control sends groups of 8, 10 and 12 Goblins. Try spending Nova on a cluster when the fifth diamond lights and taking the sixth crystal on the return.
 
 **2 · Feeding Time.** Dinner Bell opens with four packs of eight. In The Swarm, two marked flights of Vespas cut across the ring. Change direction when they lead the turn. Hungry Guests brings three groups of twelve with Knights blocking the short way back.
 
@@ -34,9 +48,9 @@ The Dozer enters opposite Donut at x8 or x152 and her current height. It approac
 
 **6 · The Keeper.** The Guard gives three Knights a fixed facing. Cross behind them to double damage. Closing Ranks sends four pincers through the lanes. Break the Line changes to diagonals in four packs of nine. The second boss has 64 HP.
 
-The Keeper enters across the field and faces the larger gap in x or y. He approaches for 60 ticks, then plants for 36. He tracks Donut until 11 ticks before launch, with extra time at close range. He then keeps his facing through a straight lunge of up to 20 ticks at three steps per tick and a 52-tick recovery.
+The Keeper enters across the field and faces the larger gap in x or y. He approaches for 60 ticks, then plants for 36. He tracks Donut until 11 ticks before launch, with extra time at close range. He then keeps his facing through a straight lunge of up to 20 ticks at three steps per tick and a 60-tick recovery.
 
-The shield beside the bar indicates reduced damage. From the front, every three points of incoming damage deal one point. Fractions carry across attacks. The rear takes normal damage, doubled during recovery. Check Donut's side at the moment of impact for bolts, bites, Dash Blast and Nova. An arrow points to the starred opening during recovery and changes to 2× once she crosses behind. Later approaches last 45 ticks. Up to six reinforcements can enter.
+The shield beside the bar indicates reduced damage. From the front, every two points of incoming damage deal one point. Fractions carry across attacks. The rear takes normal damage, doubled during recovery. Check Donut's side at the moment of impact for bolts, bites, Dash Blast and Nova. An arrow points to the starred opening during recovery and changes to 2× once she crosses behind. Later approaches last 45 ticks. Up to four reinforcements can enter.
 
 **7 · Pen Break.** Loose Animals opens the opposing corners. Stampede sends four groups of ten. Flight Risk adds four sweeping flights. Ringleaders alternates crowned Knights and runners. Lockdown interleaves four pincers with three flights. Keep one diagonal clear and double back after a sweep.
 
@@ -44,7 +58,7 @@ The shield beside the bar indicates reduced damage. From the front, every three 
 
 **9 · Championship.** Roll Call flips the entrance wall four times. The Night Shift brings runners back in four groups of ten. Royal Guard alternates four crowned Knights and runners. Breakout mixes diagonals, pincers and a sprint. Final Round signals four crystal lanes among the attacks. Use the last recovery and gather enough for a Surge before the 88-HP Champion.
 
-The Champion approaches for 55 ticks, then braces. Each warning has its own alarm, numbered HUD cue and one, two or three stripes on the visor badge. There is no target or floor line. The boss commits near the end of the warning. The heading stays fixed from then until the wall. As in the Keeper fight, if Donut is within 36 pixels on both axes during the final 16 ticks, the boss commits early to allow a sidestep.
+The Champion approaches for 55 ticks, then braces. Each warning has its own alarm and one, two or three stripes on the visor badge. The boss name stays fixed beside the health bar. There is no target or floor line. The boss commits near the end of the warning. The heading stays fixed from then until the wall. As in the Keeper fight, if Donut is within 36 pixels on both axes during the final 16 ticks, the boss commits early to allow a sidestep.
 
 | Rush | Warning | Aim fixed before launch | Steps per tick | What to do |
 | --- | ---: | ---: | ---: | --- |
@@ -60,19 +74,19 @@ Later approaches last 45 ticks. After the first star, signal a far-side lane for
 
 ## Field and scoring
 
-- One 160 × 144 screen. Position is the center in pixels from the top left. Play between y8 and y135 with the top status row and bottom gauges reserved. No solid interior scenery. Donut starts at (80,72) with four hearts on each stage. Center limits are x8–152 and y16–128. Walking gives 11 pixels in eight ticks on an axis or eight per axis on a diagonal. One tick is a display refresh, about 59.73 Hz. Wave clocks use 60 ticks per nominal second.
-- An A dash travels up to 32 pixels in eight ticks or 24 pixels on each diagonal axis, locks the direction, grants 16 ticks of protection and reloads in 64. B Nova gives 16 ticks of protection, does five damage in an expanding ring out to an effective radius of 44 and reloads in 240. Both buttons start ready. A fresh tap can wait for five more ticks. A fully blocked dash grants no protection or blast and costs no charge. Turn during the short return-arrow cue to escape. A glancing diagonal still slides along a wall. Contact costs a heart and grants 83 ticks of grace. An unprotected hit needs both axis distances under seven pixels and the sum under 11 for a small foe. For a boss those limits are 11 and 18. Tail and crown graze safely.
-- Auto-cast seeks the nearest threat every 20 ticks within the three-spell pool. Each crystal cuts 12 ticks off Nova. The sixth refills it, readies the next cast and starts Surge. This halves the cast interval for 156 ticks in stages 1–7 and 96 ticks in stages 8–9. Another six refresh it. Walk within 11 pixels of a gem, or 23 while dashing. The shorter reach on foot leaves a real choice between turning back and staying clear. Drops last about 290 ticks, stack on one tile and restore the ground on collection or expiry.
-- Six fixed sockets stay visible through chains. At five bright diamonds, spend B and collect the next gem to use B again. A full button spells DASH or NOVA from the first step. A press replaces its word with a recharge bar. A gold 2× signals double ordinary points. During a Hunt or boss fight the bolt means faster casting. The multiplier by the boss health bar refers to damage. A link count shows a multi-kill for 36 ticks in the wave number’s place or next to the crystals during a duel.
+- One 160 × 144 screen. Position is the center in pixels from the top left. Play between y8 and y135 with the top status row and bottom gauges reserved. No solid interior scenery. Donut starts at (80,72) with three hearts on each stage. Center limits are x8–152 and y16–128. Walking gives 11 pixels in eight ticks on an axis or eight per axis on a diagonal. One tick is a display refresh, about 59.73 Hz. Wave clocks use 60 ticks per nominal second.
+- An A dash travels up to 32 pixels in eight ticks or 24 pixels on each diagonal axis, locks the direction, grants 16 ticks of protection (20 with Dash Blast) and reloads in 64. B Nova gives 16 ticks of protection, does five damage in an expanding ring out to an effective radius of 44 and reloads in 240. Both buttons start ready. A fresh tap can wait for five more ticks. A fully blocked dash grants no protection or blast and costs no charge. Turn during the short return-arrow cue to escape. A glancing diagonal still slides along a wall. Contact costs a heart and grants 83 ticks of grace. An unprotected hit needs both axis distances under seven pixels and the sum under 11 for a small foe. For a boss those limits are 11 and 18. Tail and crown graze safely.
+- Auto-cast seeks the nearest threat every 20 ticks within the three-spell pool. Each crystal cuts 12 ticks off Nova. The sixth refills it, readies the next cast and starts Surge. This halves the cast interval for 156 ticks in stages 1–7 and 96 ticks in stages 8–9. Another six refresh it. Walk within 11 pixels of a gem, or 23 while dashing. The shorter reach on foot leaves a real choice between turning back and staying clear. Ordinary crystals last about 290 ticks, stack on one tile and restore the ground on collection or expiry.
+- Six fixed sockets stay visible through chains. At five bright diamonds, spend B and collect the next gem to use B again. A full button spells DASH or NOVA from the first step. A press replaces its word with a recharge bar. A gold 2× signals double ordinary points. During a Hunt or boss fight the bolt means faster casting. The multiplier by the boss health bar refers to damage. The link count shows a multi-kill for 36 ticks beside the crystals. Wave and objective stay fixed.
 - A lethal hit wins a tie with an objective and ends the attempt. The [break](rounds.asm) clears the crowd without awarding kills. Walk, dash and collect while cooldowns tick and Surge holds. The first 42 ticks show the reward and the next 78 preview the next wave. A boss preview lasts 108 ticks. Unclaimed drops clear at the bell.
 - After the second wave of stages 4–9, the game waits for a [Royal Favor](announcer.asm). Quick Dash cuts cooldown to 48 ticks. Crystal Magnet raises walking reach to 18. Long Surge adds 60 ticks on each refill. These expire at stage end.
-- [Court points](../arcade/Menu-review.md#court-points) cover every award. The 500 for a wave and the 1,000 for a stage stack, along with 100 per heart and 500 for zero hits. Only a stage clear saves its best. Scores use packed decimal tens with a final zero, capped at 9,999,990.
+- [Court points](../arcade/Menu-review.md#court-points) cover every award. The 500 for a wave and the 1,100 for a stage stack, along with 100 per heart and 500 for zero hits. Only a stage clear saves its best. Scores use packed decimal tens with a final zero, capped at 9,999,990.
 - The [boss retry](rounds.asm) copies the live stage counters before the boss enters. It restores the same position, hearts, pickups already collected, cooldowns, score, favor, hit flag and trophy progress. Death during a wave restarts the whole stage. The checkpoint lives only in working RAM.
-- [Upgrades](../arcade/Menu-review.md#upgrades) use the total of stage bests across all nine stages. One level costs one point. Equip one power. Fast Cast reduces the delay to 14 then 10 ticks. Mongo orbits at radius 20, bites for two damage with a 19-tick enemy cooldown and gains a Clockwork twin at level two. Dash Blast deals two at the landing point to radius 28, then four to radius 40. A full Nova takes precedence. The standalone game retains its cumulative checkpoints, session high and choices after stages 1, 2, 4 and 6.
+- [Upgrades](../arcade/Menu-review.md#upgrades) use the total of stage bests across all nine stages. One level costs one point. Equip one power. Fast Cast reduces the delay to 14 then 10 ticks. Mongo orbits at radius 20, bites for two damage with a 16-tick enemy cooldown and gains a Clockwork twin at level two. Dash Blast deals two at the landing point to radius 32, then four to radius 44. A full Nova takes precedence. The standalone game retains its cumulative checkpoints, session high and choices after stages 1, 2, 4 and 6.
 
 ## Cast and formations
 
-G is a two-hit Goblin Scavenger, B a one-hit Brindled Vespa, K a four-hit Tuskling Knight and J a three-hit Jikininki runner. A crowned Knight has eight HP and a crowned runner six. An escort budget limits each Hunt target to six through nine helpers. The next target is due 82 ticks after a crown falls. Its bounty clock starts on entry.
+G is a two-hit Goblin Scavenger, B a one-hit Brindled Vespa, K a four-hit Tuskling Knight and J a three-hit Jikininki runner. A crowned Knight has eight HP and a crowned runner six. An escort budget limits each Hunt target to six through eight helpers. The next target is due 82 ticks after a crown falls. Its bounty clock starts on entry.
 
 The [spawner](crowd.asm) checks distance, occupancy and available scanlines before admitting a threat. The [formation routine](formations.asm) advances a quota only on a successful admission. A blocked extra in Survive can expire. Required enemies are retried. Another Defeat group can open when at most two of the previous group remain. A runner needed for an objective turns back instead of disappearing.
 

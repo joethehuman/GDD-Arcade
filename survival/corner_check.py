@@ -105,7 +105,7 @@ def observe_rush(g, x, y, raw, slot):
             if again:
                 assert (phase, delay, index) == (4, 10, lock["rush"])
             else:
-                assert (phase, delay, index) == (3, {3: 35, 6: 52, 9: 54}[stage], 0)
+                assert (phase, delay, index) == (3, {3: 35, 6: 60, 9: 54}[stage], 0)
             g.active = None
             g.stop = (x, y)
         g.previous_hp = g("boss")
@@ -131,7 +131,7 @@ def trial(h, v, vertical):
             g.step(duration, held)
             if g("wave") == 8 and g("boss"):
                 break
-        assert g("mode") == PLAY and g("heart") == 4
+        assert g("mode") == PLAY and g("heart") == 3
         g.locks, g.active = [], None
         failures = []
 

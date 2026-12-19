@@ -87,10 +87,7 @@ def campaign(order, pressure=None):
                 table = pressure.setdefault(wave, {})
                 if ranks not in table:
                     table[ranks] = test_patterns(g)
-            if order == "1221" and wave in (6, 7):
-                sweep(g, step=7, turn=1, favor=1)
-            else:
-                sweep(g)
+            sweep(g)
             assert g("mode") in (NEXT, CHOOSE, WON), (order, wave, g("mode"))
             report[wave] = dict(ranks=ranks, hearts=g("heart"),
                                 score=10*g.decimal("score"), xp=g.decimal("stars"))

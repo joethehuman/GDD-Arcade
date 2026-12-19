@@ -62,10 +62,12 @@ def enter(g, first, second):
     sweep(g)
     assert g("mode") == CHOOSE
     g.choose(second)
-    sweep(g)
-    assert g("mode") == NEXT
+    # The twin Mongo and wide Dash Blast routes close in one tick
+    # earlier per turn to reach the Dozer during its exposed star.
+    sweep(g, step=8 if first == second and first in (1, 2) else 9)
+    assert g("mode") == NEXT, (first, second, g("mode"))
     g.advance()
-    assert g("mode") == PLAY and g("wave") == 3 and g("heart") == 4
+    assert g("mode") == PLAY and g("wave") == 3 and g("heart") == 3
 
 
 def pressure():
@@ -104,7 +106,7 @@ def pressure():
                 high = g.decimal("best")
                 g.step(2, "a")
                 g.step(3)
-                assert (g("mode"), g("wave"), g("heart")) == (PLAY, 3, 4)
+                assert (g("mode"), g("wave"), g("heart")) == (PLAY, 3, 3)
                 assert checkpoint == tuple(g.decimal(n) for n in ("score", "stars"))
                 assert powers == [g(n) for n in ("rapid", "mongo", "impact")]
                 assert g.decimal("best") == high

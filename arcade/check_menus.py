@@ -377,8 +377,8 @@ LEVELS = EXTRA + 9
 MILESTONES = (2000, 10000, 20000, 32000, 45000, 60000)
 NAMES = (b"NONE", b"FAST CAST", b"MONGO", b"DASH BLAST")
 COURT_INPUTS = json.loads(Path("arcade/court-inputs.json").read_text())
-TOTALS = (5200, 13110, 23120, 34220, 47040, 58000, 74170, 93080, 113900)
-REPLAY_TOTAL = 114400
+TOTALS = (5530, 13440, 23450, 34920, 47630, 58730, 74900, 93610, 114290)
+REPLAY_TOTAL = 114430
 
 
 def court_steps(key):
@@ -442,7 +442,7 @@ def wave_start(c):
     assert live(c, 1)[0] == 0
     for key in ("stars", "bestChain", "xp", "surge", "chainSize", "bossBite"):
         assert not field(c, 1, key), key
-    assert field(c, 1, "heart") == 4
+    assert field(c, 1, "heart") == 3
 
 
 def court(c):
@@ -451,7 +451,7 @@ def court(c):
     c.tap("right")
     assert c["sCursor"] == 1
     c.launch()
-    c.shot("court-lesson")
+    c.shot("court-opening")
     previous = 0
     for n, total in enumerate(TOTALS, 1):
         if 2 <= n <= 3:
@@ -518,7 +518,7 @@ def wave_replay(c):
     assert powers(c) == (0, 2, 0)
     court_route(c, "3-mongo")
     c.step(45)
-    result(c, 1, 10510, 10510, REPLAY_TOTAL, gain=500)
+    result(c, 1, 10150, 10150, REPLAY_TOTAL, gain=140)
     assert not c["sCourtGain"] and c["sCourtLeft"] == 2
     assert c.profile(1)[SKILL+2] == 1 and c["hFresh"] == 15
     c.shot("bite-club-replay")
@@ -527,7 +527,7 @@ def wave_replay(c):
     c.launch()
     c.step(2100)
     assert field(c, 1, "mode") == 3
-    assert live(c, 1)[1] == 10510 and sum(c.records(1)) == REPLAY_TOTAL
+    assert live(c, 1)[1] == 10150 and sum(c.records(1)) == REPLAY_TOTAL
     loss_card(c, 1)
     c.shot("wave-loss")
     c.tap("start", 6)
@@ -566,7 +566,7 @@ def boards(c):
     assert c["sCursor"] == 1
     c.launch()
     d = Crossing(c)
-    totals = (1150, 2250, 3440, 4530, 5670, 6830, 7960, 9140, 10280)
+    totals = (1150, 2250, 3440, 4530, 5720, 6880, 8010, 9140, 10240)
     for stage, order in enumerate(ORDERS, 1):
         if stage > 1:
             c.tap("a", 94)
@@ -588,9 +588,9 @@ def boards(c):
     assert (c.m[0xff12], c.m[0xff17]) == (0x82, 0x62)
     ribbon(c, [9, 8])  # Grand Champion and Puddle Queen
     assert c["hUnread"] == c["sAwards"] == 17
-    assert c.profile(2)[SKILL:SKILL+3] == bytes([3, 2, 3])
+    assert c.profile(2)[SKILL:SKILL+3] == bytes([3, 1, 3])
     c.exit()
-    assert c["hFresh"] == 9 and c.picker_score() == 10280
+    assert c["hFresh"] == 9 and c.picker_score() == 10240
     c.shot("grand-picker")
     menu_press(c, "select")
     assert c["sCursor"] == 8 and not c["hFresh"]
@@ -628,7 +628,7 @@ def board_replay(c):
     d = first_board(c)
     express(c, d)
     assert c["sAwards"] == 18 and c["hFresh"] == 17 and c["hUnread"] == 17
-    assert live(c, 2) == (1140, 1150) and sum(c.records(2)) == 10280
+    assert live(c, 2) == (1140, 1150) and sum(c.records(2)) == 10240
     full = c.copies(2)
     # Rapid B must never leave the game. A deliberate Start retry
     # after the buttons settle needs this stage's original graphics.
@@ -679,10 +679,16 @@ def unfinished(image, data, two):
         assert live(c, 2) == (330, 0) and c.ram() == data
         c.shot("duplicate")
         d.tick(240)
-        assert d["Mode"] == 1 and not d["Pending"]
-        assert c.ram() == data
+        assert d["Mode"] == 0 and d["Hearts"] == 2
+        assert d["Row"] == 2 and d["X"] == 24 and d["Pending"] == d["SafePoints"]
+        assert d["Bits"] == 1 and c.ram() == data
+        for hearts in (1, 0):
+            d.tick((d["Seconds"] - 1)*60 + d["Deadline"] + 24)
+            assert d["Hearts"] == hearts and not d["Pending"]
+            assert d["Mode"] == int(not hearts) and c.ram() == data
         c.tap("a", 12)
-        assert d["Falls"] == 1 and d["Bits"] == 1 and not d["Pending"]
+        assert d["Falls"] == 3 and d["Bits"] == 1 and d["Hearts"] == 3
+        assert not d["Pending"]
         cross(d, 1, board_records=True)
         assert not any(c.records(2))
         cross(d, 2, quick=True, board_records=True)
@@ -730,7 +736,7 @@ def gallery(image, data):
         assert not c["hFresh"] and not c["hUnread"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
-        for game, total in enumerate((130820, REPLAY_TOTAL, 10280)):
+        for game, total in enumerate((130820, REPLAY_TOTAL, 10240)):
             assert c["hArcadeChoice"] == game + 1
             assert sum(c.records(game)) == total == c.picker_score()
             picker_segments(c, (18, 9, 9))
@@ -939,9 +945,8 @@ def court_choices(image):
         c.step(8)
         assert not c["hArcadeGame"] and not c["hArcadeReady"] and c["sCursor"] == 1
         c.launch()
-        c.tap("b", 32)
-        assert not c["hArcadeGame"] and c["sCursor"] == 1
-        c.launch()
+        # The first launch now goes directly to the opening bell.
+        assert field(c, 1, "mode") == 1
         court_route(c, 1)
         assert field(c, 1, "mode") == 6 and c["hBackGuard"]
         # Keep tapping the last Nova. Only a deliberate press after release leaves.
@@ -1318,7 +1323,7 @@ def check(image):
     print("Map bends, per-game cursor memory, pause exits and Court upgrades passed.", flush=True)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
-    print(f"36 stages, 27 gates and 18 earned trophies. Totals 130820 / {REPLAY_TOTAL} / 10280.", flush=True)
+    print(f"36 stages, 27 gates and 18 earned trophies. Totals 130820 / {REPLAY_TOTAL} / 10240.", flush=True)
     upgrade_map(image)
     upgrade_awards(image)
     configurations(image, unspent, boss, replay)

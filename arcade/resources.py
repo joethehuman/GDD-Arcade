@@ -90,10 +90,9 @@ def measure():
     modules["survival"].update(ram(addr, [
         ("shadow", 160), ("enemies", "boss"), ("boss", 8), ("traffic", 160), ("lines", 160),
         ("drops", 128), ("edits", 192), ("floorMap", 576), ("floorColors", 576), ("cardMap", 576)]))
-    # Landing and music state follow the quick-gate count. Only the gap
-    # after the four gate notes is padding before the aligned lane page.
+    # Include the last gate, precision and clean-run counters.
     modules["crossing"].update(ram(addr, [
-        (0xc000, "wAliveEnd"), ("wQuick", "wGateNotes"), ("wGateNotes", 4),
+        (0xc000, "wClean"), ("wClean", 1),
         ("wGates", "wLanes"), ("wLanes", 64), ("wMap", "wAttrs"), ("wAttrs", 576),
         ("wContacts", "wContactsEnd")]))
     modules["survival"]["wramx1_data"] = sum(

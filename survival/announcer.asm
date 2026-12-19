@@ -10,7 +10,8 @@ marquee:
     jr nz,.copy
     ld a,[objective]
     cp DUEL
-    jr nz,.copy
+    jr z,.wave
+    jr .copy
 .won:
     ld a,1
     jr .color
@@ -20,7 +21,15 @@ marquee:
     ld [barTint],a
 .copy:
     ld hl,writeMarquee
-    jp courtArt
+    call courtArt
+    ld a,[restTicks]
+    cp 79
+    ret c
+    ld a,[objective]
+    cp DUEL
+    ret z
+    HUD_SCORE score,floorMap+17*32+13,'0',0
+    ret
 
 ; A single ink update on a quiet transition. Ordinary play restores
 ; the original two rows as part of the clean arena upload.
@@ -35,10 +44,8 @@ tintBars:
     ENDR
     ld hl,$9a20
     dec b
-    ld a,MINT
-    jr z,.lower
+    jr z,.result
     ld a,SPLIT
-.lower:
     REPT 9
         ld [hl+],a
     ENDR
@@ -49,11 +56,21 @@ tintBars:
     ld a,[objective]
     cp HUNT
     jr nz,.done
-    ld a,[barTint]
-    cp 2
-    jr nz,.done
     ld a,GOLD
     ld [$9a2f],a
+    jr .done
+.result:
+    ; +1 heart, score label and value use their ordinary HUD inks.
+    ld a,MINT
+    REPT 4
+        ld [hl+],a
+    ENDR
+    ld a,ROSE
+    ld [hl+],a
+    ld a,SPLIT
+    REPT 15
+        ld [hl+],a
+    ENDR
 .done:
     xor a
     ldh [rVBK],a
@@ -128,7 +145,7 @@ writeMarquee:
     ld de,floorMap+17*32+1
     ld a,[healed]
     and a
-    ld hl,.sweep
+    ld hl,.points
     jr z,.lower
     ld hl,.heal
 .lower:
@@ -177,28 +194,29 @@ writeMarquee:
     ld [floorMap+17*32+17],a
     ret
 .boss:
+    ld de,floorMap+17*32
+    ld hl,.dozer
     ld a,[wave]
     cp DOZER
-    ld hl,.dozer
-    jr z,.hint
-    cp KEEPER
+    jr z,.hp
     ld hl,.keeper
-    jr z,.hint
+    cp KEEPER
+    jr z,.hp
     ld hl,.champion
-.hint:
-    ld de,floorMap+17*32
+.hp:
     ld b,20
     jp textBar
 .won:      db "WAVE CLEAR +500"
-.sweep:    db " GATHER CRYSTALS  "
-.heal:     db "     +1 HEART     "
+.points:   db "      SCORE       "
+.heal:     db "+1 ",26,"  SCORE       "
 .wave:     db "WAVE 1/1 "
 .survive:  db "SURVIVE  0S"
-.defeat:   db " DEFEAT  0 "
-.hunt:     db " HUNT ",61,"  0 "
-.dozer:    db " DASH THEN HIT BACK "
-.keeper:   db "  STRIKE FROM BEHIND"
-.champion: db " DODGE EVERY CHARGE "
+.defeat:   db "DEFEAT   0 "
+.hunt:     db "HUNT  ",61,"  0 "
+.dozer:    db "    BOSS   32 HP    "
+.keeper:   db "    BOSS   64 HP    "
+.champion: db "    BOSS   88 HP    "
+    ASSERT @ - .dozer == 60
 
 fillBar:
     ld [de],a
@@ -305,12 +323,12 @@ makeFavor:
     FAVOR_LINE 2,13,MINT,"3/4 OF THE TIME"
     dw 0
 .magnet:
-    FAVOR_LINE 2,12,MINT,"PICK UP CRYSTALS"
-    FAVOR_LINE 2,13,MINT,"FROM FARTHER AWAY"
+    FAVOR_LINE 3,12,MINT,"WIDER PICKUP"
+    FAVOR_LINE 6,13,MINT,"RANGE"
     dw 0
 .surge:
-    FAVOR_LINE 2,12,MINT,"GAIN ONE SECOND"
-    FAVOR_LINE 3,13,MINT,"ON EACH SURGE"
+    FAVOR_LINE 3,12,MINT,"SURGE DURATION"
+    FAVOR_LINE 5,13,MINT,"+1 SECOND"
     dw 0
 PURGE FAVOR_LINE
 POPS
@@ -344,55 +362,3 @@ guardRear:
     xor c
     xor 1
     ret
-
-; Occupy the seven score columns briefly for a crest bounty or a
-; shield cue. Carry set means that no ordinary score is needed.
-huntStatus:
-    ld a,[enemies]
-    and a
-    jr z,.reward
-    ld a,[wave]
-    cp KEEPER
-    jr nz,.normal
-    call guardRear
-    jr nz,.double
-    ld hl,.behind
-    call .copy
-    ld a,[eliteSide]
-    xor 1
-    add 39
-    ld [floorMap+13],a
-    scf
-    ret
-.double:
-    ld hl,.hit
-    jr .write
-.reward:
-    ld a,[bounty]
-    and a
-    ret z
-    ld a,[huntWait]
-    cp 36
-    jr c,.normal
-    ld hl,.prize
-    call .copy
-    ld a,[bounty]
-    swap a
-    add '0'
-    ld [floorMap+17],a
-    scf
-    ret
-.normal:
-    and a
-    ret
-.write:
-    call .copy
-    scf
-    ret
-.copy:
-    ld de,floorMap+13
-    ld bc,7
-    jp copy
-.behind: db " BEHIND"
-.hit:    db " HIT X2"
-.prize:  db "   +000"

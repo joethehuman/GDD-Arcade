@@ -121,7 +121,6 @@ wInterval: ds 1
 wWarning: ds 1
 wStormWait: ds 1
 wStormPhase: ds 1
-wFirstStorm: ds 1
 wMode: ds 1
 wCountdown: ds 1
 wScore: ds SCORE_BYTES
@@ -129,7 +128,6 @@ wCombo: ds 1
 wLongest: ds 1
 wComboTime: ds 1
 wPounces: ds 1
-wLure: ds 1
 wFuses: ds 1
 wSeconds: ds 1
 wFraction: ds 1
@@ -159,9 +157,6 @@ wBuffered: ds 1
 wCastBuffer: ds 1
 wLiftFrom: ds 1
 wJumpKind: ds 1
-wLowHop: ds 1       ; ordinary jump cut within eight steps
-wClimbMisses: ds 1  ; two failed hops give one cue per attempt
-wClimbTime: ds 1
 wSoftLanding: ds 1
 wSteps: ds 1
 wGuard: ds 1

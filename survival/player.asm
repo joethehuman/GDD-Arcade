@@ -102,10 +102,17 @@ steer:
     ld a,48
 .cooldown:
     ld [dashWait],a
+    ; Dash Blast keeps the landing protected through its last ring.
+    ld a,[impact]
+    and a
+    ld b,16
+    jr z,.protect
+    ld b,20
+.protect:
     ld a,[invincible]
-    cp 16
+    cp b
     jr nc,.already
-    ld a,16
+    ld a,b
     ld [invincible],a
 .already:
     xor a
@@ -196,10 +203,10 @@ steer:
     ret nz                 ; Never interrupt an active full-size Nova.
     ld a,[impact]
     cp 2
-    ld b,6
+    ld b,7
     ld c,2
     jr c,launch
-    ld b,9
+    ld b,10
     ld c,4
     jr launch
 .diagonal:

@@ -169,6 +169,7 @@ rest:
 ; Draw a fresh floor at each opening. Drop expiry, any cues on those
 ; cells and transient attack sprites from the collection break end here.
 openBout:
+    call goalColors
     ld hl,drops
     ld bc,DROPS*4
     call clear
@@ -182,6 +183,9 @@ openBout:
     xor a
     ld [dockGuards],a
     ld [dropHead],a
+    ld [waveHeart],a
+    ld [heartSlot],a
+    ld [heartInk],a
     ld [blastStep],a
     ld [tileCount],a
     ld [storedEnd],a

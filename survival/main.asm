@@ -82,8 +82,7 @@ IF DEF(COLLECTION)
     call enterCourt
     CHECK_EXIT best
     call vblank
-    ; Stage entry installs its own background. The lesson and upgrade
-    ; editor use the same HUD inks, but have no game scene to swap.
+    ; Only the upgrade editor opens without an arena to swap in.
     ld a,[mode]
     cp PLAY
     call nz,bgRamps
@@ -195,8 +194,6 @@ IF DEF(COLLECTION)
 .card:
     cp PAUSED
     jr z,.resume
-    cp READY
-    jr z,.other
     RESULT_KEYS
     bit 5,a
     jp nz,ArcadeMap
@@ -221,17 +218,11 @@ ELSE
     and A_PRESS
     ret z
     jp retryStage
-ENDC
 .other:
     ld a,[input_pressed]
-IF DEF(COLLECTION)
-    bit 5,a
-    jp nz,ArcadeMap
-ENDC
     and CONFIRM
     ret z
     jp newRun
-IF !DEF(COLLECTION)
 .continue:
     ld a,[input_pressed]
     and CONFIRM
@@ -467,7 +458,9 @@ waveClear:
     ld [savedDuel],a
     ld a,$50
     call points
-    ld a,$50
+    ; Transfer the old fourth heart's 100 points to completion.
+    ; Full-health clears retain their value on existing scoreboards.
+    ld a,$60
     call points
     ld a,[wasHit]
     and a

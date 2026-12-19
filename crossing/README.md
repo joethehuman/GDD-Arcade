@@ -10,7 +10,8 @@ Lead Carl, Mongo and finally Donut to three different gold gates. Take them in a
 | A or Up | Hop toward the gates. |
 | B or Down | Hop back toward the dock. |
 | Hold | Repeat after 16 ticks, then every ten. Tap again to leave a moving deck. |
-| After a miss | A retries with a full clock and all lit gates intact. In the collection, tap A during the impact or on **YOU DIED**. B on the card opens the map. Retries are unlimited. |
+| With hearts left | After the impact you return to the last safe bank. A timeout returns you to the dock with a new clock. |
+| Last heart | A retries with three hearts and the lit gates intact. B on the collection loss card opens the map. Retries are unlimited. |
 | Start | Pause or resume. Pause opens on Resume. In the collection, press Down then A for Stage Map. B resumes from pause. |
 | Select | Return to the collection picker. In the direct build, return to stage 1. |
 | Collection clear | A advances. Start retries. B returns to the map. After stage 9, A retries it. |
@@ -19,11 +20,11 @@ Lead Carl, Mongo and finally Donut to three different gold gates. Take them in a
 
 ## Timing and score
 
-The clock starts at the dock for every crossing. Stages 1–9 allow **22, 20, 18, 16, 15, 14, 13, 11 and 9 seconds**. Pause freezes it. At three seconds a warning appears and the last seconds tick aloud. A jump launched before time expires gets to land.
+Three hearts last across all three rescues. The clock starts at the dock for every crossing. Stages 1–9 allow **18, 17, 16, 15, 14, 13, 12, 11 and 11 seconds**. Pause freezes it. At three seconds a warning appears and the last seconds tick aloud. A jump launched before time expires gets to land.
 
 Let vehicles, tails and visible links clear your path. The red rail signal warns of an arriving train. Aim both central paw pixels at the mint lip of a raft. Lowering ends and bubbles warn of a dive. A flashing marker at the edge warns that the current is about to carry you off the screen.
 
-Each new furthest row earns 10. Earn 20 extra for a close departure or a centered landing. A gate pays 100 plus a speed bonus starting at 150 that drops 10 every 60 ticks from the first hop. A clean stage adds 100. The live score includes the current climb. A miss costs the points from this climb and the clean finish. The collection saves only when the third gate lights up. The direct build updates its session best after each gate and shifts opening positions on each new run.
+Each new furthest row earns 10. Earn 20 extra for a close departure or a centered landing. A gate pays 100 plus a speed bonus starting at 150 that drops 10 every 60 ticks from the first hop. A clean stage adds 100. The live score includes the current climb. A miss costs the clean finish. With a heart left, you keep the points up to the last safe bank and the clock continues. A timeout or last-heart retry loses the current climb. Claimed gates keep their points. The collection saves only when the third gate lights up. The direct build updates its session best after each gate and shifts opening positions on each new run.
 
 See [stage layouts and timings](Boards.md), [source art](Art.md) and [review notes](Review.md).
 

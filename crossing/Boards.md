@@ -1,6 +1,6 @@
 # Princess Puddle Jumper · nine stages, 27 rescues
 
-One screen holds ten columns at x8, 24, 40, 56, 72, 88, 104, 120, 136 and 152. Width is 160 pixels and height is 144. The top two tile rows carry score and instructions. Gold gates sit at y16. Donut starts under column 5, center x72 at y128. The six lane centers from the start toward the exits sit at y120, 104, 88, 72, 56 and 40. A or Up goes forward. B or Down goes backward. A fresh direction commits one 16-pixel hop in eight video frames. Keep the last deliberate turn buffered while airborne. A held direction repeats after 16 frames and then every ten. Holding stops on a ride. A new tap can leave immediately.
+One screen holds ten columns at x8, 24, 40, 56, 72, 88, 104, 120, 136 and 152. Width is 160 pixels and height is 144. The top two tile rows show three hearts, stage, gates, score, button labels and a clock. Gold gates sit at y16. Donut starts under column 5, center x72 at y128. The six lane centers from the start toward the exits sit at y120, 104, 88, 72, 56 and 40. A or Up goes forward. B or Down goes backward. A fresh direction commits one 16-pixel hop in eight video frames. Keep the last deliberate turn buffered while airborne. A held direction repeats after 16 frames and then every ten. Holding stops on a ride. A new tap can leave immediately.
 
 ## What carries over from the classics
 
@@ -11,10 +11,10 @@ The [Crossy Road developers](https://www.thumbsticks.com/crossy-road-how-hipster
 ## Shared rules
 
 - Land from above or below and the destination is tested on touchdown. A vertical departure vacates immediately. Horizontal motion through traffic tests every frame. A threat fills columns 1 through width minus 2 of its cel. It catches any overlap with x−4 through x+3 at the paws. A ride supports x−1 and x on its bright lip. A landing center must be at local x3 through width minus 3, except on the crate. Its painted corner lugs widen the lip by one pixel at each end, so the 40-pixel crate takes centers x2 through x38. On water a sideways hop inherits the deck's motion. Step onto a safe bank and the landing centers on the nearest column.
-- A rider remains on screen at center x4 through 156. Ride off either side and the climb ends. The outgoing side warns visually and audibly. A gate accepts a center within eight pixels. Aiming at stone or an occupied gate gives a correction prompt. Hop to all three gold gates in any order to clear. Donut leads Carl, then Mongo, then herself. The first occupied gate shows the heart boxers, the second a pink Mongo and the third a gold tiara. The HUD names the next party member and shows the number already safe. The momentary award includes the time bonus. A retries or advances at a clear. At the last result it opens the collection map or starts another standalone run. Start pauses. Select leaves the combined game.
-- Award 10 per new highest row including the gate, 20 more for a close departure or a centered ride at a new row, 100 per rescue, 150 dwindling by 10 every 60 frames after the first hop, and another 100 on a third rescue without a miss. A safe takeoff within five pixels of a hazard or a landing within five pixels of deck center qualifies. One precision award per new row at most. No credit for going down and redoing it. A board pays at least 510 points. Four moving rows give an upper bound of 1,300, five give 1,360. That bounds all nine at 11,940. These caps allow the full clock on every rescue and may exceed an achievable score. A miss loses provisional points and the clean bonus. Already claimed gates, confirmed points and the best survive. The collection saves the record and skills together only after all three. The standalone session best updates at each rescue.
+- A rider remains on screen at center x4 through 156. Ride off either side and lose a heart. The outgoing side warns visually and audibly. A gate accepts a center within eight pixels. Aiming at stone or an occupied gate blocks the hop. Hop to all three gold gates in any order to clear. Donut leads Carl, then Mongo, then herself. The first occupied gate shows the heart boxers, the second a pink Mongo and the third a gold tiara. The HUD shows the number safe and names each rescue at the gate. The momentary award includes the time bonus. A advances at a clear and retries at the last collection result. B opens the map. At the last standalone result A starts another run. Start pauses. Select leaves the combined game.
+- Award 10 per new highest row including the gate, 20 more for a close departure or a centered ride at a new row, 100 per rescue, 150 dwindling by 10 every 60 frames after the first hop, and another 100 on a third rescue without a miss. A safe takeoff within five pixels of a hazard or a landing within five pixels of deck center qualifies. One precision award per new row at most. No credit for going down and redoing it. A board pays at least 510 points. Four moving rows give an upper bound of 1,300, five give 1,360. That bounds all nine at 11,940. These caps allow the full clock on every rescue and may exceed an achievable score. A miss costs the clean bonus. Recovery restores provisional points, center landings and furthest row at the last stationary takeoff. A timeout or final miss loses the unbanked climb. Claimed gates, their points and the best survive. The collection saves the record and skills together only after all three. The standalone session best updates at each rescue.
 - Start freezes the current crossing, including in mid-hop. The pause menu opens on Resume. Restart Stage shows gates and points lost, including provisional points. Press Down again from Cancel, release and tap A. B cancels, Start resumes and Select exits. Restart, Select and power-off abandon the current attempt. The original lane phases return on restart. The earlier best, permanent unlocks and earned trophies survive.
-- Each crossing gets 60 ticks per second. The final three seconds have audible ticks. The launch must occur before zero. Finish any hop already in progress before counting a timeout. A miss restores a full crossing clock on retry and leaves the successful rescues and lane positions intact.
+- Each crossing gets 60 ticks per second. The final three seconds have audible ticks. The launch must occur before zero. Finish any hop already in progress before counting a timeout. With a heart left, impacts freeze play for 16 ticks before returning to the last safe takeoff. The countdown resumes with at least two seconds. The speed award stays on its own clock. A timeout starts a fresh crossing at the dock. The last heart brings up the loss card. A refills all three hearts and retries the current rescue.
 - Scores use three little-endian packed decimal bytes, each unit worth 10. Live score includes pending progress. Best excludes it. Seven digits accommodate 9,999,990 without carry into the next field. Saturate at that value. The former four-digit Crossing HUD would fail above 9,990 even with a healthy binary accumulator.
 
 ## Reading the layouts
@@ -23,15 +23,15 @@ Each entry gives **name, width / pitch, signed speed, starting phase**. Read fro
 
 | Stage | Seconds | Gate centers in pixels | Lanes from spawn to gates |
 | --- | ---: | --- | --- |
-| 1 · Mongo's Hatchery | 22 | 24, 72, 136 | Goblin 24/96 +7 82 · Goblin 24/96 −8 32 · Bank · Tuskling 24/88 +8 12 · Bank · Grub 24/96 −9 70 |
-| 2 · Freight Landing | 20 | 40, 88, 136 | Dozer 32/88 +12 66 · Bank · Engineer 24/80 +10 3 · Chopper 32/72 −15 51 · Bank · Crates 40/80 +9 20 |
-| 3 · Flooded Pens | 18 | 24, 88, 136 | Tuskling 24/96 −16 22 · Vespa 24/80 +16 46 · Tuskling pair 56/96 −16 6 · Bank · Crates 40/72 +10 27 · Plank 32/64 −11 49 |
-| 4 · Over City | 16 | 24, 88, 120 | Lemur 24/72 +15 24 · Wagon 32/64 −15 52 · Bank · Giraffe 56/80 +14 56 · Bank · Canopy 48/96 −13 20 |
-| 5 · Platform 83 | 15 | 24, 72, 136 | Jikininki 24/56 −16 20 · Red Line 32/72 +16 66 · Bank · Monorail 32/72 −16 25 · Drek 56/88 +14 58 · Bank |
-| 6 · Iron Tangle | 14 | 40, 88, 136 | Red Line 32/96 +16 48 · Drek 56/80 −16 4 · Bank · Nightmare Express 40/80 +16 32 · Monorail 32/64 −16 52 · Jikininki 24/80 +16 44 |
-| 7 · Gnome Fortress | 13 | 24, 72, 120 | Biplane 24/48 +15 31 · Bank · Pontoon 40/80 −9 35 · Bank · Crates 40/88 +13 4 · Pontoon 40/96 −14 29 |
-| 8 · The Akula | 11 | 40, 72, 136 | Octo-Shark pair 56/88 −15 74 · Big Boy Blue 32/64 +16 22 · Bank · Pontoon 40/88 +13 8 · Plank 32/80 −15 41 · Cargo 40/88 +14 26 |
-| 9 · Royal Regatta | 9 | 24, 88, 136 | Fish pair 56/80 +16 44 · Skiff 32/96 −16 9 · Bank · Cargo 40/96 −14 56 · Pontoon 40/72 +15 22 · Plank 32/88 −16 46 |
+| 1 · Mongo's Hatchery | 18 | 24, 72, 136 | Goblin 24/96 +7 82 · Goblin 24/96 −8 32 · Bank · Tuskling 24/88 +8 12 · Bank · Grub 24/96 −9 70 |
+| 2 · Freight Landing | 17 | 40, 88, 136 | Dozer 32/88 +12 66 · Bank · Engineer 24/80 +10 3 · Chopper 32/72 −15 51 · Bank · Crates 40/80 +9 20 |
+| 3 · Flooded Pens | 16 | 24, 88, 136 | Tuskling 24/96 −16 22 · Vespa 24/80 +16 46 · Tuskling pair 56/96 −16 6 · Bank · Crates 40/72 +10 27 · Plank 32/64 −11 49 |
+| 4 · Over City | 15 | 24, 88, 120 | Lemur 24/72 +15 24 · Wagon 32/64 −15 52 · Bank · Giraffe 56/80 +14 56 · Bank · Canopy 48/96 −13 20 |
+| 5 · Platform 83 | 14 | 24, 72, 136 | Jikininki 24/56 −16 20 · Red Line 32/72 +16 66 · Bank · Monorail 32/72 −16 25 · Drek 56/96 +14 58 · Bank |
+| 6 · Iron Tangle | 13 | 40, 88, 136 | Red Line 32/72 +16 48 · Drek 56/96 −15 4 · Bank · Nightmare Express 40/96 +16 32 · Monorail 32/72 −16 43 · Jikininki 24/96 +16 44 |
+| 7 · Gnome Fortress | 12 | 24, 72, 120 | Biplane 24/48 +15 31 · Bank · Pontoon 40/80 −9 35 · Bank · Crates 40/88 +13 4 · Pontoon 40/96 −14 29 |
+| 8 · The Akula | 11 | 40, 72, 136 | Octo-Shark pair 56/88 −15 74 · Big Boy Blue 32/72 +16 22 · Bank · Pontoon 40/88 +13 8 · Plank 32/80 −15 41 · Cargo 40/88 +14 26 |
+| 9 · Royal Regatta | 11 | 24, 88, 136 | Fish pair 56/88 +16 44 · Skiff 32/64 −16 9 · Octo-Shark 24/88 +16 56 · Bank · Pontoon 40/72 +15 22 · Plank 32/88 −16 46 |
 
 ## The nine routes
 
@@ -73,32 +73,32 @@ At 40, get left early. For 88, hold your position in the middle until a useful o
 
 ### 7 · Gnome Fortress
 
-The harbor beneath the Floating Gnome Fortress has an airship, watchtowers and open water. A low gnomish biplane guards the first bank. The first pontoon lane sits between two safe banks so the player can watch one deck lower its ends and disappear. The HUD says **BUBBLES = DIP** on the lower observation bank. The next one prompts **RIDE MINT TOPS**. The upper pair stays up.
+The harbor beneath the Floating Gnome Fortress has an airship, watchtowers and open water. A biplane guards the first bank. The diving pontoon sits between two safe banks. Lowering ends and bubbles warn before the deck goes under.
 
 Take the next solid deck if the first is already bubbling, or cut across early in the warning. After the upper bank, let a crate carry you to the right and catch a westbound pontoon. Ride it past center to reach 24. A quick transfer near x136 serves the right gate at 120. An intermediate ride leaves a choice of 72 or 24. An early tap is safe if the feet just reach the lip. Waiting for the exact middle is the scoring risk.
 
 ### 8 · The Akula
 
-Riveted hull plates and portholes surround the last dry bulkhead. Young Octo-Sharks share a single trail of spray. Big Boy Blue pulses in the opposite direction. Contact with either costs a trip. The Akula herself is visible on the bank. Watch for **RIDE MINT TOPS** on the bank. The last three rides have no break between them. All stay afloat. Their directions make a right, left, right weave.
+Riveted hull plates and portholes surround the last dry bulkhead. Young Octo-Sharks share a single trail of spray. Big Boy Blue pulses in the opposite direction. Contact with either costs a heart. The Akula herself is visible on the bank. The last three rides have no break between them. All stay afloat. Their directions make a right, left, right weave.
 
 Set up the first pontoon for the short westbound plank. A long ride on the plank lets the cargo catch you to the left of 40. From near 56 take a short final ride for 72. To reach 136, leave the plank sooner and use the full last ride. Watch the incoming cargo while still on the first pontoon. The two-pixel tip shows your line, so a quick correction on a safe deck can salvage a mistimed approach.
 
 ### 9 · Royal Regatta
 
-A night harbor, crown motifs and the broadcast cup frame the final crossing. A pair of gold fish monsters races under an opposing flying gnome skiff. Wait for a route through both. The final transfers reverse the previous board and one of the middle pontoons now dips.
+The last stage combines three lanes of traffic with two moving decks. A pair of gold fish races under an opposing flying skiff. An Octo-Shark crosses just above them. All three lanes must line up before Donut can reach the safe bank. The clock matches The Akula so there is time to wait for the far arch.
 
-Take the westbound cargo ship, wait for the bubbles to pass if needed, cross back east and board the plank as it moves left. Finish at 136 with an early exit, 88 with a shorter crossing through the center, or 24 by committing to a longer ride back. The choice between a solid alternative and a late, precise departure matters more than raw speed. The third gate triggers the seven-note flourish and the **27 GATES LIT** card in the collection. A goes to the map. In the standalone game A starts a fresh run with a shifted opening and the previous best.
+The pontoon heads east and the plank heads west. One of every three pontoons dives. The last bank gives a chance to set up either transfer. The third rescue triggers the seven-note flourish and the **27 GATES LIT** card. A replays the stage and B opens its map. The standalone game starts the next run with a shifted opening and the previous best.
 
 ## Warning and transfer windows
 
-Only one of each three physical pontoons in the designated lane dives. Its x coordinate tracks the left end of that particular deck, including when it is off-screen. The other two stay solid. A pair of lowered end caps and bubbles flank the rider, with a stronger second pose. Nearby, **DECK WILL DIP!** and a pair of descending drops reinforce the signal. The late warning becomes **DIP IMMINENT!** on approach or **DIP! HOP OFF!** for a rider. These take precedence over points feedback. The sound yields to a jump. If a warning is already visible when Donut boards, only the remaining time applies.
+Only one of each three physical pontoons in the designated lane dives. Its x coordinate tracks the left end of that particular deck, including when it is off-screen. The other two stay solid. A pair of lowered end caps and bubbles flank the rider, with a stronger second pose. The end caps, bubbles and warning sound leave the controls and clock in place. The sound yields to a jump. If a warning is already visible when Donut boards, only the remaining time applies.
 
 | Venue | Lane counted up from spawn | Early x | Late x | Warning during a whole pass | Submerged x | Underwater |
 | --- | --- | --- | --- | --- | --- | --- |
 | Gnome Fortress | 3 | 103…92 | 91…81 | 40–41 ticks | 80…54 | 48 ticks |
 | Royal Regatta | 5 | 18…35 | 36…53 | 38–39 ticks | 54…98 | 48 ticks |
 
-The collision switches on the same tick that the deck disappears. A vertical tap on the last visible tick still works. Waiting until the water replaces the deck causes a **SUNK!** miss. The outgoing edge warning takes priority at x136 or beyond on an eastbound ride and x24 or below on a westbound ride. The clock continues to run on a deck.
+The collision switches on the same tick that the deck disappears. A vertical tap on the last visible tick still works. Waiting until the water replaces the deck costs one heart. The outgoing edge warning takes priority at x136 or beyond on an eastbound ride and x24 or below on a westbound ride. The clock continues to run on a deck.
 
 ## How long a player has to wait
 
@@ -111,9 +111,9 @@ These are maximum delays to *launch* an available route, in active ticks. The dr
 | Pens | 67 | — | 45, 45, 45 | 1,360 |
 | City | 59, 69 | — | 55, 103, 147 | 1,300 |
 | Platform | 55, 114 | — | — | 1,300 |
-| Tangle | 87, 71 | — | — | 1,360 |
+| Tangle | 110, 72 | — | — | 1,360 |
 | Fortress | 32 | 98 | 60, 60, 60 | 1,300 |
 | Akula | 109 | — | 56, 56, 56 | 1,360 |
-| Regatta | 88 | — | 84, 84, 108 | 1,360 |
+| Regatta | 104 | — | 91, 91, 157 | 1,360 |
 
-For the Iron Tangle finish, choose the desired gate column before the last sprint. The worst wait for a straight launch there is 163 ticks. A sidestep into another column can help when several arches are still open. The [review](Review.md) explains which guarantees come from a model and which checks used real controller input.
+For the Iron Tangle finish, choose the desired gate column before the last sprint. The worst wait for a straight launch there is 107 ticks. A sidestep into another column can help when several arches are still open. The [review](Review.md) explains which guarantees come from a model and which checks used real controller input.

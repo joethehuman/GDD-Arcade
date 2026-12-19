@@ -22,8 +22,8 @@ Render:
     cp CLEAR
     jp z, .actors
 IF DEF(COLLECTION)
-    ; Keep the 16-frame crash or splash. A still retries during it.
-    ; Once the effect finishes, leave the board frozen behind the card.
+    ; Only the last crash can lead to the loss card. The earlier
+    ; two return directly to the last bank after the impact.
     cp DEAD
     jr nz, .board
     ld a, [wLanding]
@@ -140,14 +140,13 @@ IF DEF(COLLECTION)
     ld a,[wMode]
     cp CLEAR
     ret z
-    ; Both keycaps already use ink 2 of BG0. Normal type uses ink 3.
-    ; Reset all fifteen prompt cells together, including vacated letters.
+ENDC
+    ; Keys stay gold, verbs cream. Only the timer turns red at three.
     xor a
     ld hl,wAttrs+32
     REPT 15
         ld [hl+],a
     ENDR
-    ; The award after a rescue occupies the same cells as the clock.
     ld a,[wSeconds]
     cp 4
     ld a,5
@@ -161,29 +160,18 @@ IF DEF(COLLECTION)
     REPT 5
         ld [hl+],a
     ENDR
-    jr .labels
-ELSE
-    call .labels
-    ; The left 15 cells change from controls to hazards, gates or impacts.
-    ; Restore each cell's paper ink as soon as the key leaves it. The
-    ; five deadline cells on the right keep their own warning palette.
-    ASSERT CHARVAL("b") == CHARVAL("a") + 1
-    ld hl, wMap + 32
-    ld de, wAttrs + 32
-    ld b, 15
-.keys:
-    ld a, [hl+]
-    sub CHARVAL("a")
-    cp 2
-    sbc a
-    and 1
-    ld [de], a
-    inc de
-    dec b
-    jr nz, .keys
-    ret
-ENDC
-.labels:
+    ld hl,wMap
+    ld a,[wHearts]
+    ld b,a
+    FOR i,0,3
+        ld a,b
+        cp i+1
+        ld a,THeart
+        jr nc,.slot{d:i}
+        ld a,TEmptyHeart
+.slot{d:i}:
+        ld [hl+],a
+    ENDR
     ld a, [wCount]
     add TDigit
     ld [wMap + 8], a
@@ -194,7 +182,7 @@ ENDC
     ld hl, wMap + 13
     ld bc, TDigit * 256
     call TrimScore
-    ; Give danger and travel cues the left side. Keep the deadline fixed.
+    ; Only a final impact or a completed rescue replaces the controls.
     xor a
     ld hl, wMap + 32
     REPT 20
@@ -213,6 +201,7 @@ IF !DEF(COLLECTION)
     cp PAUSE
     jp z, Text
 ENDC
+.timer:
     ld de, wMap + 48
     ld a, CHARVAL("~")
     ld [de], a
@@ -227,79 +216,14 @@ ENDC
     ld a, CHARVAL("!")
     ld [wMap + 47], a
 .promptRow:
-    ld de, wMap + 32
-    ld a, [wEdge]
-    and a
-    ld hl, MsgJump
-    jp nz, AlertText
-    ld a, [wDive]
-    and a
-    jr z, .flash
-    cp DIVE_GONE
-    jr z, .flash
-    call NearDive
-    jr nc, .flash
-    ld a, [wDive]
-    cp DIVE_LATE
-    ld hl, MsgDip
-    jp nz, AlertText
-    ld a, [wHop]
-    and a
-    ld hl, MsgDip
-    jp nz, AlertText
-    ld a, [wDiveRow]
-    ld hl, wRow
-    cp [hl]
-    ld hl, MsgSoon
-    jp nz, AlertText
-    ld hl, MsgLeave
-    jp AlertText
-.flash:
-    ; Let the first ride teach the stopping rule. A score spark can
-    ; still play. A miss, edge warning or wrong gate takes precedence.
-    ld a, [wCount]
-    and a
-    jr nz, .award
-    ld a, [wStage]
-    cp 2
-    jr nz, .fortress
-    ld a, [wRow]
-    cp 2
-    ld hl, MsgBoat
-    jp z, Text
-    dec a
-    jr nz, .award
-    ld a, [wFlash]
-    and a
-    jr z, .firstRide
-    ld a, [wFeedback]
-    cp EVT_AIM
-    jr nc, .award
-.firstRide:
-    ld hl, MsgTap
-    jp Text
-.fortress:
-    cp 7
-    jr nz, .award
-    ld a, [wRow]
-    cp 5
-    ld hl, MsgBubbles
-    jp z, Text
-.award:
-    ld a, [wFlash]
-    and a
-    jr z, .goal
-    ld a, [wFeedback]
-    ; The existing glint, chime and score already acknowledge a
-    ; precision award. Keep the route visible during those flashes.
-    cp EVT_AIM
-    jr c, .goal
-    ld hl, MsgAim
-    jp z, Text
-    ld hl, MsgTaken
+    ld de,wMap+32
+    ld hl,MsgKeys
     jp Text
 .miss:
-    ; Name the impact in the cue row. The shared card owns the buttons.
+    ; Nonfatal hits recover automatically. Keep the controls on screen.
+    ld a,[wHearts]
+    and a
+    jr nz,.timer
     ld a, [wMiss]
     ld hl, MsgTime
     cp MISS_TIME
@@ -344,83 +268,10 @@ IF !DEF(COLLECTION)
     cp BOARD_COUNT
     ld hl, MsgClear
     jp nz, Text
-    jr .venue
-ENDC
-.goal:
-IF !DEF(COLLECTION)
-    ld a, [wIntro]
-    and a
-    jr z, .prompt
-.venue:
     call StageTitle
     inc hl
     jp Text
-.prompt:
 ENDC
-    ld a, [wRow]
-    cp 5
-    jr nz, .bankCue
-    ld a, [wDiveRow]
-    cp 4
-    ld hl, MsgBubbles
-    jp z, Text
-    ld a, 5
-.bankCue:
-    call Lane
-    ld a, [hl]
-    cp BOAT
-    jr z, .ride
-    and a
-    jr nz, .count
-    ld a, [wRow]
-    dec a
-    call Lane
-    ld a, [hl]
-    cp BOAT
-    jr nz, .count
-    ld hl, MsgBoat
-    jp Text
-.ride:
-    ld a, [wRow]
-    dec a
-    ld hl, MsgRide
-    jp z, Text
-    call Lane
-    ld a, [hl]
-    cp BOAT
-    ld hl, MsgSwitch
-    jp z, Text
-    ld hl, MsgBank
-    jp Text
-.count:
-    ld a, [wCount]
-    and a
-    jr z, .three
-    ld hl, MsgTwo
-    cp 1
-    jp z, Text
-    ld hl, MsgOne
-    jp Text
-.three:
-    ld a, [wStage]
-    cp 1
-    jr nz, .later
-    ld a, [wStarted]
-    and a
-    ld hl, MsgKeys
-    jp z, Text
-    jr .all
-.later:
-    cp 3
-    jr nz, .all
-    ld a, [wRow]
-    cp 7
-    ld hl, MsgHerd
-    jp z, Text
-.all:
-    ld hl, MsgThree
-    jp Text
-
 Seven:
     call RunningScore
     call DigitPair
@@ -469,7 +320,6 @@ Two:
     ret
 
 AlertText:
-IF DEF(COLLECTION)
     push hl
     ld hl,wAttrs+32
     ld a,4
@@ -477,7 +327,6 @@ IF DEF(COLLECTION)
         ld [hl+],a
     ENDR
     pop hl
-ENDC
 Text:
     ld a, [hl+]
     cp $ff
@@ -486,16 +335,6 @@ Text:
     inc de
     jr Text
 
-MsgThree:  db "LEAD CARL", $ff
-MsgTwo:    db "LEAD MONGO", $ff
-MsgOne:    db "DONUT'S TURN", $ff
-MsgBoat:   db "RIDE MINT TOPS", $ff
-MsgTap:    db "TAP a AT GOLD", $ff
-MsgHerd:   db "WATCH THE PAIR", $ff
-MsgBank:   db "HOP TO BANK", $ff
-MsgRide:   db "HOP TO GOLD", $ff
-MsgSwitch: db "TAP TO SWITCH", $ff
-MsgJump:   db "EDGE! HOP OFF", $ff
 IF !DEF(COLLECTION)
 MsgTime:   db "TIME UP! a RETRY", $ff
 ENDC
@@ -510,10 +349,6 @@ ELSE
 MsgCart:   db "CRASH! a RETRY", $ff
 MsgPool:   db "SPLASH a RETRY", $ff
 ENDC
-MsgBubbles: db "BUBBLES = DIP", $ff
-MsgDip:    db "DECK WILL DIP!", $ff
-MsgSoon:   db "DIP IMMINENT!", $ff
-MsgLeave:  db "DIP! HOP OFF!", $ff
 IF !DEF(COLLECTION)
 MsgDive:   db "SUNK! a RETRY", $ff
 MsgEdge:   db "SWEPT! a RETRY", $ff
@@ -524,8 +359,6 @@ MsgDonut:  db "DONUT SAFE      +", $ff
 IF DEF(COLLECTION)
 MsgFailed: db "SAVE FAILED!", $ff
 ENDC
-MsgAim:    db "AIM FOR GOLD", $ff
-MsgTaken:  db "GATE TAKEN", $ff
 IF !DEF(COLLECTION)
 MsgPause:  db "PAUSED", $ff
 MsgClear:  db "ALL GATES LIT", $ff
@@ -637,7 +470,7 @@ LabelLights: db "  27 GATES LIT!", $ff
 LabelScore: db "SCORE   ", $ff
 LabelBest:  db "BEST    ", $ff
 LabelClean: db "NO MISS +100", $ff
-LabelFalls: db "RETRIES   ", $ff
+LabelFalls: db "MISSES    ", $ff
 LabelNext:  db "a NEXT STAGE", $ff
 LabelAgain: db "a PLAY AGAIN", $ff
 ENDC

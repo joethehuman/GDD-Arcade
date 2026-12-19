@@ -1,6 +1,6 @@
 # Playing Goddamnit Donut Arcade
 
-Everyone shares one automatic save. A fresh game starts with Stage 1 open in each game, zero points and no trophies. Finish a stage to open the next one for good. Retries are unlimited.
+Everyone shares one automatic save. A fresh game starts with Stage 1 open in each game, zero points and no trophies. Finish a stage to open the next one for good. Each stage starts with three full hearts. One hit costs one heart. Retries are unlimited.
 
 **B steps back one screen.** On a result, B takes you to the stage you just played on the map. During play, use **Start → Down → A** to get there. **Select** takes you to the game picker.
 
@@ -10,19 +10,19 @@ Everyone shares one automatic save. A fresh game starts with Stage 1 open in eac
 | Choose a game | Move with the D-pad. **TOTAL** adds the selected game's best stage scores. The cup counts trophies across all three games. **NEW** counts unread prizes. A or Start opens the map, Select opens trophies and B returns to the title. |
 | Map | Each game remembers where you left the crown until power-off. The first visit starts at the newest open stage. Hold to move along a row. Tap again at a bend or use Up and Down to switch rows. Checks mark completed stages. The diamond marks the next one. Locked stops flash. |
 | Launch | A plays or replays. Start opens **Upgrades** on every Court stage. In Magic and Puddle, Start also plays. B or Select returns to games. Release to launch. Select cancels a held launch. |
-| Pause | Start opens on **Resume**. Release the D-pad, then use Up or Down and A. **Stage Map** is always second. B or Start closes pause from any row. Court’s third row opens **How to Play**. Magic can pause before the first move. |
-| Loss or miss | A retries and B opens the map. In Puddle, retry keeps the lit gates. In Court, Start opens Upgrades. |
+| Pause | Start opens on **Resume**. Release the D-pad, then use Up or Down and A. **Stage Map** is always second. B or Start closes pause from any row. Court’s third row opens **Controls**. Magic can pause before the first move. |
+| Last heart lost | A retries and B opens the map. In Puddle, retry keeps the lit gates. In Court, Start opens Upgrades. |
 | Restart Stage | In Puddle, move down twice from Resume and press A. The question opens on **Cancel**. To restart, press Down, release and tap A alone. B backs out. Start resumes. |
 | Clear | A plays the next stage. After the last stage A retries it. B opens the map. Start opens Upgrades in Court or retries an ordinary clear in Magic and Puddle. Release B briefly before pressing it on a result so a last trap, Nova or hop stays in the game. |
 | Trophy room | Use the D-pad to choose. Start switches Goals and Skills. A opens a case. Left and Right browse all 18. A jumps to the next unread trophy while stars remain. B steps back. Select returns to the title or picker. |
 
-Gold buttons show what you can press now. In Puddle, look above the gates for **A Up**, **B Down**, the timing cue and the clock. In Court, a hollow button beside a filling meter means the move is still recharging.
+Gold buttons show what you can press now. In Puddle, look above the gates for **A Up**, **B Down**, and the clock. In Court, a hollow button beside a filling meter means the move is still recharging.
 
 ## Scores and replays
 
 Only a clear saves a score. Even if you pass your best on the way, losing leaves that record and the total alone. All three games show **YOU DIED** with a floating Donut, the stage and your next choices. In Magic, A restarts the stage with zero points. In Court, the card shows which wave you reached. A starts again at wave 1 unless the card says **Boss Retry**.
 
-In Puddle you see what caught you for about a quarter of a second before Donut appears. Tap A during that effect or on the card to return to the dock. You keep your lit gates and their points.
+In Puddle the first two misses cost one heart each. After a brief impact, Donut returns to her last safe bank automatically. A timeout sends her back to the dock with a fresh clock. Lose the last heart and A retries with three hearts, keeping the lit gates and their points.
 
 Each game keeps its own total. Magic has 18 stages. Court and Puddle have nine each. On a clear, **STAGE** shows this attempt. **TOTAL** adds the best score from each completed stage. Beat that score on a replay and the new score takes its place.
 
@@ -38,21 +38,21 @@ Stars mark the largest group that will pop together. The gold meter shows the ti
 
 Move with the D-pad. Donut fires at the nearest enemy. A dashes past foes. B sets off Nova nearby. When the words DASH or NOVA appear, that move is ready. Pick up the cyan crystals. Each shortens Nova's cooldown. The sixth refills it immediately and starts Surge. Try spending Nova with five diamonds lit, then collecting the sixth. Surge doubles firing speed and ordinary kill and crystal points. A gold 2× marks double points. During duels, a bolt signals Surge and the number beside the boss bar multiplies damage.
 
-There are **34 waves across nine stages**. Read the call before each wave. The top row shows your wave and what remains. Pause to check the objective again.
+There are **34 waves across nine stages**. The top row keeps the wave number, objective and remaining time or targets in view. Pause to check the objective again.
 
 | Call | How to finish |
 | --- | --- |
-| Survive · clock | Stay alive to zero. |
-| Defeat · target | Clear the number shown. The next group comes as you thin out the last one. |
+| Survive · seconds | Stay alive to zero. |
+| Defeat · enemies left | Clear the number shown. The next group comes as you thin out the last one. |
 | Hunt · crown | Take out the enemies wearing a gold crown. Their escorts drop useful crystals. Only the crowned target advances the count. |
 
-Start each stage with four hearts. Between waves the crowd clears and you have about two seconds to scoop up crystals and recharge. Surge holds during the break. At a scheduled recovery, **+1 HEART** appears if you were missing a heart. See the [nine stage routes](../survival/Waves.md) for recovery stops.
+Red hearts can drop while you’re hurt. Each restores one heart up to three, and still counts as a crystal for Nova and Surge. If crystals share that spot, you get the whole stack. A heart stays for about eight seconds unless the next wave starts or the space fills up. Between waves you have about two seconds to collect drops and recharge. Surge holds during the break. At a [scheduled recovery](../survival/Waves.md#stage-routes), a missing heart refills automatically.
 
 After wave 2 in stages 4–9, pick a free **Royal Favor** with Up or Down and A. **Quick Dash** cuts the recharge time by a quarter. **Crystal Magnet** collects from farther away on foot. **Long Surge** adds a second to each new Surge. A favor lasts through this attempt, including a boss retry.
 
 Lose to a boss in stage 3, 6 or 9 and press A to return to the start of the fight with the same hearts, score, position, charge and favor. You can browse Upgrades or buy for a power on the bench. Changing the active power or its level gives up the retry. Look for the warning before you confirm. Leaving for the map or games also gives up the retry.
 
-The first lesson waits for A or Start. B returns to the map. Open **How to Play** from pause with Down twice and A. It shows the controls and the power currently in use. B returns to pause. A or Start resumes play.
+The first stage opens directly in the arena. **Controls** in pause shows the buttons and equipped power. B returns to pause. A or Start resumes play.
 
 #### Upgrades
 
@@ -76,13 +76,13 @@ An expanding Nova takes priority over Dash Blast. **Crowd Control** is a trophy 
 - In Survive and Defeat, each kill and each crystal pays 10, or 20 during Surge. A single blast adds 10 for the second kill, 20 for the third and so on. A four-kill Nova earns 100 before pickups at normal speed.
 - A crown pays 300 in the first three seconds, 200 in the next three and 100 after that. In Hunts and boss fights the usual kill, pickup and chain points stop. Crystals still fuel attacks.
 - A swift boss victory earns 4,500. Each fading star costs 500 down to 1,000. Pause to check the bonus. See [boss tactics](../survival/README.md#reading-a-boss).
-- Each wave adds 500. Finish the stage for another 1,000, plus 100 per heart and 500 if you never took a hit. From stage 3 onward, healing back to four hearts still qualifies for Velvet Rope. Only a stage clear posts the score.
+- Each wave adds 500. Finish the stage for another 1,100, plus 100 per heart and 500 if you never took a hit. From stage 3 onward, healing back to three hearts still qualifies for Velvet Rope. Only a stage clear posts the score.
 
 ### Princess Puddle Jumper
 
-Take Carl, Mongo and then Donut to three different gold gates. Choose their gates in any order. A or Up hops toward the gates. B or Down hops back. Use Left and Right to line up. Tap again to leave a moving deck. The countdown starts at the dock and resets for each crossing. It runs from 22 seconds in stage 1 to nine in stage 9. A hop launched in time gets to land. Pause freezes the countdown.
+Take Carl, Mongo and then Donut to three different gold gates. Choose their gates in any order. A or Up hops toward the gates. B or Down hops back. Use Left and Right to line up. Tap again to leave a moving deck. The countdown starts at the dock and resets for each crossing. It runs from 18 seconds in stage 1 to 11 in stages 8 and 9. A hop launched in time gets to land. Pause freezes the countdown.
 
-Each new highest row earns 10. A close departure or centered landing can add 20. A gate pays 100 plus a speed award starting at 150 and dropping by 10 each second after the first hop. A clean stage adds 100. A miss loses this climb and the clean bonus. Press A to try again with all lit gates and their points. B on a miss takes you back to the map. Reaching the third gate saves the stage score, skill progress and the next unlock.
+Each new highest row earns 10. A close departure or centered landing can add 20. A gate pays 100 plus a speed award starting at 150 and dropping by 10 each second after the first hop. A clean stage adds 100. Any miss costs the clean bonus. A bank recovery preserves the progress you earned before leaving that bank, including the time already spent. Timeout or loss of the last heart costs the unbanked climb. B on the loss card returns to the map. Reaching the third gate saves the stage score, skill progress and the next unlock.
 
 ## All 18 trophies
 
@@ -103,7 +103,7 @@ Goals count unique stages. Earn skills by meeting the condition and finishing th
 | Magic | Flawless Coat | Clear a stage with all three hearts. |
 | Magic | One and Done | Clear a stage with a single successful pounce. |
 | Court | Crowd Control | Win a stage after defeating at least five enemies with one blast. |
-| Court | Velvet Rope | Clear stage 3 or later with all four hearts. |
+| Court | Velvet Rope | Clear stage 3 or later with all three hearts. |
 | Court | Bite Club | Win a stage in which Mongo damages the boss. |
 | Puddle | Dry Clean Only | Rescue all three gates in a stage without a miss. |
 | Puddle | Express Delivery | Rescue three different gates in one stage, each before the third clock deduction. The speed award starts on the first hop of each successful crossing. Take fewer than 180 active ticks. |
@@ -116,6 +116,8 @@ Goals count unique stages. Earn skills by meeting the condition and finishing th
 Each slot holds an 80-byte payload, CRC-16/CCITT-FALSE and a final commit marker. The [layout](api.inc) includes a contiguous clear count, recomputed total, three skill records, per-stage bests, game-specific fields, format, game ID and wrapping generation. Court saves three purchased levels in one byte and the equipped power in another. The balance is the number of milestones reached minus the levels bought. Puddle uses working memory for unfinished gates, order, misses and speed awards. [Unlock rules](pages.asm) derive both shelves from these fields. The current ribbon is temporary. An unread star never grants a trophy.
 
 The inactive copy is invalidated, written, read back and marked valid last. Only then is the other copy refreshed. An interrupted update leaves the prior or new complete record. Loading checks marker, format, game, bounds and CRC and chooses the newer valid generation. A failed result write displays **NOT SAVED**. Puddle also shows **SAVE FAILED!** as the last gate lights. The last verified save is still the safe point. Neither copy can protect against total loss of battery RAM.
+
+The save retains Court’s original full-health marker of 4. A three-heart finish now writes that marker. The trophy shelf reads an earlier 3/4 finish as 2/3 and an earlier 4/4 as 3/3. Viewing an older record leaves its stored value intact.
 
 ### Unread trophies
 

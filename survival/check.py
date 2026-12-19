@@ -21,7 +21,7 @@ BUILD = ROOT / "build" / "survival"
 SOURCE = ROOT / "survival"
 ROM = BUILD / "arcade-survival.gbc"
 CLEAR = json.loads((SOURCE / "clear.json").read_text())
-GREEN_CARD = 2121
+GREEN_CARD = 2113
 READY, PLAY, CHOOSE, DEAD, WON, PAUSED, NEXT, VICTORY, POWERS, FAVOR = range(10)
 SYMS = {
     name: int(location.split(":")[1], 16)
@@ -159,27 +159,27 @@ def clear_run(path):
                     peak_count, peak_line = max(peak_count, objects), max(peak_line, line)
                     assert g.gb.screen.image.size == (160, 144)
         assert events == [
-            (222, 1, 1, 0), (2121, 2, 1, 5210), (2296, 1, 2, 5210),
-            (5193, 2, 2, 13380), (5369, 1, 3, 13380), (7962, 7, 3, 22010),
-            (7989, 6, 3, 23210), (8033, 1, 4, 23210), (10143, 9, 4, 28280),
-            (10196, 1, 4, 28280), (11820, 2, 4, 34000), (11996, 1, 5, 34000),
-            (14363, 9, 5, 39630), (14420, 1, 5, 39630), (16439, 6, 5, 46990),
-            (16513, 1, 6, 46990), (18541, 9, 6, 52020), (18595, 1, 6, 52020),
-            (20866, 7, 6, 55420), (20893, 2, 6, 56720), (21043, 1, 7, 56720),
-            (23321, 9, 7, 62210), (23377, 1, 7, 62210), (26955, 6, 7, 73570),
-            (27027, 1, 8, 73570), (29108, 9, 8, 78130), (29163, 1, 8, 78130),
-            (33574, 6, 8, 92970), (33650, 1, 9, 92970), (36160, 9, 9, 98090),
-            (36218, 1, 9, 98090), (40728, 7, 9, 113090), (40755, 4, 9, 114390),
+            (222, 1, 1, 0), (2113, 2, 1, 5500), (2287, 1, 2, 5500),
+            (5184, 2, 2, 13670), (5360, 1, 3, 13670), (8169, 7, 3, 21700),
+            (8196, 6, 3, 22900), (8240, 1, 4, 22900), (10363, 9, 4, 27980),
+            (10421, 1, 4, 27980), (12020, 2, 4, 34220), (12194, 1, 5, 34220),
+            (14561, 9, 5, 39880), (14618, 1, 5, 39880), (16796, 6, 5, 47570),
+            (16873, 1, 6, 47570), (18895, 9, 6, 52600), (18955, 1, 6, 52600),
+            (20985, 7, 6, 57000), (21012, 2, 6, 58400), (21160, 1, 7, 58400),
+            (23456, 9, 7, 63720), (23512, 1, 7, 63720), (27023, 6, 7, 75040),
+            (27099, 1, 8, 75040), (29164, 9, 8, 79740), (29217, 1, 8, 79740),
+            (33711, 6, 8, 94480), (33785, 1, 9, 94480), (36292, 9, 9, 99620),
+            (36353, 1, 9, 99620), (40913, 7, 9, 114650), (40940, 4, 9, 115950),
         ], events
-        assert dozer and sound and hits == 14 and g("heart") == 3, hits
-        assert g.decimal("stars") == 1885 and g("bestChain") == 7
+        assert dozer and sound and hits == 14 and g("heart") == 2, hits
+        assert g.decimal("stars") == 1904 and g("bestChain") == 5
         assert (g("rapid"), g("mongo"), g("impact")) == (1, 2, 1)
         print(f"{g.frame} frames, {events}")
         print(f"OAM {peak_count}/40, scanline {peak_line}/10, latest active LY {latest}, {hits} contacts")
         g.step(3, "a")
         g.step(3)
         assert g("mode") == PLAY and g("wave") == 0 and g.decimal("score") == 0
-        assert g.decimal("best") == 11439 and not any(g(n) for n in ("rapid", "mongo", "impact"))
+        assert g.decimal("best") == 11595 and not any(g(n) for n in ("rapid", "mongo", "impact"))
 
 
 def controls(path):
@@ -222,7 +222,7 @@ def controls(path):
         assert g("mode") == DEAD  # A late Nova must not discard the run.
         g.step(3, "a")
         g.step(2)
-        assert g("mode") == PLAY and g("heart") == 4 and g.decimal("score") == 0
+        assert g("mode") == PLAY and g("heart") == 3 and g.decimal("score") == 0
 
     with Game(path) as g:
         g.play(0, GREEN_CARD)
@@ -240,8 +240,8 @@ def controls(path):
         assert g("mode") == DEAD and g("wave") == 1 and g("mongo") == 1
         g.step(3, "a")
         g.step(2)
-        assert g("wave") == 1 and g("heart") == 4 and g("mongo") == 1
-        assert g.decimal("score") == 521 and g.decimal("stars") == 59
+        assert g("wave") == 1 and g("heart") == 3 and g("mongo") == 1
+        assert g.decimal("score") == 550 and g.decimal("stars") == 66
         assert g.decimal("best") == record
         g.step(3600)
         g.step(3, "b")
@@ -354,9 +354,9 @@ def no_final_xp(path):
             assert g("mode") != DEAD
             # The wave index changes before the checkpoint copy completes.
             if g("wave") == 2 and g("mode") in (PLAY, NEXT):
-                assert g.decimal("stars") == 178 and not g("surge")
+                assert g.decimal("stars") == 185 and not g("surge")
         g.step(38)
-        assert g("mode") == NEXT and g.decimal("score") == 2013
+        assert g("mode") == NEXT and g.decimal("score") == 2032
         assert g("heart") == 1 and g("rapid") == 0 and g("mongo") == 2
     print("Dozer defeated without collecting any crystals in wave three")
 
@@ -381,14 +381,14 @@ def fast_cast(path):
                     if mode in (CHOOSE, NEXT, WON):
                         settled.append((g.frame, g("wave")+1, g.decimal("score")*10))
         assert settled == [
-            (2121, 1, 5210), (5125, 2, 13120), (7717, 3, 23330),
-            (11548, 4, 34670), (16117, 5, 47580), (19934, 6, 59140),
-            (25938, 7, 76100), (32618, 8, 95680), (39825, 9, 117190),
+            (2113, 1, 5500), (5116, 2, 13410), (7769, 3, 24030),
+            (11585, 4, 35240), (16130, 5, 48400), (20027, 6, 59610),
+            (26257, 7, 76440), (32975, 8, 96260), (40505, 9, 116610),
         ], settled
-        assert bosses == {3, 6, 9} and mode == WON and g("heart") == 4
+        assert bosses == {3, 6, 9} and mode == WON and g("heart") == 1
         assert (g("rapid"), g("mongo"), g("impact")) == (2, 0, 2)
-        assert g.decimal("stars") == 1848 and g("bestChain") == 6
-        assert g.decimal("best") == 11719
+        assert g.decimal("stars") == 1854 and g("bestChain") == 6
+        assert g.decimal("best") == 11661
         print(f"Fast Cast II and Dash Blast II in {g.frame} frames, {settled}")
 
 

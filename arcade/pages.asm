@@ -461,15 +461,6 @@ CaptionText:
     ldh a,[sChannel]
     and a
     jr z,.info
-    ; Magic introduces its first lightning storm at Bell Tower.
-    cp 6
-    jr nz,.emptyRow
-    ldh a,[hArcadeChoice]
-    cp 1
-    jr nz,.emptyRow
-    ld b,3
-    jr .info
-.emptyRow:
     ; Clear the status left by an adjacent replay on a new stop.
     ld hl,Caption+320
     ld b,20
@@ -532,7 +523,7 @@ CaptionText:
 
 ; A new stop has no best yet. If there are points left, pair the
 ; equipped power with "N TO SPEND" from the first 8 tiles of its
-; replay label. The warning, tip and best strips never reach here.
+; replay label. The warning, stage count and best strips never reach here.
 .equipped:
     ld a,[sCourtLeft]
     and a
@@ -637,6 +628,13 @@ CountAwards::
         ld b,3
         call CopyLine
     ENDR
+    ; Existing Court records distinguish 3/4 from a full finish (4).
+    ; Map them to 2/3 and 3/3 in the trophy view only.
+    ld hl,sSkill+4
+    ld a,[hl]
+    cp 3
+    jr c,Recount
+    dec [hl]
 Recount:
     ldh a,[sScores+2]
     ld hl,sScores
@@ -729,4 +727,4 @@ Medal:
     ret
 
 SkillTargets:
-    db 5,3,1, 5,4,1, 3,3,2
+    db 5,3,1, 5,3,1, 3,3,2

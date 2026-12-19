@@ -14,17 +14,17 @@ Trap a moving enemy with B, jump with A and land on top of the blue seal. A fres
 | Collection results | A advances. Start retries. B returns to the stage on the map. After stage 18, A retries it. |
 | Select | Return to the arcade selector. The direct development ROM reopens Moon Court after button release. |
 
-Take a moment to read each stage. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. If the last enemy is high above you, two short hops that miss the climb can bring up a brief reminder to hold A. The Tuskling Knight raises its goblet and braces before charging. The purple Brindled Vespa takes off in short arcs. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.
+Take a moment to read each stage. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. The Tuskling Knight raises its goblet and braces before charging. The purple Brindled Vespa takes off in short arcs. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.
 
 Clear all enemies to advance. Each stage gives three hearts. A hit or an empty gold meter breaks the combo. The first pop pays 100, then 200, 400 and so on through 6,400 for the seventh. Separate quick landings can earn the same rising combo. Bursting the entire stage in one pounce pays another 500. Each second left is worth 10. Play continues at zero. Each stage keeps its [best clear](../arcade/Menu-review.md). The game total adds those 18 records. The direct build keeps its cumulative session score, restores the entry score on retry and starts another run after the last card.
 
 ## When the sky turns gold
 
-Starting at stage 5, moving enemies speed up and traps expire sooner. At stage 7 the first gold line pins down where lightning will strike. Move a little to one side, even on a high shelf. The line stays behind. Cross again when the red bolt fades. Later stages shorten the warning from one second to just over half a second. Letting the 40-second bonus run out brings strikes closer together. The warning stays just as long. Press Start for a reminder of the controls.
+Patrol speeds and trap lifetimes vary by room. Crowded rooms and split approaches give a little more time to connect seals. At stage 7 the first gold line pins down where lightning will strike. Move a little to one side, even on a high shelf. The line stays behind. Cross again when the red bolt fades. Later stages shorten the warning from one second to just over half a second. Letting the 40-second bonus run out brings strikes closer together. The warning stays just as long. Pause shows the room, score and number of foes left.
 
 ## Six sets of three
 
-Start with a low hop, a held rebound and a deliberate drop. Tap Down directly above a blue seal for a shortcut. In the collection the stage number briefly gives way to the scoring chain. The bottom line shows how many enemies are left or which landing is available. A clear card highlights one result. The development cartridge retains the first three end-of-room tips.
+The stage number briefly gives way to the scoring chain. A Jump, B Trap and the number of enemies left stay in place along the bottom. The stars on the seals mark the largest connected group. The clear card shows a result from that round.
 
 | Stages | Try this |
 | --- | --- |

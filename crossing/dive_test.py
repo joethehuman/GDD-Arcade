@@ -42,39 +42,29 @@ def regatta(d):
     Require a route to the upper plank with time for a full hop on the last
     dry tick. All predictions are checked by playing the resulting buttons.
     """
-    d.slide(88)  # arrive for the first warned pontoon before the deadline
-    run_tracks(d, [6, 5], "entry")
+    d.slide(72)
+    run_tracks(d, [6, 5, 4], "entry")
     _, _, top = projected(d, 1)
     _, mid, _ = projected(d, 2)
-    _, lower, center = projected(d, 3)
     start = d["DiveX"]
     choices = []
-    for x in range(40, 153, 16):
+    for x in (24, 40):
         walk = abs(x - d["X"]) // 16 * 12 + 5
         for wait in range(10, 360):
-            first = walk + wait + HOP
-            if center(x, first) > 10:
+            land = walk + wait + HOP
+            left = (start + mid(land)) % 216
+            if not (4 <= left <= 13 and 10 <= x - left <= 30):
                 continue
-            for ride in range(15, 122):
-                dest = x + lower(first + ride) - lower(first)
-                if dest < 16:
-                    break
-                land = first + ride + HOP
-                left = (start + mid(land)) % 216
-                if not (4 <= left <= 13 and 10 <= dest - left <= 30):
-                    continue
-                jump = land
-                while (start + mid(jump + 1)) % 216 <= 53:
-                    jump += 1
-                takeoff = dest + mid(jump) - mid(land)
-                if top(takeoff, jump + HOP) <= 9:
-                    choices.append((jump, abs(dest - left - 20), x, wait, ride))
+            jump = land
+            while (start + mid(jump + 1)) % 216 <= 53:
+                jump += 1
+            takeoff = x + mid(jump) - mid(land)
+            if top(takeoff, jump + HOP) <= 9:
+                choices.append((jump, abs(x - left - 20), x, wait))
     assert choices
-    _, _, x, wait, ride = min(choices)
+    _, _, x, wait = min(choices)
     d.slide(x)
     d.tick(wait)
-    d.tap("up", 12)
-    d.tick(ride + HOP - 12)
     d.tap("up", 12)
     assert d["Row"] == 2 and not d["Dive"]
 

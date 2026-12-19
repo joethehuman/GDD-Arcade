@@ -369,7 +369,8 @@ admitted:
     ld [eliteSide],a
     ld a,60
     ld [huntTick],a
-    ld a,10
+    ; Leave the crest readable before escorts crowd its entrance.
+    ld a,18
     ld [spawnWait],a
     jp eliteCall
 .regular:

@@ -568,18 +568,15 @@ def map_page(g, title):
         row.text(8, 1, "BEST")
         return row.patterns()
 
-    # The first stop can teach the objective without displaying a
-    # second, conflicting pair of A/B actions over the menu controls.
-    intro = ("TRAP THEN LAND ON TOP", "DODGE THE SWARM", "FILL THREE GOLD GATES")
+    # The first stop shows the scale of the run.
+    intro = ("18 STAGES", "9 STAGES   3 BOSSES", "9 STAGES   27 GATES")
     notes = [
         strip("SAVE FAILED!", ink=1, top=1),
         strip(intro[g], ink=2, top=1),
         strip("NO SCORE YET", top=1),
         record(),
     ]
-    if g == 0:
-        notes.append(strip("DODGE THE GOLD LINE", ink=2, top=1))
-    elif g == 1:
+    if g == 1:
         for n in range(1, 7):
             notes.append(strip(f"{n} POINT{'S' if n != 1 else ''} TO SPEND", ink=2, top=1))
         powers = ("FAST CAST", "MONGO", "DASH BLAST")

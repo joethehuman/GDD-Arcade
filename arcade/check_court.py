@@ -15,6 +15,7 @@ import sys
 from check_menus import (GAMES, ROM, VARS, boot, card_row, court, court_choices,
                          court_save, court_steps, field, live, loss_card,
                          upgrade_awards, wave_replay)
+from check_profiles import SKILL, SYM, encode
 from survival.check import check_oam
 
 
@@ -63,6 +64,8 @@ class Audit:
             "contact.hurt": self.hit,
             "rewardFoe": self.kill,
             "pickup": self.collect,
+            "drop.offer": self.offer,
+            "collectHeart": self.heal,
             "chain": self.blast,
             "checkObjective.won": self.complete,
             "waveClear": self.finish,
@@ -78,7 +81,8 @@ class Audit:
         self.plan = PROGRAM[self.stage-1]
         self.points = Counter()
         self.hits = 0
-        self.hearts = 4
+        self.offered = None
+        self.hearts = 3
         self.history = []
         self.stages.append(dict(stage=self.stage, encounters=self.history, points=self.points))
         self.last = None
@@ -101,7 +105,8 @@ class Audit:
         assert self.c.m[0xff40] == 0x93
         n, wait = self("bout"), self("restTicks")
         assert self("boutCount") == len(self.plan) - self.plan[-1].startswith("B")
-        assert self("heart") == self.hearts <= 4
+        assert self("heart") == self.hearts <= 3
+        assert self.c.m[0, 0x9800:0x9803] == [26]*self.hearts + [27]*(3-self.hearts)
         if self.previous != n:
             assert n == len(self.history)+1
             self.previous = n
@@ -145,7 +150,14 @@ class Audit:
                 if self("enemies"):
                     assert raw[18+4*len(live_slots)] == 61
             assert 0 < remaining <= self.limit
-            assert bytes(self.c.m[0x980a:0x980c]) == f"{remaining:02}".encode()
+            hud = bytes(self.c.m[0x9800:0x9814])
+            assert hud[4:7] == f"{n}/{self('boutCount')}".encode()
+            assert hud[9:].startswith((b"SURVIVE", b"DEFEAT", b"HUNT")[self("objective")])
+            assert hud[17:19].replace(b"\0", b" ") == f"{remaining:2}".encode(), hud
+            if self.goal.startswith("S"):
+                assert hud[19] == ord("S")
+            if self.goal.startswith("H"):
+                assert hud[15] == 61
         self.round["active"] += 1
         self.round["peak"] = max(len(live_slots), self.round["peak"])
 
@@ -159,6 +171,24 @@ class Audit:
         self.round[event] += 1
         if not self("noLoot"):
             self.points[event] += 20 if self("surge") else 10
+
+    def offer(self):
+        assert self.hearts < 3 and not self("heartSlot") and not self.round["drops"]
+        self.round["drops"] += 1
+        self.offered = self.round
+        if self.goal.startswith("B"):
+            assert self.stage in (6, 9)
+        else:
+            budget = 1 if self.stage <= 3 else (self("bout")+1)//2
+            assert self("heartOffers") <= budget
+
+    def heal(self):
+        # Walking and collecting continue through the following break.
+        # A scheduled recovery may have topped up the last heart first.
+        assert self.offered["drops"] == 1 and self("wasHit")
+        assert not self.offered["pickups"]
+        self.hearts = min(3, self.hearts+1)
+        self.offered["pickups"] += 1
 
     def collect(self):
         self.ordinary("crystals")
@@ -180,7 +210,7 @@ class Audit:
         else:
             assert self.round["crowns" if self.goal.startswith("H") else "kills"] == self.limit
         self.points["waves"] += 500
-        if self("bout") in RECOVERY[self.stage-1] and self.hearts < 4:
+        if self("bout") in RECOVERY[self.stage-1] and self.hearts < 3:
             self.hearts += 1
             self.round["healed"] += 1
 
@@ -190,7 +220,7 @@ class Audit:
         if self.goal.startswith("B"):
             assert self("bossDown") and 2 <= self("bossPrize") <= 9
             self.points["boss"] += self("bossPrize")*500
-        self.points["stage"] += 1000
+        self.points["stage"] += 1100
         self.points["hearts"] += self.hearts*100
         self.points["flawless"] += 500 if not self.hits else 0
 
@@ -271,7 +301,43 @@ def boss_retries(image, stage):
         assert read("bout") == 1 and not read("favor") and read("mongo") == 1
 
 
+def heart_expiry(image):
+    """Miss one heart in Last Call. Let the mirrored floor show through again."""
+    with boot(image, court_save(60000, (2, 0, 0), 1, 7)) as c:
+        c.picker(1)
+        c.map(1)
+        c.launch()
+        c.step(345, "left")
+        slot = field(c, 1, "heartSlot")
+        assert slot and field(c, 1, "heart") == 2
+        cell = int.from_bytes(c.m[RAM["heartCell"]:RAM["heartCell"]+2], "big")
+        life = RAM["drops"]+slot
+        assert c.m[life] == 240 and (c.m[0, cell], c.m[1, cell]) == (26, 4)
+        c.step(478, "left")
+        assert c.m[life] == 1 and (c.m[0, cell], c.m[1, cell]) == (26, 4)
+        c.step(1, "left")
+        assert not field(c, 1, "heartSlot") and field(c, 1, "heart") == 2
+        for bank, key in enumerate(("floorMap", "floorColors")):
+            assert c.m[bank, cell] == c.m[RAM[key]+cell-0x9800]
+        assert field(c, 1, "waveHeart") == field(c, 1, "heartOffers") == 1
+
+
+def velvet_rope(image):
+    """A former 3/4 finish is still short of the award. A prior 4/4 keeps it."""
+    for record, display in enumerate((0, 1, 2, 2, 3)):
+        ram = court_save(20000, clears=3)
+        payload = ram[512:592]
+        payload[SKILL+1] = record
+        ram[512:595] = ram[640:723] = encode(payload)
+        with boot(image, ram) as c:
+            assert c.m[SYM["sSkill"]+4] == display
+            assert c.m[SYM["sMedals"]+13] == (record == 4)
+            assert c.profile(1)[SKILL+1] == record and c.ram() == ram
+
+
 def run(image):
+    heart_expiry(image)
+    velvet_rope(image)
     with boot(image) as c:
         c.picker(0)
         court(c)
@@ -291,6 +357,8 @@ def run(image):
         assert report.offers == list(range(4, 10))
         assert len(report.stages) == 9
         assert sum(len(row["encounters"]) for row in report.stages) == 37
+        final = report.stages[-1]["encounters"]
+        assert final[-1]["counts"]["pickups"] and any(w["counts"]["pickups"] for w in final[:-1])
         return report.stages
 
 

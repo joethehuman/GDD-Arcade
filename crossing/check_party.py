@@ -91,9 +91,9 @@ def interrupt(image, cleared):
             d.expected = (2, 1)[:j+1]
             cross(d, g, board_records=True)
         score = d.word("Score")
-        c.step(600)
-        assert d["Miss"] == 5 and d["Falls"] == 1
-        c.tap("a", 16)
+        c.step((d["Seconds"] - 1)*60 + d["Deadline"] + 20)
+        assert not d["Miss"] and d["Falls"] == 1 and d["Hearts"] == 2
+        assert not c["hCardKind"] and (d["X"], d["Row"]) == (72, 7)
         badges(d, (2, 1))
         assert d.word("Score") == score
         c.exit()

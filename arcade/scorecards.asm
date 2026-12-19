@@ -1073,30 +1073,15 @@ MagicClear::
 MagicBreak::
     and a
     jr z,.lost
+    push bc
     call CardBase
     call PauseHeading
-    ldh a,[sCursor]
-    cp 7
-    ld hl,.late
-    jr nc,.hints
-    ld a,[sPointsWidth]
-    ld hl,sTargetWidth
-    add [hl]
-    cp 21
-    ld hl,.wide
-    jr nc,.hints
-    ld hl,.early
+    ld hl,.left
     call CardLines
-    ld de,sCard+7*32
-    ld a,ICE+8
-    call MagicClear.shift
-    ld de,sCard+10*32
-    ld a,PAPER+8
-    call MagicClear.shift
-    jr .buttons
-.hints:
-    call CardLines
-.buttons:
+    pop bc
+    ld a,b
+    add '0'
+    ld [sCard+9*32+15],a
     ld de,sCard+12*32
     jp PauseChoices
 .lost:
@@ -1105,18 +1090,8 @@ MagicBreak::
     cp CARD_LOSS
     ret z
     jp LossCard
-.early:
-    CENTER 7,ICE,"B TRAPS  A JUMPS"
-    CENTER 9,PAPER,"LAND ON TOP TO POP"
-    CENTER 10,PAPER,"STARS POP TOGETHER"
-    db $ff
-.wide:
-    CENTER 8,ICE,"B TRAPS  A JUMPS"
-    CENTER 10,PAPER,"LAND ON TOP TO POP"
-    db $ff
-.late:
-    CENTER 8,ICE,"DODGE GOLD LINE"
-    CENTER 10,PAPER,"STARS POP TOGETHER"
+.left:
+    LINE 9,4,ICE,"FOES LEFT  0"
     db $ff
 
 PuddleClear::
@@ -1190,7 +1165,7 @@ CourtClear::
     and a
     jr nz,.boss
     ld a,b
-    cp 4
+    cp 3
     jr z,.full
     cp 1
     ld hl,.one
@@ -1291,38 +1266,6 @@ StreamCells:
     jr nz,.next
     ret
 
-PowerPlayKeys:
-    ld hl,.buttons
-    jp ChoiceKeys
-.buttons:
-    db 40," PLAY     ",41," MAP"
-    ASSERT @ - .buttons == 16
-
-CourtLesson::
-    ld a,2
-    call CardFrame
-    call CardHeader
-    ld hl,.intro
-    call CardLines
-    ld a,121
-    ld [sCard+6*32+1],a
-    ld a,40
-    ld [sCard+8*32+1],a
-    inc a
-    ld [sCard+10*32+1],a
-    ld a,122
-    ld [sCard+12*32+4],a
-    jp PowerPlayKeys
-.intro:
-    CENTER 1,ICE,"GREEN ROOM"
-    CENTER 3,PAPER,"SURVIVE 18 SECONDS"
-    CENTER 4,PAPER,"THEN DEFEAT 30"
-    LINE 6,1,ICE,"  MOVE   AUTO FIRE"
-    LINE 8,1,PAPER,"  DASH PAST FOES"
-    LINE 10,1,PAPER,"  NOVA HITS NEARBY"
-    LINE 12,2,ICE,"6   REFILL NOVA"
-    db $ff
-
 ; Only the equipped effect is active. Show that effect here, and keep
 ; all buying and switching on the separate Upgrades page.
 CourtGuide::
@@ -1331,10 +1274,6 @@ CourtGuide::
     call CardHeader
     ld hl,.controls
     call CardLines
-    ld a,[objective]
-    cp 2
-    ld hl,.hunt
-    call z,CardLines
     ld a,[favor]
     and a
     jr z,.plain
@@ -1368,9 +1307,6 @@ CourtGuide::
     dec a
     ld hl,sOwned
     jp ShowPower
-.hunt:
-    LINE 14,7,HONEY,"HUNT CROWNS"
-    db $ff
 .quick:
     CENTER 8,HONEY,"FAVOR  QUICK DASH"
     db $ff
@@ -1381,7 +1317,7 @@ CourtGuide::
     CENTER 8,HONEY,"FAVOR  LONG SURGE"
     db $ff
 .controls:
-    CENTER 1,HONEY,"HOW TO PLAY"
+    CENTER 1,HONEY,"CONTROLS"
     LINE 3,1,ICE,"  MOVE   AUTO FIRE"
     LINE 5,2,PAPER,"  DASH"
     LINE 5,11,PAPER,"  NOVA"
@@ -2036,26 +1972,6 @@ CourtPause::
     jr .choices
 .duel:
     push af
-    ldh a,[sCursor]
-    cp 3
-    ld hl,DozerHint
-    jr z,.cue
-    cp 6
-    ld hl,KeeperHint
-    jr z,.cue
-    ld hl,QueenHint
-.cue:
-    call QueueStrip
-    ld de,sCard+8*32+1
-    ld b,10
-    ld a,ICE+8
-    call CardPaint
-    ld b,14
-    call StreamCells
-    ld de,sCard+8*32+11
-    ld b,4
-    ld a,HONEY+8
-    call CardPaint
     ld hl,.bonus
     call CardLines
     pop af
@@ -2072,21 +1988,22 @@ CourtPause::
     ld de,sCard+10*32
     jp PauseChoices
 .help:
-    LINE 14,4,PAPER,"HOW TO PLAY"
+    LINE 14,4,PAPER,"CONTROLS"
     db $ff
 .survive:
-    LINE 8,1,ICE,"WAVE 1  SURVIVE 00"
+    LINE 8,1,ICE,"WAVE 1  SURVIVE 00S"
     db $ff
 .defeat:
     LINE 8,1,ICE,"WAVE 1  DEFEAT  00"
     db $ff
 .hunt:
-    LINE 8,1,ICE,"WAVE 1  HUNT    00"
+    LINE 8,1,ICE,"WAVE 1  CROWNS  00"
     db $ff
 .incoming:
     CENTER 8,ICE,"BOSS NEXT"
     db $ff
 .bonus:
+    LINE 8,1,ICE,"BOSS BONUS"
     LINE 8,15,HONEY,"0000"
     db $ff
 
@@ -2138,7 +2055,7 @@ PuddlePause::
     ASSERT @ - .keys == 16
 
 ; Full-size rows use individual keys (tiles 40 and 41) and ordinary
-; letters. Only available keys get gold. Lesson examples stay on PAPER.
+; letters. Only available keys get gold. Control references stay on PAPER.
 ChoiceKeys:
     ld de,sCard+16*32+2
     ld b,16

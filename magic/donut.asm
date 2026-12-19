@@ -73,11 +73,6 @@ MoveDonut:
     jr nc,.cap
     add 52
     srl a
-    cp 9
-    jr nc,.higher
-    ld hl,wLowHop
-    ld [hl],1
-.higher:
     ld c,a
     ld b,0
     ld hl,HopCut
@@ -166,7 +161,6 @@ Fall:
     ld a,[wGround]
     and a
     jr nz,.stay
-    call CheckClimb
     ld a,[wVY]
     cp 28
     jr c,.stay
@@ -223,68 +217,11 @@ Launch:
     ld [wLiftFrom],a
     xor a
     ld [wJumpKind],a
-    ld [wLowHop],a
     ld [wGround],a
     ld [wCoyote],a
     ld [wSubY],a
     ld [wSoftLanding],a
     ld [wBuffered],a
-    ret
-
-; Only a landing can confirm a failed climb. A rebound or hit replaces
-; the launch, and landing higher retires the cue even during its timer.
-CheckClimb:
-    ld hl,wLowHop
-    ld c,[hl]
-    ld [hl],0
-    ld a,[wY]
-    ld hl,wLiftFrom
-    cp [hl]
-    jr nc,.miss
-    xor a
-    ld [wClimbTime],a
-    jr .reset
-.miss:
-    ld a,c
-    and a
-    jr z,.reset
-    ld a,[wLeft]
-    cp 1
-    jr nz,.reset
-    ld hl,wActors
-.find:
-    ld a,[hl]
-    cp ACTIVE
-    jr z,.check
-    ld a,l
-    add ACTOR_SIZE
-    ld l,a
-    cp ACTOR_END
-    jr c,.find
-.reset:
-    ld hl,wClimbMisses
-    ld a,[hl]
-    cp 2
-    ret nc
-    ld [hl],0
-    ret
-.check:
-    inc l
-    inc l
-    ld a,[wLiftFrom]
-    sub [hl]
-    jr c,.reset
-    cp 24
-    jr c,.reset
-    ld hl,wClimbMisses
-    ld a,[hl]
-    cp 2
-    ret nc
-    inc [hl]
-    and a
-    ret z
-    ld a,120
-    ld [wClimbTime],a
     ret
 
 CountDown:

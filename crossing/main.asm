@@ -79,12 +79,12 @@ wPluck:     ds 1
 wDiveRow:   ds 1
 wDiveX:     ds 1
 wDive:      ds 1
-wIntro:     ds 1 ; stage name until the first hop or ninety ticks
+wHearts:    ds 1 ; shared by all three rescues until retry or restart
 wPausePage: ds 1
 wChoice:    ds 1 ; 0 is always safe (resume or cancel)
 wBefore:    ds 3 ; solo score on stage entry
 wAlive:
-wPending:   ds 1 ; provisional points, lost on a miss
+wPending:   ds 1 ; provisional points since the dock
 wStarted:   ds 1
 wHold:      ds 1
 wRepeat:    ds 1
@@ -108,6 +108,11 @@ wFlash:     ds 1
 wMiss:      ds 1
 wEdge:      ds 1
 wCenters:   ds 1 ; centered landings on new rows of this crossing
+wSafeRow:   ds 1 ; last safe departure on this climb
+wSafeX:     ds 1
+wSafePoints: ds 1
+wSafeCenters: ds 1
+wSafeBestRow: ds 1
 wAliveEnd:
 wQuick:     ds 1 ; gates under three seconds on this board
 wLanding:   ds 1 ; visual timer for footfalls and impacts
@@ -273,21 +278,14 @@ ELSE
 ENDC
     CHECK_EXIT wBest
 .frame:
-IF DEF(COLLECTION)
     ldh a,[rLCDC]
     bit 4,a
     call nz,BoardInks
 .waitPad:
-ENDC
-    ; Sample the pad while the current picture is on screen, before composing
-    ; the next one. Even a stage change has until LY 144 to finish.
+    ; Sample the pad after returning the HUD ramps to the board.
     ldh a, [rLY]
     cp 24
-IF DEF(COLLECTION)
     jr nz, .waitPad
-ELSE
-    jr nz, .frame
-ENDC
     call input_update
     LEAVE_ON_SELECT wBest
     ld hl, wFrame
@@ -318,6 +316,9 @@ Upload:
     and a
     jr z, .map
     call SendPage
+IF !DEF(COLLECTION)
+    call HudInks
+ENDC
     jp hTransfer
 .map:
 IF DEF(COLLECTION)
@@ -371,6 +372,8 @@ IF DEF(COLLECTION)
     ld a,$93
     ldh [rLCDC],a
 .normal:
+ELSE
+    call HudInks
 ENDC
     xor a
     ldh [rVBK], a
@@ -395,7 +398,6 @@ ENDC
     ldh [$ff55], a
     ret
 
-IF DEF(COLLECTION)
 ; BG0 provides cream letters and gold keycaps. BG4–6 match the card
 ; colors for warnings, the stage and clock, and gate progress.
 HudInks:
@@ -449,7 +451,6 @@ BoardInks:
     RETURN_RAMP 18,4,wColors+8
     RETURN_RAMP 20,5,wColors+16
     ret
-ENDC
 
 Transfer:
     ld a, HIGH(wOAM)
@@ -610,12 +611,8 @@ IF !DEF(COLLECTION)
     ld bc, 3
     call Copy
 ENDC
-    ld a, [wStage]
-    dec a
-    jr z, .intro
-    ld a, 90
-.intro:
-    ld [wIntro], a
+    ld a, 3
+    ld [wHearts], a
     xor a
     ld [wBits], a
     ld [wCount], a
@@ -635,18 +632,6 @@ ENDC
     ld bc, 36 << 8
     ld a, [wStageBank]
     call ArcadeCopy
-IF DEF(COLLECTION)
-    ld hl,wAttrs
-    ld a,5
-    REPT 7
-        ld [hl+],a
-    ENDR
-    inc hl
-    inc a
-    REPT 3
-        ld [hl+],a
-    ENDR
-ENDC
     ; A new session round changes the opening offsets, never mid-crossing.
     ld hl, wLanes + LANE_SIZE
     ld de, LANE_SIZE
@@ -723,7 +708,9 @@ Spawn:
     ret
 
 CrossingTimes:
-    db 22, 20, 18, 16, 15, 14, 13, 11, 9
+    ; The Regatta combines three lanes and two decks. Allow a full
+    ; crossing even when the far arch is the first rescue.
+    db 18, 17, 16, 15, 14, 13, 12, 11, 11
     ASSERT @ - CrossingTimes == BOARD_COUNT
 
 Update:
@@ -736,6 +723,9 @@ Update:
     jp z, PauseInput
     cp DEAD
     jr nz, .card
+    ld a,[wHearts]
+    and a
+    jp nz,RecoverCrossing
 IF DEF(COLLECTION)
     RESULT_KEYS
     bit 5, a
@@ -745,6 +735,8 @@ ELSE
 ENDC
     bit 4, a
     ret z
+    ld a,3
+    ld [wHearts],a
     jp Spawn
 .card:
 IF DEF(COLLECTION)

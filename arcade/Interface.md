@@ -9,7 +9,7 @@ Use these roles for every screen in the three-game cartridge. Start from the clo
 | Source | RGB555 | PyBoy | Meaning |
 | --- | --- | --- | --- |
 | `UI_GOLD` | `$377F` | `#F8D868` | Enabled key face, heading, selected answer, new best, earned bonus, NEW |
-| `UI_ICE` | `$77EF` | `#78F8E8` | Stage name, highlighted instruction, TOTAL and its value, progress, balance, EARNED |
+| `UI_ICE` | `$77EF` | `#78F8E8` | Stage name, objective count, TOTAL and its value, progress, balance, EARNED |
 | `UI_RED` | `$41DF` | `#F87080` | Loss, danger, failed save, restart question, forfeiting a retry, last three seconds |
 | `UI_CREAM` | `$67DF` | `#F8F0C8` | Ordinary type, action verb, score, stored best, unselected option |
 | `UI_MUTED` | `$5E73` | `#9898B8` | Unavailable key, LOCKED, secondary caption |
@@ -30,12 +30,22 @@ The visible screen is 160 × 144 pixels, or 20 × 18 cells of 8 × 8. Rows and c
 | Screen | Reference and anchors |
 | --- | --- |
 | [Picker](menu.py) | Keep the three names and progress tracks with their badges. Their blocks start at rows 2, 6 and 10. Row 14 holds totals, news or a warning. |
-| [Stage map](routes.py) | Title over the illustrated path. Row 12 pairs the gold stage number on the left with the ice name aligned right. Row 14 holds the hint, best, balance or warning. |
+| [Stage map](routes.py) | Title over the illustrated path. Row 12 pairs the gold stage number on the left with the ice name aligned right. Row 14 holds scope, best, balance or warning. |
 | [Pause and loss](scorecards.asm) | Heading at row 1. Pause uses the stage name on row 4 and the normal score line on row 6. Keep the existing wide-score fallback. Preserve the pointer, B shortcut and portrait space. |
 | [Clear](scorecards.asm) | Pair STAGE and TOTAL on row 4 with two-row digits below. Row 8 carries record status. Preserve the bonus and trophy space. Use the existing final-stage variants. |
 | [Trophies](trophies.py) | Keep the shelf grid, state line, detail art and inscriptions. Switching shelf or case must keep labels and icons in sync. |
 
 Most pages put actions on row 16. Keep Start, Select, A and B in their existing order for each screen. Preserve the existing release guards. Follow the [player guide](Menu-review.md) for navigation.
+
+### During play
+
+Keep the same three heart tiles at the far left of row 0 in all games. Spend one whole heart per hit. Keep action labels and counts in fixed positions. Show impending danger on the playfield through motion, sound, lights and silhouettes.
+
+| Game | Row 0 | Controls and meters |
+| --- | --- | --- |
+| Magic | Hearts, stage or combo, clock and score | Row 17 has A Jump, B Trap and foes left. |
+| Court | Hearts, gold wave fraction, cream objective and ice count. A gold crown marks a hunt. Boss name and health replace the wave during a duel. | Row 17 has Dash, Nova, the chain, Surge and six crystal sockets. The intermission shows awards and the next wave. |
+| Puddle | Hearts, gold stage number, ice gate fraction and score | Row 1 shows A Up, B Down and the clock. A rescue briefly shows who made it and the points earned. |
 
 ## Apply colors in code
 

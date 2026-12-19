@@ -1,4 +1,4 @@
-; $9800 holds the arena, $9c00 the instruction, upgrade and result cards.
+; $9800 holds the arena, $9c00 the pause, upgrade and result cards.
 ; Both maps are prepared in WRAM. Two 576-byte GDMA transfers fit in one
 ; double-speed blank for a scene swap. No LCD-off flashes during play.
 present:
@@ -100,6 +100,11 @@ ENDC
     call nz,tintBars
     call drawDock
     call restoreCues
+    ; A heart is the only drop which changes the floor's attribute.
+    ; Undo old hazard marks first. New marks cache the updated cell.
+    ld a,[heartInk]
+    bit 7,a
+    call nz,paintHeart
     ld hl,floorMap
     ld de,$9800
     call .bar
@@ -129,6 +134,21 @@ ENDC
         ld [de],a
         inc de
     ENDR
+    ret
+
+paintHeart:
+    and $7f
+    ld b,a
+    ld hl,heartCell
+    ld a,[hl+]
+    ld l,[hl]
+    ld h,a
+    ld a,1
+    ldh [rVBK],a
+    ld [hl],b
+    xor a
+    ldh [rVBK],a
+    ld [heartInk],a
     ret
 
 mapDMA:
@@ -366,6 +386,33 @@ sendDock:
     ret
 POPS
 
+; Set colors at the bell, alongside the existing full map upload.
+; The boss uses a gold bar, regular waves use gold wave numbers,
+; a cream action and ice progress. A crown matches the target.
+goalColors:
+    ld hl,.live
+    ld a,[objective]
+    cp DUEL
+    jr nz,.copy
+    ld hl,.boss
+.copy:
+    ld de,floorColors+4
+    ld bc,16
+    call copy
+    ld a,[objective]
+    cp HUNT
+    ret nz
+    ld a,GOLD
+    ld [floorColors+15],a
+    ret
+.live:
+    ds 5,GOLD
+    ds 8,SPLIT
+    ds 3,MINT
+.boss:
+    ds 9,GOLD
+    ds 7,SPLIT
+
 hud:
     ld hl,floorMap
     ld a,[heart]
@@ -382,38 +429,21 @@ hud:
     ld [hl+],a
     dec c
     jr nz,.hp
+    xor a
+    ld [hl+],a ; keep the gap before the wave or boss bar
     ld a,[restTicks]
     and a
     jp nz,marquee
     ld a,[boss]
     and a
-    jr nz,.boss
+    jp nz,.boss
     ld a,[bossDown]
     and a
     jr z,.running
     xor a
-    jr .boss
+    jp .boss
 .running:
-    xor a
-    ld [hl+],a
-    ; Keep the wave and remaining objective on either side of a gutter.
-    ld a,[chainTime]
-    and a
-    jr z,.wave
-    ld [hl],38
-    inc hl
-    ld a,[chainSize]
-    cp 10
-    jr nc,.doubleLink
-    add '0'
-    ld [hl+],a
-    ld [hl],0
-    inc hl
-    jr .objective
-.doubleLink:
-    call .two
-    jr .objective
-.wave:
+    ; The wave, verb and remaining amount never move during play.
     ld a,[bout]
     add '0'
     ld [hl+],a
@@ -422,32 +452,40 @@ hud:
     ld a,[boutCount]
     add '0'
     ld [hl+],a
-.objective:
     xor a
     ld [hl+],a
+    ld [hl],a
+    ld a,[objective]
+    ld hl,.survive
+    and a
+    jr z,.word
+    ld hl,.defeat
+    cp DEFEAT
+    jr z,.word
+    ld hl,.hunt
+.word:
+    ld de,floorMap+9
+    ld bc,11
+    call copy
     ld a,[objective]
     and a
-    jr nz,.kills
-    ld [hl],25
-    ld a,[seconds]
-    jr .number
-.kills:
-    cp HUNT
-    ld [hl],253
-    jr nz,.numberFoes
-    ld [hl],61
-.numberFoes:
     ld a,[remaining]
+    jr nz,.number
+    ld a,[seconds]
 .number:
-    inc hl
+    ld hl,floorMap+17
     call .two
+    ld hl,floorMap+17
+    ld a,[hl]
+    cp '0'
+    jr nz,.readyGoal
     ld [hl],0
-    ld a,[objective]
-    cp HUNT
-    jr nz,.score
-    call huntStatus
-    jr c,.powers
-    jr .score
+.readyGoal:
+    jp .powers
+.survive: db "SURVIVE  0S"
+.defeat:  db "DEFEAT   0 "
+.hunt:    db "HUNT  ",61,"  0 "
+    ASSERT @ - .survive == 3*11
 .boss:
     ld b,a
     ld [hl],37
@@ -504,12 +542,11 @@ hud:
 .wide:
     ld b,8
     call gauge
-    ; Ordinary points freeze at the bell. Spend those seven cells on
-    ; the current cue. Keep the score visible on the pause/results cards.
+    ; The health bar and name stay fixed as the shield and star change.
     ld a,[boss]
     and a
     jr z,.score
-    call duelCue
+    call bossName
     jr .powers
 .score:
     HUD_SCORE score,floorMap+13,'0',0
@@ -592,28 +629,17 @@ hud:
     ld [hl],'A'
     inc hl
 .chain:
-    ; Score doubles only during ordinary play. At the bell the boss
-    ; takes the top row, so a live link shares the fast-casting chip
-    ; below. The last six cells always show progress towards a refill.
+    ; Fit the combo beside the Surge indicator in every wave.
+    ld a,[surge]
+    and a
+    jr z,.chip
     ld a,[noLoot]
     and a
-    jr nz,.duel
-    ld a,[surge]
-    and a
-    jr z,.center
     ld a,246
-    jr .center
-.duel:
-    ld a,[surge]
-    and a
     jr z,.chip
     ld a,106
 .chip:
     ld c,a
-    ld a,[bossPrize]
-    and a
-    ld a,c
-    jr z,.center
     ld a,[chainTime]
     and a
     jr nz,.linked
@@ -674,39 +700,7 @@ hud:
         db (hp*64+CHAMPION_HP-1)/CHAMPION_HP
     ENDR
 
-; A whole approach introduces the boss. The cue then stays put through
-; each numbered rush and brake. Show the Keeper's multiplier
-; only on the side that actually pays it. Seven bytes per label.
-duelCue:
-    ld a,[bossState]
-    cp 3
-    jr z,.star
-    and a
-    jr z,.arrival
-    ld hl,.dodge
-    ld a,[wave]
-    cp FINAL
-    jr nz,.show
-    ld hl,.first
-    ld a,[rushIndex]
-    and a
-    jr z,.show
-    ld hl,.second
-    dec a
-    jr z,.show
-    ld hl,.third
-    jr .show
-.star:
-    call vulnerable
-    ld hl,.behind
-    jr z,.show
-    ld hl,.double
-    ld a,[wave]
-    cp FINAL
-    jr nz,.show
-    ld hl,.triple
-    jr .show
-.arrival:
+bossName:
     ld hl,.dozer
     ld a,[wave]
     cp DOZER
@@ -726,14 +720,7 @@ duelCue:
 .dozer:  db " DOZER "
 .keeper: db " KEEPER"
 .champ:  db " CHAMP!"
-.dodge:  db " DODGE "
-.first:  db " RUSH 1"
-.second: db " RUSH 2"
-.third:  db " RUSH 3"
-.behind: db " BEHIND"
-.double: db " HIT X2"
-.triple: db " HIT X3"
-ASSERT @ - .dozer == 10*7
+    ASSERT @ - .dozer == 3*7
 
 ; Fill B eight-pixel cells, A pixels lit.
 gauge:
@@ -799,8 +786,6 @@ makeCard:
 .other:
     cp PAUSED
     jr z,.pause
-    cp POWERS
-    jp nz,CourtLesson
     ld a,[cursor]
     jp CourtEditor
 .pause:
@@ -856,14 +841,14 @@ makeCard:
     add '1'
     ld [cardMap+2*32+9],a
     cp '1'
-    ld hl,.try
-    jr z,.stats
+    jr z,.resultsOnly
     ld hl,.kept
     jr .stats
 .finishRun:
     ld hl,.win
 .stats:
     call writeCard
+.resultsOnly:
     ld hl,.results
     call writeCard
     ld hl,cardMap+6*32+11
@@ -899,9 +884,7 @@ makeCard:
     ld [cardMap+2*32+8],a
     inc a
     ld [cardMap+6*32+15],a
-    ld a,[wave]
-    inc a
-    jr .lesson
+    jr .finish
 .pause:
     ld a,[bossPrize]
     and a
@@ -911,16 +894,7 @@ makeCard:
     ld a,[wave]
     add '1'
     ld [cardMap+4*32+12],a
-    ld a,[wave]
-.lesson:
-    add a
-    ld e,a
-    ld d,0
-    ld hl,.briefs
-    add hl,de
-    ld a,[hl+]
-    ld h,[hl]
-    ld l,a
+    ld hl,.buttons
     jr .compose
 .ready:
     ld hl,.help
@@ -1030,19 +1004,15 @@ makeCard:
     dw 0
 .help:
     ROW 1,1,GOLD,"ROYAL COURT CHAOS"
-    ROW 1,3,SPLIT,"18S THEN 30 FOES"
-    GLYPH 1,5,MINT,22
-    ROW 3,5,MINT,"MOVE"
-    ROW 9,5,SPLIT,"AUTO CAST"
-    GLYPH 1,7,MINT,96
-    ROW 3,7,MINT,"DASH"
-    GLYPH 11,7,LILAC,97
-    ROW 13,7,LILAC,"NOVA"
-    ROW 2,8,SPLIT,"BOTH START READY"
-    GLYPH 2,10,MINT,21
-    ROW 4,10,MINT,"6 REFILL NOVA"
-    ROW 1,11,GOLD,"SURGE 2X CASTS+PTS"
-    ROW 4,14,LILAC,"START PAUSES"
+    ROW 5,3,MINT,"9 STAGES"
+    GLYPH 1,6,MINT,22
+    ROW 3,6,MINT,"MOVE"
+    ROW 9,6,SPLIT,"AUTO CAST"
+    GLYPH 1,8,GOLD,96
+    ROW 3,8,SPLIT,"DASH"
+    GLYPH 11,8,GOLD,97
+    ROW 13,8,LILAC,"NOVA"
+    ROW 4,11,SPLIT,"START PAUSE"
     GLYPH 4,16,GOLD,96
     ROW 6,16,GOLD,"GREEN ROOM"
     dw 0
@@ -1087,11 +1057,11 @@ makeCard:
     dw 0
 .dozer:
     GLYPH 2,16,GOLD,96
-    ROW 4,16,GOLD,"BEAT THE DOZER"
+    ROW 4,16,GOLD,"MURDER DOZER"
     dw 0
 .night:
     GLYPH 2,16,GOLD,96
-    ROW 4,16,GOLD,"DODGE RUNNERS"
+    ROW 4,16,GOLD,"NIGHT SHIFT"
     dw 0
 .break:
     GLYPH 4,16,GOLD,96
@@ -1111,9 +1081,6 @@ makeCard:
     dw 0
 .duelRetry:
     ROW 5,14,GOLD,"RETRY BOSS "
-    dw 0
-.try:
-    ROW 2,4,MINT,"NOVA STARTS READY"
     dw 0
 .kept:
     ROW 4,4,MINT,"POWERS KEPT"
@@ -1136,82 +1103,23 @@ makeCard:
     GLYPH 6,16,GOLD,96
     ROW 8,16,GOLD,"RESUME"
     dw 0
-.briefs:
-    dw .hintGreen,.hintFeeding,.hintDozer,.hintDock,.hintNight,.hintKeeper,.hintPens,.hintLast,.hintChampion
-.hintGreen:
-    ROW 5,8,MINT,"GREEN ROOM"
-    ROW 2,10,SPLIT,"A DASH    B NOVA"
-    ROW 3,11,SPLIT,"6 REFILL NOVA"
-    ROW 1,12,GOLD,"SURGE CASTS FASTER"
-    dw 0
-.hintFeeding:
-    ROW 4,8,MINT,"FEEDING TIME"
-    ROW 1,10,SPLIT,"TURN TO FOOL WASPS"
-    ROW 3,11,SPLIT,"BURST THE PACK"
-    dw 0
-.hintDozer:
-    ROW 4,8,MINT,"MURDER DOZER"
-    ROW 2,10,SPLIT,"DODGE THE CHARGE"
-    ROW 2,11,SPLIT,"HIT AFTER A CRASH"
-    ROW 3,12,GOLD,"2X AT THE STAR"
-    dw 0
-.hintDock:
-    ROW 4,8,MINT,"LOADING DOCK"
-    ROW 2,10,SPLIT,"LIT HATCHES OPEN"
-    ROW 1,11,SPLIT,"DASH FOR CRYSTALS"
-    dw 0
-.hintNight:
-    ROW 4,8,MINT,"NIGHT SHIFT"
-    ROW 1,10,SPLIT,"PALE RUNNERS DASH"
-    ROW 1,11,SPLIT,"STEP OFF THE LINE"
-    dw 0
-.hintKeeper:
-    ROW 5,8,MINT,"THE KEEPER"
-    ROW 2,10,SPLIT,"SLIP PAST SHIELD"
-    ROW 1,11,SPLIT,"FOLLOW THE ARROW"
-    ROW 2,12,GOLD,"2X FROM THE REAR"
-    dw 0
-.hintPens:
-    ROW 5,8,MINT,"PEN BREAK"
-    ROW 1,10,SPLIT,"TUSKLINGS IN PAIRS"
-    ROW 2,11,SPLIT,"WATCH THE FLANK"
-    dw 0
-.hintLast:
-    ROW 5,8,MINT,"LAST CALL"
-    ROW 1,10,SPLIT,"WATCH THE ARROWS"
-    ROW 1,11,SPLIT,"RISK THE TRAIL FOR"
-    ROW 3,12,GOLD,"A FRESH NOVA"
-    dw 0
-.hintChampion:
-    ROW 4,8,MINT,"CHAMPIONSHIP"
-    ROW 3,10,SPLIT,"DODGE 2 THEN 3"
-    ROW 1,11,SPLIT,"ARMOR BLOCKS BOLTS"
-    ROW 3,12,GOLD,"3X AT THE STAR"
+.buttons:
+    GLYPH 2,9,GOLD,96
+    ROW 4,9,SPLIT,"DASH"
+    GLYPH 11,9,GOLD,97
+    ROW 13,9,LILAC,"NOVA"
+    ROW 5,11,SPLIT,"AUTO CAST"
     dw 0
 
-; Keep the amount in the same place relative to the boss explanation,
-; and show exactly what was included in SCORE on the collection card.
+; The current boss bonus is frozen during pause.
 pausedPrize:
     ld hl,.rules
     call writeCard
-    ld a,[bossPrize]
-    cp 2
-    ld hl,.decay
-    jr nz,.rate
-    ld hl,.floor
-.rate:
-    call writeCard
     ld hl,cardMap+5*32+11
-    jr prizeDigits
-.decay:
-    ROW 2,6,SPLIT,"STAR FADES -500"
-    dw 0
-.floor:
-    ROW 3,6,SPLIT,"MINIMUM BONUS"
-    dw 0
+    jp prizeDigits
+
 .rules:
     ROW 5,5,GOLD,"BOSS +0000"
-    ROW 1,14,LILAC,"BOSS + HEARTS ONLY"
     dw 0
 
 prizeDigits:

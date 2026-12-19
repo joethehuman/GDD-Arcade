@@ -171,7 +171,6 @@ class Audit:
         self.showing_card = False
         self.arenas = []
         self.active_frames = 0
-        self.saw_drop = False
         self.pounces = []
         self.captures = {}
 
@@ -254,17 +253,6 @@ class Audit:
                 self.apex = True
                 if frame % 16 == 0:
                     game.gb.screen.image.save(OUT / "evidence" / "17-apex.png")
-            if bytes(game.read("HUD", i) for i in range(21,29)) == b"TAP DOWN":
-                assert game.read("Ground")
-                # LY 0 may be inside the next MoveFoes, one decrement
-                # after the currently displayed hint was computed.
-                pc = game.gb.register_file.PC
-                stepping = SYMBOLS["MoveFoes"] <= pc < SYMBOLS["Patrol"]
-                assert any(game.read("Actors", i) == 2 and
-                           game.read("Actors", i+10) >= 48 - stepping and
-                           abs(game.read("Actors", i+1) - game.read("X")) <= 9 and
-                           14 <= game.read("Actors", i+2) - game.read("Y") <= 32 for i in live)
-                self.saw_drop = True
         # Observe scores from the visible BG map, not mid-update WRAM.
         # The next stage loads behind a card without blanking the LCD.
         card = bool(game.gb.memory[0xff40] & 8)
@@ -277,9 +265,8 @@ class Audit:
             self.pounces.append(game.read("Pounces"))
             bonus = bytes(game.gb.memory[0x9c00+8*32+2:0x9c00+8*32+18])
             assert bonus == (b"ONE POUNCE  +500" if self.pounces[-1] == 1 else b" " * 16)
-            tip = bytes(game.gb.memory[0x9c00+14*32:0x9c00+14*32+20])
-            assert tip.strip() == {1:b"TAP a TO HOP LOW", 2:b"HOLD a ON A POUNCE",
-                                   3:b"TAP DOWN TO DROP"}.get(len(self.cards),b"")
+            title = bytes(game.gb.memory[0x9c00+14*32:0x9c00+14*32+20])
+            assert title == bytes(game.read("RoomName", i) for i in range(20))
             action = bytes(game.gb.memory[0x9c00+16*32:0x9c00+16*32+20])
             assert action.strip() == (b"a PLAY AGAIN" if len(self.cards)==len(ROUTES) else b"a NEXT STAGE")
         elif not card:
@@ -298,13 +285,11 @@ class Audit:
                 self.snap(game, room + "-entry")
             if mode == PLAY and frame == self.starts[-1]+33:
                 self.snap(game, room + "-play")
+            if mode in (READY, PLAY):
+                footer = bytes(game.gb.memory[0x9800+17*32:0x9800+17*32+20])
+                assert footer[:14] == b"a JUMP b TRAP " and footer[15:] == b" LEFT", (frame, footer)
+                assert footer[14:15] in b"01234567"
             if len(self.arenas) == 4 and mode == PLAY:
-                # Feed Run's first seal is flashing while Donut runs
-                # past two fresher targets. Keep one steady alert until
-                # the burst, even directly above a still-blue seal.
-                footer = bytes(game.gb.memory[0x9800+17*32:0x9800+17*32+20]).strip()
-                if not self.singles and not game.read("Fuses") and 165 <= game.read("Ticks") <= 166:
-                    assert footer == b"ORBS BREAK SOON!", (frame, footer)
                 if frame - self.starts[-1] in (12, 55, 98, 115, 125, 145, 160, 172, 185, 194):
                     self.snap(game, room + f"-t{frame-self.starts[-1]:03}")
             combo = int(hud[5:6]) if hud[4] == 4 else 0
@@ -358,8 +343,8 @@ def tour(rom, singles=False):
             # Even simultaneous arrivals must each get a note.
             assert audit.pop_notes == [(stage, n) for stage, count in enumerate(LONGEST)
                                        for n in range(1, count+1)]
-            assert audit.saw_drop and audit.pounces[3] == 1 and audit.charge_warning == 22, (
-                audit.saw_drop, audit.pounces, audit.charge_warning)
+            assert audit.pounces[3] == 1 and audit.charge_warning == 22, (
+                audit.pounces, audit.charge_warning)
             assert audit.drops[8] and audit.drops[15] == 2, audit.drops
             assert audit.pounces == [1] * len(ROUTES)
         else:
@@ -431,7 +416,7 @@ def controls(rom):
 
 
 def warning(rom):
-    """Advise a safe drop. Retire the advice before the purple release cue."""
+    """The same controls stay visible above a seal and through its release cue."""
     for wait in (0, 158):
         with Session(rom) as game:
             game.play(f"180 1:r 80 10:b 12:ra 22 {wait+1}")
@@ -439,38 +424,36 @@ def warning(rom):
             assert game.read("Actors") == 2 and game.read("Actors", 1) >= 39
             assert game.read("Actors", 10) == 166-wait
             prompt = bytes(game.gb.memory[0x9800+17*32:0x9800+17*32+20]).strip()
+            assert prompt == b"a JUMP b TRAP 4 LEFT", prompt
             if wait:
-                assert prompt == b"ORBS BREAK SOON!", prompt
                 game.gb.screen.image.save(OUT / "evidence" / "01-break.png")
                 continue
-            assert prompt == b"TAP DOWN TO DROP!", prompt
             game.play("1:d 11")
             assert game.points() == 100 and game.read("Hp") == 3
 
 
-def guidance(rom):
-    """The first pair stays readable. Only repeated low misses suggest a climb."""
+def stable_hud(rom):
+    """Linking, expiry, repeated short jumps and a climb leave the actions in place."""
     def footer():
         return bytes(g.gb.memory[0x9800+17*32:0x9800+17*32+20]).strip()
 
     with Session(rom) as g:
         g.play("205 100:b")
-        assert g.read("Linked") == 2 and footer() == b"a JUMP ON TOP  * 2"
+        assert g.read("Linked") == 2 and footer() == b"a JUMP b TRAP 4 LEFT"
         g.play("83")
-        assert footer() == b"ORBS BREAK SOON!"
+        assert footer() == b"a JUMP b TRAP 4 LEFT"
 
     with Session(rom) as g:
         g.play("205 20:b 10:ab 15:b 30:ab 150:rb 4:a 32")
-        assert g.read("Left") == g.read("ClimbMisses") == 1
-        assert not g.read("ClimbTime")
+        assert g.read("Left") == 1 and footer() == b"a JUMP b TRAP 1 LEFT"
         g.play("4:a 32")
-        assert footer() == b"HOLD a TO CLIMB"
+        assert footer() == b"a JUMP b TRAP 1 LEFT"
         g.play("16:a 24")
-        assert g.read("Y") == 96 and g.read("Ground") and not g.read("ClimbTime")
+        assert g.read("Y") == 96 and g.read("Ground") and footer() == b"a JUMP b TRAP 1 LEFT"
         g.play("12:lb 22:lab 19:lb 6:a 115")
         assert g.read("Mode") == RESULTS and g.read("Hp") == 3
         g.play(NEXT)
-        assert not g.read("ClimbMisses")
+        assert footer() == b"a JUMP b TRAP 5 LEFT"
 
 
 def recovery(rom):
@@ -620,7 +603,7 @@ def main(rom):
     single_inputs, single_stats = tour(rom, singles=True)
     heights = controls(rom)
     warning(rom)
-    guidance(rom)
+    stable_hud(rom)
     recovery(rom)
     firing_lanes(rom)
     dropper(rom)

@@ -11,12 +11,6 @@ PlayFrame:
     ld [wChoice], a
     ret
 .go:
-    ld hl, wIntro
-    ld a, [hl]
-    and a
-    jr z, .feedback
-    dec [hl]
-.feedback:
     ld hl, wFlash
     ld a, [hl]
     and a
@@ -199,8 +193,23 @@ TryHop:
 .aim:
     ld [wAim], a
 .launch:
-    xor a
-    ld [wIntro], a
+    ; Capture a stationary takeoff only. A retreat cannot re-award a row.
+    ld a,[wRow]
+    call Lane
+    ld a,[hl]
+    and a
+    jr nz,.moving
+    ld a,[wRow]
+    ld [wSafeRow],a
+    ld a,[wX]
+    ld [wSafeX],a
+    ld a,[wPending]
+    ld [wSafePoints],a
+    ld a,[wCenters]
+    ld [wSafeCenters],a
+    ld a,[wFarthest]
+    ld [wSafeBestRow],a
+.moving:
     ld a, 8
     ld [wHop], a
     ld a, 1
@@ -592,13 +601,24 @@ Miss:
     ld [wLanding], a
     ld a, b
     ld [wMiss], a
+    ld hl,wHearts
+    dec [hl]
 IF DEF(COLLECTION)
-    call GuardBack
+    call z,GuardBack
 ENDC
     ld a, DEAD
     ld [wMode], a
     xor a
     ld [wHop], a
+    ; Remove only the failed stretch from the visible score.
+    ld a,[wHearts]
+    and a
+    jr z,.pending
+    ld a,[wSeconds]
+    and a
+    jr z,.pending
+    ld a,[wSafePoints]
+.pending:
     ld [wPending], a
     ld hl, wFalls
     ld a, [hl]
@@ -607,6 +627,49 @@ ENDC
     inc [hl]
 .sound:
     jp MissSound
+
+; The impact freezes play for sixteen frames. Keep both clocks and motion
+; phases. On timeout start a fresh climb even with hearts remaining.
+RecoverCrossing:
+    ld a,[wLanding]
+    and a
+    ret nz
+    ld a,[wSeconds]
+    and a
+    jp z,Spawn
+    ; A last-second collision must not cost a second heart before
+    ; another hop is possible. This never restores the speed bonus.
+    cp 2
+    jr nc,.bank
+    ld a,2
+    ld [wSeconds],a
+    ld a,60
+    ld [wDeadline],a
+.bank:
+    xor a
+    ld [wMode],a
+    ld [wMiss],a
+    ld [wFlash],a
+    ld [wQueue],a
+    ld [wHold],a
+    ld [wRepeat],a
+    ld [wClose],a
+    ld a,[wSafeRow]
+    ld [wRow],a
+    ld [wTarget],a
+    inc a
+    swap a
+    ld [wY],a
+    ld a,[wSafeX]
+    ld [wX],a
+    ld [wAim],a
+    ld a,[wSafeCenters]
+    ld [wCenters],a
+    ld a,[wSafeBestRow]
+    ld [wFarthest],a
+    ld a,UP
+    ld [wDir],a
+    ret
 
 ; Add the provisional or rescued points to the score addressed by HL.
 ; A is binary tens (under 100 on a climb). Return packed BCD in A:B:C,

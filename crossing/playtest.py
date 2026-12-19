@@ -42,6 +42,8 @@ class Driver:
                 if ptr < 0x8000:
                     self.rom[name] = ptr + max(bank - 1, 0) * 0x4000
         self.font = hud_font()
+        self.hearts = [int(line.split()[-1]) for line in (BUILD / "crossing.inc").read_text().splitlines()
+                       if line.startswith(("DEF THeart ", "DEF TEmptyHeart "))]
         self.keys = set()
         self.record = []
         self.detailed = detailed
@@ -106,10 +108,13 @@ class Driver:
         assert self.busy <= 10
         assert self.line < 144 and 144 <= self["UploadLY"] < 154
         points = 10 * min(999999, self.word("Score") + self["Pending"])
-        heading = f"STAGE {self['Stage']} {self['Count']}/3  {points:7}"
-        assert self.bg[:20] == bytes(self.font[c] for c in heading), (p.frame_count, heading)
-        assert self.attr[:20] == bytes([1]*7 + [0] + [2]*3 + [0]*9)
-        if self["Mode"] == PLAY:
+        full, empty = self.hearts
+        assert self.bg[:3] == bytes([full]*self["Hearts"] + [empty]*(3-self["Hearts"]))
+        heading = f" S{self['Stage']}  {self['Count']}/3  {points:7}"
+        assert self.bg[3:20] == bytes(self.font[c] for c in heading), (p.frame_count, heading)
+        assert self.attr[:20] == bytes([4]*3 + [0, 5, 5, 0, 0] + [6]*3 + [0]*9)
+        if self["Mode"] == PLAY or (self["Mode"] == DEAD and self["Hearts"]):
+            assert self.bg[32:47] == bytes(self.font[c] for c in " a UP   b DOWN ")
             timer = ("!" if self["Seconds"] < 4 else " ") + f"~{self['Seconds']:02}S"
             assert self.bg[47:52] == bytes(self.font[c] for c in timer)
         elif self["Mode"] == DEAD:
@@ -343,10 +348,11 @@ def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False)
         d.slide(gate)
         run_tracks(d, [1], "yard-gate")
     elif stage == 2:
-        d.slide([24, 88, 120][slot])
-        run_tracks(d, [6], "canal-entry")
-        d.slide([40, 72, 104][slot])
-        run_tracks(d, [4, 3], "canal-mid")
+        if d["Row"] == 7:
+            d.slide([24, 88, 120][slot])
+            run_tracks(d, [6], "canal-entry")
+            d.slide([40, 72, 104][slot])
+            run_tracks(d, [4, 3], "canal-mid")
         if soak:
             _, _, center = projected(d, 1)
             wait = next(i for i in range(12, 240) if center(d["X"], i + HOP) > 24)
@@ -356,14 +362,16 @@ def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False)
             return
         board(d, gate, swept)
     elif stage == 3:
-        d.slide([40, 72, 120][slot])
-        run_tracks(d, [6, 5, 4], "vault-entry")
+        if d["Row"] == 7:
+            d.slide([40, 72, 120][slot])
+            run_tracks(d, [6, 5, 4], "vault-entry")
         board(d, gate, swept)
     elif stage == 4:
-        d.slide([40, 72, 104][slot])
-        run_tracks(d, [6, 5], "city-street")
-        d.slide([72, 104, 136][slot])
-        run_tracks(d, [3], "city-rush")
+        if d["Row"] == 7:
+            d.slide([40, 72, 104][slot])
+            run_tracks(d, [6, 5], "city-street")
+            d.slide([72, 104, 136][slot])
+            run_tracks(d, [3], "city-rush")
         board(d, gate, swept)
     elif stage == 5:
         d.slide([40, 72, 104][slot])
@@ -382,10 +390,14 @@ def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False)
         run_tracks(d, [6], "fortress-pier")
         rides(d, [4], None)
         rides(d, [2, 1], gate)
-    elif stage in (8, 9):
+    elif stage == 8:
         d.slide([40, 72, 104][slot])
         run_tracks(d, [6, 5], "hull-entry")
         rides(d, [3, 2, 1], gate)
+    elif stage == 9:
+        d.slide([40, 72, 104][slot])
+        run_tracks(d, [6, 5, 4], "regatta-entry")
+        rides(d, [2, 1], gate)
     else:
         raise AssertionError(stage)
     if swept:
@@ -408,16 +420,31 @@ def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False)
 
 
 def retry(d, reason):
-    d.tick(8)
     d.note("miss")
     assert d["Mode"] == DEAD and d["Miss"] == reason, (d["Mode"], d["Miss"], reason)
     saved = d["Bits"], d.word("Score"), d.word("Best"), d["Stage"]
-    d.tick(1, "a")
+    if d["Hearts"]:
+        checkpoint = tuple(d["Safe"+name] for name in ("Row", "X", "Points", "Centers", "BestRow"))
+        clock = d["Bonus"], d["Clock"]
+        d.tick(d["Landing"] + 1)
+        assert checkpoint == tuple(d[name] for name in ("Row", "X", "Pending", "Centers", "Farthest"))
+        assert clock == (d["Bonus"], d["Clock"])
+    else:
+        d.tick(1, "a")
+        assert (d["Row"], d["X"], d["Bonus"], d["Pending"], d["Hearts"]) == (7, 72, 15, 0, 3)
     assert d["Mode"] == PLAY
     d.tick(5)
     d.note("retry")
-    assert (d["Row"], d["X"], d["Bonus"], d["Pending"]) == (7, 72, 15, 0)
     assert saved == (d["Bits"], d.word("Score"), d.word("Best"), d["Stage"])
+
+
+def traffic_miss(d):
+    d.tick(3, "up")
+    for _ in range(240):
+        if d["Mode"] == DEAD:
+            break
+        d.tick(1)
+    retry(d, 1)
 
 
 def route(d, order, failures=False):
@@ -428,9 +455,7 @@ def route(d, order, failures=False):
         for i, slot in enumerate(order):
             if failures and i == 1:
                 if stage == 1:
-                    d.tick(3, "up")
-                    d.tick(240)
-                    retry(d, 1)
+                    traffic_miss(d)
                 elif stage == 2:
                     cross(d, slot, soak=True)
                     retry(d, 2)
@@ -440,9 +465,7 @@ def route(d, order, failures=False):
                     cross(d, slot, swept=True)
                     retry(d, 3)
                 else:
-                    d.tick(3, "up")
-                    d.tick(220)
-                    retry(d, 1)
+                    traffic_miss(d)
             cross(d, slot)
         d.note("results")
         d.tick(140 if stage == len(STAGES) else 95)
@@ -537,31 +560,54 @@ def geometry(data, labels):
     print(f"aligned contact and visible hull across {checked} lane positions")
 
 
-def openings(data, labels):
-    """Bound straight-run waits through the three-lane stampede in Flooded Pens.
-
-    Each row has a hazard page at phase + two pages. Require two extra pixels
-    on both sides throughout contact. The first round repeats after 480 ticks.
-    """
+def traffic_group(data, labels, stage, rows):
     lanes = []
-    for row in (6, 5, 4):
-        start = labels["Stage3"] + 3 + row * 8
-        _, phase, _, speed, period, page = data[start:start + 6]
+    for row in rows:
+        start = labels[f"Stage{stage}"] + 3 + row * 8
+        kind, phase, _, speed, period = data[start:start + 5]
+        assert kind == 1, (stage, row)
         speed = (speed + 128) % 256 - 128
-        lanes.append((phase, speed, period, labels["Board3Contacts"] + (data[start + 7] - 0xc7) * 256))
+        page = labels[f"Board{stage}Contacts"] + (data[start + 7] - 0xc7) * 256
+        lanes.append((phase, speed, period, page))
     cycle = math.lcm(*(p * 16 // math.gcd(p * 16, v) for _, v, p, _ in lanes))
-    # At the starting column a held Up traverses three lanes without
-    # planning a sidestep. Count the whole circular interval for each
-    # launch window using the actual contact bytes without extra margins.
-    def straight(t):
-        for (phase, speed, period, page), interval in zip(lanes, (16, 10, 10)):
-            for tick in range(t + HOP, t + interval + 1):
-                if data[page + 72 + (phase - tick * speed // 16) % period] >= 128:
-                    return False
-            t += interval
-        return True
+    return lanes, cycle
 
-    through = [straight(t) for t in range(cycle)]
+
+def straight(data, lanes, x, t, rhythm):
+    # Use the actual contact bytes, from touchdown until takeoff.
+    for (phase, speed, period, page), interval in zip(lanes, rhythm):
+        for tick in range(t + HOP, t + interval + 1):
+            if data[page + x + (phase - tick * speed // 16) % period] >= 128:
+                return False
+        t += interval
+    return True
+
+
+def late_traffic(data, labels):
+    """Compare the three-lane runs using one unbroken hold and slower taps.
+
+    On Iron Tangle each route must reach a specific gate. On Royal Regatta
+    every column leads to a bank. Count launch ticks over one whole cycle
+    at each eligible column. No sidesteps or rhythm changes mid-run.
+    """
+    for rhythm in ((16, 10, 10), (24, 24, 24)):
+        bounds = []
+        for stage, rows in ((6, (3, 2, 1)), (9, (6, 5, 4))):
+            lanes, cycle = traffic_group(data, labels, stage, rows)
+            start = labels[f"Stage{stage}"]
+            columns = data[start:start + 3] if stage == 6 else range(8, 153, 16)
+            counts = [sum(straight(data, lanes, x, t, rhythm) for t in range(cycle))
+                      for x in columns]
+            assert min(counts) > 1, (stage, rhythm, counts)
+            bounds.append((min(counts) / cycle, max(counts) / cycle))
+            print(f"Stage {stage} {rhythm}: {min(counts)}..{max(counts)} / {cycle} launches")
+        assert bounds[0][0] > bounds[1][1], (rhythm, bounds)
+
+
+def openings(data, labels):
+    """Bound straight-run waits through the three-lane stampede in Flooded Pens."""
+    lanes, cycle = traffic_group(data, labels, 3, (6, 5, 4))
+    through = [straight(data, lanes, 72, t, (16, 10, 10)) for t in range(cycle)]
     widths = [(through + through).index(False, i) - i for i in range(cycle)
               if through[i] and not through[i - 1]]
     assert cycle == 480 and sorted(widths) == [7, 11, 23, 27, 33], widths
@@ -629,6 +675,7 @@ def main():
         assert ROM.read_bytes() == data, "RGBDS symbols require this exact build"
         geometry(data, d.rom)
         openings(data, d.rom)
+        late_traffic(data, d.rom)
         d = Driver(opt.rom, detailed=True)
         controls(d)
         d.stop()
