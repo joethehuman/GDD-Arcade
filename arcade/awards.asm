@@ -426,19 +426,29 @@ ArrangeCases:
 .next:
     add hl,bc
     jp .case
+; All six illustration ramps stay resident. Only the locked label
+; and the bottom of the earned check need the same UI slot.
+DEF ShelfShade EQU 2*8 + 2*2
 .caption:
     call MedalState
     jr z,.locked
     call FindPrize
-    ld hl,GalleryStates+12
-    ld c,2
-    jr c,.label
     ld hl,GalleryStates+24
-    ld c,1
-    jr .label
-.locked:
-    ld hl,GalleryStates
     ld c,0
+    jr nc,.label
+    ld hl,CheckShade
+    ld de,GalleryStates+12
+    jr .shade
+.locked:
+    ld hl,GalleryColors+ShelfShade
+    ld de,GalleryStates
+.shade:
+    push de
+    ld de,Theme+ShelfShade
+    ld b,2
+    call CopyLine
+    pop hl
+    ld c,2
 .label:
     ld de,Plane+14*32+4
     ld b,12
@@ -464,6 +474,13 @@ AwardWords:
 ; Only the lock label changes tile indices. Its attributes and the
 ; case highlights share one 12-row transfer, then the 20 title tiles.
 SyncShelf:
+    ld a,$80+ShelfShade
+    ldh [$ff68],a
+    ld hl,Theme+ShelfShade
+    ld a,[hl+]
+    ldh [$ff69],a
+    ld a,[hl]
+    ldh [$ff69],a
     call MapAddress
     inc d
     ld e,192

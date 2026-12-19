@@ -5,6 +5,7 @@ Every boot uses an in-memory cartridge. Only synthetic or play-earned
 test data from this run enters the emulator.
 """
 
+from contextlib import contextmanager
 from hashlib import sha256
 from itertools import product
 import json
@@ -16,6 +17,7 @@ from check_profiles import (BESTS, EXTRA, SKILL, SYM, bcd, boot, boundaries,
                             encode, fresh_start, points, recover, STARS, without_stars)
 from check_routes import ORDERS
 from routes import NAMES as STAGE_NAMES
+from interface import UI_ICE, UI_NIGHT, UI_RED
 from crossing.playtest import Driver, cross, projected, run_tracks
 
 
@@ -128,14 +130,19 @@ def transitions(image):
             assert not any(c.ram())
 
 
+def display_rgb(code):
+    """PyBoy expands the cartridge's five-bit channels with three zero bits."""
+    return tuple(v & 0xf8 for v in bytes.fromhex(code))
+
+
 def picker_segments(c, counts):
-    """Every position, including the active row, uses mint only for clears."""
+    """Every position, including the active row, uses ice only for clears."""
     for game, stages in enumerate((18, 9, 9)):
         y = 35 + 32*game
         step = 72 // stages
         for i in range(stages):
-            r, g, b = c.p.screen.image.getpixel((37 + i*step, y))[:3]
-            assert (g > 180 and b > 160 and r < g) == (i < counts[game])
+            color = c.p.screen.image.getpixel((37 + i*step, y))[:3]
+            assert (color == display_rgb(UI_ICE)) == (i < counts[game])
 
 
 def opening(c):
@@ -196,7 +203,7 @@ def loss_card(c, game):
     assert title[6:14] == b"YOU DIED" and title[4] == title[15] == 119
     # Check the actual screen. Equal tile IDs can still use different game palettes.
     ink = c.p.screen.image.crop((48, 8, 112, 16)).convert("RGB")
-    assert sorted(ink.getcolors()) == [(106, (248, 112, 128)), (406, (16, 8, 32))]
+    assert sorted(ink.getcolors()) == [(106, display_rgb(UI_RED)), (406, display_rgb(UI_NIGHT))]
     assert card_row(c, 10).strip() == b"MONGO IS APPALLED!"
     label = f"STAGE {stage}"
     if game == 1:
@@ -999,6 +1006,23 @@ def upgrade_map(image):
             assert shown(c) == expected and c.ram() == data
 
 
+@contextmanager
+def failed_readback(c):
+    """Damage the new copy during verification on a disposable cartridge."""
+    addr = SYM["CommitProfile.verify"]
+
+    def fault(_):
+        regs = c.p.register_file
+        if regs.B == 80:
+            c.m[(regs.D << 8) + regs.E] ^= 1
+
+    c.p.hook_register(0, addr, fault, None)
+    try:
+        yield
+    finally:
+        c.p.hook_deregister(0, addr)
+
+
 def upgrade_awards(image):
     # An improved replay earns only the difference, even if the jump
     # passes two milestones. Repeating the same inputs earns nothing.
@@ -1026,16 +1050,8 @@ def upgrade_awards(image):
         c.picker(1)
         c.map(1)
         c.launch("start")
-        addr = SYM["CommitProfile.verify"]
-
-        def fault(_):
-            regs = c.p.register_file
-            if regs.B == 80:
-                c.m[(regs.D << 8) + regs.E] ^= 1
-
-        c.p.hook_register(0, addr, fault, None)
-        c.tap("a", 10)
-        c.p.hook_deregister(0, addr)
+        with failed_readback(c):
+            c.tap("a", 10)
         assert card_row(c, 3).strip() == b"NOT SAVED"
         data = c.ram()
     with boot(image, data) as c:

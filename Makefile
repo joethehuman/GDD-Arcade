@@ -117,6 +117,10 @@ arcade-inventory:
 check-court: arcade magic survival crossing
 	"$(PYTHON)" arcade/check_court.py
 
+.PHONY: check-colors
+check-colors: arcade magic survival crossing
+	"$(PYTHON)" arcade/check_colors.py
+
 .PHONY: check-menus
 check-menus: arcade magic survival crossing
 	"$(PYTHON)" arcade/check_menus.py

@@ -1,4 +1,4 @@
-"""Editable 1:1 pixel masters for Court TV's small type and control glyphs.
+"""Shared arcade colors and 1:1 masters for small type and controls.
 
 Each digit is one pixel. The font occupies a 3×5 ink box on a 4-pixel pitch.
 Labels sit inside an eight-pixel-high cell; primary keys have a filled face.
@@ -36,14 +36,31 @@ FONT.update({
 })
 
 
-# The four ramps in the shared loss screen match Court's stable UI
-# palettes 3 through 6. Ordered paper, hearts, crown and ghost.
-LOSS_INKS = (
-    ("110f25", "393956", "9c9ebb", "fff2ce"),
-    ("110f25", "493049", "c8415b", "ff7581"),
-    ("110f25", "4d3646", "d58b42", "ffda69"),
-    ("110f25", "2c3752", "55adc9", "78ffec"),
-)
+# Shared menu colors. Source RGB, without '#'. The cartridge stores RGB555.
+# Reuse a role here for new text or controls. See arcade/Interface.md.
+UI_NIGHT = "110f25"
+UI_CREAM = "fff2ce"
+UI_GOLD = "ffda69"
+UI_ICE = "78ffec"
+UI_RED = "ff7581"
+UI_MUTED = "9c9ebb"
+UI_RULE = "393956"
+UI_SELECTED = "39295c"
+UI_AMBER = "d58b42"
+UI_LILAC = "dfa5ff"
+
+# Slots within each row are surface, shadow, midtone, foreground.
+# Keep the row order used by the game asset compilers and CardFrame.
+UI_PAPER = (UI_NIGHT, UI_RULE, UI_MUTED, UI_CREAM)
+UI_HEART = (UI_NIGHT, "493049", "c8415b", UI_RED)
+UI_CROWN = (UI_NIGHT, "4d3646", UI_AMBER, UI_GOLD)
+UI_GHOST = (UI_NIGHT, "2c3752", "55adc9", UI_ICE)
+UI_INKS = (UI_PAPER, UI_HEART, UI_CROWN, UI_GHOST)
+# On compact rows a single tile can contain both a key face and a verb.
+# Ink 2 draws the key, ink 3 draws the label. UI_PAPER dims the same key.
+UI_ACTIONS = (UI_NIGHT, UI_RED, UI_GOLD, UI_CREAM)
+# The selector and trophy room use the same keys with orange spark shadows.
+UI_MENU = (UI_NIGHT, "ffbb54", UI_GOLD, UI_CREAM)
 
 FACE_LETTERS = {
     "A": ("0110", "1001", "1111", "1001", "1001"),

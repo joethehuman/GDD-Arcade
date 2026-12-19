@@ -8,17 +8,32 @@ IF DEF(COLLECTION)
     jr z,.game
     ld a,[mode]
     cp PAUSED
-    jp z,SendScorecard
+    jr z,.controls
     cp PLAY
     jr nz,.prepare
     xor a
     ldh [hCardKind],a
+    ; Resume retains the floor and any live cues. Other returns reload
+    ; all eight ramps with the arena, including the Nova meter.
+    ld a,[swapScene]
+    cp 3
+    ld hl,novaRamp
+    call z,courtArt
     jr .game
 .prepare:
     ; The signed page replaces .card, including its retry preparation.
     xor a
     ld [dockPose],a
     call drawDock
+.controls:
+    ; The signed page uses BG 7 for gold keys with cream labels.
+    ld hl,ActionColors
+    ld a,$80+LILAC*8
+    ldh [rBGPI],a
+    REPT 8
+        ld a,[hl+]
+        ldh [rBGPD],a
+    ENDR
     jp SendScorecard
 .game:
 ENDC
@@ -194,6 +209,18 @@ bgRamps:
 
 PUSHS
 SECTION "Court palettes", ROMX, BANK[SURVIVAL_ART]
+IF DEF(COLLECTION)
+novaRamp:
+    ; All nine stages use the same last ramp.
+    ld hl,BgRamps+LILAC*8
+    ld a,$80+LILAC*8
+    ldh [rBGPI],a
+    REPT 8
+        ld a,[hl+]
+        ldh [rBGPD],a
+    ENDR
+    ret
+ENDC
 initRamps:
     ld hl,ObjRamps
     ld a,$80

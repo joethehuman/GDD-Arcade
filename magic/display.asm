@@ -145,6 +145,27 @@ ELSE
     jp CopyPage
 ENDC
 
+IF DEF(COLLECTION)
+NextRoomInks:
+    ld hl,wPalette+4*8
+    ld a,$80+4*8
+    ldh [rBGPI],a
+    REPT 3*8
+        ld a,[hli]
+        ldh [rBGPD],a
+    ENDR
+    ret
+
+LastRamp:
+    ld a,$80+7*8
+    ldh [rBGPI],a
+    REPT 8
+        ld a,[hli]
+        ldh [rBGPD],a
+    ENDR
+    ret
+ENDC
+
 Tint:
     ld hl,wPalette
     ld a,$80
@@ -165,13 +186,8 @@ MACRO ROW
 ENDM
 
 Present:
-IF DEF(COLLECTION)
-    ld a,[wMode]
-    cp RESULTS
-    jp nc,SendScorecard
     call hTransfer
-ELSE
-    call hTransfer
+IF !DEF(COLLECTION)
     ld a,[wMode]
     cp RESULTS
     jp z,.card
@@ -549,7 +565,7 @@ Bar: db 2,2,2,"     ",3,"40         "
     ASSERT @ - Bar == 20
 SweepRow: db "ONE POUNCE  +500"
 EmptyRow: ds 16,' '
-TitleTint: ds 20,1
+TitleTint: ds 20,3
 MACRO PROMPT
 \1: db \2
     ASSERT @ - \1 == 20, "HUD width"

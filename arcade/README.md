@@ -29,7 +29,7 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 15 | Rotating trophy titles, Court boss cues, the middle upgrade row and [Ghost Donut](ghost.py) |
 | 28–31 | Illustrated maps and trophy room art |
 
-The Court waves build links 299,419 bytes into a 512 KiB ROM. Home banks have 2,983 bytes free in Magic, 2,998 in Court and 7,860 in Puddle. Bank 15 has 10,560 bytes free and bank 31 has 2,180. Fixed ROM has 2,585 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 740 bytes of WRAM bank 1 and 15 bytes of HRAM unallocated. The Court wave and boss retry state uses 337 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
+The shared interface build links 300,355 bytes into a 512 KiB ROM. Home banks have 2,861 bytes free in Magic, 2,957 in Court and 7,454 in Puddle. Bank 15 has 10,560 bytes free and bank 31 has 1,810. Fixed ROM has 2,660 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 739 bytes of WRAM bank 1 and 15 bytes of HRAM unallocated. The Court wave and boss retry state uses 337 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -56,15 +56,15 @@ Court also fits seven places. The [program](../survival/program.asm) has 20,460 
 
 ## Quiet screens
 
-The [shared cards](scorecards.asm) own the signed backgrounds at `$9000–$97ff` in both VRAM banks. The unsigned game sheets stop below `$9000`. The card uses `$9c00` with sprites hidden. WRAM bank 1 holds both map planes, credited gain, live crossing score, inks, effect address, upgrade state and loss palette flag at `$d700–$dbad`. These values never enter SRAM.
+The [shared cards](scorecards.asm) own the signed backgrounds at `$9000–$97ff` in both VRAM banks. The unsigned game sheets stop below `$9000`. The card uses `$9c00` with sprites hidden. WRAM bank 1 holds both map planes, credited gain, live crossing score, inks, effect address, upgrade state and Puddle card flag at `$d700–$dbae`. These values never enter SRAM.
 
 Cold boot installs 128 patterns in VRAM bank 0 and 114 in bank 1. The launch flash shares a blank with 41 game-specific patterns. Magic uses these for half-row lettering, Court for its upgrade list. The final 14 slots stream a trophy title, a boss hint or the two halves of the level beside Mongo. On a loss, those same slots hold one [Ghost Donut pose](ghost.py). The background mirrors the face and paws. The four poses advance every 16 ticks without delaying input. B restores the portrait or trophy ribbon on return from Upgrades.
 
-Both map planes cost 72 GDMA blocks. A title adds 14. Court animates the preview in the map buffer. A closing Dock can use ten more blocks. Look up the caption before VBlank. Puddle restores its two HUD accent backgrounds after a pause.
+Both map planes cost 72 GDMA blocks. A title adds 14. Court animates the preview in the map buffer. A closing Dock can use ten more blocks. Look up the caption before VBlank.
 
-All three loss cards use Court's background palettes 3–6 from [LOSS_INKS](../art/interface.py). Magic and Puddle install those 32 bytes on the first card transfer and restore the current room or board on retry. Keep both writes inside VBlank. Puddle finishes the 16 impact frames before sending the card, unless the player retries early.
+The [interface guide](Interface.md) describes the shared colors and card slots. [UI_INKS](../art/interface.py) defines the four common ramps. UI_ACTIONS pairs gold keys with cream labels on compact rows. Magic keeps the HUD ramps resident and restores BG7 lighting after a card. Court restores Nova. Puddle finishes its impact frames before showing a loss unless the player retries early. Its cards protect BG3–6 during preload. On live frames the HUD uses BG0 and BG4–6, then returns them in short HBlank transfers on lines 8–9 and 16–21 before input on line 24.
 
-Keep the HUD palette roles stable for [each game](../docs/Batch-3A.md). A record compares the before and after totals, including the seven-digit cap. The HRAM list holds at most 18 distinct trophy IDs. Opening a case consumes only that ID and clears the matching SRAM marker.
+Run `make check-colors` after any menu or HUD change. A record compares the before and after totals, including the seven-digit cap. The HRAM list holds at most 18 distinct trophy IDs. Opening a case consumes only that ID and clears the matching SRAM marker.
 
 The [menu tests](check_menus.py) check both signed planes and the complete Magic and Court object sheets against the linked build. A pause and resume on the final stage of each game must preserve both tile banks.
 

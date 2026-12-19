@@ -77,14 +77,16 @@ ENDC
 .frame:
     call WaitBlank
 IF DEF(COLLECTION)
-    ; Send the portrait and palette before polling so all three transfers
-    ; finish in this blank. Leave the storm column frozen until retry.
+    ; All signed cards borrow the lantern ramp for their controls.
+    ; Leave even a live storm column frozen while the card is up.
     ld a,[wMode]
     cp DEAD
-    jr z,.loss
-    ld a,[sLossTint]
-    and a
-    jr nz,.retry
+    jr z,.card
+    cp RESULTS
+    jr nc,.card
+    ldh a,[rLCDC]
+    bit 3,a
+    jr nz,.resume
 ENDC
     call input_update
     ; Hold the decorative lantern ink for the three column transfers.
@@ -108,16 +110,28 @@ ENDC
     inc [hl]
     jr .frame
 IF DEF(COLLECTION)
-.loss:
-    call SendLoss
+.card:
+    ; Transfer the card before polling to leave time for a trophy or
+    ; ghost pose in this blank. BG 0–3 retain the four live HUD ramps.
+    ldh a,[rLCDC]
+    bit 3,a
+    ld hl,ActionColors
+    call z,LastRamp
+    call SendScorecard
     jr .poll
-.retry:
-    ld hl,wPalette+3*8
-    call RestoreLossInks
+.resume:
+    ; GetStageBest already cancels any queued portrait on a retry.
+    ; A simple unpause only needs to retire the card.
+    xor a
+    ldh [hCardKind],a
+    ld hl,wPalette+7*8
+    call LastRamp
     ; Match the current lantern phase on the very first playable frame.
     ; Clearing a storm column still takes priority over that accent.
     ld a,[wStormShown]
-    and a
+    ld b,a
+    ld a,[wStormPhase]
+    cp b
     call z,LightRoom
     call Present
 .poll:
@@ -189,9 +203,10 @@ ENDC
     ; dots here, with the remaining 1232 dots for setup and polling.
 IF DEF(COLLECTION)
     ; The first map stays behind the crown until its HUD is ready.
+    ; Later loads only change BG 4–6 here. BG 7 still colors the footer.
     ld a,[wMode]
     and a
-    call nz,Tint
+    call nz,NextRoomInks
 ELSE
     call Tint
 ENDC

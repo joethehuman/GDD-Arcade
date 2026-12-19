@@ -7,7 +7,8 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "arcade"))
-from check_menus import Crossing, cross, express, live, loss_card
+from check_menus import Crossing, cross, display_rgb, express, live, loss_card
+from interface import UI_GOLD
 from check_profiles import ROM, SYM, boot
 from playtest import DEAD, Driver, PAUSE, PLAY, ROM as SOLO, hud_font, run_tracks
 
@@ -52,7 +53,12 @@ def keys(c, message):
     font = hud_font()
     text = message.ljust(15)
     assert bytes(c.m[0, 0x9820:0x9820+len(text)]) == bytes(font[ch] for ch in text)
-    assert bytes(c.m[1, 0x9820:0x982f]) == bytes(ch in "ab" for ch in text[:15])
+    warning = message == "TIME UP"
+    assert bytes(c.m[1, 0x9820:0x982f]) == bytes([4 if warning else 0] * 15)
+    for x, ch in enumerate(text):
+        if ch in "ab":
+            key = c.p.screen.image.crop((x*8, 8, x*8+8, 16)).convert("RGB")
+            assert sorted(key.getcolors())[-1][1] == display_rgb(UI_GOLD), (ch, key.getcolors())
 
 
 def controls(image):
@@ -101,9 +107,9 @@ def controls(image):
         c.step(200, "up")
         assert d["Mode"] == 1 and d["Falls"] == 1
         loss_card(c, 2)
-        assert c["sLossTint"] and c.m[0xff40] == 0x89
+        assert c["sCardTint"] and c.m[0xff40] == 0x89
         c.tap("a", 4)
-        assert not c["hCardKind"] and not c["sLossTint"] and c.m[0xff40] == 0x93
+        assert not c["hCardKind"] and not c["sCardTint"] and c.m[0xff40] == 0x93
         keys(c, " a UP   b DOWN")
         pause(d)
         confirm(d)
@@ -142,7 +148,7 @@ def deadline(image):
         keys(c, "TIME UP")
         assert d["Landing"] and not c["hCardKind"]
         c.step(30, "a")  # Fast retry during the impact skips the portrait.
-        assert not c["hCardKind"] and not c["sLossTint"]
+        assert not c["hCardKind"] and not c["sCardTint"]
         assert d["Mode"] == PLAY and not d["Started"] and d["Seconds"] == 22
         assert bytes(c.m[0, 0x9800:0x9807]) == stage
         c.step(1)
@@ -209,17 +215,17 @@ def direct_map(image):
                     for ticks in range(15, -1, -1):
                         c.step(1)
                         assert d["Mode"] == DEAD and d["Landing"] == ticks
-                        assert not c["hCardKind"] and not c["sLossTint"]
+                        assert not c["hCardKind"] and not c["sCardTint"]
                         keys(c, "TIME UP")
                     c.step(2)  # Transfer the card and render one complete frame.
-                    assert c["sLossTint"] and not any(c.ram())
+                    assert c["sCardTint"] and not any(c.ram())
                     loss_card(c, 2)
                     c.shot(f"miss-{gates}")
                     c.tap("a", 4)
                     assert d["Mode"] == PLAY and d["Count"] == gates
                     assert (d["Bits"], d["Quick"], d.word("Score")) == keep
                     assert bytes(c.m[0, 0x9800:0x9807]) == original
-                    assert not c["sLossTint"] and not any(c.ram())
+                    assert not c["sCardTint"] and not any(c.ram())
                     c.step(22*60+40)
                     loss_card(c, 2)
                     c.tap("b", 32)

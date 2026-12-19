@@ -1,0 +1,105 @@
+"""Check displayed UI colors on a disposable cartridge. Run make check-colors."""
+from contextlib import nullcontext
+
+from check_menus import (Crossing, ROM, boot, court_route, cross, display_rgb,
+                         failed_readback, platform, room)
+from interface import (UI_CREAM, UI_GOLD, UI_HEART, UI_ICE, UI_LILAC,
+                       UI_MUTED, UI_NIGHT, UI_RED, UI_SELECTED)
+
+
+def inks(c, row, *roles, left=0, right=160):
+    """Check the exact palette in a strip, including the space between letters."""
+    box = (left, 8*row, right, 8*row+8)
+    colors = c.p.screen.image.crop(box).convert("RGB").getcolors()
+    actual = {color for _, color in colors}
+    assert actual == set(map(display_rgb, roles)), (c["hArcadeGame"], box, colors, roles)
+
+
+def menus(image, game):
+    with boot(image) as c:
+        c.picker(game)
+        inks(c, 3+4*game, UI_SELECTED, UI_GOLD, left=37, right=125)
+        inks(c, 14, UI_NIGHT, UI_ICE, right=104)
+        inks(c, 16, UI_NIGHT, UI_GOLD, UI_CREAM)
+        c.map(game)
+        inks(c, 12, UI_NIGHT, UI_GOLD, right=56)
+        inks(c, 12, UI_NIGHT, UI_ICE, left=56)
+        inks(c, 14, UI_NIGHT, UI_ICE)
+        inks(c, 16, UI_NIGHT, UI_GOLD, UI_CREAM)
+        if game == 1:
+            c.launch("start")
+            inks(c, 16, UI_NIGHT, UI_MUTED, UI_CREAM, right=120)
+            inks(c, 16, UI_NIGHT, UI_GOLD, UI_CREAM, left=120)
+            c.tap("b", 36)
+        c.launch()
+        if game == 1:
+            inks(c, 16, UI_NIGHT, UI_GOLD, UI_CREAM)
+            c.tap("a", 120)
+        c.tap("start", 10)
+        inks(c, 4, UI_NIGHT, UI_ICE)
+        inks(c, 6, UI_NIGHT, UI_CREAM)
+        inks(c, 16, UI_NIGHT, UI_GOLD, UI_CREAM)
+        c.tap("down", 7)
+        # Moving focus dims RESUME while the B shortcut remains available.
+        y = 12 if game == 0 else 10
+        inks(c, y, UI_NIGHT, UI_CREAM, left=32, right=96)
+        inks(c, y, UI_NIGHT, UI_GOLD, left=120, right=128)
+        if game == 2:
+            c.tap("down", 7)
+            c.tap("a", 7)
+            inks(c, 10, UI_NIGHT, UI_RED)
+            c.tap("b", 7)
+        c.tap("start", 7)
+        if game == 1:
+            inks(c, 17, UI_NIGHT, left=40, right=48)
+            inks(c, 17, UI_NIGHT, UI_LILAC, left=56, right=88)
+        elif game == 2:
+            inks(c, 1, UI_NIGHT, UI_GOLD, UI_CREAM, right=120)
+            c.step(1100)
+            inks(c, 1, UI_NIGHT, UI_RED, UI_HEART[2], left=120)
+        else:
+            inks(c, 17, UI_NIGHT, UI_GOLD, UI_CREAM)
+        c.exit()
+
+
+def clear(image, game, fail):
+    with boot(image) as c:
+        c.picker(game)
+        c.map(game)
+        c.launch()
+        with failed_readback(c) if fail else nullcontext():
+            if game == 0:
+                room(c, platform.SINGLES[0])
+            elif game == 1:
+                court_route(c, 1)
+            else:
+                d = Crossing(c)
+                for gate in range(3):
+                    cross(d, gate, board_records=True)
+        c.step(50)
+        inks(c, 16, UI_NIGHT, UI_GOLD, UI_CREAM)
+        if fail:
+            inks(c, 4, UI_NIGHT, UI_RED)
+            inks(c, 14, UI_NIGHT, UI_RED)
+            c.tap("b", 47)
+            inks(c, 14, UI_NIGHT, UI_RED)
+            c.tap("b", 35)
+            inks(c, 14, UI_NIGHT, UI_RED)
+        else:
+            inks(c, 4, UI_NIGHT, UI_CREAM, right=80)
+            inks(c, 4, UI_NIGHT, UI_ICE, left=80)
+            inks(c, 8, UI_NIGHT, UI_GOLD, left=24, right=136)
+
+
+if __name__ == "__main__":
+    image = ROM.read_bytes()
+    with boot(image) as c:
+        c.tap("select")
+        inks(c, 14, UI_NIGHT, UI_MUTED, left=72, right=120)
+        c.tap("a")
+        inks(c, 1, UI_NIGHT, UI_MUTED, left=16, right=144)
+    for game in range(3):
+        menus(image, game)
+        clear(image, game, False)
+        clear(image, game, True)
+    print("Shared colors passed on the launcher, HUDs, cards, controls and save warnings.")

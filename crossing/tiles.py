@@ -509,6 +509,9 @@ def stage(stops, lanes, number, glyphs, ids, streams):
         page = list(streams).index(label)
         lines.append(f"    db {kind}, {phase}, 0, {speed}, {period}, HIGH({label}), 0, HIGH(wContacts) + {page}")
     lines.append(db(bytes(8)))  # The spawn row is always safe.
+    # The collection HUD borrows BG0 and BG4–6 until just after line 16.
+    # Both rows above the first lane must use fixed gate and wall colors.
+    assert all((attrs[y*32+x] & 7) in (1, 2, 3) for y in (2, 3) for x in range(20)), source
     assert len(colors) <= 5, (source, colors)
     colors.extend([colors[0]] * (5 - len(colors)))
     return "\n".join(lines + [db(grid), db(attrs)]), colors

@@ -46,7 +46,7 @@ def inspect_cues(g, report):
     xp = g("xp")
     assert xp < 6 and bar[14:] == [111]*xp + [102]*(6-xp), (xp, bar)
     colors = g.mem[1, 0x9a20:0x9a34]
-    assert colors == [5]+[6]*4+[0, 5]+[7]*4+[5]*3+[6]*6, (g.frame, g("wave"), g("bout"), colors)
+    assert colors == [5]+[6]*4+[3, 5]+[7]*4+[5]*3+[6]*6, (g.frame, g("wave"), g("bout"), colors)
     assert bar[5] == 0
     if not g("boss") and g("objective") != 2:
         score = str(g.decimal("score")*10).encode().rjust(7, b"\0")

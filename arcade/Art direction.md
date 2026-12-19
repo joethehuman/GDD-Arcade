@@ -23,11 +23,13 @@ Some names below describe older adventure reference art. The playable subjects a
 
 ## Collection display colors
 
+Follow the [interface guide](Interface.md) for menu and HUD roles, layout anchors, type and controls.
+
 The [common ramp](../art/royal_inks.py) maps the approved indexed cels to plum, copper, cream and gold. The crown keeps its gold in every Court state. [Court effects](../survival/assets.py) use the glint palette for Surge bolts and reserve lilac for Nova. [Magic](../magic/art.py) keeps the alert colors distinct from the lower-intensity blue seals. The original atlas, frame anchors and timing stay fixed. Compare a warm room, a crowded dash and a moving ride at native size.
 
-Use the [same filled A and B buttons](../art/interface.py) for available actions on the cards and during play. Keep ordinary letters for control references inside sentences. The [ghost portrait](ghost.py), title and lettering share the four [loss palettes](../art/interface.py) in all three games. Keep the same pink-red for **YOU DIED** and the same icy blue for the fur. Restore the room or board colors on retry.
+Use the [same filled A and B buttons](../art/interface.py) for available actions on the cards and during play. Keep ordinary letters for control references inside sentences. The [ghost portrait](ghost.py), title and lettering share the four [shared interface palettes](../art/interface.py) in all three games. Keep the same pink-red for **YOU DIED** and the same icy blue for the fur. Restore the room or board colors on retry.
 
-The [seven-by-twelve score numerals](scorecards.py) occupy two rows of the signed result sheet. Preserve the width of seven digits and the space for a plus sign. On the picker, tint the field behind the active game without remapping the plum gaps or mint clears.
+The [seven-by-twelve score numerals](scorecards.py) occupy two rows of the signed result sheet. Preserve the width of seven digits and the space for a plus sign. On the picker, tint the field behind the active game without remapping the plum gaps or ice clears.
 
 ## Paint and movement
 

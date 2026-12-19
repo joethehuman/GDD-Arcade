@@ -169,14 +169,14 @@ class Canvas:
         return b"".join(self.tile(x, y) for y in range(self.h // 8) for x in range(self.w // 8))
 
 
+def rgb555(code):
+    r, g, b = (v >> 3 for v in bytes.fromhex(code))
+    return (r + (g << 5) + (b << 10)).to_bytes(2, "little")
+
+
 def colors(palettes):
     assert all(len(row) == 4 for row in palettes)
-
-    def convert(code):
-        r, g, b = (v >> 3 for v in bytes.fromhex(code))
-        return (r + (g << 5) + (b << 10)).to_bytes(2, "little")
-
-    return b"".join(convert(c) for ramp in palettes for c in ramp)
+    return b"".join(rgb555(c) for ramp in palettes for c in ramp)
 
 
 def padded(rows):
@@ -189,8 +189,9 @@ class Page(Canvas):
     def __init__(self, name, palettes):
         super().__init__()
         self.name = name
-        assert len(palettes) == 8
-        self.colors = colors(palettes)
+        # The two illustrated opening plates arrive already encoded.
+        self.colors = palettes if isinstance(palettes, bytes) else colors(palettes)
+        assert len(self.colors) == 64
         self.slots = []
         self.index = {}
         self.ids = [bytearray(20) for _ in range(18)]

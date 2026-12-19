@@ -8,7 +8,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
-from interface import FACE_LETTERS, LOSS_INKS, face_button
+from interface import FACE_LETTERS, UI_INKS, UI_LILAC, UI_NIGHT, face_button
 from royal_inks import DONUT, GOLD
 
 from arrangements import score
@@ -321,7 +321,7 @@ def arena(stage):
     attr = [0] * (18 * 32)
     attr[:20] = [4]*5 + [5]*8 + [3]*7
     # Gold keycaps. The two action names and their meters keep their own colors.
-    attr[17*32:17*32+20] = [5] + [6]*4 + [0, 5] + [7]*4 + [5]*3 + [6]*6
+    attr[17*32:17*32+20] = [5] + [6]*4 + [3, 5] + [7]*4 + [5]*3 + [6]*6
     for y in range(1, 17):
         for x in range(20):
             u, v = min(x, 19-x), min(y-1, 16-y)
@@ -467,8 +467,8 @@ floors = [
     ["171328 282038 463047 6ffff0", "171328 624036 a46b45 6ffff0", "171328 77402f ecb552 6ffff0"],
 ]
 interface = [
-    *(" ".join(row) for row in LOSS_INKS),
-    "110f25 392c56 9768c9 dfa5ff"
+    *(" ".join(row) for row in UI_INKS),
+    f"{UI_NIGHT} 392c56 9768c9 {UI_LILAC}"
 ]
 actors = [
     *(" ".join(row) for row in DONUT),

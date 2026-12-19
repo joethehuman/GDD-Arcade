@@ -1,5 +1,9 @@
 # Arcade handoff
 
+## Shared interface
+
+The [interface guide](../arcade/Interface.md) and [shared palette](../art/interface.py) apply to the launcher and all three games. Keep the existing layouts. Run `make -j1 check-colors` for a focused check of active, disabled, selected, saved and failed states.
+
 ## Court waves
 
 **December 18, 2026 · Private review on `codex/court-waves`.** The [encounters](../survival/Waves.md) turn nine short stops into 17 timed waves, 11 finite crowds, six crown hunts and three boss fights. The [player guide](../arcade/Menu-review.md#royal-court-chaos) distinguishes the six temporary choices from permanent purchases. Older stage bests and purchases carry over. Only a complete stage can replace a saved score.

@@ -10,7 +10,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "art"))
-from interface import face_button
+from interface import UI_CROWN, UI_GHOST, UI_HEART, UI_PAPER, face_button
 from royal_inks import DONUT
 from scenery import decorate, lantern, lighting
 from stages import HOP, JIKININKI, STAGES, compile_stage
@@ -18,12 +18,8 @@ from stages import HOP, JIKININKI, STAGES, compile_stage
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "magic"
 
-HUD = [
-    ("151529", "343456", "9f9dcb", "fff1d8"),
-    ("151529", "5f4258", "f09b54", "ffe487"),
-    ("151529", "542e51", "f4516d", "ffa494"),
-    ("151529", "304568", "56cbd3", "b0fbff"),
-]
+# BG 1 and 2 also color the warning column and the strike respectively.
+HUD = [UI_PAPER, UI_CROWN, UI_HEART, UI_GHOST]
 # Donut and Mongo use the campaign's warm coat, crown and crest ramps.
 OBJ = [
     ("000000", "503030", "b86838", "ffe0a0"),

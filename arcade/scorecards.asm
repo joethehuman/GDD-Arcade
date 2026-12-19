@@ -1,6 +1,12 @@
 ; Quiet screens in the collection have their own two signed BG pages.
 ; The game keeps its tile sheets. The two-plane map
 ; is composed outside VBlank, then sent to $9c00 as a single page turn.
+DEF PAPER EQU 0
+DEF HONEY EQU 1
+DEF ICE   EQU 2
+DEF BLUSH EQU 3
+DEF ACTIONS EQU 4  ; packed gold key faces alongside cream verbs
+
 SECTION "Result display", WRAMX[$d700], BANK[1]
 sCard:: ds 18*32
 sCardInk:: ds 18*32
@@ -10,14 +16,15 @@ sPoints: ds 13               ; SCORE + up to seven digits
 sTargetText: ds 12           ; BEST + up to seven digits
 sPointsWidth: ds 1
 sTargetWidth: ds 1
-sRamp: ds 4                  ; cream, gold, cool, accent in this game
+sRamp: ds ACTIONS+1          ; UI roles → current background palette slots
+ASSERT HIGH(sRamp) == HIGH(@ - 1)
 sOwned:: ds 3               ; Court levels bought across all nine stages
 sEquipped:: ds 1            ; 1–3, or 0 if none
 sCourtEarned:: ds 1         ; number of best-total milestones reached
 sCourtLeft:: ds 1           ; earned minus the sum of purchased levels
 sCourtGain:: ds 1           ; points earned on this clear
 sCourtFrom:: ds 1           ; mode to restore when leaving Upgrades
-sLossTint:: ds 1            ; Magic or Puddle borrowed BG palettes 3–6
+sCardTint:: ds 1            ; card palettes installed over live colors
 ASSERT @ <= $dc00  ; end of the launch reset in ArcadeReset
 
 SECTION "Result state", HRAM
@@ -59,32 +66,12 @@ LoadCardTiles:
     call CancelLaunch
     ret
 
-; At the first VBlank of a loss, use Court's four fixed interface
-; ramps. Court already has them in place, including in Upgrades.
-SendLoss::
-    ld a,[sLossTint]
-    and a
-    jp nz,SendScorecard
-    inc a
-    ld [sLossTint],a
-    ld hl,LossColors
-    call WriteLossInks
-    jp SendScorecard
-
-; HL points at this room or board's original four background palettes.
 ; A retry can land on the exact tick that queued a new ghost pose.
-RestoreLossInks::
+ResetCardState::
     xor a
-    ld [sLossTint],a
+    ld [sCardTint],a
     ldh [hCardKind],a
     ldh [hRibbonTiles+1],a
-WriteLossInks:
-    ld a,$80+3*8
-    ldh [$ff68],a
-    REPT 32
-        ld a,[hl+]
-        ldh [$ff69],a
-    ENDR
     ret
 
 ; Always called at VBlank instead of the gameplay DMA. Queue any changes
@@ -195,12 +182,9 @@ TrophyRow:
 
 ; Card strings use the letter page, with optional pre-set strips in bank 1.
 ; Pack the row and logical color in one byte to keep text in fixed ROM.
-DEF PAPER EQU 0
-DEF HONEY EQU 1
-DEF ICE   EQU 2
-DEF BLUSH EQU 3
 MACRO LINE
     DEF lineSize\@ EQU STRLEN(\4)
+    ASSERT \3 <= ACTIONS
     ASSERT \1 < 18 && \2 + lineSize\@ <= 20
     db \1 * 32 & $ff | \2
     db (\1 >> 3) | (\3 << 2)
@@ -215,7 +199,7 @@ CardPaint::
     push hl
     push de
     ld c,a
-    and 3
+    and 7
     ld hl,sRamp
     add l
     ld l,a
@@ -306,20 +290,18 @@ PartialStrip:
 ; A = card kind. Build the frame before placing any type or illustrations.
 CardFrame:
     ldh [hCardKind],a
-    cp CARD_LOSS
-    ld hl,.court
-    jr z,.inks
     ldh a,[hArcadeGame]
     dec a
+    ld e,a
     add a
     add a
+    add e
     ld e,a
     ld d,0
     ld hl,.ramps
     add hl,de
-.inks:
     ld de,sRamp
-    ld b,4
+    ld b,ACTIONS+1
     call CopyLine
     ld hl,sCard
     ld b,18
@@ -346,10 +328,11 @@ CardFrame:
     ds 16,91
     db 95,93
 .ramps:
-    db 0,1,3,2
-.court:  ; also the shared portrait's palette layout
-    db 3,5,6,4
-    db 0,1,2,1
+    ; PAPER, HONEY, ICE, BLUSH, ACTIONS. Loss uses the same rows as pause.
+    db 0,1,3,2,7  ; Magic
+    db 3,5,6,4,7  ; Court
+    db 3,5,6,4,0  ; Puddle
+    ASSERT @ - .ramps == 3 * (ACTIONS + 1)
 
 ; Quiet cards borrow the selected map name. It is already centered
 ; in the common alphabet, so the three games need no private decoder.
@@ -483,7 +466,7 @@ PausePoints:
     sub b
     ld e,a
     ld hl,sTargetText
-    ld a,HONEY
+    ld a,PAPER
     jp PaintText
 .compact:
     ; Two proportional labels keep the margins on a four-digit replay.
@@ -506,11 +489,11 @@ PausePoints:
     push bc
     ld hl,SmallBest
     ld b,4
-    ld a,HONEY
+    ld a,PAPER
     call PartialStrip
     pop bc
     ld hl,sTargetText+5
-    ld a,HONEY
+    ld a,PAPER
     jp PaintText
 .wide:
     ld de,sCard+5*32
@@ -521,7 +504,7 @@ PausePoints:
     ld a,[sTargetWidth]
     ld b,a
     ld de,sCard+7*32
-    ld a,HONEY
+    ld a,PAPER
     ld c,10
     jp CenterText
 .single:
@@ -813,7 +796,7 @@ ResultKeys::
 
 ResultFooter:
     ld de,sCard+16*32
-    ld a,HONEY
+    ld a,ACTIONS
     jp CardStrip
 
 ; The two fields never change meaning. A tie or a lower replay still
@@ -1039,7 +1022,7 @@ MagicClear::
     ld a,ICE+8
     call .shift
     ld de,sCard+12*32
-    ld a,ICE+8
+    ld a,HONEY+8
 .shift:
     ; Shift a row of Magic lettering four pixels. The halves share
     ; glyphs in the same signed region as Court's power list.
@@ -1078,7 +1061,7 @@ MagicClear::
     ret
 .bow:
     CENTER 11,HONEY,"TAKE A BOW!"
-    CENTER 12,ICE,"ONE POUNCE +500"
+    CENTER 12,HONEY,"ONE POUNCE +500"
     db $ff
 .chain:
     LINE 12,6,PAPER,"CHAIN 0"
@@ -1331,7 +1314,7 @@ CourtLesson::
     ld [sCard+12*32+4],a
     jp PowerPlayKeys
 .intro:
-    CENTER 1,HONEY,"GREEN ROOM"
+    CENTER 1,ICE,"GREEN ROOM"
     CENTER 3,PAPER,"SURVIVE 18 SECONDS"
     CENTER 4,PAPER,"THEN DEFEAT 30"
     LINE 6,1,ICE,"  MOVE   AUTO FIRE"
@@ -1988,9 +1971,7 @@ PauseChoices:
     ld a,HONEY
     call CardPaint
     ld hl,KeysBoard
-    ld de,sCard+16*32
-    ld a,HONEY
-    jp CardStrip
+    jp ResultFooter
 .resume:
     db "RESUME"
 .map:
@@ -2140,14 +2121,13 @@ PuddlePause::
     ld hl,.release
     ld de,sCard+16*32+1
     ld b,18
-    ld a,HONEY
-    jp PaintText
+    jp ActionText
 .normal:
     LINE 8,5,ICE,"GATES 0/3"
     LINE 14,4,PAPER,"RESTART STAGE"
     db $ff
 .confirm:
-    CENTER 10,HONEY,"RESTART STAGE?"
+    CENTER 10,BLUSH,"RESTART STAGE?"
     LINE 12,4,PAPER,"CANCEL"
     db $ff
 .release:
@@ -2157,10 +2137,24 @@ PuddlePause::
     db 40," CHOOSE  ",41," BACK"
     ASSERT @ - .keys == 16
 
+; Full-size rows use individual keys (tiles 40 and 41) and ordinary
+; letters. Only available keys get gold. Lesson examples stay on PAPER.
 ChoiceKeys:
     ld de,sCard+16*32+2
     ld b,16
+ActionText:
+    ld a,[hl+]
+    ld [de],a
+    sub 40
+    cp 2
+    jr nc,.next
+    push bc
+    ld b,1
     ld a,HONEY
     call CardPaint
-    ld b,16
-    jp CopyLine
+    pop bc
+.next:
+    inc de
+    dec b
+    jr nz,ActionText
+    ret

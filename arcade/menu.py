@@ -13,6 +13,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from compile_art import CARD_PALETTES, encode_card, encode_tile, plate_footer, rgb
+from interface import UI_AMBER, UI_CREAM, UI_GOLD, UI_ICE, UI_MENU, UI_NIGHT, UI_RED, UI_SELECTED
 from lettering import Canvas, Page, strip, width
 from routes import NAMES, map_page
 from scorecards import scorecard_tiles
@@ -22,16 +23,17 @@ BUILD = Path("build/arcade")
 TITLES = ("MAGIC MISSILE MAYHEM", "ROYAL COURT CHAOS", "PRINCESS PUDDLE JUMPER")
 LENGTHS = (18, 9, 9)
 
-NIGHT = "171322"
-GOLD = (NIGHT, "884358", "ffbb54", "ffefbc")
-MINT = (NIGHT, "4c416c", "a9a1ce", "86f9db")
-CREAM = (NIGHT, "453960", "b6afd7", "fff4db")
+# The painted plates keep their own ground. The action row shares a palette
+# with the two tiles where ARCADE and the portrait meet.
+OPENING_KEYS = ("#171322", "#4c3440", "#" + UI_GOLD, "#" + UI_CREAM)
+TITLE_TYPE = (*CARD_PALETTES[1][:3], "#" + UI_CREAM)
 # Reserve the frame, lettering, coat and crown. The encoder finds the
 # remaining ramps in the ornaments, arch, peach highlights and amber eyes.
 TIARA = ("#171322", "#bc7836", "#f8d048", "#ffefbc")
-TITLE_PALETTES = CARD_PALETTES[:2] + [
+TITLE_PALETTES = [
+    CARD_PALETTES[0], TITLE_TYPE,
     ("#171322", "#4c3440", "#b56c49", "#ffe4ae"),
-    TIARA,
+    TIARA, OPENING_KEYS,
 ]
 BADGES = (
     ("1c1738", "493677", "907df6", "99fbff"),
@@ -62,6 +64,7 @@ def opening(editor, name):
         c = Canvas()
         c.button(63, 126, "A")
         c.text(76, 127, "SKIP")
+        palettes = [*CARD_PALETTES, OPENING_KEYS]
     if name == "Title":
         portrait = opening_art(editor, "arcade/Princess-Donut.aseprite")
         assert portrait.size == (48, 56)
@@ -71,8 +74,16 @@ def opening(editor, name):
         art.paste(rgb(CARD_PALETTES[0][0]), (20, 52, 140, 63))
         art.paste(rgb(CARD_PALETTES[0][0]), (0, 128, 160, 144))
         art.paste(rgb(CARD_PALETTES[0][0]), (72, 120, 88, 128))
+        # Remap only the lettering above the portrait. The tiara keeps
+        # its original glint even though it used the old title cream.
+        old_cream = rgb(CARD_PALETTES[1][3])
+        for y in range(52):
+            for x in range(160):
+                if art.getpixel((x, y)) == old_cream:
+                    art.putpixel((x, y), rgb(TITLE_TYPE[3]))
+        palettes = TITLE_PALETTES
         c = Canvas()
-        c.text(80, 54, "ARCADE", 2, center=True, gap=3)
+        c.text(80, 54, "ARCADE", center=True, gap=3)
         for flip in [False, True]:
             c.stamp(
                 103 if flip else 27,
@@ -90,10 +101,10 @@ def opening(editor, name):
     for y, row in enumerate(c.rows):
         for x, n in enumerate(row):
             if n:
-                art.putpixel((x, y), rgb(CARD_PALETTES[1][n]))
-    data = encode_card(art, name, TITLE_PALETTES if name == "Title" else CARD_PALETTES)
-    p = Page(name, [GOLD] * 8)
-    p.colors = data[:64]
+                ramp = OPENING_KEYS if y >= 120 else TITLE_TYPE
+                art.putpixel((x, y), rgb(ramp[n]))
+    data = encode_card(art, name, palettes)
+    p = Page(name, data[:64])
     for dest, start in ((p.ids, 64), (p.attrs, 424)):
         for y in range(18):
             dest[y][:] = data[start + 20 * y : start + 20 * y + 20]
@@ -221,21 +232,20 @@ def crest(c, y, game):
 
 
 def masthead(c, label):
-    c.palette(0, 0, 20, 2, 1)
-    c.text(80, 6, label, 3, center=True, gap=2)
+    c.text(80, 6, label, 2, center=True, gap=2)
     for x in (12, 141):
-        c.stamp(x, 6, "...2... ...2... ..232.. 2233322 ..232.. ...2... ...2...")
+        c.stamp(x, 6, "...2... ...2... ..232.. 2233322 ..232.. ...2... ...2...", inks="0112")
 
 
 def picker(badges):
     p = Page(
         "Menu",
         [
-            CREAM,
-            GOLD,
-            MINT,
-            ("39295c", "72568a", "ffbd5c", "ffea9c"),
-            ("39295c", "635583", "ded1f9", "97ffe2"),
+            UI_MENU,  # header sparks, keys, body
+            (UI_NIGHT, "884358", "ffbb54", UI_CREAM),  # cup, gold when unread
+            (UI_NIGHT, "4c416c", UI_RED, UI_ICE),  # empty and full, warning
+            (UI_SELECTED, "72568a", UI_AMBER, UI_GOLD),
+            (UI_SELECTED, "635583", "ded1f9", UI_ICE),
             *BADGES,
         ],
     )
@@ -247,7 +257,6 @@ def picker(badges):
         # and bearings for each label when the selection moves.
         p.text(37, y + 6, title, narrow=True)
         p.text(129, y + 17, f"/{LENGTHS[i]}")
-    p.palette(0, 16, 20, 1, 1)
     p.button(6, 128, "A")
     p.text(17, 129, "MAP", narrow=True)
     p.button(38, 128, "SELECT")
@@ -277,7 +286,7 @@ def picker(badges):
     # Totals follow the highlight. A status can occupy the other half
     # without displacing the total or the controls.
     total = Canvas(104, 8)
-    total.text(8, 1, "TOTAL", 2)
+    total.text(8, 1, "TOTAL")
     p.extras["TotalLabel"] = ids(total)
     shelf = Canvas(56, 8)
     shelf.stamp(6, 1, "13222231 32333323 32333323 .122221. ...22... ...32... .233332.")
@@ -288,7 +297,7 @@ def picker(badges):
     news.text(32, 1, "NEW")
     p.extras["NewsLabel"] = ids(news)
     error = Canvas(160, 8)
-    error.text(80, 1, "SAVE FAILED!", center=True)
+    error.text(80, 1, "SAVE FAILED!", 2, center=True)
     p.extras["SaveFailedLabel"] = ids(error)
 
     # Each full segment represents one clear. Leave an indexable
@@ -326,12 +335,12 @@ def compile_menu(editor):
         for digit in "0123456789 ":
             print("    db " + ",".join(map(str, strip(digit, 1, top=1))), file=f)
         for g in range(3):
-            page = map_page(g, TITLES[g], [CREAM, GOLD, MINT])
+            page = map_page(g, TITLES[g])
             emit(f, page, 28 + g)
         sheet = BUILD / "dungeon.png"
         subprocess.run([editor, "-b", "art/Dungeon-Tiles.aseprite", "--save-as", sheet], check=True)
         with Image.open(sheet) as src:
-            shelf, prize = trophy_pages([CREAM, GOLD, MINT], src.convert("L"))
+            shelf, prize = trophy_pages(src.convert("L"))
         emit(f, shelf, 31)
         emit(f, prize, 31)
         # Separate banks keep both sheets at their original resolution.

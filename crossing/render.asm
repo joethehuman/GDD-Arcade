@@ -140,7 +140,29 @@ IF DEF(COLLECTION)
     ld a,[wMode]
     cp CLEAR
     ret z
-ENDC
+    ; Both keycaps already use ink 2 of BG0. Normal type uses ink 3.
+    ; Reset all fifteen prompt cells together, including vacated letters.
+    xor a
+    ld hl,wAttrs+32
+    REPT 15
+        ld [hl+],a
+    ENDR
+    ; The award after a rescue occupies the same cells as the clock.
+    ld a,[wSeconds]
+    cp 4
+    ld a,5
+    jr nc,.clock
+    ld a,[wMode]
+    cp BANKED
+    ld a,5
+    jr z,.clock
+    dec a
+.clock:
+    REPT 5
+        ld [hl+],a
+    ENDR
+    jr .labels
+ELSE
     call .labels
     ; The left 15 cells change from controls to hazards, gates or impacts.
     ; Restore each cell's paper ink as soon as the key leaves it. The
@@ -160,6 +182,7 @@ ENDC
     dec b
     jr nz, .keys
     ret
+ENDC
 .labels:
     ld a, [wCount]
     add TDigit
@@ -208,7 +231,7 @@ ENDC
     ld a, [wEdge]
     and a
     ld hl, MsgJump
-    jp nz, Text
+    jp nz, AlertText
     ld a, [wDive]
     and a
     jr z, .flash
@@ -219,18 +242,18 @@ ENDC
     ld a, [wDive]
     cp DIVE_LATE
     ld hl, MsgDip
-    jp nz, Text
+    jp nz, AlertText
     ld a, [wHop]
     and a
     ld hl, MsgDip
-    jp nz, Text
+    jp nz, AlertText
     ld a, [wDiveRow]
     ld hl, wRow
     cp [hl]
     ld hl, MsgSoon
-    jp nz, Text
+    jp nz, AlertText
     ld hl, MsgLeave
-    jp Text
+    jp AlertText
 .flash:
     ; Let the first ride teach the stopping rule. A score spark can
     ; still play. A miss, edge warning or wrong gate takes precedence.
@@ -280,18 +303,18 @@ ENDC
     ld a, [wMiss]
     ld hl, MsgTime
     cp MISS_TIME
-    jp z, Text
+    jp z, AlertText
     ld hl, MsgCart
     cp MISS_CART
-    jp z, Text
+    jp z, AlertText
     ld hl, MsgPool
     cp MISS_POOL
-    jp z, Text
+    jp z, AlertText
     ld hl, MsgDive
     cp MISS_DIVE
-    jp z, Text
+    jp z, AlertText
     ld hl, MsgEdge
-    jp Text
+    jp AlertText
 .bank:
 IF DEF(COLLECTION)
     ld a, [wCount]
@@ -300,7 +323,7 @@ IF DEF(COLLECTION)
     ld a, [sRiver+P_ERROR]
     and a
     ld hl, MsgFailed
-    jp nz, Text
+    jp nz, AlertText
 .safe:
 ENDC
     ld a, [wCount]
@@ -445,6 +468,16 @@ Two:
     inc de
     ret
 
+AlertText:
+IF DEF(COLLECTION)
+    push hl
+    ld hl,wAttrs+32
+    ld a,4
+    REPT 15
+        ld [hl+],a
+    ENDR
+    pop hl
+ENDC
 Text:
     ld a, [hl+]
     cp $ff

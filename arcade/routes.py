@@ -5,6 +5,7 @@ Keep the three rows in path order, alternating direction on each row.
 """
 
 from lettering import Canvas, Page, strip, twinkle, width
+from interface import UI_CREAM, UI_GOLD, UI_ICE, UI_NIGHT, UI_RED
 
 NAMES = [
     (
@@ -507,14 +508,14 @@ def captions(g):
     for i, name in enumerate(NAMES[g], 1):
         line = Canvas(160, 8)
         label = f"STAGE {i}"
-        line.text(8, 1, label, narrow=True)
+        line.text(8, 1, label, 2, narrow=True)
         w = width(name)
         assert width(label, narrow=True) + 8 <= 52 and w <= 96
-        line.text(152 - w, 1, name)
+        line.text(152 - w, 1, name, 2)
         yield line.patterns()
 
 
-def map_page(g, title, base):
+def map_page(g, title):
     # IDs 0..59 are the two text lines and the controls. Moving the
     # cursor transfers just those patterns and the map's ten central rows.
     name = ("Spires", "Court", "Regatta")[g]
@@ -522,9 +523,9 @@ def map_page(g, title, base):
     p = Page(
         name,
         [
-            base[0],
-            base[1],
-            (night, "276274", "4ac3b2", "9fffd9"),
+            (UI_NIGHT, UI_RED, UI_ICE, UI_CREAM),  # warnings, names, records
+            (UI_NIGHT, "884358", UI_GOLD, UI_CREAM),  # crown, headings, keys
+            (night, "276274", "4ac3b2", UI_ICE),
             (night, "393549", "887da0", "c7bad3"),
             *PALETTES[g],
         ],
@@ -536,12 +537,12 @@ def map_page(g, title, base):
         index = p.unique(cell.patterns())
         assert index == expected
     p.palette(0, 0, 20, 2, 1)
-    p.text(80, 6, title, center=True, narrow=True)
+    p.text(80, 6, title, 2, center=True, narrow=True)
     for x in (9, 144):
         p.stamp(x, 6, "...2... ...2... ..232.. 2233322 ..232.. ...2... ...2...")
     (spires, tournament, regatta)[g](p)
     nodes = node_table(p, g)
-    p.palette(0, 12, 7, 1, 2)
+    p.palette(0, 12, 7, 1, 1)
     p.palette(0, 14, 20, 1, 0)
     p.palette(0, 16, 20, 1, 1)
     p.bake()
@@ -564,16 +565,16 @@ def map_page(g, title, base):
 
     def record():
         row = Canvas(160, 8)
-        row.text(8, 1, "BEST", 2)
+        row.text(8, 1, "BEST")
         return row.patterns()
 
     # The first stop can teach the objective without displaying a
     # second, conflicting pair of A/B actions over the menu controls.
     intro = ("TRAP THEN LAND ON TOP", "DODGE THE SWARM", "FILL THREE GOLD GATES")
     notes = [
-        strip("SAVE FAILED!", ink=3, top=1),
+        strip("SAVE FAILED!", ink=1, top=1),
         strip(intro[g], ink=2, top=1),
-        strip("NO SCORE YET", ink=2, top=1),
+        strip("NO SCORE YET", top=1),
         record(),
     ]
     if g == 0:
@@ -593,8 +594,8 @@ def map_page(g, title, base):
         for label in (*(f"{n} TO SPEND" for n in range(1, 7)), *powers):
             assert 8 + width(label, narrow=True) <= 64
             row = Canvas(160, 8)
-            row.text(8, 1, label, 3, narrow=True)
-            row.text(69, 1, "BEST", 2, narrow=True)
+            row.text(8, 1, label, 3 if label in powers else 2, narrow=True)
+            row.text(69, 1, "BEST", narrow=True)
             notes.append(row.patterns())
     p.extras[name + "Actions"] = b"".join(prompts)
     p.extras[name + "Info"] = b"".join(notes)

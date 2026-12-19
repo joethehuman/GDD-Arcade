@@ -2,7 +2,8 @@
 The first shelf follows lifetime clears, the second follows skill records.
 """
 
-from lettering import Canvas, Page, strip, twinkle, width
+from lettering import Canvas, Page, rgb555, strip, twinkle, width
+from interface import UI_ICE, UI_MENU, UI_MUTED, UI_NIGHT
 from routes import CHECK, CUP, CURTAIN, LOCK, SAIL, STAR
 
 # Title, goal, two lines from Donut after unlocking, palette.
@@ -373,8 +374,8 @@ def masters():
 
 def frame(p):
     for x in (8, 145):
-        p.stamp(x, 8, "...2... ...2... ..232.. 2233322 ..232.. ...2... ...2...")
-    p.palette(0, 0, 20, 2, 1)
+        p.stamp(x, 8, "...2... ...2... ..232.. 2233322 ..232.. ...2... ...2...", inks="0112")
+    p.palette(2, 1, 16, 1, 2)
 
 
 def digits(p):
@@ -386,9 +387,9 @@ def digits(p):
 def gallery(base):
     p = Page("Gallery", base)
     p.add(*(bytes(16) for _ in range(20)))
-    p.palette(0, 1, 10, 1, 1)
+    p.palette(0, 2, 20, 1, 2)
     p.palette(10, 1, 10, 1, 2)
-    p.text(8, 8, "TROPHY ROOM")
+    p.text(8, 8, "TROPHY ROOM", 2)
     p.text(85, 8, "GOALS")
     p.text(137, 8, "/9")
     p.bar(5, 19, 150, 1, 1)
@@ -447,8 +448,6 @@ def gallery(base):
         ................................
         """,
         )
-    p.palette(0, 12, 20, 1, 1)
-    p.palette(0, 16, 20, 1, 1)
     p.button(8, 128, "A")
     p.text(19, 129, "VIEW")
     p.button(52, 128, "START")
@@ -472,11 +471,15 @@ def gallery(base):
     glint.stamp(0, 0, "...2.... ..232... .23332.. ..232... ...2.... .....1.. ...121.. .....1..")
     p.constants["NewStar"] = p.unique(glint.patterns())
     states = []
-    for symbol, text in ((LOCK, "LOCKED"), (CHECK, "EARNED"), (CHECK, "NEW!")):
+    # Both states share the divider's palette. On EARNED the lock gray
+    # becomes the lighter lower edge of the check (see ArrangeCases).
+    p.extras["CheckShade"] = rgb555("a9a1ce")
+    for symbol, text, inks in ((LOCK, "LOCKED", "0122"), (CHECK, "EARNED", "0123"),
+                               (CHECK, "NEW!", "0112")):
         label = Canvas(96, 8)
         x = 30 if text == "NEW!" else 23
-        label.stamp(x, 0, symbol)
-        label.text(x + 12, 0, text)
+        label.stamp(x, 0, symbol, inks=inks)
+        label.text(x + 12, 0, text, int(inks[3]))
         states.extend(p.unique(label.tile(x, 0)) for x in range(12))
     p.extras["GalleryStates"] = bytes(states)
     p.extras["PrizeColorsById"] = bytes(a[4] for a in AWARDS)
@@ -514,9 +517,8 @@ def inspection(base, atlas):
         (18, 65, 124, 2),
     ):
         p.bar(x, y, w, 1, v)
-    p.palette(0, 9, 20, 1, 1)
+    p.palette(0, 11, 20, 1, 2)
     p.palette(0, 13, 20, 2, 2)
-    p.palette(0, 16, 20, 1, 1)
     p.stamp(9, 129, "..2....2.. .22....22. 2222222222 .22....22. ..2....2..")
     p.text(25, 129, "BROWSE")
     p.button(118, 128, "B")
@@ -534,12 +536,13 @@ def inspection(base, atlas):
     for game in ("", "MAGIC", "COURT", "PUDDLE"):
         for status in ("LOCKED", "EARNED"):
             c = Canvas(128, 8)
+            ink = 2 if status == "LOCKED" else 3
             if game:
-                c.text(54-width(game, gap=2), 0, game, gap=2)
-                c.text(62, 0, "/")
-                c.text(74, 0, status, gap=2)
+                c.text(54-width(game, gap=2), 0, game, ink, gap=2)
+                c.text(62, 0, "/", ink)
+                c.text(74, 0, status, ink, gap=2)
             else:
-                c.text(64, 0, "TROPHY EARNED" if status == "EARNED" else status, center=True, gap=2)
+                c.text(64, 0, "TROPHY EARNED" if status == "EARNED" else status, ink, center=True, gap=2)
             headers.extend(p.unique(c.tile(x, 0)) for x in range(16))
     p.extras["PrizeHeaders"] = bytes(headers)
     c = Canvas(160, 8)
@@ -561,15 +564,22 @@ def inspection(base, atlas):
     return p
 
 
-def trophy_pages(base, atlas):
-    palettes = base + [
+def trophy_pages(atlas):
+    # Preserve the six palettes used by the illustrations in both rooms.
+    # Slots 0 and 2 handle all text, indicators and buttons.
+    palettes = [
+        UI_MENU,
+        ("171322", "884358", "ffbb54", "ffefbc"),
+        (UI_NIGHT, "453960", UI_MUTED, UI_ICE),
         ("171322", "362d49", "5e5273", "9987ab"),
         ("171322", "692346", "dc5281", "ffc494"),
         ("171322", "483589", "9674ef", "ffecff"),
         ("171322", "17516c", "3dccce", "c4ffe3"),
         ("171322", "783645", "cd7046", "ffe29a"),
     ]
-    return gallery(palettes), inspection(palettes, atlas)
+    shelf = gallery(palettes)
+    palettes[2] = (UI_NIGHT, "4c416c", UI_MUTED, UI_ICE)
+    return shelf, inspection(palettes, atlas)
 
 
 def trophy_words():

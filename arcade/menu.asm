@@ -36,6 +36,16 @@ Picker:
     xor a
     ldh [sTarget],a
     OPEN_PAGE Menu
+    ; The unread count is stable until the next visit. Borrow the key
+    ; gold for the cup, digits and NEW before the regular page upload.
+    ldh a,[hUnread]
+    and a
+    jr z,.progress
+    ld hl,Theme+2*2
+    ld de,Theme+8+3*2
+    ld b,2
+    call CopyLine
+.progress:
     FOR N, 3
         ld a,[sMagic+256*N]
         ld hl,Status{d:N}
@@ -156,7 +166,7 @@ Highlight:
         ENDR
     ENDR
     ld hl,Ink+14*32
-    ld c,0
+    ld c,2
     ld b,20
     call Paint
     call Slot
@@ -168,10 +178,7 @@ Highlight:
     ld hl,SaveFailedLabel
     ld b,20
     call CopyLine
-    ld hl,Ink+14*32
-    ld b,20
-    ld c,1
-    jp Paint
+    ret
 .regular:
     ; Refresh the entire line, including after a save warning.
     ld hl,TotalLabel

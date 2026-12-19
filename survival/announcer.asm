@@ -284,7 +284,7 @@ makeFavor:
     inc de
     jr .char
 .layout:
-    FAVOR_LINE 0,0,LILAC,"____________________"
+    FAVOR_LINE 0,0,SPLIT,"____________________"
     FAVOR_LINE 1,1,GOLD,"=  ROYAL FAVOR   ="
     FAVOR_LINE 3,3,MINT,"THIS STAGE ONLY"
     FAVOR_LINE 3,5,SPLIT,"QUICK DASH"
@@ -292,10 +292,13 @@ makeFavor:
     FAVOR_LINE 3,7,SPLIT,"CRYSTAL MAGNET"
     FAVOR_LINE 18,7,MINT,"o"
     FAVOR_LINE 3,9,SPLIT,"LONG SURGE"
-    FAVOR_LINE 18,9,LILAC,"j"
-    FAVOR_LINE 0,11,LILAC,"____________________"
-    FAVOR_LINE 3,16,GOLD,"; MOVE  ` PICK"
-    FAVOR_LINE 0,17,LILAC,"____________________"
+    FAVOR_LINE 18,9,GOLD,"j"
+    FAVOR_LINE 0,11,SPLIT,"____________________"
+    FAVOR_LINE 3,16,GOLD,";"
+    FAVOR_LINE 5,16,SPLIT,"MOVE"
+    FAVOR_LINE 11,16,GOLD,"`"
+    FAVOR_LINE 13,16,SPLIT,"PICK"
+    FAVOR_LINE 0,17,SPLIT,"____________________"
     dw 0
 .dash:
     FAVOR_LINE 2,12,MINT,"DASH RECHARGES IN"

@@ -197,6 +197,14 @@ IF DEF(COLLECTION)
     CHECK_EXIT wBest
     call WaitBlank
     call SendPage
+    ; The crown only uses BG0. Install both gate ramps before revealing play.
+    ld a,$80+8
+    ldh [$ff68],a
+    ld hl,Palettes+8
+    REPT 16
+        ld a,[hl+]
+        ldh [$ff69],a
+    ENDR
     xor a
     ld [wTransfer],a
 ELSE
@@ -253,14 +261,7 @@ ENDC
 IF DEF(COLLECTION)
     CHECK_EXIT wBest
     call WaitBlank
-    ld a,$80
-    ldh [$ff68],a
-    ld hl,Palettes
-    REPT 24
-        ld a,[hl+]
-        ldh [$ff69],a
-    ENDR
-    ; The HUD palette is already restored. Skip the pause recovery.
+    call HudInks
     ld a,$93
     ldh [rLCDC],a
     call Upload.normal
@@ -272,11 +273,21 @@ ELSE
 ENDC
     CHECK_EXIT wBest
 .frame:
+IF DEF(COLLECTION)
+    ldh a,[rLCDC]
+    bit 4,a
+    call nz,BoardInks
+.waitPad:
+ENDC
     ; Sample the pad while the current picture is on screen, before composing
     ; the next one. Even a stage change has until LY 144 to finish.
     ldh a, [rLY]
     cp 24
+IF DEF(COLLECTION)
+    jr nz, .waitPad
+ELSE
     jr nz, .frame
+ENDC
     call input_update
     LEAVE_ON_SELECT wBest
     ld hl, wFrame
@@ -311,54 +322,52 @@ Upload:
 .map:
 IF DEF(COLLECTION)
     ld a,[wMode]
-    cp DEAD
-    jr nz,.checkMenu
-    ldh a,[hCardKind]
-    cp CARD_LOSS
-    jp z,SendLoss
-    jr .normal
-.checkMenu:
     cp PAUSE
     jr z,.interface
     cp CLEAR
+    jr z,.interface
+    ; The 16 impact frames still use the live HUD.
+    ldh a,[hCardKind]
+    cp CARD_LOSS
+    jr nz,.board
+    ld a,[wMode]
+    cp DEAD
     jr nz,.board
 .interface:
-    ; The three board palettes have different paper colors. Only while
-    ; the card is up, match the two accent backgrounds to the HUD.
-    ldh a,[rLCDC]
-    bit 4,a
-    jp z,SendScorecard
-    FOR I,1,3
-        ld a,$80+I*8
-        ldh [$ff68],a
-        ld a,[Palettes]
-        ldh [$ff69],a
-        ld a,[Palettes+1]
-        ldh [$ff69],a
+    ld a,[sCardTint]
+    and a
+    jp nz,SendScorecard
+    ; Install the shared card colors once while the board is hidden.
+    inc a
+    ld [sCardTint],a
+    call ActionInks
+    ld hl,UIColors
+    ld a,$80+3*8
+    ldh [$ff68],a
+    ld c,$69
+    REPT 32
+        ld a,[hl+]
+        ldh [c],a
     ENDR
     jp SendScorecard
 .board:
-    ldh a,[rLCDC]
-    cp $89
-    jr nz,.normal
-    ld a,[sLossTint]
+    ld a,[sCardTint]
     and a
-    jr z,.hud
-    ; No prefetch runs during a loss. The current board's five ramps
-    ; are still in wColors, and the ghost borrowed only the first four.
+    jr nz,.resume
+    call HudInks
+    jr .normal
+.resume:
+    ; Returning from any card, BG0 and BG4–6 already hold the HUD colors.
+    ; Only BG3 must be restored for the first gate row. BG7 preloaded
+    ; while the card was up. BoardInks handles the other four below.
+    call ResetCardState
+    ld a,$80+3*8
+    ldh [$ff68],a
     ld hl,wColors
-    call RestoreLossInks
-    jr .show
-.hud:
-    FOR I,1,3
-        ld a,$80+I*8
-        ldh [$ff68],a
-        ld a,[Palettes+I*8]
-        ldh [$ff69],a
-        ld a,[Palettes+I*8+1]
+    REPT 8
+        ld a,[hl+]
         ldh [$ff69],a
     ENDR
-.show:
     ld a,$93
     ldh [rLCDC],a
 .normal:
@@ -385,6 +394,62 @@ ENDC
     ld a, 35
     ldh [$ff55], a
     ret
+
+IF DEF(COLLECTION)
+; BG0 provides cream letters and gold keycaps. BG4–6 match the card
+; colors for warnings, the stage and clock, and gate progress.
+HudInks:
+    ld a,$80+4*8
+    ldh [$ff68],a
+    ld hl,UIColors+8
+    ld c,$69
+    REPT 24
+        ld a,[hl+]
+        ldh [c],a
+    ENDR
+ActionInks:
+    ld a,$80
+    ldh [$ff68],a
+    ld hl,ActionColors
+    ld c,$69
+    REPT 8
+        ld a,[hl+]
+        ldh [c],a
+    ENDR
+    ret
+
+; All eight ramps can be occupied by the board. Use the existing wait
+; before line 24 to hand four ramps back after their last HUD scanline.
+; The first two playfield rows, including claimed gates, only use BG1–3.
+; Four consecutive bytes cost 64 dots after polling for mode 0.
+MACRO RETURN_RAMP
+    ld hl,\3
+    ld a,$80+8*\2
+    ldh [$ff68],a
+    FOR half, 2
+.line\@_{d:half}:
+        ldh a,[rLY]
+        cp \1 + half
+        jr nz,.line\@_{d:half}
+.blank\@_{d:half}:
+        ldh a,[$ff41]
+        and 3
+        jr nz,.blank\@_{d:half}
+        REPT 4
+            ld a,[hl+]
+            ldh [c],a
+        ENDR
+    ENDR
+ENDM
+
+BoardInks:
+    ld c,$69
+    RETURN_RAMP 8,6,wColors+24
+    RETURN_RAMP 16,0,Palettes
+    RETURN_RAMP 18,4,wColors+8
+    RETURN_RAMP 20,5,wColors+16
+    ret
+ENDC
 
 Transfer:
     ld a, HIGH(wOAM)
@@ -486,6 +551,22 @@ SendPage:
     ldh [$ff55], a
     ret
 .palette:
+IF DEF(COLLECTION)
+    ; Preload under the signed card without replacing its four palettes.
+    ; wColors holds the complete target board for the first frame of play.
+    ld a,[sCardTint]
+    and a
+    jr z,.allColors
+    ld a,$80+7*8
+    ldh [$ff68],a
+    ld hl,wColors+32
+    REPT 8
+        ld a,[hl+]
+        ldh [$ff69],a
+    ENDR
+    ret
+.allColors:
+ENDC
     ld a, $98 ; reserve the first three palettes for shared type and gates
     ldh [$ff68], a
     ld hl, wColors
@@ -554,6 +635,18 @@ ENDC
     ld bc, 36 << 8
     ld a, [wStageBank]
     call ArcadeCopy
+IF DEF(COLLECTION)
+    ld hl,wAttrs
+    ld a,5
+    REPT 7
+        ld [hl+],a
+    ENDR
+    inc hl
+    inc a
+    REPT 3
+        ld [hl+],a
+    ENDR
+ENDC
     ; A new session round changes the opening offsets, never mid-crossing.
     ld hl, wLanes + LANE_SIZE
     ld de, LANE_SIZE
