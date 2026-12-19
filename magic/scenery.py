@@ -54,6 +54,18 @@ CLOUD = """
 ..1111111.......11111...........
 ................................
 """
+# Short bank for gaps between a column and a landmark. Keep the whole
+# silhouette in the sky palette, including its tapered ends.
+WISP = """
+0000000000000000
+0000000001100000
+0000000112210000
+0000111221111000
+0001211111111100
+0111111111111110
+0000011111000000
+0000000000000000
+"""
 LANCET = """
 ......1111......
 .....121121.....
@@ -117,6 +129,26 @@ WHEAT = """
 ...2221211221...
 ......1111......
 ................
+"""
+# The sheaf on the pens has two narrow mounts that continue the bars.
+# The loose sheaf in the hatchery hangs against brick.
+PEN_WHEAT = """
+0111000210001110
+0011010320001100
+0110021210000110
+0110012201200110
+0110002222100110
+0110111221010110
+0110022211210110
+0110102222100110
+0110221221010110
+0110022211210110
+0110001222100110
+0110000210000110
+0111111211111110
+0012221211221100
+0111001111001110
+0111000110001110
 """
 SWAG = """
 0000000000000000
@@ -186,6 +218,25 @@ WHEEL = """
 ...1111111111...
 .....111111.....
 """
+# Stagger the spokes and keep the light on the upper left of both rims.
+FLYWHEEL = """
+0000011111100000
+0001122222111000
+0012211111121100
+0121010000101110
+0121010000100110
+1210011001100111
+1210002222000111
+1211112112111111
+1111112112111111
+1110002222000111
+1110011001100111
+0110010000100110
+0111010000101110
+0011111111111100
+0001111111111000
+0000011111100000
+"""
 FAN = """
 .......11.......
 ......1221......
@@ -241,14 +292,14 @@ STAR = """
 ................
 """
 SPOT = """
-.122221.
-.122221.
-12333321
-.122221.
-..1111..
-..1111..
-.111111.
-.111111.
+........
+........
+........
+........
+00011100
+00011110
+00111111
+00111111
 """
 # A soft 1:4 rake extends the pool of light from one tile to three.
 BEAM = ("00000001", "00000011", "00000111", "00001111",
@@ -276,6 +327,11 @@ def decorate(screen, name, tiles):
                                         for c, back in zip(line, prior, strict=True))
                                 for line, prior in zip(block, original, strict=True))
                 screen.put(col, row, painted, pal)
+
+    def copy_cell(sx, sy, x, y):
+        at = sy*32 + sx
+        screen.put(x, y, screen.cells[at], screen.attrs[at])
+
     def plaque(mask):
         return mask.replace(".", "0")
 
@@ -285,18 +341,20 @@ def decorate(screen, name, tiles):
 
     if name == "Moon-Court":
         pair(2, 8, plaque(GOTHIC))
-        stamp(6, 5, CLOUD)
+        stamp(6, 5, WISP)
         stamp(10, 6, CLOUD, flip=True)
     elif name == "Furnace":
         stamp(9, 3, FIRE, 7)
         pair(1, 7, LOUVER, 7)
         pair(4, 13, LOUVER)
     elif name == "High-Keep":
+        # The right-hand shelf hangs one tile lower than its neighbor.
+        copy_cell(14, 7, 14, 8)
         stamp(8, 2, CLOUD)
         stamp(11, 10, CLOUD)
         pair(2, 10, plaque(LANCET), 7)
     elif name == "Feed-Run":
-        pair(3, 6, plaque(WHEAT), 7)
+        pair(3, 6, PEN_WHEAT, 7)
         pair(1, 2, LOUVER)
     elif name == "Open-Cages":
         pair(4, 4, LOUVER)
@@ -309,10 +367,16 @@ def decorate(screen, name, tiles):
         stamp(14, 3, plaque(WHEAT), 7)
         stamp(2, 8, VENT)
     elif name == "Bell-Tower":
-        stamp(1, 8, CLOUD)
-        stamp(15, 5, CLOUD, flip=True)
+        # Two short silhouettes fit beside the supports. Paint the longer
+        # clouds opaquely so the old cloud edges don't poke through.
+        stamp(3, 4, WISP)
+        stamp(15, 6, WISP, flip=True)
+        stamp(1, 8, plaque(CLOUD))
+        stamp(15, 5, plaque(CLOUD), flip=True)
         pair(2, 1, SWAG, 7)
     elif name == "Sky-Market":
+        # Finish the cloud at the post with the tip under the garland.
+        copy_cell(10, 2, 13, 4)
         stamp(8, 2, GARLAND, 7)
         pair(1, 9, SWAG, 7)
         pair(1, 10, COLUMN)
@@ -330,7 +394,9 @@ def decorate(screen, name, tiles):
             pair(8, y, CHAIN)
         pair(1, 10, LOUVER)
     elif name == "Iron-Tangle":
-        pair(1, 6, WHEEL, 7)
+        # Opaque rims keep the rivets behind the two flywheels.
+        stamp(1, 6, plaque(WHEEL), 7)
+        stamp(17, 6, FLYWHEEL, 7)
         pair(4, 11, LOUVER)
     elif name == "Sand-Castle":
         pair(5, 8, GOTHIC)
@@ -347,13 +413,15 @@ def decorate(screen, name, tiles):
         pair(1, 7, GOTHIC)
     elif name == "Trophy-Hall":
         stamp(14, 2, GARLAND, 7)
-        stamp(9, 5, plaque(FAN), 7)
+        # Leave the pale janitor's cap clear on the left shelf.
+        stamp(9, 3, plaque(FAN), 7)
         stamp(14, 12, GOTHIC)
         stamp(16, 12, GOTHIC)
     elif name == "Backstage":
-        pair(6, 2, SPOT)
+        # Let the painted lamp and pelmet show through above the beam.
+        pair(6, 3, SPOT)
         # A widening shaft under each downlight. Stop on the stage.
-        for y in range(3, 13):
+        for y in range(4, 13):
             width = 4 + (y-3)*2
             outer = 6-width//8
             a = width % 8

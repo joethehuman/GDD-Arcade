@@ -93,14 +93,21 @@ INKS = [
 # rails share their empty spans, leaving room for three distinct trains.
 TRACK = ("11111111",) + ("00000000",) * 14 + ("11111111",)
 PATH = ("00000000",) * 15 + ("11111111",)
-# A few strokes of reflected light, with both paw lines left clear.
-# The moving background repeats every eight pixels under a dipping deck.
-RIPPLES = {
+# Only rides have moving scenery. Keep the strokes below the mint lip
+# (y=3) and in the dimmest blue-green ink. FloodDeck repeats a single
+# open-water tile under a diving pontoon, so its ripples must tile at 8px.
+DRIFT = {
     "Freight": {5: "01110000"},
     "Pens": {4: "00011000", 5: "00100000"},
+    "City": {  # A curl of wind and a thinner wisp between awnings.
+        4: "000000000111000000000000000000000000000000000000",
+        5: "000000001000100000000000000000001111110011000000",
+        6: "000000001000000000000000000000110000000000000000",
+        7: "000000000111111100011000000000000000000000000000",
+    },
     "Harbor": {5: "00001110", 6: "00010000"},
-    "Akula": {},
-    "Regatta": {},
+    "Akula": {4: "00111000", 5: "00000100"},
+    "Regatta": {4: "00011000", 5: "00100100"},
 }
 
 # The heads in the source atlas repeat. Keep the original shoulders and
@@ -334,16 +341,15 @@ def scrolling(name, period, mirror, source):
     boat = name in RIDES
     inset = CRATE_INSET if name == "Crates" else 2
     width = hulls(name)[0][1]
+    # The strip scrolls as one piece. A uniform rule stays put under
+    # traffic, including the creatures and skiff on the last two boards.
     ground = TRACK if name in TRAINS or name in ("Jikininki", "Drek") else PATH
-    if name == "Canopy":
-        ground = ("00000000",) * 16
-    elif boat:
-        ground = tuple(RIPPLES[source].get(y, "00000000") for y in range(16))
-    elif base_actor(name) in ("Fish", "Jelly", "Skiff", "OctoShark"):
-        ground = ("00000000",) * 15 + ("11000111",)
+    if boat:
+        ground = tuple(DRIFT[source].get(y, "00000000") for y in range(16))
+    assert all(period % len(row) == 0 for row in ground)
     pages = []
     for phase in range(8):
-        rows = [list((row[::-1] if mirror else row) * (period // 8)) for row in ground]
+        rows = [list((row[::-1] if mirror else row) * (period // len(row))) for row in ground]
         body = profile(name, phase if mirror else -phase)
         for y, row in enumerate(body):
             assert len(row) == width

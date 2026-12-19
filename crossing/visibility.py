@@ -23,6 +23,30 @@ def phase_row(bank, attr, phase, page, y):
     return row
 
 
+def scenery(rows, phase, name, width, period):
+    """Align the gap in strip coordinates. Leave room for a wake on either side."""
+    left, right = width - phase, period - phase
+    gap = [row[left:right] for row in rows]
+    if name in RIDES and name != "Canopy":
+        gap[8:] = [row[8:-8] for row in gap[8:]]
+    return gap
+
+
+def check_scenery(gap, name, where):
+    if name not in RIDES:
+        # A constant scanline stays still as the object moves.
+        assert all(len(set(row)) == 1 for row in gap), (where, "moving traffic ground")
+        return
+    # Dim broken reflections move with the lip. Nothing in open water
+    # or sky may extend either support marker.
+    assert any(len(set(row)) > 1 for row in gap), (where, "missing drift")
+    assert all(not any(row) or (4 <= y < 8 and max(row) == 1)
+               for y, row in enumerate(gap)), (where, "false footing")
+    if name == "Pontoon":
+        # FloodDeck fills a submerged span with copies of one water tile.
+        assert all(row[8:] == row[:-8] for row in gap), (where, "dive seam")
+
+
 def check(rom, original=None):
     phases = samples = 0
     for n, (_, lanes) in enumerate(STAGES, 16):
@@ -46,6 +70,14 @@ def check(rom, original=None):
                 phases += 1
                 rows = [phase_row(bank, bank[start + 32 * (y // 8)], phase, page, y)
                         for y in range(16)]
+                gap = scenery(rows, phase, name, width, period)
+                where = n - 15, lane_no, name, phase
+                if phase == 0:
+                    check_scenery(gap, name, where)
+                    reference = gap
+                else:
+                    # With the scroll removed, the scenery must never flicker.
+                    assert gap == reference, (where, "unstable scenery")
                 for x in range(160):
                     dx = (x + phase) % period
                     where = n - 15, lane_no, phase, x

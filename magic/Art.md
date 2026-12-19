@@ -29,6 +29,8 @@ The approved tiles, motion edits and small effects come from [Dungeon-Tiles](../
 
 ## Scenery masters
 
+The [inlays](scenery.py) share one palette across an entire 8×8 cell. A transparent dot keeps the ink index underneath, which can change color when the inlay switches ramps. Keep the short cloud clear of Moon Court’s disk and use opaque corners on Iron Tangle’s flywheels. Reuse the painted chain link in High Keep and the cloud tip under Sky Market’s garland before placing the foreground trim. Check the packed counts below after an edit. They determine the transfer length on room entry.
+
 Every master below is a single 160×128 canvas with four named layers. It begins one tile below the HUD. Each 8×8 square uses a single local background ramp defined in [stages.py](stages.py). One ramp favors distant structure, another the walkable rim, another the floor and the last a local accent. The compiler rejects inks outside the four ramps. The count includes the visible surfaces and any alignment tile. Shared type and interface art use a separate 128 slots.
 
 | Room and source | Main shapes and atmosphere | Local tiles |
