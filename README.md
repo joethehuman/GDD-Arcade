@@ -8,7 +8,7 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 | Royal Court Chaos | 9 stages, 34 waves and 3 bosses | [Stages](survival/Waves.md) | `make survival` |
 | Princess Puddle Jumper | 9 stages and 27 gates | [Stages](crossing/Boards.md) | `make crossing` |
 
-**RC2 · Private handheld review.** See the [gameplay reference](docs/Gameplay.md) for the integrated rules and the [player guide](arcade/Menu-review.md) for all 18 trophies. The earlier RC1 download and its hardware checklist describe the December 13 cartridge.
+**RC2.5 · Private handheld review.** See the [gameplay reference](docs/Gameplay.md) for the integrated rules and the [player guide](arcade/Menu-review.md) for all 18 trophies. The earlier RC1 download and its hardware checklist describe the December 13 cartridge.
 
 The [arcade interface guide](arcade/Interface.md) covers shared colors, typography, layout and controls. Run `make -j1 check-colors` to check the collection’s rendered menu and HUD colors.
 
@@ -34,7 +34,7 @@ Everyone shares one automatic save. Each game adds up its best scores by stage. 
 
 Download the `.gbc` and matching `.sha256` from the private release. Keep their filenames and run `shasum -a 256 -c goddamnit-donut-arcade-v1.0-rc1_*.sha256` in the download folder. For offline play, download and open the self-contained HTML preview. Use the arrow keys, **Z** for A, **X** for B, **Enter** for Start and **P** for Select. Use **Power cycle** to hear the opening from the beginning. The preview has separate, local test data.
 
-RC1 has 36 stages, B for trophies at the title and flags for unfinished boards. In RC2, use Select for trophies at the title or picker. Puddle saves on the third gate. The 27th verified stage clear offers the ending.
+RC1 has 36 stages, B for trophies at the title and flags for unfinished boards. In RC2 and RC2.5, use Select for trophies at the title or picker. Puddle saves on the third gate. The 27th verified stage clear offers the ending.
 
 ## Build and verify
 
@@ -52,12 +52,16 @@ Build serially. On macOS Aseprite batch export needs a logged-in desktop session
 ```sh
 make -j1 arcade magic survival crossing arcade-report arcade-inventory
 make -j1 check-menus check-court check-ending check-colors
+"$PYTHON" crossing/check_party.py
+"$PYTHON" crossing/check_rides.py
 "$PYTHON" crossing/visibility.py build/arcade/arcade.gbc
 ```
 
 The report checks header, mapper, checksums, bank ownership and memory budgets. The inventory verifies all 72 editable masters in this revision. The controller route uses disposable data to exercise opening, records, 27 stages, 18 rooms, 27 gates, 18 trophies, powers, restarts, fresh saves and recovery. The visibility check compares rendered moving edges against their contact tables.
 
 ### Reproduce from committed sources
+
+For RC2.5, use the archive procedure below with the candidate commit and compare the collection against SHA-256 `b6a490412a5ab1a7a225b2c77db3620b4639d877d7caa81a63675d4af4c5d86d`. The [Puddle checks](crossing/README.md#build-and-test) cover the revised starts, temporary decks and HUD.
 
 The integrated RC2 collection has SHA-256 `3789e41490e5eb22c1c6ff78221b4553d5aa1f6b20d17d1765fe53ee430514f0`. For an independent build use the archive procedure below with the RC2 commit in place of the RC1 tag and compare against this digest. Start with an empty build directory. If Aseprite aborts in macOS application registration, verify the logged-in desktop session and retry the serial build in a fresh extraction.
 

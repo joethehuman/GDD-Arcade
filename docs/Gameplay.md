@@ -1,5 +1,5 @@
 # Goddamnit Donut Arcade
-## Collection gameplay reference
+## RC2.5 collection gameplay reference
 
 **Three games, nine stages each.** Stage 1 is open in each game. Clear a stage to unlock the next permanently. Each stage starts with three hearts. A hit costs one. Retries are unlimited.
 
@@ -19,11 +19,11 @@
 
 **34 waves plus three bosses.** Steer in eight directions. Donut fires at the nearest threat. A dashes and B triggers Nova. Survive the clock, defeat the quota or hunt the gold crowns. Each crystal shortens Nova’s recharge. Every sixth refills it and starts Surge for faster casting and double ordinary kill and crystal points. Red hearts heal one and give crystal credit. Scheduled breaks restore one missing heart. An ordinary loss restarts the stage.
 
-**Permanent upgrades.** Earn one point at Court totals of 2,000, 10,000, 20,000, 32,000, 45,000 and 60,000. Press Start on a Court map or result. Up and Down choose, A buys a level, Start equips for free and B returns. Purchases save immediately. The first purchase equips automatically. One power applies across all stages. You can save points.
+**Permanent upgrades.** Earn one point at Court totals of 2,000, 10,000, 20,000, 32,000, 45,000 and 60,000. Press Start on a Court map or result. Up and Down choose, A buys a level, Start equips for free and B returns. Purchases save immediately. The first purchase equips automatically. One power applies across all stages. You can save points. The map shows the equipped power and LV1 or MAX. With unspent points and an empty slot it reads **NO POWER**. To check the active power during play, pause and choose Controls.
 
-- Fast Cast shortens the interval between shots at each level.
-- Mongo circles and bites. Moving gives him longer reach against ordinary and crowned foes. He skips targets on cooldown. Level II adds a twin.
-- Dash Blast deals two damage on landing, then four over a wider area at Level II. An expanding Nova takes priority.
+- Fast Cast goes from about three shots per second without the power to four at LV1. MAX allows about five in waves and six in boss fights. Surge halves the wait. The intervals in ticks, ordinary then Surge, are 20/10 without Fast Cast, 14/7 at LV1, 12/6 at MAX in waves and 10/5 at MAX against bosses.
+- Mongo circles and bites. Moving gives him longer reach against ordinary and crowned foes. He skips targets on cooldown. MAX adds a twin.
+- Dash Blast deals two damage on landing, then four over a wider area at MAX. An expanding Nova takes priority.
 
 **Royal Favors.** After wave 2 of stages 4–9, choose one free benefit with Up, Down and A. Quick Dash cuts recharge by a quarter. Crystal Magnet extends pickup reach on foot. Long Surge adds a second. The favor lasts for this attempt, including boss retries.
 
@@ -33,13 +33,15 @@
 
 ## Princess Puddle Jumper
 
-**27 gates.** Rescue Carl, Mongo and Donut in order through three different gold gates per stage. Choose the gates in any order. Hop with the D-pad, A for Up or B for Down. Hold to repeat, then tap again to leave a ride. Traffic crosses still ground. Wind or ripples move with rides. Aim for the mint edge. The top row tracks hearts, stage, rescues and score. Look below the dock for the controls, clock and rescue awards.
+**27 gates.** Rescue Carl, Mongo and Donut in order through three different gold gates per stage. Choose the gates in any order. Hop with the D-pad, A for Up or B for Down. Hold to repeat hops. Release and tap again to leave a moving deck. Traffic crosses still ground. Wind or ripples move with rides. Aim for the mint edge. The top row tracks hearts, stage, rescues and score. Look below the dock for the controls, clock and rescue awards.
 
-**Reading a ride.** Watch for a short deck beside a longer one, then a bigger gap. On stages 7–9 red and white stripes mark a pontoon that starts sinking if you stay aboard. Bubbles and a low note give the first warning. Leave before the red exclamation marks disappear. B from a striped pontoon leads back to a safe bank. Plain decks stay up.
+**Reading a ride.** Look ahead for changes in width, speed and spacing. Plain decks stay up, but any ride can carry you offscreen. On stages 7–9, red and white stripes mark temporary pontoons. Their timer starts when you land. A sideways hop keeps it running. Pause freezes it. Dipping ends, bubbles and a low note give the first warning. A second note and red exclamation marks mean jump now. Hop forward or press B to retreat to the bank before the deck collapses.
 
 **Two clocks.** Each dock starts a deadline of 18 seconds on Stage 1, falling by one second per stage to 11 on stages 8 and 9. The speed bonus starts on the first hop. Earn 10 per new highest row, another 20 for a close departure or centered landing on a new row, and 100 per gate plus up to 150 for speed. That bonus falls by 10 every 60 ticks. A clean stage adds 100.
 
-**Recovery.** With hearts left, return to the last safe bank and its points. The clock resumes with at least two seconds. Timeout returns you to the dock. After the last heart, A restores three hearts and keeps lit gates and their points. A retry can change the starting layout on stages 3, 4, 7, 8 and 9. Restart Stage in pause abandons all three crossings after confirmation. Only gate three saves the stage.
+**Recovery.** With hearts left, return to the last safe bank and its points. The clock resumes with at least two seconds. Timeout returns you to the dock. After the last heart, A restores three hearts and keeps lit gates and their points. Only gate three saves the stage.
+
+**Starting layouts.** Stages 3, 4, 7, 8 and 9 each have four arrangements. Launch timing picks the first. Ordinary misses and rescues keep it. A last-heart retry or Restart Stage moves to the next arrangement. To abandon this attempt and all its lit gates, pause, press Down twice and A, then move from Cancel to Restart and tap A again. B backs out.
 
 ## Trophies and Grand Champion
 

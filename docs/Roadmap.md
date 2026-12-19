@@ -1,5 +1,9 @@
 # Arcade handoff
 
+## RC2.5 · Handheld review
+
+RC2 at `30dc69b` remains the rollback point. RC2.5 combines the [Court cadence and map ranks](../survival/README.md) from `f768c3e` with the [Puddle rides and HUD](../crossing/README.md) from `ad6dc0c`. The ending test adds the three rescue awards to account for different paths and launch timings. See the [gameplay reference](Gameplay.md) for the current rules. On hardware, check Fast Cast MAX around the Champion fight, the warning cues on stages 7–9 and the status and control rows across pauses and retries.
+
 ## RC2 · Handheld review
 
 The three approved changes to [Mongo](../survival/Waves.md#field-and-scoring), [Grand Champion](../arcade/Menu-review.md#grand-champion) and the [Puddle](../crossing/Art.md) and [Magic](../magic/Art.md) scenery are integrated locally. Use the [gameplay reference](Gameplay.md) for packaging after handheld approval. The RC1 checklist and earlier playtests below describe their own builds.

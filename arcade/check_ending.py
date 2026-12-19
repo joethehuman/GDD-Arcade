@@ -27,13 +27,14 @@ def records(counts):
 
 
 def ninth(c, game):
-    """Play from the map using only the controller."""
+    """Play from the map and return the expected score for this attempt."""
     c.map(game, 9)
     if game == 0:
         c.launch()
         room(c, platform.ROUTES[16])
         c.tap("a", 42)
         room(c, platform.ROUTES[17])
+        score = 27160
     elif game == 1:
         # Replace the route's A Next with A Play. Match the first moving tick.
         c.tap("a", 13)
@@ -41,13 +42,21 @@ def ninth(c, game):
         for ticks, keys in list(court_steps(9))[2:]:
             c.step(ticks, *keys)
         c.step(48)
+        score = 20680
     else:
         c.launch()
         d = Crossing(c)
-        for gate in ORDERS[8]:
+        # Launch timing changes ride layouts and the speed and precision
+        # bonuses. Count each rescue award in tens before the next crossing.
+        score = 0
+        for count, gate in enumerate(ORDERS[8], 1):
             cross(d, gate, board_records=True)
+            assert d["Count"] == count
+            score += d["Last"] * 10
+        assert d["Count"] == 3
         c.step(48)
     assert c["sCursor"] == c.profile(game)[0] == 9
+    return score
 
 
 def footer(c, game, ending):
@@ -112,15 +121,19 @@ def collection(image, game):
     with boot(image, records(counts)) as c:
         assert c["sTotal"] == 26 and not c["hCelebrate"]
         c.picker(game)
-        ninth(c, game)
-        score = (27160, 20680, 1090)[game]
-        result(c, game, score, score, (56000, 104000, 8000)[game]+score)
+        prior = (56000, 104000, 8000)[game]
+        score = ninth(c, game)
+        assert c.records(game)[8] == score
+        result(c, game, score, score, prior+score)
         saved = c.copies(game)
         assert c["sTotal"] == 27 and c["sAwards"] < 18 and c["hFresh"] == 9
         footer(c, game, True)
         first = SYM["hPrizes"]
         prizes = list(reversed(c.m[first:first+c["hUnread"]]))
         assert prizes[:2] == [9, 6+game]
+        if game == 2:
+            # This clean route also earns Perfect Balance and Dry Clean Only.
+            assert prizes == [9, 8, 18, 16]
         ribbon(c, prizes)
         if game == 1:
             c.tap("start")
@@ -135,7 +148,10 @@ def collection(image, game):
         watch(c, image, "start")
         assert c["hFresh"] == prizes[1]
         # Replaying the very same final stage cannot offer a second ending.
-        ninth(c, game)
+        replay = ninth(c, game)
+        best = max(score, replay)
+        assert c.records(game)[8] == best
+        result(c, game, replay, best, prior+best, improved=replay > score, gain=best-score)
         footer(c, game, False)
         assert not c["hResult"]
         c.tap("a", 42)
@@ -145,6 +161,8 @@ def collection(image, game):
         c.tap("select")
         c.tap("a")
         assert c["sCursor"] == 8
+        assert c.records(game)[8] == score
+        assert sum(c.records(game)) == prior+score
         c.tap("a")
         assert c["sCursor"] == prizes[1]-1 and c["hUnread"] == len(prizes)-2
         c.tap("right")
