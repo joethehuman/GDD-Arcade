@@ -104,6 +104,7 @@ DEF P_SIZE    EQU 80
 DEF P_SLOT    EQU P_SIZE  ; active copy offset in WRAM only
 DEF P_ERROR   EQU P_SIZE+1 ; failed the last readback, never serialized
 DEF P_FOCUS   EQU P_SIZE+2 ; session map position, never written to the cartridge
+DEF P_VERIFIED EQU P_SIZE+3 ; last verified clear count, WRAM only
 ; Court keeps purchased levels and the equipped power independent.
 ; Leave the nine former per-stage bytes untouched. Everyone starts the
 ; new system with the full balance earned by their existing Court total.

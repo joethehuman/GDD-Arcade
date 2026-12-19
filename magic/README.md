@@ -12,7 +12,7 @@ Trap a moving enemy with B, jump with A and land on top of the blue seal. A fres
 | Start | Pause or resume. In the collection you can pause before the first move. B closes pause. Press Down then A in pause to open the current stage on the map. |
 | After losing the last heart | A restores the score and hearts you had on entry to this room. In the collection, B returns to the map. |
 | Between rooms | A skips the two-second break. Room 2 opens with the points from Room 1 and one heart restored, up to three. |
-| Collection results | A advances. Start retries both rooms. B opens the map. After Stage 9, A replays Stage 9. |
+| Collection results | A advances through Stage 8. After Stage 9, A returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion). Start replays both rooms. B opens the map. |
 | Select | Return to the arcade selector. The direct development ROM reopens Moon Court after button release. |
 
 Take a moment to read each room. A fresh Left, Right, A or B starts it. Donut can jump through blue seals and approach from the side. Purple warns that a trap will break soon. The Tuskling Knight raises its goblet and braces before charging. The purple Brindled Vespa takes off in short arcs. A gold detail marks the Jikininki’s ledge. When it crouches, step aside and turn back to catch it on landing.

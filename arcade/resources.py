@@ -103,7 +103,8 @@ def measure():
     # Tile patterns are overwritten as scenes change. Report peak live slots,
     # not a sum over mutually exclusive scenes. Count the full transferred map
     # rows, including the horizontal padding outside the visible 20 columns.
-    pages = ("Dedication", "Title", "Menu", "Spires", "Court", "Regatta", "Gallery", "Prize")
+    pages = ("Dedication", "Title", "Menu", "Spires", "Court", "Regatta", "Gallery", "Prize",
+             "Champion", "Credits")
     openings = {key: (addr[key+"End"]-addr[key+"Tiles"])//16 for key in pages}
     modules["menu"]["scene_tiles"] = openings
     # Each Magic room packs two map planes, background colors and local
@@ -157,7 +158,8 @@ def measure():
     card_strips = addr["CardStripsEnd"] - addr["CardStrips"]
     assert card_letters == 128*16 and card_strips == 114*16
     alternate = addr["MagicTypeEnd"] - addr["MagicType"]
-    assert alternate % 16 == 0 and 36 + alternate//16 <= 96
+    assert addr["CardVariants"] % 16 == 0 and addr["CardStrips"] - addr["CardVariants"] == 3*12*16
+    assert alternate % 16 == 0 and 36 + alternate//16 + 12 <= 96
     assert addr["ResultWordsEnd"] - addr["ResultWords"] == 18*14*16
     assert addr["sCard"] == 0xd700 and addr["sCardInk"] == addr["sCard"]+map_bytes
     assert addr["sCard"]+areas["WRAMX"]["Result display"] <= 0xdc00

@@ -608,7 +608,20 @@ BeginLaunch:
     ld b,114-GameTypeStart-1
     ASSERT BANK(CardStrips) == BANK(MagicType)
     ASSERT MagicTypeEnd-MagicType == (114-GameTypeStart)*16
-    ASSERT 36+114-GameTypeStart <= 96
+    ASSERT 36+114-GameTypeStart+12 <= 96
+    call VideoCopy
+    ; Six patterns for the emblem, six for the tail of the final footer.
+    xor a
+    ldh [rVBK],a
+    ldh a,[hArcadeChoice]
+    dec a
+    ld hl,CardVariants
+    ld bc,12*16
+    call Strip
+    ASSERT BANK(CardVariants) == BANK(CardStrips)
+    ASSERT CardStrips-CardVariants == 3*12*16
+    ld de,$9060
+    ld b,11
     call VideoCopy
 .release:
     call WaitBlank

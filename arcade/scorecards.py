@@ -83,22 +83,27 @@ def scorecard_tiles(f, badges):
     # last four rows stop just before the center rule.
     prizes = list(masters())
 
-    def emblem(index, pixels):
+    def emblem(pixels):
+        padded = bytearray()
         for y in range(3):
             for x in range(2):
                 col = pixels[x*16:x*16+16] + pixels[32+x*16:48+x*16]
-                store(index+2*y+x, (bytes(8)+col+bytes(8))[16*y:16*y+16])
+                padded.extend((bytes(8)+col+bytes(8))[16*y:16*y+16])
+        return bytes(padded)
 
-    for i, frames in enumerate(badges):
-        emblem(6+6*i, frames[0])
-    emblem(24, prizes[6].patterns())
+    # Only the active game's six-tile badge and last six footer tiles
+    # need to be resident. This leaves four slots for the ending verb.
+    end = Canvas(32, 8)
+    end.text(0, 1, "ENDING", narrow=True)
+    store(20, end.patterns())
+    store(24, emblem(prizes[6].patterns()))
     # Engraved rails. The column ends and center join have their own cuts.
     icon(91, "........ ........ ........ 11111111 ........ ........ ........ ........")
     icon(92, "........ ........ ......2. .....232 ......2. ........ ........ ........")
     icon(93, "........ ........ .2...... 232..... .2...... ........ ........ ........")
     icon(94, "........ ........ ........ 12222222 ........ ........ ........ ........")
     icon(95, "........ ........ ........ 22222221 ........ ........ ........ ........")
-    emblem(96, prizes[8].patterns())
+    store(96, emblem(prizes[8].patterns()))
     store(102, strip("STAGE", 5))
     # Tiny front-facing royal head and a glint for the live power examples.
     icon(112, "..2.2.2. ..22222. 3.23332. 23333332 .313313. .323323. ..3333.. ........")
@@ -134,9 +139,9 @@ def scorecard_tiles(f, badges):
     print('SECTION "Card strips", ROMX, BANK[14], ALIGN[4]', file=f)
     rows = {}
 
-    def save(name, c):
-        ids = bytes(book.setdefault(c.tile(i, 0), 20 + len(book)) for i in range(c.w//8))
-        rows[name] = ids
+    def save(name, c, tail=b""):
+        cells = range(c.w//8 - len(tail))
+        rows[name] = bytes(book.setdefault(c.tile(i, 0), 20 + len(book)) for i in cells) + tail
 
     # Align repeated button groups with the same tile boundaries.
     for name, items in (
@@ -160,6 +165,21 @@ def scorecard_tiles(f, badges):
     for y in range(4):
         left = bytes(book.setdefault(wreath.tile(x, y), 20+len(book)) for x in range(2))
         rows["Bough" + str(y)] = left + left[::-1]
+    # GAMES and ENDING start on a tile boundary. Keep a five-pixel
+    # margin on both sides, even for the longer Upgrades prompt.
+    def finish(court):
+        row = Canvas(160, 8)
+        for x, key, text in ((5, "A", "GAMES"), (52 if court else 60, "B", "MAP"),
+                             (85 if court else 97, "START", "UPGRADES" if court else "REPLAY")):
+            row.button(x, 0, key)
+            row.text(x + (27 if key == "START" else 11), 1, text, narrow=True)
+        return row
+
+    replay, upgrades = finish(False), finish(True)
+    emit("CardVariants", b"".join(emblem(frames[0]) + row.patterns()[14*16:]
+                                  for frames, row in zip(badges, (replay, upgrades, replay))))
+    save("KeysFinal", replay, bytes(range(12, 18)))
+    rows["EndingWord"] = bytes(range(20, 24))
 
     # Only one game is active. Magic uses the same slots as Court's
     # power rows to set the two extra lines on a 12-pixel pitch.
@@ -175,6 +195,7 @@ def scorecard_tiles(f, badges):
             c.button(x, 0, key)
             c.text(x + (27 if key == "START" else 11), 1, label, narrow=True)
         save("Keys" + name, c)
+    save("KeysCourtFinal", upgrades, bytes(range(12, 18)))
     c = Canvas(40, 8)
     c.text(0, 0, "EQUIPPED", narrow=True)
     save("EquippedWord", c)

@@ -273,7 +273,7 @@ ReadPrize:
     dec [hl]
     call DismissPrize
     ; First viewing gets the quiet answering chord. For Grand
-    ; Champion, play the whole signature over the personal inscription.
+    ; Champion, play the whole signature over the engraving.
     ldh a,[sCursor]
     cp 8
     ld a,SIGNATURE_ANSWER
@@ -544,8 +544,31 @@ PrizeCard:
     call MedalState
     jr nz,.engraved
     call ProgressText
-    jr .art
+    jp .art
 .engraved:
+    call CanWatchEnding
+    jr nz,.ordinary
+    ; Same case, lettering and engraving. The compact layout leaves a
+    ; separate row for Start while the normal A / Next footer stays live.
+    ld hl,ChampionCaption
+    ld de,Caption
+    ld b,80
+    call Blocks
+    FOR R,9,16
+        ld de,Plane+R*32
+        ld b,20
+        call CopyLine
+    ENDR
+    ld hl,Ink+10*32
+    ld b,4*32
+    ld c,2
+    call Paint
+    ld hl,Ink+14*32
+    ld b,20
+    ld c,0
+    call Paint
+    jr .case
+.ordinary:
     ld hl,Plane+13*32
     ld a,40
     REPT 2
@@ -567,6 +590,7 @@ PrizeCard:
     call Blocks
 .art:
     call AwardWords
+.case:
     call MedalColor
     FOR I,4
         ld hl,Ink+32*(I+3)+8
@@ -608,8 +632,12 @@ PrizeCard:
     dec a
     jr .change
 .pad:
+    ld b,a
     and 3 ; the open card only advertises horizontal browsing
     jr nz,.browse
+    bit 7,b
+    jr nz,.ending
+.idle:
     call PrizeTick
     call MedalState
     call nz,SceneTick
@@ -636,8 +664,22 @@ PrizeCard:
 .back:
     call BackSound
     jp Shelf
+.ending:
+    call CanWatchEnding
+    jr nz,.idle
+    call LatestPrize
+    ldh [hFresh],a
+    jp Ending
 .glints:
     MOTION Prize
+
+; Start belongs to the earned Grand Champion detail only. Its unread
+; star and any unclaimed skill prizes are independent of the replay.
+CanWatchEnding:
+    ldh a,[sCursor]
+    cp 8
+    ret nz
+    jp SavedChampion
 
 ProgressText:
     ld hl,PrizeProgress

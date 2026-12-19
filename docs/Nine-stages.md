@@ -16,13 +16,13 @@ Stage 9 puts seven enemies in each room. In Stage 6 the quiet intervals before l
 | Clear Room 1 | Add the time bonus and 500 for a one-pounce sweep, if earned. A skips the two-second break. |
 | Enter Room 2 | Keep the points and restore one heart, capped at three. Reset the clock to 40, start a new chain and wait for fresh input. |
 | Lose the last heart | A restores this room’s starting score and hearts. B returns to the map and ends the attempt. Select leaves for the picker. |
-| Finish both rooms | Post one combined score. Only the amount above the previous stage best increases the game total. Start replays both rooms. A advances or replays Stage 9 after the finale. |
+| Finish both rooms | Post one combined score. Only the amount above the previous stage best increases the game total. Start replays both rooms. A advances through Stage 8. After Stage 9, A returns to Games or opens the ending. |
 
 A first-room victory alone never changes the save. A second-room victory posts the record before the celebration, so Select during the animation keeps the clear. The [collection controller checks](../arcade/check_menus.py) include a one-heart Moon Court finish worth 1,080 points. Two successive losses after earning 100 in Furnace both restore two hearts and 1,080 points. The final score on that route is 5,060.
 
 ## Trophies
 
-The collection still has 18 trophies. Halfway to Royalty requires 14 different stages. Best in Show requires nine Magic stages. Grand Champion and the personal ending require all 27 stages.
+The collection still has 18 trophies. Halfway to Royalty requires 14 different stages. Best in Show requires nine Magic stages. Grand Champion and the [replayable ending](../arcade/Menu-review.md#grand-champion) require all 27 stages.
 
 One and Done counts a single pounce that clears either room. Chain of Command uses the longer chain from the two rooms. Flawless Coat checks for three hearts at the end of Room 2. Completing the stage banks these skills, including on a lower-scoring replay. Each room has its own 500-point sweep bonus.
 

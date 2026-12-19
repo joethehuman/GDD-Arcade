@@ -14,7 +14,7 @@ Lead Carl, Mongo and finally Donut to three different gold gates. Take them in a
 | Last heart | A retries with three hearts and the lit gates intact. B on the collection loss card opens the map. Retries are unlimited. |
 | Start | Pause or resume. Pause opens on Resume. In the collection, press Down then A for Stage Map. B resumes from pause. |
 | Select | Return to the collection picker. In the direct build, return to stage 1. |
-| Collection clear | A advances. Start retries. B returns to the map. After stage 9, A retries it. |
+| Collection clear | A advances through Stage 8. After Stage 9, A returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion). Start replays the stage. B returns to the map. |
 
 **Restart Stage** is the last row in pause. In the collection, press Down twice and A to open the question. It starts on Cancel. To restart, press Down, release and tap A alone. B backs out. Start resumes. Saved records, trophies and permanent stage unlocks stay safe.
 

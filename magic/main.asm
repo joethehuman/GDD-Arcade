@@ -560,7 +560,7 @@ IF DEF(COLLECTION)
     ret z
     ldh a,[sCursor]
     cp MAP_STAGES
-    jr z,.choose
+    jp z,FinalResult
     inc a
     jr .choose
 .replay:

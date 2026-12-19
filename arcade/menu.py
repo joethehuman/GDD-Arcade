@@ -18,6 +18,7 @@ from lettering import Canvas, Page, strip, width
 from routes import NAMES, map_page
 from scorecards import scorecard_tiles
 from trophies import inscriptions, trophy_pages, trophy_words
+from ending import champion, credits
 
 BUILD = Path("build/arcade")
 TITLES = ("MAGIC MISSILE MAYHEM", "ROYAL COURT CHAOS", "PRINCESS PUDDLE JUMPER")
@@ -326,8 +327,9 @@ def emit(stream, page, bank):
 
 def compile_menu(editor):
     with StringIO() as f:
-        for name in ("Dedication", "Title"):
-            emit(f, opening(editor, name), 7)
+        emit(f, opening(editor, "Dedication"), 7)
+        title = opening(editor, "Title")
+        emit(f, title, 7)
         badges = badge_sheet(editor)
         emit(f, picker(badges), 7)
         scorecard_tiles(f, badges)
@@ -340,9 +342,18 @@ def compile_menu(editor):
         sheet = BUILD / "dungeon.png"
         subprocess.run([editor, "-b", "art/Dungeon-Tiles.aseprite", "--save-as", sheet], check=True)
         with Image.open(sheet) as src:
-            shelf, prize = trophy_pages(src.convert("L"))
+            atlas = src.convert("L")
+            shelf, prize = trophy_pages(atlas)
         emit(f, shelf, 31)
         emit(f, prize, 31)
+        with Image.open(BUILD / "Princess-Donut.png") as cat, Image.open(BUILD / "Title.png") as plate:
+            victory = champion(cat.convert("RGBA"))
+            # The same tiara, frame for frame, in the ending's own bank.
+            sweep = title.extras["CrownLight"]
+            assert sweep[:32] == b"".join(victory.slots[-2:])
+            victory.extras["AwardLight"] = sweep
+            emit(f, victory, 15)
+            emit(f, credits(plate.convert("RGB"), atlas), 15)
         # Separate banks keep both sheets at their original resolution.
         names = b"".join(name.center(20).encode("ascii") for group in NAMES for name in group)
         assert len(names) == sum(LENGTHS) * 20

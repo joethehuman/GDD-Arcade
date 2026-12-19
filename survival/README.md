@@ -13,7 +13,7 @@ Clear 34 waves and three boss fights in nine arenas. Auto-cast buys space, cryst
 | Select | Return to the same picker row. The standalone build returns to its own opening. |
 | Court map | A plays the selected stage. Start opens Upgrades. B returns to games. |
 | Royal Favor | After wave 2 in stages 4–9, use Up and Down to preview the three free choices and A to take one. |
-| Clear or loss | A plays the next stage or retries a loss or the finale. Start opens Upgrades. B returns to the current stage on the map. |
+| Clear or loss | A advances or retries a loss. After a Stage 9 win, A returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion). Start opens Upgrades. B returns to the current map stop, where A replays the stage. |
 | Upgrades | Up and Down move the arrow. A buys one level. Start equips a power you own. B returns to the same screen you came from. Purchases and equipment save immediately. |
 
 **One power across all nine stages.** The Court total adds the best score from each cleared stage. It awards one upgrade point at 2,000, 10,000, 20,000, 32,000, 45,000 and 60,000. A better replay can earn points. A tie or loss cannot. Buy two levels per power in any order. Your first purchase equips automatically. Switching is free. You can keep unspent points and play whenever you like.

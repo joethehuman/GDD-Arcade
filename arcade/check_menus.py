@@ -384,7 +384,7 @@ def magic(c):
         c.shot(f"stage-{stage:02}-clear")
     assert c.profile(0)[SKILL:SKILL+3] == bytes([7, 3, 1])
     assert card_row(c, 1)[4:16].strip() == b"ALL 9 STAGES"
-    c.tap("a", 42)
+    c.tap("start", 42)
     assert c["sCursor"] == 9 and field(c, 0, "wStage") == 16
     assert live(c, 0) == (0, 27160)
     c.tap("start", 6)
@@ -913,6 +913,10 @@ def card_patterns(c, game, image):
             (1, 14, "CardStrips", SYM["CardStripsEnd"] - SYM["CardStrips"])):
         offset = (source-1)*0x4000 + SYM[label]
         expected = image[offset:offset+size]
+        if bank == 0:
+            # One six-tile badge followed by the last six footer tiles.
+            variant = 13*0x4000 + SYM["CardVariants"] + game*12*16
+            expected = expected[:6*16] + image[variant:variant+12*16] + expected[18*16:]
         if game == 0 and bank == 1:
             variant = SYM["MagicType"]+13*0x4000
             length = SYM["MagicTypeEnd"] - SYM["MagicType"]
