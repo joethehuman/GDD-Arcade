@@ -1,14 +1,33 @@
-; The stream contains 8 rows of 32 tile IDs per half. Rotating the
-; source pixel by three picks the phase and the first coarse tile.
+; Short lanes have 32 tile IDs per phase. A 256px group at $7000+
+; has two copies of each phase and 64 IDs, so a 32-byte fetch is safe
+; even one pixel before the seam. Alternate rows use the same packing.
 MACRO DRAW_LANE
+    ld a, [wAlternate]
+    cp \1
+    ld a, $7c
+    jr z, .picture\@
     ld a, [wLanes + \1 * LANE_SIZE + PICTURE]
-    and $7f
+    and a
     jr z, .skip\@
+.picture\@:
     ld h, a
+    cp $70
     ld a, [wLanes + \1 * LANE_SIZE + PHASE]
+    jr c, .short\@
     rrca
     rrca
     rrca
+    ld l, a
+    and $e0
+    add l
+    jr nc, .ready\@
+    inc h
+    jr .ready\@
+.short\@:
+    rrca
+    rrca
+    rrca
+.ready\@:
     ld l, a
     ld de, wMap + FIELD_MAP + \1 * 64
     call Strip
@@ -24,6 +43,14 @@ Render:
 IF DEF(COLLECTION)
     ; Only the last crash can lead to the loss card. The earlier
     ; two return directly to the last bank after the impact.
+    cp BANKED
+    jr nz, .impact
+    ; Only the final landing freezes before moving the lanes (PlayFrame).
+    ld a, [wCount]
+    cp 3
+    jp z, .actors
+    jr .board
+.impact:
     cp DEAD
     jr nz, .board
     ld a, [wLanding]
@@ -42,12 +69,13 @@ ENDC
 .actors:
     call EdgeWarning
     call Actors
-    ld a, [wDive]
-    and a
-    call nz, DiveSprites
     ld a, [wDiveRow]
     and a
-    call z, Signals
+    jr z, .signals
+    call DiveSprites
+    jp HUD
+.signals:
+    call Signals
     jp HUD
 
 ; Alert on the outgoing edge only, about half a second before a ride
@@ -99,6 +127,11 @@ Strip:
     push hl
     call .line
     pop hl
+    ld a, h
+    cp $70
+    jr c, .half
+    inc h
+.half:
     inc h
 .line:
     ld bc, 1 << 8
@@ -529,7 +562,7 @@ Signals:
 GateSprites:
     ld hl, wOAM
     xor a
-    REPT 56
+    REPT 64
         ld [hl+], a
     ENDR
     ld hl, wOAM + 20

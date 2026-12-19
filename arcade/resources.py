@@ -94,7 +94,7 @@ def measure():
     modules["crossing"].update(ram(addr, [
         (0xc000, "wClean"), ("wClean", 1),
         ("wGates", "wLanes"), ("wLanes", 64), ("wMap", "wAttrs"), ("wAttrs", 576),
-        ("wContacts", "wContactsEnd")]))
+        ("wContacts", "wColors"), ("wColors", 40), ("wOtherContacts", "wContactsEnd")]))
     modules["survival"]["wramx1_data"] = sum(
         areas["WRAMX"][key] for key in ("Card colors", "Runtime", "Court encounters"))
     assert max(m.get("wram0_span", 0) for m in modules.values()) == areas["WRAM0"]["Game work"]

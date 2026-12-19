@@ -132,6 +132,10 @@ wHopNotes:  ds 3 ; pulse 2 in octave four
 wGateNotes: ds 4 ; pulse 1 an octave higher
 wFirst:     ds 1 ; one-hot gate bit, retained between crossings
 wMostCenters: ds 1 ; best completed crossing this attempt
+wVariant:   ds 1 ; selected at the start of an attempt, never during play
+wAlternate: ds 1 ; row using the second strip/contact pair, or zero
+wDiveOther: ds 1 ; second marked deck, equal to wDiveX if there is only one
+wDwell:     ds 1 ; time riding a marked float, or time left underwater
 wClean:     ds 1 ; claims before the first miss
 
     ds $c0fd - @
@@ -143,9 +147,11 @@ wMap:       ds 18 * 32
 wAttrs:     ds 18 * 32
     ds $c700 - @
 ; No collision tests on a results card. Reuse these pages for the next
-; board's tile upload, then replace them with its five hot contact tables.
+; board's tile upload, then restore its contact tables and alternate.
 wContacts:  ds 5 * 256
 wColors:    ds 40
+    ds $cd00 - @
+wOtherContacts: ds 256
 wContactsEnd:
 ASSERT LOW(wContacts) == 0 && wContactsEnd <= $cf00
 DEF GRID_OFFSET EQU wLanes + 8 * LANE_SIZE - wGates
@@ -173,6 +179,12 @@ ENDC
     ; The collection dispatcher also runs on standalone boot. It already
     ; cleared both active WRAM windows and all video memory.
     RESTORE_BEST wBest
+    ; Sample human launch timing once. Subsequent retries advance through
+    ; all four validated plans. No RNG or speed changes during play.
+    ldh a,[$ff04]
+    swap a
+    and 3
+    ld [wVariant],a
     CHECK_EXIT wBest
     ld hl, Transfer
     ld de, hTransfer
@@ -353,7 +365,7 @@ IF DEF(COLLECTION)
     ; Install the shared card colors once while the board is hidden.
     inc a
     ld [sCardTint],a
-    call ActionInks
+    ; FooterInks has already installed the card keycaps in BG0.
     ld hl,UIColors
     ld a,$80+3*8
     ldh [$ff68],a
@@ -367,7 +379,16 @@ IF DEF(COLLECTION)
     ld a,[sCardTint]
     and a
     jr nz,.resume
-    call HudInks
+    ; FooterInks already installed the next header except for BG6.
+    ; Leave more VBlank time for the two full map planes and OAM.
+    ld a,$80+6*8
+    ldh [$ff68],a
+    ld hl,UIColors+24
+    ld c,$69
+    REPT 8
+        ld a,[hl+]
+        ldh [c],a
+    ENDR
     jr .normal
 .resume:
     ; Returning from any card, BG0 and BG4–6 already hold the HUD colors.
@@ -421,7 +442,6 @@ HudInks:
         ld a,[hl+]
         ldh [c],a
     ENDR
-ActionInks:
     ld a,$80
     ldh [$ff68],a
     ld hl,ActionColors
@@ -472,6 +492,12 @@ FooterInks:
     RETURN_RAMP 129,6,ActionColors
     RETURN_RAMP 131,5,UIColors+16
     RETURN_RAMP 133,7,UIColors+8
+IF DEF(COLLECTION)
+    ; The footer uses only 5, 6 and 7. Neither the keycaps nor the
+    ; red clock can see these writes to next frame's cream and hearts.
+    RETURN_RAMP 136,0,ActionColors
+    RETURN_RAMP 138,4,UIColors+8
+ENDC
     ret
 
 Transfer:
@@ -534,6 +560,13 @@ Preload:
     ld a, [wNextBank]
     call ArcadeCopy
     ld bc, (1 << 8) | 8 ; followed by five 8-byte background palettes
+    ld a, [wNextBank]
+    call ArcadeCopy
+    ; Below the scenery, outside the 160 local patterns. Read this under
+    ; the result card so even the fastest A retry has both choices ready.
+    ld hl, $5e00
+    ld de, wOtherContacts
+    ld bc, 8 << 8
     ld a, [wNextBank]
     jp ArcadeCopy
 
@@ -702,7 +735,7 @@ ENDC
     add hl, de
     dec b
     jr nz, .align
-    call InitDive
+    call InitRides
     call TuneStage
 IF DEF(COLLECTION)
     ld a,[wStage]
@@ -718,6 +751,7 @@ IF DEF(COLLECTION)
 ENDC
 
 Spawn:
+    call ReleaseFloat
     xor a
     ld [wMode], a
     ld [wLanding], a
@@ -778,6 +812,7 @@ ENDC
     ret z
     ld a,3
     ld [wHearts],a
+    call InitRides
     jp Spawn
 .card:
 IF DEF(COLLECTION)

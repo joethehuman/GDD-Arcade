@@ -1,11 +1,10 @@
-"""Conservative crossing opportunities measured from the linked ROM.
+"""Conservative crossing opportunities from the direct cartridge.
 
-Use two pixels of spare clearance beyond the already forgiving paw contact
-and test real repeat and tap cadences. A successful dry route goes straight
-through the moving lanes. Water allows riding and vertical transfers but no
-horizontal hops on a deck. Never board the diving platform, even while it
-is still solid. The counts describe possible routes. A first-time player
-must also recognize the opportunity.
+Check two independent ways across. Give a patient pilot two extra pixels
+and at least 18 ticks on every deck. Give a second pilot the full legal
+surface and insist on seven consecutive launch ticks at every ride and
+gate. A traffic opening tolerates two ticks either side of a fixed rhythm.
+These are route bounds, not human completion rates.
 """
 
 import json
@@ -16,12 +15,13 @@ from hashlib import sha256
 import numpy as np
 
 from playtest import BUILD, Driver, HOP, ROM, STAGES
+from tiles import STARTS
 
-Lane = namedtuple("Lane", "state pitch speed phase safe tagged")
+Lane = namedtuple("Lane", "state pitch speed phase safe")
 SEEDS = range(32)
 
 
-def read_lanes(data, symbols, number):
+def read_lanes(data, symbols, number, variant=0):
     stage = symbols[f"Stage{number}"]
     gates = list(data[stage:stage + 3])
     rows = {}
@@ -33,11 +33,23 @@ def read_lanes(data, symbols, number):
             continue
         speed = (speed + 128) % 256 - 128
         profile = symbols[f"Board{number}Contacts"] + (page - (symbols["wContacts"] >> 8)) * 256
+        if not pitch:
+            pitch = 256
+            setup = symbols[f"Rides{number}"] + 8*variant
+            phase = data[setup+row-1]
+            if row == data[setup+7]:
+                profile = symbols[f"Board{number}Contacts"] + 0x1e00
         contact = np.frombuffer(data, dtype=np.uint8, count=pitch, offset=profile)
-        safe = (contact < 128) & (np.roll(contact, 2) < 128) & (np.roll(contact, -2) < 128)
-        tagged = {(7, 4): 160, (9, 2): 216}.get((number, row))
-        rows[row] = Lane(state, pitch, speed, phase, safe, tagged)
+        lane = Lane(state, pitch, speed, phase, contact < 128)
+        rows[row] = clearance(lane, 2) if state == 1 else lane
     return rows, gates
+
+
+def clearance(lane, pixels):
+    safe = lane.safe.copy()
+    for step in range(1, pixels + 1):
+        safe &= np.roll(lane.safe, step) & np.roll(lane.safe, -step)
+    return lane._replace(safe=safe)
 
 
 def blocks(rows):
@@ -53,7 +65,7 @@ def blocks(rows):
 
 
 def cycle(lanes):
-    lengths = (16 * lane.pitch * (3 if lane.tagged else 1) for lane in lanes)
+    lengths = (16 * lane.pitch for lane in lanes)
     return math.lcm(*(length // math.gcd(length, lane.speed) for length, lane in zip(lengths, lanes)))
 
 
@@ -114,89 +126,100 @@ def approach(openings):
     return int(wait.max()), worst
 
 
-def transfers(lane, seed, exit_mask, min_ride=12):
-    """A bit per gate. Propagate each legal transfer backward along a ride.
+def press_window(values, span):
+    """Time to finish if any one of 'span' consecutive inputs may be used.
 
-    A constant signed lane advances by zero or one pixel at each tick. Start
-    with the outgoing edge. For each inward column the next changed position
-    has already been examined at all times. Resolve the short intervening
-    holds. Finally require enough time aboard to see the next decision.
+    The player can react to where that press landed for the next decision.
+    Keep the cost of the slowest choice, including how late it was taken.
     """
-    period = len(exit_mask)
-    ticks = np.arange(period, dtype=np.int32)
-    x = np.arange(4, 157, dtype=np.int32)[None, :]
-    displacement = ticks * lane.speed // 16
-    safe = lane.safe[(x + seed + lane.phase - displacement[:, None]) % lane.pitch]
-    if lane.tagged:
-        # Remove every third ride from this lane. This stronger guarantee
-        # includes every timing of its early warning and immersion.
-        left = lane.tagged - lane.phase - seed + displacement
-        safe &= (x - left[:, None]) % (3 * lane.pitch) >= 40
-    delta = (ticks + 1) * lane.speed // 16 - displacement
-    can_go = np.where(safe, exit_mask, 0).astype(np.uint8)
-    choices = np.zeros_like(can_go)
-    changed = delta != 0
-    shift = math.ceil(16 / abs(lane.speed))
-    previous = np.zeros(period, dtype=np.uint8)
-    for col in range(152, -1, -1) if lane.speed > 0 else range(153):
-        safe_now = safe[:, col]
-        direct = can_go[:, col]
-        later = np.roll(previous, -1)
-        best = direct
-        for _ in range(shift):
-            best = np.where(safe_now, direct | np.where(changed, later, np.roll(best, -1)), 0)
-        choices[:, col] = best
-        previous = best
-    for _ in range(min_ride):
-        later = np.roll(choices, -1, axis=0)
-        if lane.speed > 0:
-            later[changed, :-1] = later[changed, 1:]
-            later[changed, -1] = 0
-        else:
-            later[changed, 1:] = later[changed, :-1]
-            later[changed, 0] = 0
-        choices = np.where(safe, later, 0)
-    return np.roll(choices, -HOP, axis=0)
+    n = len(values) - span + 1
+    worst = values[:n].copy()
+    for delay in range(1, span):
+        np.maximum(worst, values[delay:delay+n] + delay, out=worst)
+    return worst
 
 
-def wet(lanes, gates):
+def look_ahead(values, length):
+    """Cheapest planned departure over each 'length'-tick interval.
+
+    Split each window between two blocks. Prefix and suffix minima keep
+    the work linear in the cycle length, even for a long ride.
+    """
+    n = len(values) - length + 1
+    end = math.ceil(len(values) / length) * length
+    t = np.arange(end, dtype=np.int32)
+    data = values[t % len(values)] + t[:, None, None]
+    blocks = data.reshape((-1, length, *values.shape[1:]))
+    heads = np.minimum.accumulate(blocks, axis=1).reshape(data.shape)
+    tails = np.minimum.accumulate(blocks[:, ::-1], axis=1)[:, ::-1].reshape(data.shape)
+    return np.minimum(tails[:n], heads[length-1:length-1+n]) - t[:n, None, None]
+
+
+def wet(lanes, gates, min_ride, span, inset, aim):
+    """Bound ticks from any bank column and lane phase to each gate.
+
+    Work backwards along a deck's path. At time t, source pixel p is at
+    x = (p - phase + floor(t*speed/16)) mod 256. Only accept an entire
+    window of valid actions, staying on screen and clear of critical.
+    Limit travel to 100px so a deck cannot wrap from one visible edge to
+    the other. Extend time past a full cycle to handle seams, including
+    the 80px crate whose period does not divide 256.
+    """
     period = cycle(lanes)
-    x = np.arange(4, 157, dtype=np.int32)
-    initial = np.full((period, x.size), 0 if gates else 7, dtype=np.uint8)
-    for i, gate in enumerate(gates):
-        initial[:, abs(x - gate) <= 5] |= 1 << i
-    maximum = np.zeros(3, dtype=np.int32)
-    bank_wait = np.zeros(3, dtype=np.int32)
-    center_wait = np.zeros(3, dtype=np.int32)
-    xs = np.arange(10)
-    times = np.arange(period, dtype=np.int32)[:, None]
-    for seed in SEEDS:
-        allowed = initial
-        for lane in reversed(lanes):
-            allowed = transfers(lane, seed, allowed)
-        # Use any of the ten aligned starting squares on the preceding bank.
-        launch = np.bitwise_or.reduce(allowed[:, 4::16], axis=1)
-        mask = (launch[:, None] & np.array([1, 2, 4])) != 0
-        maximum = np.maximum(maximum, wait_times(mask).max(axis=0))
-        # Include travel along the bank. A legal sidestep takes twelve
-        # frames here. A starting column never teleports to an opening.
-        for g in range(3 if gates else 1):
-            free = (allowed[:, 4::16] & (1 << g)) != 0
-            possible = free.any(axis=0)
-            cols = xs[possible]
-            delay = wait_times(free[:, possible])
-            for start in xs:
-                walking = abs(cols - start) * 12
-                arrival = (times + walking) % period
-                wait = int(np.min(walking + delay[arrival, np.arange(len(cols))], axis=1).max())
-                bank_wait[g] = max(bank_wait[g], wait)
-                if start == 4:
-                    center_wait[g] = max(center_wait[g], wait)
-    return dict(cycle=period, worst_opening=maximum.tolist() if gates else int(maximum[0]),
-                worst_from_any_column=bank_wait.tolist() if gates else int(bank_wait[0]),
-                worst_from_center=center_wait.tolist() if gates else int(center_wait[0]),
-                min_dwell=12, avoids_diving_deck=any(lane.tagged for lane in lanes),
-                launches_checked=len(SEEDS) * 10 * period)
+    targets = gates or [None]
+    left, right = 4 + inset, 156 - inset
+    inf = 20_000
+    cost = np.full((period, 256, len(targets)), inf, dtype=np.int32)
+    for i, gate in enumerate(targets):
+        if gate is None:
+            cost[:, left:right+1, i] = HOP
+        else:
+            cost[:, gate-aim:gate+aim+1, i] = HOP
+
+    for lane in reversed(lanes):
+        # The earliest critical alarm is at tick 98 in Royal Regatta.
+        duration = min(96, 1600 // abs(lane.speed))
+        choices = duration - min_ride - span + 2
+        assert choices > 0
+        ticks = np.arange(period + duration, dtype=np.int32)[:, None]
+        drift = ticks * lane.speed // 16
+        p = np.arange(256, dtype=np.int32)
+        if lane.pitch == 256:
+            p = p[lane.safe]
+        x = (p - lane.phase + drift) % 256
+        onward = cost[ticks % period, x]
+        onward[(x < left) | (x > right)] = inf
+        feasible = press_window(onward[min_ride:], span)
+        best = look_ahead(feasible, choices) + min_ride + HOP
+        start = x[:period]
+        if lane.pitch != 256:
+            support = lane.safe[(start + lane.phase - drift[:period]) % lane.pitch]
+            best[~support] = inf
+        cost.fill(inf)
+        cost[ticks[:period], start] = best
+        cost[:, :left] = inf
+        cost[:, right+1:] = inf
+        cost = np.roll(cost, -HOP, axis=0)
+
+    # Allow any walk along the stationary bank. Include the walk, a
+    # fifteen-tick look, the wait for an opening and every hop to the exit.
+    options = cost[:, 8:153:16]
+    time = np.arange(period * 2 + span - 1)
+    launches = press_window(options[time % period], span)
+    ready = look_ahead(launches, period)[:period]
+    columns = np.arange(10)
+    starts = []
+    for start in columns:
+        walk = np.abs(columns - start) * 12 + 15
+        available = ready[(time[:period, None] + walk) % period, columns]
+        starts.append((available + walk[None, :, None]).min(axis=1))
+    bounds = np.stack(starts)
+    assert bounds.max() < inf, (gates, "unreachable")
+    return dict(cycle=period, bank_states=10 * period, min_dwell=min_ride, window=span,
+                spare_pixels=inset, gate_tolerance=aim,
+                worst_from_any_column=bounds.max(axis=(0, 1)).tolist(),
+                worst_from_center=bounds[4].max(axis=0).tolist(),
+                p95=np.percentile(bounds, 95, axis=(0, 1)).tolist())
 
 
 def run():
@@ -204,15 +227,48 @@ def run():
     labels = driver.names | driver.rom
     driver.stop()
     data = ROM.read_bytes()
-    results = []
+    results, crossings = [], []
     for board in range(1, len(STAGES) + 1):
-        rows, gates = read_lanes(data, labels, board)
-        for group in blocks(rows):
-            lanes = [rows[k] for k in group]
-            report = dry(lanes) if lanes[0].state == 1 else wet(lanes, gates if group[-1] == 1 else [])
-            results.append(dict(board=board, lanes=group, **report))
-            print(board, group, report, flush=True)
-    record = dict(sha256=sha256(data).hexdigest(), run_offsets=list(SEEDS), blocks=results)
+        approaches = {}
+        all_starts = []
+        limit = 60 * data[labels["CrossingTimes"] + board - 1]
+        for variant in range(4 if board in STARTS else 1):
+            rows, gates = read_lanes(data, labels, board, variant)
+            all_starts.append(rows)
+            precise = flexible = 0
+            for group in blocks(rows):
+                lanes = [rows[k] for k in group]
+                if lanes[0].state == 1:
+                    if not variant:
+                        report = dry(lanes)
+                        # Two extra ticks for the late end of a five-tick launch.
+                        approaches[tuple(group)] = (15 + report["plus_minus_two_one_sidestep"]
+                                                     + 2 + 21 * len(lanes) + HOP)
+                        results.append(dict(board=board, lanes=group, **report))
+                    precise += approaches[tuple(group)]
+                    flexible += approaches[tuple(group)]
+                    continue
+                target = gates if group[-1] == 1 else []
+                patient = wet([clearance(l, 2) for l in lanes], target, 18, 1, 2, 5)
+                window = wet(lanes, target, 12, 7, 0, 8)
+                precise += max(patient["worst_from_any_column"])
+                flexible += max(window["worst_from_any_column"])
+                results.append(dict(board=board, plan=variant, lanes=group,
+                                    patient=patient, flexible=window))
+            if board in STARTS or board == 2:
+                print(board, variant, "patient", precise, "window", flexible, "of", limit, flush=True)
+                assert max(precise, flexible) < limit
+                crossings.append(dict(board=board, plan=variant, patient=precise,
+                                      flexible=flexible, ticks=limit))
+        if board in STARTS:
+            # Equal slopes make this invariant over time. There must be no
+            # one boarding position that works in all four arrangements.
+            for row, lane in rows.items():
+                if lane and lane.state == 2:
+                    masks = [np.roll(r[row].safe, -r[row].phase) for r in all_starts]
+                    assert not np.logical_and.reduce(masks).any(), (board, row)
+    record = dict(sha256=sha256(data).hexdigest(), run_offsets=list(SEEDS),
+                  blocks=results, crossings=crossings)
     (BUILD / "crossing-timing.json").write_text(json.dumps(record, indent=2) + "\n")
 
 

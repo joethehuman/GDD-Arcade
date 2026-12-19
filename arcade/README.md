@@ -29,7 +29,7 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 15 | Rotating trophy titles, Court boss cues, the middle upgrade row, [Ghost Donut](ghost.py), [ending art](ending.py) and both closing scores |
 | 28–31 | Illustrated maps and trophy room art |
 
-The integrated RC2 build links 308,236 bytes into a 512 KiB ROM. Free space in the three home banks is 3,797 bytes in Magic, 2,839 in Court and 7,779 in Puddle. Fixed ROM has 2,071 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 727 bytes of WRAM bank 1 and 14 bytes of HRAM unallocated. The Court encounter state uses 343 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
+The RC2 Puddle revision links 322,958 bytes into a 512 KiB ROM. Free space in the three home banks is 3,797 bytes in Magic, 2,839 in Court and 6,721 in Puddle. Fixed ROM has 2,071 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 727 bytes of WRAM bank 1 and 14 bytes of HRAM unallocated. The Court encounter state uses 343 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -79,7 +79,7 @@ The [menu tests](check_menus.py) check both signed planes and the complete Magic
 | --- | --- | --- |
 | Magic | 178 / 256 | The collection streams two 128-tile object blocks in separate blanks and loads colors alongside the first map. The direct build uses a short routine in the empty room buffer. |
 | Court | 254 / 256 | The last object ends at $8fff. Keep the bank 5 call routine at $d240, directly above the 576-byte card attribute plane. Return to bank 2 before accessing save data. |
-| Puddle | 253 / 251 | Iron Tangle leaves three unsigned slots in bank 0 and five in bank 1. The 16 bytes after the quick-gate count hold landing and audio state. Banked gates and provisional points remain separate. |
+| Puddle | 255 / 256 | Over City uses the last unsigned slot in bank 1. Each stage shares five hot contact pages and one alternate page at $cd00 for a second spacing pattern. Banked gates and provisional points remain separate. |
 
 ## Timing and memory
 

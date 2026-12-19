@@ -673,22 +673,27 @@ def boards(c):
     assert c["sCursor"] == 1
     c.launch()
     d = Crossing(c)
-    totals = (1150, 2250, 3440, 4530, 5720, 6880, 8010, 9140, 10240)
+    # Different starts change the speed and precision bonuses. Keep an
+    # independent ledger of the three displayed awards on each board.
+    total = 0
     for stage, order in enumerate(ORDERS, 1):
         if stage > 1:
             c.tap("a", 94)
         assert d["Stage"] == stage and live(c, 2) == (0, 0)
         c.shot(f"board-{stage:02}")
+        value = 0
         for slot in order:
             cross(d, slot, board_records=True)
+            value += d["Last"]*10
             if d["Count"] < 3:
                 assert c["sRiver"] == stage-1
-                assert sum(c.records(2)) == (totals[stage-2] if stage > 1 else 0)
+                assert sum(c.records(2)) == total
                 if stage == 1 and d["Count"] == 1:
                     gate = c.ram()
         c.step(70)
-        value = totals[stage-1]-(totals[stage-2] if stage > 1 else 0)
-        result(c, 2, value, value, totals[stage-1])
+        total += value
+        assert c.records(2)[stage-1] == value
+        result(c, 2, value, value, total)
         c.shot(f"board-{stage:02}-clear")
     assert c["sRiver"] == 9 and c["sTotal"] == 27
     # A new best must leave both voices of the last bell intact.
@@ -697,7 +702,7 @@ def boards(c):
     assert c["hUnread"] == c["sAwards"] == 17
     assert c.profile(2)[SKILL:SKILL+3] == bytes([3, 1, 3])
     c.exit()
-    assert c["hFresh"] == 9 and c.picker_score() == 10240
+    assert c["hFresh"] == 9 and c.picker_score() == total
     c.shot("grand-picker")
     menu_press(c, "select")
     assert c["sCursor"] == 8 and not c["hFresh"]
@@ -732,10 +737,11 @@ def express(c, d):
 
 
 def board_replay(c):
+    records = c.records(2)
     d = first_board(c)
     express(c, d)
     assert c["sAwards"] == 18 and c["hFresh"] == 17 and c["hUnread"] == 17
-    assert live(c, 2) == (1140, 1150) and sum(c.records(2)) == 10240
+    assert live(c, 2) == (1140, 1150) and c.records(2) == records
     full = c.copies(2)
     # Rapid B must never leave the game. A deliberate Start retry
     # after the buttons settle needs this stage's original graphics.
@@ -837,13 +843,13 @@ def unfinished(image, data, two):
         assert c.ram() == two
 
 
-def gallery(image, data):
+def gallery(image, data, puddle_total):
     with boot(image, data) as c:
         assert c["sTotal"] == 27 and c["sAwards"] == 18
         assert not c["hFresh"] and not c["hUnread"]
         assert all(c.m[SYM["sMedals"]:SYM["sMedals"]+18])
         c.picker(0)
-        for game, total in enumerate((130820, REPLAY_TOTAL, 10240)):
+        for game, total in enumerate((130820, REPLAY_TOTAL, puddle_total)):
             assert c["hArcadeChoice"] == game + 1
             assert sum(c.records(game)) == total == c.picker_score()
             picker_segments(c, LENGTHS)
@@ -1485,8 +1491,9 @@ def check(image):
         replay = wave_replay(c)
         gate = boards(c)
         full, two = board_replay(c)
+        puddle_total = sum(c.records(2))
     lightning(image, two)
-    gallery(image, without_stars(full))
+    gallery(image, without_stars(full), puddle_total)
     pause_cards(image, two)
     map_memory(image, two)
     pause_routes(image, two)
@@ -1494,7 +1501,7 @@ def check(image):
     print("Map bends, per-game cursor memory, pause exits and Court upgrades passed.", flush=True)
     simultaneous(image, replay)
     print("Four simultaneous trophies, rotating titles, individual reads and Next passed.", flush=True)
-    print(f"27 stages, 18 rooms, 27 gates and 18 earned trophies. Totals 130820 / {REPLAY_TOTAL} / 10240.", flush=True)
+    print(f"27 stages, 18 rooms, 27 gates and 18 earned trophies. Totals 130820 / {REPLAY_TOTAL} / {puddle_total}.", flush=True)
     upgrade_map(image)
     upgrade_awards(image)
     configurations(image, unspent, boss, replay)

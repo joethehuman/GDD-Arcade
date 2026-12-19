@@ -105,13 +105,14 @@ BumpSound:
     ldh [$ff19], a
     ret
 
-; Two descending water drops. Only sound them near the dipping board
-; when pulse 2 is free of a hop.
+; Two descending water drops. A warning also wins if a sideways hop
+; was already bending pulse 2. The next launch checks the timer again.
 BubbleSound:
     xor a
     ld [wReplyLive], a
     ld a, 8
     ld [wBubbleTime], a
+    ld [wHopMute], a
     ld a, $a2
     ldh [$ff16], a
     ld a, $82

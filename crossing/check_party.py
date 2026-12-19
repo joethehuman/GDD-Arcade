@@ -1,4 +1,4 @@
-"""Verify all 54 gate orders on the exact cartridge with disposable RAM.
+"""Verify every gate order and authored start on the collection with disposable RAM.
 
 Only complete stages survive power cycles. The order and score remain intact
 on a miss. Previous release partials must never cover a completed stage.
@@ -10,6 +10,7 @@ import re
 from check_restart import boot, Crossing, cross, ROM
 from check_profiles import encode, EXTRA
 from playtest import STAGES, hud_font
+from tiles import STARTS
 
 FONT = hud_font()
 ORDER = EXTRA + 9 * 4
@@ -47,24 +48,42 @@ class Party(Crossing):
         return super().note(name)
 
 
-def enter(c, stage):
+def enter(c, stage, delay=0):
     c.picker(2)
     c.map(2)
     assert c["sCursor"] == stage
+    c.step(delay)
     c.launch()
     d = Party(c)
     assert d["Stage"] == stage
     return d
 
 
-def sequence(image, seed, stage, order):
+def starts(image, initial, stage):
+    """Reach each arrangement through a different amount of map viewing time."""
+    if stage not in STARTS:
+        return {None: 0}
+    seen = {}
+    for delay in range(32):
+        with boot(image, initial) as c:
+            plan = enter(c, stage, delay)["Variant"]
+        seen.setdefault(plan, delay)
+        if len(seen) == 4:
+            break
+    assert set(seen) == set(range(4))
+    return seen
+
+
+def sequence(image, seed, stage, order, delay, variant):
     with boot(image, seed) as c:
-        d = enter(c, stage)
+        d = enter(c, stage, delay)
         badges(d, ())
         before = c.ram()
         assert not d.word("Score")
         for j, gate in enumerate(order):
             d.expected = order[:j+1]
+            if variant is not None:
+                assert d["Variant"] == variant and bool(d["Alternate"]) == bool(variant & 1)
             cross(d, gate, board_records=True)
             if j < 2:
                 badges(d, d.expected)
@@ -113,12 +132,17 @@ def interrupt(image, cleared):
 def main():
     image = ROM.read_bytes()
     ram = None
+    tested = 0
     for stage in range(1, 10):
-        for order in permutations(range(3)):
-            earned = sequence(image, ram, stage, order)
+        for variant, delay in starts(image, ram, stage).items():
+            for order in permutations(range(3)):
+                earned = sequence(image, ram, stage, order, delay, variant)
+                tested += 1
+            print("stage", stage, "plan", variant, "all six orders", flush=True)
         ram = earned
     interrupt(image, ram)
-    print("54 gate orders, 108 unsaved partials, timeout retry and 9 legacy slots OK")
+    print(tested, "clears,", tested*3, "rescues,", tested*2,
+          "unsaved partials, timeout retry and 9 legacy slots OK")
 
 
 if __name__ == "__main__":

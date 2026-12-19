@@ -1,19 +1,23 @@
-"""Read the compiled cartridge and compare the art and paw samples in each scroll phase.
+"""Compare the physical surface, scenery and collision bytes in every strip.
 
-Usage: python crossing/visibility.py path/to/collection.gbc [original.gbc]
-Both the collection and the direct game carry boards in banks 16 through 24.
+Usage: python crossing/visibility.py path/to/collection.gbc [rc2.gbc]
+The optional baseline is the two-row-at-top integrated RC2 cartridge.
 """
 from pathlib import Path
 import sys
 
-from tiles import CRATE_INSET, RIDES, STAGES, hulls
+from tiles import CRATE_INSET, RIDES, STAGES, layouts
 
 
-def phase_row(bank, attr, phase, page, y):
-    """Read the actual strips, patterns and hardware flip bits."""
-    stream = 0xa00 + page * 512 + (y // 8) * 256 + phase * 32
+def phase_row(bank, attr, phase, base, y):
+    """Decode the actual strips, patterns, hardware flips and second lap."""
+    stride = 64 if base >= 0x3000 else 32
+    stream = base + (y // 8 * 8 + phase) * stride
+    ids = bank[stream:stream + stride]
+    if stride == 64:
+        assert ids[32:] == ids[:32]
     row = []
-    for tile in bank[stream:stream + 32]:
+    for tile in ids[:32]:
         pattern = 0x2000 + tile * 16 if attr & 8 else 0x1400 + (tile - 96) * 16
         iy = (y & 7) ^ (7 if attr & 64 else 0)
         lo, hi = bank[pattern + 2 * iy:pattern + 2 * iy + 2]
@@ -23,83 +27,125 @@ def phase_row(bank, attr, phase, page, y):
     return row
 
 
-def scenery(rows, phase, name, width, period):
-    """Align the gap in strip coordinates. Leave room for a wake on either side."""
-    left, right = width - phase, period - phase
-    gap = [row[left:right] for row in rows]
-    if name in RIDES and name != "Canopy":
-        gap[8:] = [row[8:-8] for row in gap[8:]]
-    return gap
+def gaps(rows, phase, name, decks, pitch):
+    """Strip out the motion of every gap and leave room for the trailing wake."""
+    for (x, width), (end, _) in zip(decks, decks[1:] + ((pitch, 0),)):
+        gap = [row[x + width - phase:end - phase] for row in rows]
+        if name in RIDES and name != "Canopy":
+            gap[8:] = [row[8:-8] for row in gap[8:]]
+        yield gap
 
 
 def check_scenery(gap, name, where):
     if name not in RIDES:
-        # A constant scanline stays still as the object moves.
         assert all(len(set(row)) == 1 for row in gap), (where, "moving traffic ground")
         return
-    # Dim broken reflections move with the lip. Nothing in open water
-    # or sky may extend either support marker.
     assert any(len(set(row)) > 1 for row in gap), (where, "missing drift")
     assert all(not any(row) or (4 <= y < 8 and max(row) == 1)
                for y, row in enumerate(gap)), (where, "false footing")
     if name == "Pontoon":
-        # FloodDeck fills a submerged span with copies of one water tile.
         assert all(row[8:] == row[:-8] for row in gap), (where, "dive seam")
 
 
+def fixed_tile(rom, bank, y, x):
+    """Resolve an 8x8 stamp through either VRAM bank and both map flips."""
+    cell = 0x56b + y * 32 + x
+    tile, attr = bank[cell], bank[cell+576]
+    if attr & 8:
+        data, base = bank, 0x2000 + tile * 16
+    elif tile < 96:
+        data, base = rom, 6 * 0x4000 + tile * 16
+    else:
+        data, base = bank, 0x1400 + (tile-96)*16
+    pairs = [data[i:i+2] for i in range(base, base+16, 2)]
+    if attr & 64:
+        pairs.reverse()
+    pixels = b"".join(pairs)
+    if attr & 32:
+        pixels = bytes(int(f"{v:08b}"[::-1], 2) for v in pixels)
+    return attr & 7, pixels
+
+
 def check(rom, original=None):
-    phases = samples = 0
-    for n, (_, lanes) in enumerate(STAGES, 16):
-        offset = n * 0x4000
+    phases = samples = fixed = 0
+    for n, (gates, lanes) in enumerate(STAGES, 1):
+        offset = (15+n) * 0x4000
         bank = rom[offset:offset + 0x4000]
+        assert bank[0x528:0x52b] == bytes(gates)
         if original:
-            # All five contact pages and the gate, phase and speed records.
             prior = original[offset:offset + 0x4000]
-            assert bank[:0x500] == prior[:0x500], n
-            assert bank[0x528:0x56b] == prior[0x528:0x56b], n
-        for lane_no, lane in enumerate(lanes, 1):
+            assert bank[0x500:0x52b] == prior[0x500:0x52b], (n, "palette or gate")
+            for r, lane in enumerate((None, *lanes, None)):
+                if lane:
+                    continue
+                for y in (1 + r*2, 2 + r*2):
+                    for x in range(20):
+                        assert fixed_tile(rom, bank, y, x) == fixed_tile(original, prior, y+1, x), (n, r, y, x)
+                        fixed += 1
+        for r, lane in enumerate(lanes, 1):
             if not lane:
                 continue
-            name, period, _, _ = lane
-            width = hulls(name)[0][1]
-            data = 0x528 + 3 + 8 * lane_no
-            page = bank[data + 7] - 0xc7
-            assert bank[data + 5] == 0x4a + 2 * page
-            start = 0x56b + 576 + (1 + 2 * lane_no) * 32
-            for phase in range(8):
-                phases += 1
-                rows = [phase_row(bank, bank[start + 32 * (y // 8)], phase, page, y)
-                        for y in range(16)]
-                gap = scenery(rows, phase, name, width, period)
-                where = n - 15, lane_no, name, phase
-                if phase == 0:
-                    check_scenery(gap, name, where)
-                    reference = gap
-                else:
-                    # With the scroll removed, the scenery must never flicker.
-                    assert gap == reference, (where, "unstable scenery")
-                for x in range(160):
-                    dx = (x + phase) % period
-                    where = n - 15, lane_no, phase, x
-                    if name in RIDES:
-                        inset = CRATE_INSET if name == "Crates" else 2
-                        assert (rows[3][x] == 3) == (inset <= dx < width - inset), where
-                        if dx in (inset, width - 1 - inset):
-                            assert rows[11][x] == 3, where
-                        if x == 0:
-                            continue
-                        safe = rows[3][x - 1] == rows[3][x] == 3
+            name, pitch, speed, initial = lane
+            data = 0x52b + 8 * r
+            assert bank[data+1:data+5] == bytes([initial, 0, speed & 255, pitch & 255])
+            start = 0x56b + 576 + (1 + 2*r) * 32
+            for alt, decks in enumerate(layouts(n, r, name)):
+                contact = 0x1e00 if alt else (bank[data+7]-0xc7)*256
+                base = 0x3c00 if alt else (bank[data+5]-0x40)*256
+                assert (base >= 0x3000) == (pitch == 256)
+                width = decks[0][1]
+                for phase in range(8):
+                    phases += 1
+                    where = n, r, name, alt, phase
+                    rows = [phase_row(bank, bank[start + 32*(y//8)], phase, base, y) for y in range(16)]
+                    if original and pitch != 256:
+                        # No art or timing changes to *any* hazard or Freight's crate.
+                        assert bank[data:data+5] == prior[data:data+5], where
+                        assert all(bank[start+i] & 7 == prior[start+32+i] & 7 for i in (0, 32)), where
+                        old = (prior[data+5]-0x40)*256
+                        old_hit = (prior[data+7]-0xc7)*256
+                        assert bank[contact:contact+256] == prior[old_hit:old_hit+256], where
+                        for y in range(16):
+                            attr = prior[start + 32 + 32*(y//8)]
+                            assert rows[y] == phase_row(prior, attr, phase, old, y), where
+                    scenery = list(gaps(rows, phase, name, decks, pitch))
+                    if phase == 0:
+                        for gap in scenery:
+                            check_scenery(gap, name, where)
+                        reference = scenery
                     else:
-                        # No invisible stretch in a pair. A dark sleeper or
-                        # road line never counts as a moving body.
-                        occupied = any(rows[y][x] for y in range(2, 14))
-                        assert occupied == (1 <= dx < width - 1), where
-                        if x < 4:
-                            continue
-                        safe = all(not 1 <= (dx + p) % period < width - 1 for p in range(-4, 4))
-                    actual = bank[page * 256 + x + phase]
-                    assert safe == (actual < 128), where
-                    samples += 1
+                        assert scenery == reference, (where, "unstable scenery")
+                    for x in range(256):
+                        dx = (x + phase) % pitch
+                        if name in RIDES:
+                            inset = CRATE_INSET if name == "Crates" else 2
+                            lip = any(inset <= dx-a < w-inset for a, w in decks)
+                            assert (rows[3][x] == 3) == lip, (where, x)
+                            if any(dx-a in (inset, w-1-inset) for a, w in decks):
+                                assert rows[11][x] == 3, (where, x)
+                            if name == "Crates":
+                                assert (rows[11][x] >= 2) == lip, (where, x)
+                            if not x:
+                                continue
+                            safe = rows[3][x-1] == rows[3][x] == 3
+                            precision = any(abs(dx-a-w//2) <= 5 for a, w in decks)
+                        else:
+                            occupied = any(rows[y][x] for y in range(2, 14))
+                            assert occupied == (1 <= dx < width - 1), (where, x)
+                            if not 4 <= x <= 252:
+                                continue
+                            safe = not any(rows[y][i] for y in range(2, 14) for i in range(x-4, x+4))
+                            precision = min(dx-width-3, pitch-dx-3) <= 5
+                        actual = bank[contact+dx]
+                        assert actual == (int(precision) if safe else 128), (where, x, actual)
+                        samples += 1
+                for phase in range(pitch):
+                    for x in range(4, 157):
+                        # The assembly uses byte addition for every lookup.
+                        pos = x + phase
+                        assert bank[contact + (pos & 255)] == bank[contact + pos % pitch], (n, r, pos)
+    if original:
+        print(f"{fixed} gate wall, safe bank and dock tiles identical to RC2")
     print(f"{phases} lane phases and {samples} paw positions checked in ROM")
 
 

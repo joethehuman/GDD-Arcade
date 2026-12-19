@@ -124,6 +124,13 @@ TUCK = (
 # A fixed prefix in each board's local patterns. This leaves the shared
 # 96-tile interface intact, including the patterns shown during prefetch.
 EFFECTS = {
+    # Diagonal red/white bands distinguish loaded pontoons before boarding.
+    "Strap": ("00111110", "01223221", "12233221", "12332221",
+              "13322211", "01222110", "00111000", "00000000"),
+    "Alarm": ("00111100", "01233210", "12233221", "12233221",
+              "12222221", "12233221", "01222210", "00111100"),
+    "Band": ("00000000", "00000000", "11111111", "22223322",
+             "22233222", "22332222", "11111111", "00000000"),
     "Shade": ("00000000",) * 4 + ("00111100", "01111110", "00000000", "00000000"),
     "Scuff": ("00000000", "00000000", "00000000", "00200000",
               "00022000", "00013220", "00000110", "00000000"),
@@ -162,12 +169,12 @@ STAGES = (
         ("Engineer", 80, 10, 3), None, ("Dozer", 88, 12, 66),
     )),
     ((24, 88, 136), (
-        ("Plank", 64, -11, 49), ("Crates", 72, 10, 27), None,
+        ("Plank", 256, -14, 49), ("Crates", 256, 7, 27), None,
         # A short opposing flight cuts between the two westbound lanes.
         ("Herd", 96, -16, 6), ("Vespa", 80, 16, 46), ("Tuskling", 96, -16, 22),
     )),
     ((24, 88, 120), (
-        ("Canopy", 96, -13, 20), None, ("Giraffe", 80, 14, 56), None,
+        ("Canopy", 256, -16, 20), None, ("Giraffe", 80, 14, 56), None,
         ("Wagon", 64, -15, 52), ("Lemur", 72, 15, 24),
     )),
     ((24, 72, 136), (
@@ -179,15 +186,15 @@ STAGES = (
         None, ("Drek", 96, -15, 4), ("Train", 72, 16, 48),
     )),
     ((24, 72, 120), (
-        ("Pontoon", 96, -14, 29), ("Crates", 88, 13, 4), None,
-        ("Pontoon", 80, -9, 35), None, ("Biplane", 48, 15, 31),
+        ("Pontoon", 256, -10, 29), ("Crates", 256, 16, 4), None,
+        ("Pontoon", 256, -7, 35), None, ("Biplane", 48, 15, 31),
     )),
     ((40, 72, 136), (
-        ("Cargo", 88, 14, 26), ("Plank", 80, -15, 41), ("Pontoon", 88, 13, 8),
+        ("Cargo", 256, 12, 31), ("Plank", 256, -18, 41), ("Pontoon", 256, 7, 8),
         None, ("Jelly", 72, 16, 22), ("School", 88, -15, 74),
     )),
     ((24, 88, 136), (
-        ("Plank", 88, -16, 46), ("Pontoon", 72, 15, 22), None,
+        ("Plank", 256, -20, 104), ("Pontoon", 256, 10, 22), None,
         ("OctoShark", 88, 16, 56), ("Skiff", 64, -16, 9), ("Shoal", 88, 16, 44),
     )),
 )
@@ -330,64 +337,149 @@ def check_span(name, body, inset):
         assert not pending, (name, "disconnected pair")
 
 
-def scrolling(name, period, mirror, source):
-    """Compile two phase pages of patterns and a contact page.
+# A full lap is one byte wide. Positions are physical left edges, not
+# a regular pitch. Each entry is (start, cel width). The two lists for a
+# lane share tile patterns, palette, gait and speed, with separate contact
+# pages. Omitting a whole unit of fabric, crate or timber keeps both ends.
+GROUPS = {
+    (3, 1): (((0, 32), (56, 32), (152, 32)),
+             ((0, 32), (96, 32), (160, 32))),
+    (3, 2): (((0, 40), (80, 40), (168, 40)),),
+    (4, 1): (((0, 48), (64, 32), (168, 48)),
+             ((0, 32), (104, 48), (168, 48))),
+    (7, 1): (((0, 40), (72, 40), (176, 40)),),
+    (7, 2): (((0, 40), (56, 28), (152, 40)),
+             ((0, 28), (104, 40), (168, 40))),
+    (7, 4): (((0, 40), (80, 40), (144, 40)),),
+    (8, 1): (((0, 40), (64, 40), (168, 40)),),
+    (8, 2): (((0, 32), (56, 24), (152, 32)),
+             ((0, 24), (104, 32), (160, 32))),
+    (8, 3): (((0, 40), (72, 40), (176, 40)),),
+    (9, 1): (((0, 32), (48, 24), (152, 24)),
+             ((0, 24), (104, 24), (152, 32))),
+    (9, 2): (((0, 40), (64, 40), (160, 40)),),
+}
 
-    A full stride is eight pixels of motion. A vertical pair of BG tiles
-    shows one gait pose at a time. Flip directional art in hardware to let
-    opposite lanes reuse exactly the same pattern slots.
+# Four authored starts per stage. Each has top-down source phases followed
+# by the indices of the red-collared pontoons. Odd sets use the second
+# spacing plan. The first (lowest) pontoon lane always borders a safe bank.
+STARTS = {
+    3: (((49, 27), ()), ((198, 157), ()), ((120, 177), ()), ((16, 222), ())),
+    4: (((20,), ()), ((39,), ()), ((63,), ()), ((81,), ())),
+    7: (((29, 4, 35), (1,)), ((70, 132, 92), (2,)),
+        ((178, 77, 188), (0,)), ((223, 228, 144), (0,))),
+    8: (((31, 41, 8), (1,)), ((235, 227, 227), (2,)),
+        ((56, 88, 128), (0,)), ((180, 21, 166), (1,))),
+    9: (((104, 22), (1, 2)), ((34, 151), (0, 2)),
+        ((50, 87), (0, 1)), ((71, 218), (0, 2))),
+}
+
+
+def layouts(number, row, name):
+    return GROUPS.get((number, row), (tuple(hulls(name)),))
+
+
+def formation(number, row, variant):
+    name = STAGES[number - 1][1][row - 1][0]
+    plans = layouts(number, row, name)
+    return plans[variant % len(plans)]
+
+
+def ride_sets(number):
+    """Emit four 8-byte configurations. A zero row disables that feature."""
+    lanes = STAGES[number - 1][1]
+    rows = sorted(r for n, r in GROUPS if n == number)
+    if not rows:
+        return
+    alternate, = [r for r in rows if len(GROUPS[number, r]) == 2]
+    diving = max(rows) if number >= 7 else 0
+    assert len(STARTS[number]) == 4 and max(rows) <= 4
+    for i, (phases, bands) in enumerate(STARTS[number]):
+        assert len(phases) == len(rows)
+        positions = [255] * 4
+        for r, pos in zip(rows, phases):
+            assert lanes[r-1][1] == 256 and 0 <= pos < 255
+            assert i or lanes[r-1][3] == pos
+            positions[r-1] = pos
+        marks = [0, 0]
+        if diving:
+            assert lanes[diving-1][0] == "Pontoon" and lanes[diving] is None
+            assert 0 < len(bands) < len(formation(number, diving, i))
+            marks = [formation(number, diving, i)[j][0] for j in (bands[0], bands[-1])]
+        yield bytes([*positions, diving, *marks, alternate if i & 1 else 0])
+
+
+def cut_deck(name, body, width):
+    if width == len(body[0]):
+        return body
+    left, right = {("Crates", 28): (14, 26), ("Canopy", 32): (16, 32),
+                   ("Plank", 24): (12, 20)}[name, width]
+    return tuple(row[:left] + row[right:] for row in body)
+
+
+def scrolling(name, period, mirror, source, formations):
+    """Generate every fine phase and its matching two-paw contact table.
+
+    Short strips use 32 IDs per phase. The long ones use 64, two copies
+    of the entire lap, so even the rightmost tile fetch wraps within the
+    same pose. Both formations in a lane share the same hardware bank bits.
     """
-    assert period % 8 == 0 and period <= 96
+    assert period % 8 == 0 and (period <= 96 or period == 256)
     boat = name in RIDES
     inset = CRATE_INSET if name == "Crates" else 2
-    width = hulls(name)[0][1]
-    # The strip scrolls as one piece. A uniform rule stays put under
-    # traffic, including the creatures and skiff on the last two boards.
     ground = TRACK if name in TRAINS or name in ("Jikininki", "Drek") else PATH
     if boat:
         ground = tuple(DRIFT[source].get(y, "00000000") for y in range(16))
+    # Keep the original 48px curl, with a short wisp in the tight sky
+    # between paired awnings. Four of these tile exactly around a lap.
+    if name == "Canopy":
+        wisp = {5: "0000001111100100", 6: "0011100000000000"}
+        ground = tuple(row.ljust(48, "0") + wisp.get(y, "0"*16) for y, row in enumerate(ground))
     assert all(period % len(row) == 0 for row in ground)
-    pages = []
-    for phase in range(8):
-        rows = [list((row[::-1] if mirror else row) * (period // len(row))) for row in ground]
-        body = profile(name, phase if mirror else -phase)
-        for y, row in enumerate(body):
-            assert len(row) == width
-            for dx, value in enumerate(row[::-1] if mirror else row):
-                if value != ".":
-                    rows[y][dx] = value
-        if boat and name != "Canopy":
-            leftward = name == "Plank" or mirror
-            wake = profile("Wake", phase if leftward else -phase)
-            offset = width if leftward else period - ACTORS["Wake"]
-            for y, row in enumerate(wake):
-                for dx, value in enumerate(row if leftward else row[::-1]):
-                    if value != ".":
-                        rows[y][offset + dx] = value
-        check_span(name, body, inset)
-        pages.append(rows)
-    halves = []
-    for y in (0, 8):
-        tiles = []
-        for phase, rows in enumerate(pages):
-            for tile in range(32):
-                x = phase + 8 * tile
-                run = ["".join(row[(x + n) % period] for n in range(8)) for row in rows[y:y + 8]]
-                tiles.append(pattern([r[::-1] for r in run] if mirror else run))
-        halves.append(tiles)
-    contact = bytearray()
-    for x in range(256):
-        dx = x % period
+    halves, contacts = [[], []], []
+    for decks in formations:
         if boat:
-            # Both central paw pixels must touch the solid lip at y = 3.
-            on_lip = inset <= dx - 1 and dx < width - inset
-            value = int(abs(dx - width // 2) <= 5) if on_lip else 128
-        else:
-            # Occupied columns [1, width-2], paw interval [x-4,x+3].
-            gap = min(dx - width - 3, period - dx - 3)
-            value = 128 if gap < 0 else int(gap <= 5)
-        contact.append(value)
-    return halves, contact
+            for (start, width), (end, _) in zip(decks, decks[1:] + ((period, 0),)):
+                assert end - start - width >= (24 if name == "Pontoon" else 16)
+        for phase in range(8):
+            rows = [list((row[::-1] if mirror else row) * (period // len(row))) for row in ground]
+            for start, width in decks:
+                body = cut_deck(name, profile(name, phase if mirror else -phase), width)
+                check_span(name, body, inset)
+                for y, row in enumerate(body):
+                    assert len(row) == width
+                    for dx, value in enumerate(row[::-1] if mirror else row):
+                        if value != ".":
+                            rows[y][start + dx] = value
+                if boat and name != "Canopy":
+                    leftward = name == "Plank" or mirror
+                    wake = profile("Wake", phase if leftward else -phase)
+                    offset = start + (width if leftward else -ACTORS["Wake"])
+                    for y, row in enumerate(wake):
+                        for dx, value in enumerate(row if leftward else row[::-1]):
+                            if value != ".":
+                                rows[y][offset + dx] = value
+            for half, tiles in enumerate(halves):
+                for tile in range(64 if period == 256 else 32):
+                    x = phase + 8 * tile
+                    run = ["".join(row[(x + n) % period] for n in range(8))
+                           for row in rows[half * 8:half * 8 + 8]]
+                    tiles.append(pattern([r[::-1] for r in run] if mirror else run))
+        contact = bytearray()
+        for x in range(256):
+            dx = x % period
+            if boat:
+                value = 128
+                for start, width in decks:
+                    if start + inset < dx < start + width - inset:
+                        value = int(abs(dx - start - width // 2) <= 5)
+            else:
+                # Occupied columns [1, width-2], paw interval [x-4,x+3].
+                gap = min(dx - decks[0][1] - 3, period - dx - 3)
+                value = 128 if gap < 0 else int(gap <= 5)
+            contact.append(value)
+        contacts.append(contact)
+    return halves, contacts
 
 
 def pack(profiles):
@@ -409,19 +501,23 @@ def pack(profiles):
             fits.append((a + b, max(a * 8, b * 5), mask))
     assert fits, (len(SET), [len(g) for g in groups], len(set.union(*groups)))
     _, _, mask = min(fits)
-    for name, (halves, contact) in profiles.items():
-        index, attrs = bytearray(), []
+    for name, (halves, contacts) in profiles.items():
+        planes, attrs = [], []
         for tiles in halves:
             bank = mask & 1
             attrs.append(bank * 8)
             patterns = STRIP if bank else SET
+            index = bytearray()
             for value in tiles:
                 if value not in patterns:
                     patterns.append(value)
                 index.append(patterns.index(value) + (0 if bank else SHARED_SLOTS))
             mask >>= 1
-        assert len(index) == 512 and len(contact) == 256
-        yield name, index + contact, attrs
+            planes.append(index)
+        size = len(planes[0]) // len(contacts)
+        strips = [b"".join(p[j*size:(j+1)*size] for p in planes) for j in range(len(contacts))]
+        assert size in (256, 512) and all(len(c) == 256 for c in contacts)
+        yield name, (strips, contacts), attrs
 
 
 def stage(stops, lanes, number, glyphs, ids, streams):
@@ -492,12 +588,14 @@ def stage(stops, lanes, number, glyphs, ids, streams):
         assert (lane is None) == (r in stamps)
         if lane:
             name, period, speed, phase = lane
-            assert 0 <= phase < period and 0 < abs(speed) <= 16
+            assert 0 <= phase < period and 0 < abs(speed) <= (24 if period == 256 else 16)
             mirror = name not in ("Canopy", "Plank") and speed < 0
             label = f"Strip{number}_{name}_{period}_{int(mirror)}"
+            if period == 256:
+                label += f"_row{r}"
             labels[r] = label, mirror
             if label not in profiles:
-                profiles[label] = scrolling(name, period, mirror, source)
+                profiles[label] = scrolling(name, period, mirror, source, layouts(number, r, name))
     banks = {}
     for label, stream, halves in pack(profiles):
         streams[label], banks[label] = stream, halves
@@ -514,7 +612,7 @@ def stage(stops, lanes, number, glyphs, ids, streams):
             attrs[start:start + 20] = bytes([attr]) * 20
         kind = 2 if name in RIDES else 1
         page = list(streams).index(label)
-        lines.append(f"    db {kind}, {phase}, 0, {speed}, {period}, HIGH({label}), 0, HIGH(wContacts) + {page}")
+        lines.append(f"    db {kind}, {phase}, 0, {speed}, {period % 256}, HIGH({label}), 0, HIGH(wContacts) + {page}")
     lines.append(db(bytes(8)))  # The spawn row is always safe.
     # BoardInks and FooterInks change colors only inside these fixed rows.
     for y, available in ((1, {1, 2, 3}), (2, {1, 2, 3}), (15, {0, 3, 4}), (16, {0, 3, 4})):
@@ -522,6 +620,7 @@ def stage(stops, lanes, number, glyphs, ids, streams):
     assert len(colors) <= 5, (source, colors)
     colors.extend([colors[0]] * (5 - len(colors)))
     return "\n".join(lines + [db(grid), db(attrs)]), colors
+
 
 def db(data):
     return "\n".join("    db " + ",".join(f"${n:02x}" for n in data[i:i + 16])
@@ -547,13 +646,22 @@ def assemble_board(number, spec, glyphs, ids):
         return f'SECTION "Crossing {number} {tag}", ROMX[${at:04x}], BANK[{bank}]'
 
     out = [section("contacts", 0x4000), f"Board{number}Contacts:"]
-    for stream in streams.values():
-        out.append(db(stream[512:]))
+    for _, contacts in streams.values():
+        out.append(db(contacts[0]))
     out += [section("palette and map", 0x4500),
             db(b"".join(rgb555(c) for ramp in colors for c in ramp)),
-            f"Stage{number}:", data, section("phases", 0x4a00)]
-    for name, stream in streams.items():
-        out += [name + ":", db(stream[:512])]
+            f"Stage{number}:", data]
+    extended = 0x7000
+    for page, (name, (strips, contacts)) in enumerate(streams.items()):
+        address = 0x4a00 + page * 512
+        if len(strips[0]) == 1024:
+            address = extended
+            extended += 1024
+            assert extended <= 0x7c00
+        out += [section(name, address), name + ":", db(strips[0])]
+        if len(strips) == 2:
+            out += [section("alternate phase", 0x7c00), f"Board{number}Alternate:", db(strips[1]),
+                    section("alternate contact", 0x5e00), db(contacts[1])]
     out += [section("patterns", 0x5400), f"Board{number}Patterns:", db(b"".join(SET)), f"Board{number}PatternsEnd:",
             section("scenery", 0x6000), f"Board{number}Scenery:", db(b"".join(STRIP)),
             f"Board{number}SceneryEnd:"]
@@ -599,6 +707,10 @@ def main(editor):
             count += 1
         assert count <= 4
         output.append("    db 0")
+    output += ["RideSets:", "    dw " + ", ".join(f"Rides{i}" if i in STARTS else "0"
+                                                    for i in range(1, len(STAGES) + 1))]
+    for number in STARTS:
+        output += [f"Rides{number}:", *(db(group) for group in ride_sets(number))]
     for i, spec in enumerate(STAGES, 1):
         output.extend(assemble_board(i, spec, glyphs, ids))
     (BUILD / "crossing.inc").write_text("\n".join(output) + "\n")

@@ -13,7 +13,8 @@ from pathlib import Path
 
 from pyboy import PyBoy
 
-from tiles import STAGES, TRAINS, SHARED_SLOTS, hulls
+from tiles import STAGES, hulls, formation
+from visibility import check as geometry
 
 PLAY, DEAD, BANKED, CLEAR, PAUSE = range(5)
 BUILD = Path("build")
@@ -106,7 +107,7 @@ class Driver:
         self.busy = max(self.busy, max(count))
         self.line = max(self.line, self["LogicLY"])
         assert self.busy <= 10
-        assert self.line < 144 and 144 <= self["UploadLY"] < 154
+        assert self.line < 129 and 144 <= self["UploadLY"] < 154
         points = 10 * min(999999, self.word("Score") + self["Pending"])
         full, empty = self.hearts
         assert self.bg[:3] == bytes([full]*self["Hearts"] + [empty]*(3-self["Hearts"]))
@@ -203,63 +204,22 @@ def run_tracks(d, lanes, name, direction="up", near=False):
 
 
 def board(d, gate, swept=False):
-    if d["Stage"] in (2, 4):
-        launch = gate - 32 if d["Stage"] == 2 else gate + 32
-        d.slide(launch)
-        _, _, center1 = projected(d, 1)
-        starts = [t for t in range(20, 220) if center1(launch, t + HOP) <= 3]
-        wait = starts[0]
-        d.tick(wait)
-        d.note("boat-approach")
-        if swept:
-            d.tick(25, "up")
-            assert d["Row"] == 1 and not d["Hop"] and not d["Hold"]
-        else:
-            d.tap("up", 12)
-        d.note("on-boat")
-    else:
-        _, _, center1 = projected(d, 1)
-        _, drift2, center2 = projected(d, 2)
-        options = []
-        for launch in (gate - 16, gate, gate + 16, gate - 32, gate + 32):
-            if not 8 <= launch <= 152:
-                continue
-            shift = abs(d["X"] - launch) // 16 * 12 + 5
-            for wait in range(16, 225):
-                first = shift + wait + HOP
-                center_a = center2(launch, first)
-                if center_a > 11:
-                    continue
-                for ride in range(16, 95):
-                    second = first + ride
-                    takeoff = launch + drift2(second) - drift2(first)
-                    if not gate + 10 <= takeoff <= min(152, gate + 55):
-                        continue
-                    center_b = center1(takeoff, second + HOP)
-                    if center_b > 10:
-                        continue
-                    cost = wait + shift + abs(ride - 44) // 2 + 5 * (center_a + center_b)
-                    options.append((cost, launch, wait, ride))
-        assert options, ("no boat", gate)
-        _, launch, wait, ride = min(options)
-        d.slide(launch)
-        d.tick(wait)
-        d.note("change-approach")
-        d.tap("up", 12)
-        d.note("first-boat")
-        d.tick(ride + HOP - 12)
-        d.note("change-rafts")
-        d.tap("up", 12)
-        d.note("second-boat")
+    """The introductory crate stays on the original regular pitch."""
+    launch = gate - 32
+    d.slide(launch)
+    _, _, center1 = projected(d, 1)
+    starts = [t for t in range(20, 220) if center1(launch, t + HOP) <= 3]
+    wait = starts[0]
+    d.tick(wait)
+    d.note("boat-approach")
     if swept:
-        warnings = 0
-        for _ in range(350):
-            if d["Mode"] == DEAD:
-                break
-            warnings += d["Edge"] != 0
-            d.tick(1)
-        assert warnings > 0
-        return
+        d.tick(25, "up")
+        assert d["Row"] == 1 and not d["Hop"] and not d["Hold"]
+    else:
+        d.tap("up", 12)
+    d.note("on-boat")
+    if swept:
+        return swept_away(d)
     for _ in range(220):
         if abs(d["X"] - gate) <= 2:
             break
@@ -269,60 +229,71 @@ def board(d, gate, swept=False):
     d.tap("up", 12)
 
 
-def rides(d, rows, gate):
-    """Pilot a chain using safe decks, visible movement and buffered inputs.
+def route_on_rides(d, rows, gate):
+    """A deliberately patient pilot, given the current stage and gate.
 
-    The first hop starts on an ordinary bank. Look for a comfortable landing,
-    over a fifth of a second on each deck and room for a correction before
-    the edge. On diving lanes usually choose the solid neighbor. The dedicated
-    immersion tests deliberately ride through the bubbles.
+    Use the actual phase of each lane. Try grid positions, then ride in
+    place, with a fresh tap for each transfer. No sideways hops on water.
+    Rank by elapsed time and center margin. The last westbound ride may
+    need a quick exit at the far right.
     """
-    clocks = [projected(d, r) for r in rows]
-    dipping = d["DiveRow"]
-    dive_x = d["DiveX"]
-    steps = [15, 18, 21, 24, 28, 32, 36, 41, 48, 56, 64, 74, 86, 98, 112, 127]
-    found = []
+    forecasts = []
+    for r in rows:
+        name, pitch, speed, _ = STAGES[d["Stage"]-1][1][r-1]
+        phase, frac = d.p.memory[d.names["wLanes"]+8*r+1:d.names["wLanes"]+8*r+3]
+        drift = [(frac + speed*t) // 16 for t in range(1024)]
+        centers = {}
+        for start, width in formation(d["Stage"], r, d["Variant"]):
+            for local in range(6, width-5):
+                centers[start + local] = abs(local - width//2)
+        support = [centers.get(x, 255) for x in range(pitch)]
+        forecasts.append((drift, phase, support, speed))
 
-    def choose(i, x, landing, cost, legs):
-        row = rows[i]
-        _, drift, center = clocks[i]
-        miss = center(x, landing)
-        width = hulls(STAGES[d["Stage"]-1][1][row-1][0])[0][1]
-        if miss > min(12, width // 2 - 6):
+    best = None
+    def choose(i, x, t, cost, legs):
+        nonlocal best
+        drift, phase, support, speed = forecasts[i]
+        if best and cost >= best[0]:
             return
-        cost += 2 * miss
-        start = drift(landing)
-        if row == dipping:
-            pitch = 80 if d["Stage"] == 7 else 72
-            left = (dive_x + start) % (pitch * 3)
-            if (x - left) % (pitch * 3) < width:
-                return
-        if i == len(rows)-1 and gate is not None:
-            for t in range(13, 182):
-                target = x + drift(landing + t) - start
-                if abs(target - gate) <= 4:
-                    found.append((cost + t // 3, legs + [t]))
-                    return
-                if target < 8 or target > 152:
-                    return
+        miss = support[(x + phase - drift[t]) % len(support)]
+        if miss == 255:
             return
-        for ride in steps:
-            go = landing + ride
-            takeoff = x + drift(go) - start
-            if takeoff < 8 or takeoff > 152:
-                break
-            price = cost + abs(ride - 28) // 2 + ride // 2
-            if i == len(rows)-1:
-                found.append((price + abs(takeoff - 72) // 2, legs + [ride]))
+        cost += 3*miss
+        if i == len(rows)-1:
+            if gate is None:
+                dwell = 28
+                end = x + drift[t+dwell] - drift[t]
+                if not 8 <= end <= 152:
+                    return
+                score = cost + abs(end - 72)//2
             else:
-                choose(i + 1, takeoff, go + HOP, price, legs + [ride])
+                dwell = max(12, round((gate-x)*16 / speed))
+                if dwell > 200:
+                    return
+                end = x + drift[t+dwell] - drift[t]
+                if abs(end - gate) > 4:
+                    return
+                score = cost + dwell//2 + 4*abs(end - gate) + 2*max(0, 21-dwell)
+            best = min(best or (10**6, []), (score, legs + [dwell]))
+            return
+        # Let even the last stage's marked float go before critical.
+        for dwell in (24, 32, 18, 40, 14, 48, 56, 64, 72, 80, 88, 94):
+            x2 = x + drift[t+dwell] - drift[t]
+            if 6 <= x2 <= 154:
+                choose(i+1, x2, t+dwell+HOP, cost+dwell//2+max(0, 22-dwell), legs+[dwell])
 
     for launch in range(8, 153, 16):
         walk = abs(d["X"] - launch) // 16 * 12 + 5
-        for wait in range(15, 204, 2):
-            choose(0, launch, walk + wait + HOP, walk + wait, [launch, wait])
-    assert found, ("no transfer", d["Stage"], gate, d.p.frame_count)
-    _, (x, wait, *rests) = min(found)
+        for wait in range(14, 300, 2):
+            if best and walk + wait >= best[0]:
+                break
+            choose(0, launch, walk+wait+HOP, walk+wait, [launch, wait])
+    assert best, ("no transfer", d["Stage"], gate, d.p.frame_count)
+    return best[1]
+
+
+def rides(d, rows, gate, swept=False):
+    x, wait, *rests = route_on_rides(d, rows, gate)
     d.slide(x)
     d.tick(wait)
     for r, rest in zip(rows, rests):
@@ -330,9 +301,21 @@ def rides(d, rows, gate):
         d.tap("up", 12)
         assert d["Row"] == r
         d.note(f"row{r}-aboard")
+        if swept and r == 1:
+            return swept_away(d)
         d.tick(rest + HOP - 12)
         d.note(f"row{r}-launch")
     d.tap("up", 12)
+
+
+def swept_away(d):
+    warnings = 0
+    for _ in range(350):
+        if d["Mode"] == DEAD:
+            break
+        warnings += d["Edge"] != 0
+        d.tick(1)
+    assert warnings > 0
 
 
 def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False):
@@ -365,14 +348,14 @@ def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False)
         if d["Row"] == 7:
             d.slide([40, 72, 120][slot])
             run_tracks(d, [6, 5, 4], "vault-entry")
-        board(d, gate, swept)
+        rides(d, [2, 1], gate, swept)
     elif stage == 4:
         if d["Row"] == 7:
             d.slide([40, 72, 104][slot])
             run_tracks(d, [6, 5], "city-street")
             d.slide([72, 104, 136][slot])
             run_tracks(d, [3], "city-rush")
-        board(d, gate, swept)
+        rides(d, [1], gate, swept)
     elif stage == 5:
         d.slide([40, 72, 104][slot])
         run_tracks(d, [6, 5], "station-entry")
@@ -506,60 +489,6 @@ def controls(d):
     assert d["Pending"] == pending
 
 
-def geometry(data, labels):
-    """Compare every scrolling phase with compiled 2bpp patterns.
-
-    Exclude known background stripes. Both central pixels must be
-    supported by the bright color of a deck lip on its fourth scanline.
-    """
-    checked = 0
-    for number, (_, lanes) in enumerate(STAGES, 1):
-        for index, lane in enumerate(lanes, 1):
-            if lane is None:
-                continue
-            kind, period, speed, _ = lane
-            start = labels[f"Stage{number}"] + 3 + index * 8
-            boat = data[start] == 2
-            page = labels[f"Board{number}Contacts"] + ((data[start+5] & 0x7f) - 0x40) * 256
-            contact = labels[f"Board{number}Contacts"] + (data[start+7] - 0xc7) * 256
-            assert page == labels[f"Strip{number}_{kind}_{period}_{int(speed < 0 and kind not in ('Plank', 'Canopy'))}"]
-            attr = labels[f"Stage{number}"] + 67 + 576 + 32 + 64 * index
-            mirror = data[attr] & 32
-            if boat:
-                lines = (3, 11) if kind == "Crates" else (3,)
-            elif kind in TRAINS or kind in ("Jikininki", "Drek"):
-                lines = range(2, 13)
-            else:
-                lines = range(15)
-            for offset in range(period):
-                strip = page + (offset % 8) * 32 + offset // 8
-                row = [False] * 160
-                for y in lines:
-                    addr = strip + (y // 8) * 256
-                    bank = data[attr + 32 * (y // 8)] & 8
-                    for column, tile in enumerate(data[addr:addr + 20]):
-                        if bank:
-                            origin = labels[f"Board{number}Scenery"]
-                        else:
-                            origin = labels[f"Board{number}Patterns"] - SHARED_SLOTS * 16
-                            assert tile >= SHARED_SLOTS
-                        idx = origin + tile * 16 + 2 * (y % 8)
-                        bits = data[idx+1] if boat else data[idx] | data[idx+1]
-                        for k in range(8):
-                            painted = bool(bits & ((1 << k) if mirror else (128 >> k)))
-                            if kind == "Crates" and y == 11:
-                                # The aiming rail must end on the same pixel as the lid.
-                                assert painted == row[8 * column + k]
-                            if painted:
-                                row[8 * column + k] = True
-                for x in range(4, 157):
-                    marker = data[contact + offset + x]
-                    miss = not (row[x-1] and row[x]) if boat else any(row[x-4:x+4])
-                    assert miss == bool(marker & 128), (kind, offset, x, marker, row[x-4:x+4])
-                    checked += 1
-    print(f"aligned contact and visible hull across {checked} lane positions")
-
-
 def traffic_group(data, labels, stage, rows):
     lanes = []
     for row in rows:
@@ -673,7 +602,7 @@ def main():
     d.stop()
     if opt.checks:
         assert ROM.read_bytes() == data, "RGBDS symbols require this exact build"
-        geometry(data, d.rom)
+        geometry(data)
         openings(data, d.rom)
         late_traffic(data, d.rom)
         d = Driver(opt.rom, detailed=True)
