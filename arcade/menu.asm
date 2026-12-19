@@ -3,6 +3,7 @@
 INCLUDE "build/arcade/menu.inc"
 INCLUDE "arcade/screen.asm"
 INCLUDE "arcade/opening.asm"
+INCLUDE "arcade/ending.asm"
 
 SECTION "Arcade menu", ROM0
 Menu:
@@ -10,6 +11,11 @@ Menu:
     and a
     jr z,.cold
     call MenuSound
+    ld hl,hCelebrate
+    ld a,[hl]
+    ld [hl],0
+    cp 2
+    jp z,Ending
     ldh a,[sMapReturn]
     and a
     jp nz,MapScreen
@@ -22,6 +28,7 @@ Menu:
     call CountAwards
     call MenuSound
     xor a
+    ldh [hCelebrate],a
     ; Existing progress is welcome, but it isn't a new unlock.
     ldh [hFresh],a
     ldh [hUnread],a

@@ -33,10 +33,12 @@ The visible screen is 160 × 144 pixels, or 20 × 18 cells of 8 × 8. Rows and c
 | [Stage map](routes.py) | Title over the illustrated path. Row 12 pairs the gold stage number on the left with the ice name aligned right. Row 14 holds scope, best, balance or warning. |
 | [Pause and loss](scorecards.asm) | Heading at row 1. Pause uses the current Magic room or the Court or Puddle stage name on row 4 and the normal score line on row 6. Keep the existing wide-score fallback. Preserve the pointer, B shortcut and portrait space. |
 | [Magic room break](scorecards.asm) | Row 1 identifies the cleared room. Rows 4–10 show its name, score, bonus and recovery. Rows 12–13 identify the next room. Reserve the full result card for a finished stage. |
-| [Clear](scorecards.asm) | Pair STAGE and TOTAL on row 4 with two-row digits below. Row 8 carries record status. Preserve the bonus and trophy space. Use the existing final-stage variants. |
-| [Trophies](trophies.py) | Keep the shelf grid, state line, detail art and inscriptions. Switching shelf or case must keep labels and icons in sync. |
+| [Clear](scorecards.asm) | Pair STAGE and TOTAL on row 4 with two-row digits below. Row 8 carries record status. Preserve the bonus and trophy space. On Stage 9, row 16 reads A Games, B Map, Start Replay or Upgrades. The first verified collection finish replaces Games with Ending. |
+| [Trophies](trophies.py) | Keep the shelf grid, state line, detail art and inscriptions. Switching shelf or case must keep labels and icons in sync. On the earned Grand Champion card, Start Ending sits above the usual Browse or Next row. |
+| [Grand Champion](ending.py) | Set the heading in nine-pixel gold capitals. Keep the stage count in ice and the full title portrait at (56, 32). Set the last line of the joke in gold. A Credits stays on row 16. |
+| [Credits](ending.py) | Keep the two-line wordmark, ARCADE, the balcony scene, the mixed-case inscription in cream and THE END. Use a single A key at the lower right. |
 
-Most pages put actions on row 16. Keep Start, Select, A and B in their existing order for each screen. Preserve the existing release guards. Follow the [player guide](Menu-review.md) for navigation.
+Most pages put actions on row 16. Keep Start, Select, A and B in their existing order for each screen. Preserve the existing release guards. Both ending pages wait for neutral input before advancing. Follow the [player guide](Menu-review.md) for navigation.
 
 ### During play
 

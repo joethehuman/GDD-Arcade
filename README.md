@@ -10,6 +10,8 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 
 The [arcade interface guide](arcade/Interface.md) covers shared colors, typography, layout and controls. Run `make -j1 check-colors` to check the collection’s rendered menu and HUD colors.
 
+**Grand Champion.** The first clear that completes all 27 stages offers [the ending](arcade/Menu-review.md#grand-champion). Press Start on the earned Grand Champion card to watch again. Already completed saves work immediately.
+
 **Nine stages per game.** Magic pairs its 18 rooms in order. The first room carries its score into the second and restores one heart, up to three. Finishing both rooms posts a single stage score. See [retries and older saves](docs/Nine-stages.md).
 
 **Three hearts.** Every stage starts with three whole hearts. The HUD keeps the controls and live counts in place. Puddle returns you to the last safe bank after a hit. Court can drop a heart while you are hurt. Magic gives nearby seals a little more room to connect. See the [player guide](arcade/Menu-review.md) for retries and the [balance notes](docs/Three-hearts.md) for the stage changes and checks.
@@ -56,6 +58,8 @@ make -j1 check-menus
 The report checks header, mapper, checksums, bank ownership and memory budgets. The inventory verifies all 72 editable masters in this revision. The controller route uses disposable data to exercise opening, records, 27 stages, 18 rooms, 27 gates, 18 trophies, powers, restarts, fresh saves and recovery. The visibility check compares rendered moving edges against their contact tables.
 
 ### Reproduce from committed sources
+
+The Grand Champion review builds a 512 KiB collection with SHA-256 `c9a2f23b8df45c3dea3a4ddbe243130e6f1d3f62fec00623bf509e32c232a12b`. Run `make -j1 check-ending check-colors arcade-report` for the final results, ending, replay and interface checks.
 
 For the Court waves review, the 512 KiB collection has SHA-256 `c0a51cf616f55df82da443f8979753cdec80fbd39f01d96de198be8c20019b14`. Run `make -j1 check-court` for the focused campaign, scoring and retry checks. The preceding shared loss screen at `4b67691` has SHA-256 `67d44ea6bb3778099e8a9d24462cb1c44847f5b4f99eaedc324ea9e1d9739e56`. The earlier upgrade review has SHA-256 `6332b70c624c8e82e968aae6be5daa3eda7bd850db86f24a404b7d9597802d7a`. The preceding menu update at `15a8398` has SHA-256 `cfc899d4210b0e2fd74f7015a2780c8ce7ff58d1dd2f9fc74a10c0053d7b330f`. For the December 17 review, use `c74e2eb` and its playtest hash above. For the original 61-master release, with its tag available locally, the following commands export only the committed source into an empty directory and check the resulting ROM against the approved SHA-256. This preserves existing builds and the toolchain under `build/`. If using GitHub’s source archive, run the build above from an empty extraction and check the same digest.
 

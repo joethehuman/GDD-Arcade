@@ -62,7 +62,7 @@ ARCADE_OBJS := $(addprefix build/arcade/,main.o menu-magic.o menu-survival.o men
 build/arcade:
 	mkdir -p $@
 
-MENU_ART := arcade/menu.py arcade/lettering.py arcade/routes.py arcade/trophies.py arcade/scorecards.py arcade/ghost.py \
+MENU_ART := arcade/menu.py arcade/lettering.py arcade/routes.py arcade/trophies.py arcade/scorecards.py arcade/ghost.py arcade/ending.py \
             arcade/Channel-Badges.aseprite arcade/Princess-Donut.aseprite \
             art/Dungeon-Tiles.aseprite art/Title.aseprite \
             art/Dedication.aseprite art/interface.py tools/compile_art.py
@@ -70,7 +70,7 @@ build/arcade/menu.inc: $(MENU_ART) | build/arcade
 	"$(PYTHON)" arcade/menu.py "$(ASEPRITE)"
 
 build/arcade/main.o: $(BOOT_DEPS) arcade/menu.asm arcade/screen.asm arcade/awards.asm \
-                     arcade/save.asm arcade/pages.asm arcade/opening.asm arcade/title_music.asm arcade/scorecards.asm \
+                     arcade/save.asm arcade/pages.asm arcade/opening.asm arcade/title_music.asm arcade/scorecards.asm arcade/ending.asm \
                      build/arcade/menu.inc
 	"$(RGBDS)rgbasm" $(ARCADE_FLAGS) -D COLLECTION -o "$@" arcade/main.asm
 
@@ -120,6 +120,10 @@ check-court: arcade magic survival crossing
 .PHONY: check-colors
 check-colors: arcade magic survival crossing
 	"$(PYTHON)" arcade/check_colors.py
+
+.PHONY: check-ending
+check-ending: arcade magic survival crossing
+	"$(PYTHON)" arcade/check_ending.py
 
 .PHONY: check-menus
 check-menus: arcade magic survival crossing

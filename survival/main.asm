@@ -204,6 +204,8 @@ IF DEF(COLLECTION)
     ld a,[mode]
     cp NEXT
     jp z,.advance
+    cp WON
+    jp z,FinalResult
     jp retryStage
 ELSE
     cp CHOOSE

@@ -9,13 +9,7 @@ hMusicSwing: ds 1
 SECTION "Title music", ROM0
 MusicStart:
     call MenuSound
-    ld a,l
-    ldh [hMusicStep],a
-    ld a,h
-    ldh [hMusicStep+1],a
-    xor a
-    ldh [hMusicWait],a
-    ldh [hMusicSwing],a
+    call MusicCue
     ; The DAC is off after MenuSound. Install a rounded plucked bass.
     ld hl,.wave
     ld c,$30
@@ -30,8 +24,21 @@ MusicStart:
     db $89,$ac,$df,$ff,$ed,$cc,$ba,$98
     db $76,$53,$20,$00,$12,$33,$45,$67
 
+; Change score without cutting a note at the page turn.
+MusicCue:
+    ld a,l
+    ldh [hMusicStep],a
+    ld a,h
+    ldh [hMusicStep+1],a
+    xor a
+    ldh [hMusicWait],a
+    ldh [hMusicSwing],a
+    ret
+
 ; Once per PageKey. Preserve C for the dedication timer. No waits or
 ; bank changes and no contact with the launcher's input/repeat state.
+; RING lengthens the decay of an individual bell for a final chord.
+DEF RING EQU $80
 TitleBeat:
     ldh a,[hMusicWait]
     and a
@@ -50,6 +57,8 @@ TitleBeat:
     ldh a,[hMusicStep+1]
     ld h,a
     ld a,[hl]
+    cp $fe ; one-shot coda, let the last envelopes decay
+    ret z
     cp $ff
     jr nz,.lead
     ld hl,TitleMusic
@@ -57,10 +66,15 @@ TitleBeat:
     ld a,[hl+]
     and a
     jr z,.answer
+    ld b,a
     call .pitch
     ld a,$40
     ldh [$ff11],a
     ld a,$73
+    bit 7,b
+    jr z,.first
+    ld a,$77
+.first:
     ldh [$ff12],a
     ld a,e
     ldh [$ff13],a
@@ -70,10 +84,15 @@ TitleBeat:
     ld a,[hl+]
     and a
     jr z,.bass
+    ld b,a
     call .pitch
     ld a,$80
     ldh [$ff16],a
     ld a,$42
+    bit 7,b
+    jr z,.second
+    ld a,$46
+.second:
     ldh [$ff17],a
     ld a,e
     ldh [$ff18],a
@@ -119,7 +138,7 @@ TitleBeat:
     ret
 .pitch:
     push hl
-    add a
+    add a ; two bytes per pitch, dropping RING
     ld e,a
     ld d,0
     ld hl,.notes-2

@@ -14,7 +14,7 @@ hChime: ds 1             ; nonblocking picker or trophy melody
 hResult:: ds 1           ; number earned during this attempt, including gates
 hUnread: ds 1            ; stars are independent of the verified game slots
 hPrizes: ds 18           ; one-based IDs in award order, newest at the end
-hRepeat: ds 1            ; D-pad delay, never used for action buttons
+hRepeat: ds 1            ; D-pad delay, or neutral-input flag on ending pages
 
 SECTION "Menu video", ROM0
 ; Use the crown and cut rules from the signed card font. A single

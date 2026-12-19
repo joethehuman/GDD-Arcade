@@ -561,6 +561,18 @@ def inspection(base, atlas):
     c.button(118, 0, "B")
     c.text(129, 1, "BACK")
     p.extras["NextPrize"] = bytes(p.unique(c.tile(x, 0)) for x in range(20))
+    # An earned Grand Champion has one extra action. Fit the original
+    # text and key into the 80 caption slots, keeping the whole last row
+    # available for either regular browsing or A / Next / n New.
+    ending = Page("ChampionCaption", base)
+    for i, (text, y) in enumerate(zip(AWARDS[8][:4], (72, 85, 96, 105))):
+        ending.text(80, y, text, 2 if i == 1 else 3, center=True)
+    ending.button(49, 117, "START")
+    ending.text(76, 118, "ENDING")
+    ending.bake()
+    assert len(ending.slots) <= 80
+    p.extras["ChampionCaption"] = b"".join(ending.slots).ljust(80*16, b"\0")
+    p.extras["ChampionLines"] = b"".join(ending.ids[9:16])
     return p
 
 

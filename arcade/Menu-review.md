@@ -14,8 +14,10 @@ Everyone shares one automatic save. A fresh game starts with Stage 1 open in eac
 | Magic room break | A moves on immediately. Otherwise Room 2 opens after two seconds and waits for fresh input. |
 | Last heart lost | A retries and B opens the map. Magic retries the current room. In Puddle, retry keeps the lit gates. In Court, Start opens Upgrades. |
 | Restart Stage | In Puddle, move down twice from Resume and press A. The question opens on **Cancel**. To restart, press Down, release and tap A alone. B backs out. Start resumes. |
-| Clear | A plays the next stage. After the last stage A retries it. B opens the map. Start opens Upgrades in Court or retries an ordinary clear in Magic and Puddle. Release B briefly before pressing it on a result so a last trap, Nova or hop stays in the game. |
+| Clear, stages 1–8 | A plays the next stage. B opens the map. Start opens Upgrades in Court or retries the stage in Magic and Puddle. Release B briefly before pressing it on a result so a last trap, Nova or hop stays in the game. |
+| Clear, Stage 9 | A returns to **Games**. On the first clear that completes the collection, A opens the **Ending**. B returns to Stage 9 on the map. Start replays Magic or Puddle and opens Upgrades in Court. To replay Court, press B then A. |
 | Trophy room | Use the D-pad to choose. Start switches Goals and Skills. A opens a case. Left and Right browse all 18. A jumps to the next unread trophy while stars remain. B steps back. Select returns to the title or picker. |
+| Ending | A advances from Grand Champion to the credits. Press A again to return to the game picker. Release between presses. Select exits to the picker. |
 
 Gold buttons show what you can press now. In Puddle, look above the gates for **A Up**, **B Down**, and the clock. In Court, a hollow button beside a filling meter means the move is still recharging.
 
@@ -89,6 +91,12 @@ Take Carl, Mongo and then Donut to three different gold gates. Choose their gate
 
 Each new highest row earns 10. A close departure or centered landing can add 20. A gate pays 100 plus a speed award starting at 150 and dropping by 10 each second after the first hop. A clean stage adds 100. Any miss costs the clean bonus. A bank recovery preserves the progress you earned before leaving that bank, including the time already spent. Timeout or loss of the last heart costs the unbanked climb. B on the loss card returns to the map. Reaching the third gate saves the stage score, skill progress and the next unlock.
 
+## Grand Champion
+
+Finish all nine stages in each game, in any order. The last clear saves the accomplishment before offering **A Ending** alongside the normal scores and trophy announcements. Take as long as you like on each screen. Skill trophies are optional.
+
+To watch again, open **Trophies → Goals → Grand Champion** and press **Start** on the card. The cup is at the bottom right. This works even if you left the result by another route or finished on an earlier build. Watching the ending leaves the stars alone. Opening the card clears its own star as usual.
+
 ## All 18 trophies
 
 Goals count unique stages. Earn skills by meeting the condition and finishing the stage, including on replay. A locked case shows the best progress so far. When one clear earns several prizes, their names cycle on the result card. You can leave immediately and still find them all in the trophy room. Opening one card clears just its star. A power cycle restores the remaining stars without repeating the unlock chime. Clear all 27 stages to open Grand Champion and see who gets the crown. You can earn any remaining skill trophies later.
@@ -135,5 +143,7 @@ The save retains Court’s original full-health marker of 4. A three-heart finis
 A power loss during this optional write can lose a star. A failed dismissal can leave a star visible after reboot. All earned cases remain available from either shelf. The [recovery checks](check_menus.py) cover out-of-order reads, stale and damaged markers and several prizes from one clear.
 
 ## Verification
+
+Run `make -j1 check-ending` for the [final-stage routes](check_ending.py), including existing saves, failed writes, held buttons and trophy replay. Use disposable progress for all checks.
 
 Use the [build instructions](../README.md#build-and-verify). `make check-menus` runs the integrated controller routes, [isolated recovery cases](check_profiles.py) and [Restart Stage checks](../crossing/check_restart.py). To check a review copy after building, run `"$PYTHON" arcade/check_menus.py "path/to/copy.gbc"`. It checks byte identity before using the linked symbols. Captures go to `build/arcade/selector/`. Never supply a player's save. Emulator checks do not establish physical cartridge persistence.

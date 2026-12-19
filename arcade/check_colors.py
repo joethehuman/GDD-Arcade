@@ -2,8 +2,8 @@
 from contextlib import nullcontext
 
 from check_menus import (Crossing, ROM, boot, court_route, cross, display_rgb,
-                         failed_readback, platform, room)
-from interface import (UI_CREAM, UI_GOLD, UI_HEART, UI_ICE, UI_LILAC,
+                         failed_readback, platform, room, room_save)
+from interface import (UI_AMBER, UI_CREAM, UI_GOLD, UI_HEART, UI_ICE, UI_LILAC,
                        UI_MUTED, UI_NIGHT, UI_RED, UI_SELECTED)
 
 
@@ -13,6 +13,25 @@ def inks(c, row, *roles, left=0, right=160):
     colors = c.p.screen.image.crop(box).convert("RGB").getcolors()
     actual = {color for _, color in colors}
     assert actual == set(map(display_rgb, roles)), (c["hArcadeGame"], box, colors, roles)
+
+
+def ending(image):
+    # The last case of the Goals shelf on an older completed save.
+    with boot(image, room_save(18, 9, 9)) as c:
+        for button in ("select", "up", "left", "a"):
+            c.tap(button)
+        inks(c, 15, UI_NIGHT, UI_GOLD, UI_CREAM)
+        c.tap("start")
+        inks(c, 0, UI_NIGHT, UI_AMBER, UI_GOLD, UI_CREAM)
+        inks(c, 2, UI_NIGHT, UI_ICE)
+        inks(c, 12, UI_NIGHT, UI_CREAM)
+        inks(c, 14, UI_NIGHT, UI_GOLD)
+        inks(c, 16, UI_NIGHT, UI_GOLD, UI_CREAM)
+        c.tap("a")
+        inks(c, 7, UI_NIGHT, UI_GOLD, left=56, right=104)
+        inks(c, 13, UI_NIGHT, UI_CREAM)
+        inks(c, 15, UI_NIGHT, UI_AMBER, UI_GOLD, UI_CREAM)
+        inks(c, 16, UI_NIGHT, UI_GOLD, left=144)
 
 
 def menus(image, game):
@@ -116,4 +135,5 @@ if __name__ == "__main__":
         menus(image, game)
         clear(image, game, False)
         clear(image, game, True)
-    print("Shared colors passed on the launcher, HUDs, cards, controls and save warnings.")
+    ending(image)
+    print("Shared colors passed on the launcher, HUDs, cards, ending, controls and save warnings.")

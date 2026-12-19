@@ -22,6 +22,7 @@ sSkill: ds 9
 sRecord:: ds 1
 hMatched: ds 1
 sPage: ds 1
+hCelebrate: ds 1           ; 1 = offer on this clear, 2 = accepted with A
 
 DEF FORMAT EQU $d2
 DEF PAIRED_MAGIC EQU $d3
@@ -95,7 +96,14 @@ LoadSaves:
     ENDR
     xor a
     ld [$0000],a
-    jp PairMagicRooms
+    call PairMagicRooms
+    ; Count pairs after translating older Magic saves. Boot, including
+    ; boot with a complete collection, never offers a new ending.
+    FOR I,3
+        ld a,[sMagic+256*I+P_CLEARS]
+        ld [sMagic+256*I+P_VERIFIED],a
+    ENDR
+    ret
 
 ; H is the WRAM page. D is the SRAM page. C is the game ID.
 LoadChannel:
@@ -428,6 +436,7 @@ CommitProfile::
     ld [hl],a
     xor MIRROR
     call .write
+    call ConfirmChampion
     call RememberPrizes
 .close:
     xor a
@@ -490,6 +499,32 @@ CommitProfile::
     ret
 .failed:
     pop bc
+    ret
+
+; H still points at the game whose new slot just verified. The in-memory
+; clears can be ahead of the cartridge after NOT SAVED. Conversely, a
+; failed high-score replay does not invalidate an earlier saved finish.
+ConfirmChampion:
+    ld l,P_CLEARS
+    ld a,[hl]
+    ld l,P_VERIFIED
+    cp [hl]
+    ret z
+    ld [hl],a
+    call SavedChampion
+    ret nz
+    ld a,1
+    ldh [hCelebrate],a
+    ret
+
+; Z when all three profiles have saved their nine unique stages.
+SavedChampion:
+    ld a,[sMagic+P_VERIFIED]
+    ld hl,sArena+P_VERIFIED
+    add [hl]
+    ld hl,sRiver+P_VERIFIED
+    add [hl]
+    cp MAP_STAGES*3
     ret
 
 ; Stars are hints, never proof of an unlock. One independent three-byte
@@ -746,6 +781,7 @@ GetStageBest::
     ldh [sRecord],a
     ldh [hMatched],a
     ldh [hResult],a
+    ldh [hCelebrate],a
     call ActiveProfile
     ld l,P_FOCUS
     ldh a,[sCursor]

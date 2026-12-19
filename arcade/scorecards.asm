@@ -654,13 +654,7 @@ FloatGhost:
 ; Use a pair of hand-cut emblems for the active game. The final stop
 ; trades these for two gold cups and a laurel wreath.
 CardHeader:
-    ldh a,[hArcadeGame]
-    dec a
-    add a
-    ld b,a
-    add a
-    add b
-    add 6
+    ld a,6 ; selected badge, installed during BeginLaunch
     ld de,sCard+1
     ld c,ICE
     call TallBadge
@@ -946,6 +940,37 @@ FinishKeys:
             call PartialStrip
         ENDR
     ENDR
+    ld hl,KeysCourtFinal
+    ldh a,[hArcadeGame]
+    cp SURVIVAL_BANK
+    jr z,.footer
+    ld hl,KeysFinal
+.footer:
+    call ResultFooter
+    ; The final six tiles share the lettering page with the emblem.
+    ld de,sCard+16*32+14
+    ld b,6
+    ld a,ACTIONS
+    call CardPaint
+    ldh a,[hCelebrate]
+    and a
+    ret z
+    ld de,sCard+16*32+2
+    ld hl,EndingWord
+    ld b,4
+    ld a,ACTIONS
+    jp PaintText
+
+; All three games take this route only for A on a final clear. Preserve
+; the normal game exit, including Court's switch back to single speed.
+FinalResult::
+    ldh a,[hCelebrate]
+    and a
+    jp z,ArcadeExit
+    inc a
+    ldh [hCelebrate],a
+    jp ArcadeExit
+
 RetryKeys:
     ld hl,KeysRetry
     ldh a,[hArcadeGame]

@@ -2,7 +2,7 @@
 
 [Player guide and automatic saves](Menu-review.md) · [Design decisions](Design.md) · [Art direction](Art%20direction.md) · [Editable artwork](Masters.md)
 
-Press **Start → Down → A** during play for the current stage on its map. Select returns to the picker on the same game. Each game remembers its own last map stop until power-off. B steps back, including from a result to its map. On every Court map and result, Start opens Upgrades. B closes it and A plays from the original screen. Puddle keeps Restart Stage behind its own confirmation.
+Press **Start → Down → A** during play for the current stage on its map. Select returns to the picker on the same game. Each game remembers its own last map stop until power-off. B steps back, including from a result to its map. On every Court map and result, Start opens Upgrades. B closes it and restores the original actions. Puddle keeps Restart Stage behind its own confirmation.
 
 - [Magic Missile Mayhem](../magic/README.md) · [9 stages, 18 rooms](../magic/README.md#nine-stages)
 - [Royal Court Chaos](../survival/README.md) · [9 stages](../survival/Waves.md)
@@ -20,16 +20,16 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 
 | Banks | Responsibility |
 | --- | --- |
-| 0 | Header, [boot and dispatcher](main.asm), input, [selector](menu.asm), [cold opening](opening.asm), [records](save.asm), [map logic](pages.asm), [trophies](awards.asm), [scorecards](scorecards.asm) and transfer helpers |
+| 0 | Header, [boot and dispatcher](main.asm), input, [selector](menu.asm), [cold opening](opening.asm), [records](save.asm), [map logic](pages.asm), [trophies](awards.asm), [scorecards](scorecards.asm), [ending](ending.asm) and transfer helpers |
 | 7 | Dedication and title plates, tile lettering, palettes, badge animation and selector maps |
 | 1, 4, 8–11 | Magic home, common art and room-local maps, colors and patterns |
 | 2, 5, 12 | Court home, actor sheet, shutters, palette and music routines, and wave maps. |
 | 3, 6, 16–24 | Puddle home, common tiles and nine board banks. Banks 25–27 are reserved for Puddle. |
 | 13–14 | Launch crown, trophy labels, progress text, inscriptions and the [signed card patterns](scorecards.py) |
-| 15 | Rotating trophy titles, Court boss cues, the middle upgrade row and [Ghost Donut](ghost.py) |
+| 15 | Rotating trophy titles, Court boss cues, the middle upgrade row, [Ghost Donut](ghost.py), [ending art](ending.py) and both closing scores |
 | 28–31 | Illustrated maps and trophy room art |
 
-The nine-stage build links 295,247 bytes into a 512 KiB ROM. Free space in the three home banks is 3,798 bytes in Magic, 2,867 in Court and 7,780 in Puddle. Fixed ROM has 2,552 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 727 bytes of WRAM bank 1 and 15 bytes of HRAM unallocated. The Court encounter state uses 343 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
+The ending build links 307,573 bytes into a 512 KiB ROM. Free space in the three home banks is 3,797 bytes in Magic, 2,862 in Court and 7,779 in Puddle. Fixed ROM has 2,071 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 727 bytes of WRAM bank 1 and 14 bytes of HRAM unallocated. The Court encounter state uses 343 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -49,6 +49,12 @@ The [save code](save.asm) loads the previous best on stage entry, compares only 
 - [Court](../survival/powers.asm) stores three two-bit levels at offset 46 and the equipped power at 47. The old stage choices at 37–45 remain unused. [CourtEarned](save.asm) compares the total with the same packed-decimal thresholds used by the display. The balance is earned points less purchases. Invalid levels grant no power. Only the equipped level is copied into the combat counters on stage entry.
 - [Puddle](../crossing/play.asm) commits on the third gate. The first two rescues, order, misses and quick crossings belong to the active attempt. [Restart Stage](../crossing/pause.asm) abandons that attempt without writing to SRAM.
 
+### Grand Champion
+
+The last verified clear count lives at `P_VERIFIED` outside each serialized record. Boot initializes it after converting older room saves. A verified write that brings the three counts to 27 offers the ending on that result. A failed readback leaves the last verified count intact. Starting a stage or leaving the result clears the offer. The earned trophy checks the same three counts on every visit, independently of unread stars.
+
+Both paths use the same [two pages](ending.asm) at normal speed. Their four glints and two accent tiles change in place while the music plays once. Each page requires neutral input and a fresh press. The opening and ending share the bell, wave bass and brush routines. Run `make -j1 check-ending` to exercise the [controller routes](check_ending.py).
+
 ### Score capacity
 
 Magic's [room bounds](../magic/Rooms.md) total 131,200. Puddle's [board bounds](../crossing/Boards.md) total 11,940. The speed award and per-crossing deadline use independent clocks.
@@ -59,7 +65,7 @@ Court also fits seven places. The [program](../survival/program.asm) has 20,460 
 
 The [shared cards](scorecards.asm) own the signed backgrounds at `$9000–$97ff` in both VRAM banks. The unsigned game sheets stop below `$9000`. The card uses `$9c00` with sprites hidden. WRAM bank 1 holds both map planes, credited gain, live crossing score, inks, effect address, upgrade state and Puddle card flag at `$d700–$dbae`. These values never enter SRAM.
 
-Cold boot installs 128 patterns in VRAM bank 0 and 114 in bank 1. The launch flash shares a blank with 41 game-specific patterns. Magic uses these for half-row lettering, Court for its upgrade list. The final 14 slots stream a trophy title or the two halves of the level beside Mongo. On a loss, those same slots hold one [Ghost Donut pose](ghost.py). The background mirrors the face and paws. The four poses advance every 16 ticks without delaying input. B restores the portrait or trophy ribbon on return from Upgrades.
+Cold boot installs 128 patterns in VRAM bank 0 and 114 in bank 1. The launch flash shares a blank with 39 game-specific patterns in bank 1 and 12 in bank 0, for 87 transfer blocks in total. Bank 0 gets the active emblem and the last six cells of the Stage 9 footer. Bank 1 holds half-row lettering in Magic and the upgrade list in Court. Its final 14 slots stream a trophy title or the two halves of the level beside Mongo. On a loss, those same slots hold one [Ghost Donut pose](ghost.py). The background mirrors the face and paws. The four poses advance every 16 ticks without delaying input. B restores the portrait or trophy ribbon on return from Upgrades.
 
 Both map planes cost 72 GDMA blocks. A title adds 14. Court animates the preview in the map buffer. A closing Dock can use ten more blocks. Look up the caption before VBlank.
 

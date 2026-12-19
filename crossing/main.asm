@@ -760,7 +760,7 @@ IF DEF(COLLECTION)
     jr z,.load
     ld a,[wStage]
     cp BOARD_COUNT
-    jr z,.replay
+    jp z,FinalResult
     ld a,[wAdvance]
     and a
     jr nz,.load

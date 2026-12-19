@@ -1,5 +1,9 @@
 # Arcade handoff
 
+## Collection ending
+
+[Grand Champion](../arcade/Menu-review.md#grand-champion) offers a two-screen finale on the first verified 27th clear. Start on the earned card replays it. Run `make -j1 check-ending check-colors arcade-report` for the focused checks. Handheld review still needs the three final footers, both page turns, the speaker balance and the small credits inscription.
+
 ## Nine stages per game
 
 [Magic’s paired stages](Nine-stages.md) keep all 18 rooms on a nine-stop map. The collection now has 27 stages. Check the break, the second-room retry and the last two stages on the handheld. The [save tests](../arcade/check_profiles.py) cover every previous room count, including half-finished pairs. Only Magic changes its record format.

@@ -38,28 +38,9 @@ TitleLoop:
     call TitleBeat
     ld hl,hPageClock
     inc [hl]
-    ld a,[hl]
-    and 127
-    cp 25
-    jr nc,.loop
-    and 3
-    jr nz,.loop
-    ld a,[hl]
-    and 28
-    cp 24
-    jr nz,.pose
-    xor a
-.pose:
-    add a
-    add a
-    add a
-    ld e,a
-    ld d,0
     ld hl,CrownLight
-    add hl,de
     ld de,$8000+Tiara*16
-    ld b,1
-    call VideoCopy
+    call AccentTick
     jr .loop
 .choose:
     and $40
@@ -70,6 +51,29 @@ TitleLoop:
     and a
     jp nz,Awards
     jp Picker
+
+; HL = six poses of the tiara or heart, DE = the two live patterns.
+AccentTick:
+    ldh a,[hPageClock]
+    and 127
+    cp 25
+    ret nc
+    and 3
+    ret nz
+    ldh a,[hPageClock]
+    and 28
+    cp 24
+    jr nz,.pose
+    xor a
+.pose:
+    add a
+    add a
+    add a
+    ld c,a
+    ld b,0
+    add hl,bc
+    ld b,1
+    jp VideoCopy
 
 MenuSound:
     xor a
