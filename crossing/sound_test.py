@@ -1,4 +1,4 @@
-"""Check the music on cold, uninterrupted controller runs and quiet banks."""
+"""Check the music on cold, uninterrupted controller runs through dock timeouts."""
 
 import hashlib
 
@@ -35,10 +35,20 @@ def check_track(stage):
         # Observe a whole cycle, including the transition back to bar one.
         d.tick(cue)
         first = pair(d, "Cursor")
-        peak = 0
+        peak = mixed_peak = recovery = 0
         silent = active = answered = 0
         phase = d["ReplyPos"], d["ReplyBeat"]
         for _ in range(sum(delays)):
+            # The dock clock runs before the first hop. A full phrase
+            # spans one or two timeouts. Count only active music ticks.
+            if d["Mode"] == DEAD:
+                assert not d["Seconds"] and d["Hearts"]
+                recovery = 60
+                held = d["Beat"], pair(d, "Cursor"), d["ReplyPos"], d["ReplyBeat"]
+                for _ in range(16):
+                    assert d["Mode"] == DEAD and (d.p.memory[0xff26] & 4) == 0
+                    assert held == (d["Beat"], pair(d, "Cursor"), d["ReplyPos"], d["ReplyBeat"])
+                    d.tick(1)
             assert d["Mode"] == PLAY and d["Row"] == 7 and d["Bonus"] == 15
             assert d.word("Score") <= d.word("Best")
             assert base < pair(d, "Cursor") <= base + 3 * len(delays)
@@ -48,10 +58,18 @@ def check_track(stage):
             if d.p.memory[0xff26] & 2:
                 answered += 1
             pcm = d.p.sound.ndarray
-            peak = max(peak, int(abs(pcm).max()))
+            # The final ticks add noise (envelope 7) and the timeout
+            # adds a descending pulse (envelope 9) during recovery.
+            level = int(abs(pcm).max())
+            if recovery or d["Seconds"] <= 3:
+                mixed_peak = max(mixed_peak, level)
+                recovery = max(0, recovery - 1)
+            else:
+                peak = max(peak, level)
             silent += int(not pcm.any())
             d.tick(1)
         assert pair(d, "Cursor") == first and d.p.memory[0xff26] & 4
+        assert 0 < mixed_peak <= 12 + 9
         assert 1 <= peak <= 12 and 0 < active < sum(delays) // 2 and silent > sum(delays) // 2
         assert phase == (d["ReplyPos"], d["ReplyBeat"])
         assert 0 < answered < active
@@ -73,13 +91,21 @@ def check_track(stage):
             if d["Mode"] == DEAD:
                 break
         assert d["Mode"] == DEAD and d.p.memory[0xff26] & 4 == 0
+        # A spare heart brings the music back automatically. Wait for
+        # the final timeout before checking silence and manual retry.
+        for _ in range(2 * (18 * 60 + 17)):
+            if not d["Hearts"]:
+                break
+            d.tick(1)
+        assert d["Mode"] == DEAD and not d["Hearts"]
         d.tick(120)
         assert not d.p.sound.ndarray.any()
         d.tick(1, "a")
         d.tick(d["Beat"])
         assert d["Mode"] == PLAY and d.p.memory[0xff26] & 4
         print(stage, len(delays), "events,", sum(delays), "active ticks/loop,",
-              active, "lead,", answered, "response,", silent, "silent buffers, peak", peak, "latest", d.line)
+              active, "lead,", answered, "response,", silent, "silent buffers,",
+              "music / mixed peaks", peak, mixed_peak, "latest", d.line)
     finally:
         d.stop()
 
