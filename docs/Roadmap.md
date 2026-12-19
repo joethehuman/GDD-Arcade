@@ -1,5 +1,9 @@
 # Arcade handoff
 
+## RC2 · Handheld review
+
+The three approved changes to [Mongo](../survival/Waves.md#field-and-scoring), [Grand Champion](../arcade/Menu-review.md#grand-champion) and the [Puddle](../crossing/Art.md) and [Magic](../magic/Art.md) scenery are integrated locally. Use the [gameplay reference](Gameplay.md) for packaging after handheld approval. The RC1 checklist and earlier playtests below describe their own builds.
+
 ## Collection ending
 
 [Grand Champion](../arcade/Menu-review.md#grand-champion) offers a two-screen finale on the first verified 27th clear. Start on the earned card replays it. Run `make -j1 check-ending check-colors arcade-report` for the focused checks. Handheld review still needs the three final footers, both page turns, the speaker balance and the small credits inscription.

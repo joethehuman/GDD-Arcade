@@ -70,7 +70,7 @@ After the second impact, add the third rush if the Champion has **less than 44 o
 
 The second rush leads Donut by approximately three eighths of the major-axis gap plus nine pixels, reduced by one quarter per axis on a diagonal. It uses the active dash heading or the direction held at commitment. A stationary player is targeted in place. A cardinal run parallel to a wall within eight pixels of the edge can carry the prediction around the next corner. Donut can dodge by changing course after commitment.
 
-Later approaches last 45 ticks. After the first star, signal a far-side lane for 36 ticks. Try one heavy followed by a wasp six ticks later, in the same formation as Last Call. After the second star, try one wasp. The warning commits to the wall and half. Cancel unfilled positions at the first brace. Reinforcements only enter during approach. Defeat the Champion to collect the remaining boss bonus and the heart award. In the collection, A retries the finale and B returns to the map. In the standalone game A starts a new run.
+Later approaches last 45 ticks. After the first star, signal a far-side lane for 36 ticks. Try one heavy followed by a wasp six ticks later, in the same formation as Last Call. After the second star, try one wasp. The warning commits to the wall and half. Cancel unfilled positions at the first brace. Reinforcements only enter during approach. Defeat the Champion to collect the remaining boss bonus and the heart award. In the collection, A returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion) on the first verified 27th clear. Start opens Upgrades. Press B then A to replay from the map. In the standalone game A starts a new run.
 
 ## Field and scoring
 

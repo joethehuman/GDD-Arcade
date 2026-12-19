@@ -15,7 +15,7 @@ Everyone shares one automatic save. A fresh game starts with Stage 1 open in eac
 | Last heart lost | A retries and B opens the map. Magic retries the current room. In Puddle, retry keeps the lit gates. In Court, Start opens Upgrades. |
 | Restart Stage | In Puddle, move down twice from Resume and press A. The question opens on **Cancel**. To restart, press Down, release and tap A alone. B backs out. Start resumes. |
 | Clear, stages 1–8 | A plays the next stage. B opens the map. Start opens Upgrades in Court or retries the stage in Magic and Puddle. Release B briefly before pressing it on a result so a last trap, Nova or hop stays in the game. |
-| Clear, Stage 9 | A returns to **Games**. On the first clear that completes the collection, A opens the **Ending**. B returns to Stage 9 on the map. Start replays Magic or Puddle and opens Upgrades in Court. To replay Court, press B then A. |
+| Clear, Stage 9 | A returns to **Games**. On the first verified clear that completes the collection, A opens the **Ending**. B returns to Stage 9 on the map. Start replays Magic or Puddle and opens Upgrades in Court. To replay Court, press B then A. |
 | Trophy room | Use the D-pad to choose. Start switches Goals and Skills. A opens a case. Left and Right browse all 18. A jumps to the next unread trophy while stars remain. B steps back. Select returns to the title or picker. |
 | Ending | A advances from Grand Champion to the credits. Press A again to return to the game picker. Release between presses. Select exits to the picker. |
 
@@ -68,13 +68,15 @@ Donut carries one power across all nine stages, including replays. Press **Start
 1. **Earn.** Court adds your best clear from each stage. You earn one point at each new total of **2,000 · 10,000 · 20,000 · 32,000 · 45,000 · 60,000**. A single clear can cross several marks. On a replay only the improvement counts. **Next Point** shows the current total and next target.
 2. **Upgrade.** Use Up and Down to preview a power. A spends one point on the highlighted row. The first point unlocks it at **LV1** and the second brings it to **MAX**. Each purchase saves immediately. Your very first power equips automatically.
 3. **Equip.** Highlight a power you own and press Start to switch for free. **Equipped** tells you which one is active. You can buy a level for a different power and keep your favorite equipped.
-4. **Go back.** B returns to the same map, clear or loss. Press A there when you want to play. On a clear, B then A replays that stage.
+4. **Go back.** B returns to the same map, clear or loss. A plays from the map or retries a loss. From a clear, B then A replays that stage via the map.
 
 | Power | First point | Second point |
 | --- | --- | --- |
 | Fast Cast | About four automatic shots per second | About six per second |
 | Mongo | A companion circles and bites enemies | A twin attacks from the other side |
 | Dash Blast | Landing a dash deals two damage nearby | A wider burst deals four damage |
+
+Mongo reaches farther when Donut moves past a crowd, even at the first level. A blocked step leaves his reach unchanged. Each companion skips enemies still recovering from a bite. [Boss reach](../survival/Waves.md#field-and-scoring) stays the same.
 
 An expanding Nova takes priority over Dash Blast. **Crowd Control** is a trophy for clearing a stage after defeating at least five enemies with one blast. If Loading Dock also raises your total from 22,710 to 33,050, you see a separate **+1 Upgrade Point** above the trophy. The trophy stays yours however you spend the point.
 
@@ -89,7 +91,7 @@ An expanding Nova takes priority over Dash Blast. **Crowd Control** is a trophy 
 
 Take Carl, Mongo and then Donut to three different gold gates. Choose their gates in any order. A or Up hops toward the gates. B or Down hops back. Use Left and Right to line up. Tap again to leave a moving deck. The countdown starts at the dock and resets for each crossing. It runs from 18 seconds in stage 1 to 11 in stages 8 and 9. A hop launched in time gets to land. Pause freezes the countdown.
 
-Each new highest row earns 10. A close departure or centered landing can add 20. A gate pays 100 plus a speed award starting at 150 and dropping by 10 each second after the first hop. A clean stage adds 100. Any miss costs the clean bonus. A bank recovery preserves the progress you earned before leaving that bank, including the time already spent. Timeout or loss of the last heart costs the unbanked climb. B on the loss card returns to the map. Reaching the third gate saves the stage score, skill progress and the next unlock.
+Each new highest row earns 10. A close departure or centered landing can add 20. A gate pays 100 plus a speed award starting at 150 and dropping by 10 each second after the first hop. A clean stage adds 100. Any miss costs the clean bonus. A bank recovery preserves the progress you earned before leaving that bank and keeps the clock running with at least two seconds left. Timeout or loss of the last heart costs the unbanked climb. B on the loss card returns to the map. Reaching the third gate saves the stage score, skill progress and the next unlock.
 
 ## Grand Champion
 

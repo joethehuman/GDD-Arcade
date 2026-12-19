@@ -1,6 +1,6 @@
 # Princess Puddle Jumper · challenge review
 
-The crossing clock starts on spawn. A and B mirror Up and Down. Unlimited retries preserve successful gates during the current attempt. On exit, the last completed stage stays checked and unfinished gates disappear. Old saves retain unlocks, records and earned trophies. [Layout, contact rules and transfer windows](Boards.md) describe this build.
+The crossing clock starts on spawn. A and B mirror Up and Down. Unlimited retries preserve successful gates during the current attempt. On exit, the last completed stage stays checked and unfinished gates disappear. Old saves retain unlocks, records and earned trophies. [Layout, contact rules and transfer windows](Boards.md) describe the current build. The comparisons below predate the [three-heart revision](../docs/Three-hearts.md). The Akula and Royal Regatta now both allow 11 seconds per crossing.
 
 ## The late stages
 

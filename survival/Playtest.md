@@ -1,6 +1,6 @@
 # Royal Court Chaos after the cartridge trial
 
-The [controls and two complete recordings](README.md), [encounters](Waves.md) and [sprite sheets](Art.md) describe the current review. The local review folder also has the nine-wave replay, press comparisons and counts for both the release and the revision. These are emulated controller runs. They establish what is possible and where timing matters. A person's first try is still an open question.
+The [controls and two complete recordings](README.md), [encounters](Waves.md) and [sprite sheets](Art.md) describe the current review. The observations below predate the 34-wave campaign and permanent upgrades. The earlier local review folder has the nine-wave replay, press comparisons and counts for both the release and the revision. These are emulated controller runs. They establish what is possible and where timing matters. A person's first try is still an open question.
 
 ## What changed
 

@@ -85,19 +85,19 @@ These earlier routes describe the build before the cartridge feedback. See the [
 
 ## Measurements and boundaries
 
-The table describes the 256 KiB **local direct cartridge**. Its three game banks use 38,954 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
+The table describes the 256 KiB **local direct cartridge**. Its three game banks use 38,297 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
 
 | Resource | Used | Remaining in allocation |
 | --- | ---: | ---: |
-| Bank 2, code and tables | 15,234 B | 1,150 B |
-| Bank 5, tiles, shutters, colors and music | 13,352 B | 3,032 B |
+| Bank 2, code and tables | 14,590 B | 1,794 B |
+| Bank 5, tiles, shutters, colors and music | 13,351 B | 3,033 B |
 | Bank 12, nine maps and attributes | 10,368 B | 6,016 B |
 | WRAM0 game span | 3,648 B, including 1,000 B padding | 192 B before the common stack |
-| WRAM bank 1 | 576 B card colors, 16 B call routine, 205 B runtime, 337 B encounters, 256 B stack | 2,706 B |
+| WRAM bank 1 | 576 B card colors, 16 B call routine, 211 B runtime, 343 B encounters, 256 B stack | 2,694 B |
 | VRAM bank 0 | 4,064 B for 254 tiles, 1,152 B for maps | 2,976 B total |
 | VRAM bank 1 | 4,096 B for 256 tiles, 1,152 B for attributes | 2,944 B total |
 
-The [integrated collection](../arcade/README.md#quiet-screens) uses 13,386 bytes of bank 2, leaving 2,998 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,155 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
+The [integrated collection](../arcade/README.md#quiet-screens) uses 13,545 bytes of bank 2, leaving 2,839 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,174 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
 
 The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is 4,560 dots in VBlank. At double speed, [two 576-byte DMA transfers](https://github.com/gbdev/pandocs/blob/master/src/VDMA.md) take 1,152 machine cycles, before setup, palette work and [OAM transfer](https://github.com/gbdev/pandocs/blob/master/src/OAM_DMA_Transfer.md). Rearm the ten dynamic shutter tiles during a preceding card. Avoid adding new tile transfers to that first gameplay blank. Live play replaces only changed cells, warnings, HUD, Donut's ramp, objects and occasional shutter poses.
 

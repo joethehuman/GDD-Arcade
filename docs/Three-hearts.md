@@ -1,6 +1,6 @@
 # Three hearts · Balance review
 
-Every stage starts with three whole hearts. Taking a hit spends one. The [shared palette](../art/interface.py) supplies the red hearts in the first three cells, gold buttons, cream actions and ice progress counts. The [HUD guide](../arcade/Interface.md#during-play) shows the layout. The maps still have nine Puddle stages, eighteen Magic rooms and nine Court stages.
+Every stage starts with three whole hearts. Taking a hit spends one. The [shared palette](../art/interface.py) supplies the red hearts in the first three cells, gold buttons, cream actions and ice progress counts. The [HUD guide](../arcade/Interface.md#during-play) shows the layout. Each map now has nine stages. [Magic](Nine-stages.md) pairs its eighteen rooms.
 
 There is no opening lesson or live advice. Traps change color, linked groups wear stars, a diving deck sinks and bosses signal their attacks on the field. Pause still shows the score. Court keeps its optional control reference.
 
@@ -42,7 +42,7 @@ The old fourth heart's 100 points move to the stage award, now 1,100. The full-h
 
 The 512 KiB collection has SHA-256 `26af7a0f2ad6114fa05292e871a2ad47ce1aa1330e36d843c78330833da0e9c9`. Use the [project build environment](../README.md#build-and-verify) and disposable saves.
 
-- `make -j1 check-colors check-menus` checks the rendered colors, all 36 stages, 27 lit gates, 18 trophies, input release, pause, retry and save recovery.
+- `make -j1 check-colors check-menus` checks the rendered colors, all 27 stages and 18 Magic rooms, 27 lit gates, 18 trophies, input release, pause, retry and save recovery.
 - `make -j1 check-court` checks all 34 waves, three bosses, six favors, heart pickups and expiry, previous full-health records and the score breakdown.
 - [Party order](../crossing/check_party.py) covers all 54 stage and gate orders, 108 partial boards and nine earlier save slots. [Dive tests](../crossing/dive_test.py) exercise escape and failure at the disappearing deck.
 - [Magic pressure](../magic/pressure.py) compares the stars with the actual trapped groups. [Court visibility](../survival/oam_check.py) checks sprites, objectives, hearts and attack indicators during two runs.

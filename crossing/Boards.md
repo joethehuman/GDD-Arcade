@@ -87,7 +87,7 @@ Set up the first pontoon for the short westbound plank. A long ride on the plank
 
 The last stage combines three lanes of traffic with two moving decks. A pair of gold fish races under an opposing flying skiff. An Octo-Shark crosses just above them. All three lanes must line up before Donut can reach the safe bank. The clock matches The Akula so there is time to wait for the far arch.
 
-The pontoon heads east and the plank heads west. One of every three pontoons dives. The last bank gives a chance to set up either transfer. The third rescue triggers the seven-note flourish and the **27 GATES LIT** card. A replays the stage and B opens its map. The standalone game starts the next run with a shifted opening and the previous best.
+The pontoon heads east and the plank heads west. One of every three pontoons dives. The last bank gives a chance to set up either transfer. The third rescue triggers the seven-note flourish and the **27 GATES LIT** card. A returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion) on the first verified 27th clear. Start replays the stage and B opens its map. The standalone game starts the next run with a shifted opening and the previous best.
 
 ## Warning and transfer windows
 

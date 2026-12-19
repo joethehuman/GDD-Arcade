@@ -1,6 +1,6 @@
 # Princess Puddle Jumper
 
-Lead Carl, Mongo and finally Donut to three different gold gates. Take them in any order. Each rescue replaces a gold arch with the heart boxers, Mongo's pink crest or a tiara.
+Lead Carl, Mongo and finally Donut to three different gold gates. Choose the gates in any order. Each rescue replaces a gold arch with the heart boxers, Mongo's pink crest or a tiara.
 
 ## Controls
 
@@ -22,7 +22,7 @@ Lead Carl, Mongo and finally Donut to three different gold gates. Take them in a
 
 Three hearts last across all three rescues. The clock starts at the dock for every crossing. Stages 1–9 allow **18, 17, 16, 15, 14, 13, 12, 11 and 11 seconds**. Pause freezes it. At three seconds a warning appears and the last seconds tick aloud. A jump launched before time expires gets to land.
 
-Let vehicles, tails and visible links clear your path. The red rail signal warns of an arriving train. Aim both central paw pixels at the mint lip of a raft. Lowering ends and bubbles warn of a dive. A flashing marker at the edge warns that the current is about to carry you off the screen.
+Look for moving ripples or wind behind rides. The ground behind hazards stays still. Let vehicles, tails and visible links clear your path. The red rail signal warns of an arriving train. Aim both central paw pixels at the mint lip of a raft. Lowering ends and bubbles warn of a dive. A flashing marker at the edge warns that the current is about to carry you off the screen.
 
 Each new furthest row earns 10. Earn 20 extra for a close departure or a centered landing. A gate pays 100 plus a speed bonus starting at 150 that drops 10 every 60 ticks from the first hop. A clean stage adds 100. The live score includes the current climb. A miss costs the clean finish. With a heart left, you keep the points up to the last safe bank and the clock continues. A timeout or last-heart retry loses the current climb. Claimed gates keep their points. The collection saves only when the third gate lights up. The direct build updates its session best after each gate and shifts opening positions on each new run.
 

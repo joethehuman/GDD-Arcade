@@ -53,9 +53,9 @@ Her tiara stands for Donut. Puddle Jumper moves companions. The three-trip relay
 
 ### Clockwork Mongo
 
-**Second partner · Mongo II from wave 3 · Adaptation · Book 4**
+**Second partner · Mongo II on any stage · Adaptation · Book 4**
 
-A split crest with a mechanical notch. Bites on the opposite side of Donut. The two orbits let you sweep past both sides of a crowd.
+A split crest with a mechanical notch. Bites on the opposite side of Donut. Both companions reach farther against ordinary and crowned foes while Donut moves. The two orbits let you sweep past both sides of a crowd.
 
 In Book 4 Donut uses Clockwork Triplicate on Mongo. The game keeps a single duplicate and the real Mongo. [Penguin · Book 4, p. 20](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=20)
 
@@ -139,7 +139,7 @@ The spell inspires the traps. A rising, time-limited group comes from arcade pla
 
 White stars mark the biggest connected group. A tie lights just one group. Touch any starred top to start the burst. Smaller unmarked pairs can still pop together. A late catch can join a traveling burst.
 
-The blue number counts the marked group right now. A gold flash marks each detonation.
+The number beside the controls counts foes left in the room. A gold flash marks each detonation.
 
 [Seals.aseprite](../magic/art/Seals.aseprite) · [art.py](../magic/art.py)
 
@@ -177,7 +177,7 @@ Cells dress the menagerie, the Tangle and the show stage. Their exact layout is 
 
 ### Goblin Scavenger
 
-**Pursuer · Waves 01-09 · Adaptation · Book 1**
+**Pursuer · Stages 01–09 · Adaptation · Book 1**
 
 Leaf-green ear, knotted bag and a darting foot. Two hits. It follows Donut. Draw several into a line, then double back to collect crystals.
 
@@ -187,7 +187,7 @@ The goblin crew gives us a quick pursuer with its own silhouette. [Penguin · Go
 
 ### Tuskling Knight
 
-**Pursuer · Waves 03-09 · Book 1**
+**Pursuer · Stages 02–09 · Book 1**
 
 Blocky coral face, two white tusks and planted legs. Four hits. This slower pursuer soaks up shots. Bend the pack around it for a Nova.
 
@@ -197,7 +197,7 @@ A formal Knight in miniature. Extra health is a Court rule. [DCC Database · Tus
 
 ### Brindled Vespa
 
-**Interceptor · Waves 02-09 · Book 1**
+**Interceptor · Stages 02–09 · Book 1**
 
 Lavender wings and a point below them. One hit. It aims ahead of motion. Change direction before the wings cut off your escape.
 
@@ -207,7 +207,7 @@ The winged phase of the Brindle Grub. Cutting you off is a Court rule. [DCC Data
 
 ### Jikininki
 
-**Runner · Waves 05, 08 · Book 3**
+**Runner · Stages 05, 07–09 · Book 3**
 
 Flat cap, two low knuckles, then a long stride. Three hits. Watch for arrows across a row. Step out of that row after it commits.
 
@@ -217,9 +217,9 @@ A sprint replaces the drop in Magic. The cap and long arms connect both to the s
 
 ### Goblin Murder Dozer
 
-**Boss · 32 HP · Wave 03 · Book 1**
+**Boss · 32 HP · Stage 03 · Book 1**
 
-Green driver, cream pot, red wheel and steam stack. Let the cross marks settle. Sidestep to safety, then close on the wall star for double damage for 35 ticks.
+Green driver, cream pot, red wheel and steam stack. Watch for the alarm and flashing hull. Sidestep to safety, then close on the wall star for double damage for 35 ticks.
 
 A Book 1 machine with a goblin at the controls. The wall crash suggested the damage window. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Penguin · Book 1, p. 40](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=40)
 
@@ -227,9 +227,9 @@ A Book 1 machine with a goblin at the controls. The wall crash suggested the dam
 
 ### The Keeper
 
-**Boss · 64 HP · Wave 06 · Adaptation · Book 2**
+**Boss · 64 HP · Stage 06 · Adaptation · Book 2**
 
-Plume, slab shield and a small rear medallion. Dodge the lunge. Follow the arrow behind the shield during the 52-tick recovery. From the back, hits deal double. The front still takes normal damage.
+Plume, slab shield and a small rear medallion. Dodge the lunge. Follow the arrow behind the shield during the 60-tick recovery for double damage. The shield halves frontal damage.
 
 Based on the Over City Village Guard Swordsman in Book 2, ch. 3. The billing, shield duel and weak side belong to the show. [DCC Fan Site · Village Guard Swordsman](https://www.dccfansite.com/entry/village-guard/) [Royal Archives · Book 2, ch. 3 and 4](https://dcc.nospoilers.wiki/book-2)
 
@@ -237,9 +237,9 @@ Based on the Over City Village Guard Swordsman in Book 2, ch. 3. The billing, sh
 
 ### Championship Dozer
 
-**Boss · 88 HP · Wave 09 · Adaptation · Book 1**
+**Boss · 88 HP · Stage 09 · Adaptation · Book 1**
 
-Crown, teeth on the grille and blue tracks. Dodge two separate locks. During the shield, use Mongo, Nova or Dash Blast. Automatic shots resume after the second crash. The star gives 54 ticks of triple damage.
+Crown, teeth on the grille and blue tracks. Sidestep the first rush and change direction for the second. Expect a third below half health. Use Mongo, Nova or Dash Blast through the shield. Bolts work again after the final crash. The star gives 54 ticks of triple damage.
 
 An arena rematch with the Book 1 machine. The armor, crown and second run are original to this finale. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Penguin · Book 1, p. 40](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=40)
 
@@ -277,7 +277,7 @@ Our radial spell builds on Donut’s offensive magic. The name and recharge are 
 
 ### Dash Blast
 
-**A upgrade · From wave 02 · Adaptation · Book 1**
+**A upgrade · When equipped · Adaptation · Book 1**
 
 Short blue cuts around the landing. The landing burst requires this power and a real dash. Rank II hits twice as hard and reaches farther. A full Nova takes priority.
 
@@ -289,7 +289,7 @@ The landing gives Donut’s movement a magical follow-through. [DCC Fan Site · 
 
 **Pickup · All waves · Adaptation · Arcade**
 
-A cyan diamond on the floor. The fuller cut holds a stack. Each pickup shortens the wait for B. Take the sixth to fill it immediately and trigger Surge. Drops expire, so plan the return trip.
+A cyan diamond on the floor. The fuller cut holds a stack. Each pickup shortens the wait for B. Take the sixth to fill it immediately and trigger Surge. A red heart restores one missing heart and grants the crystal rewards. Drops expire, so plan the return trip.
 
 These are game resources. The return trip through danger draws on the two arena references. [Apple · Staying alive in Vampire Survivors](https://apps.apple.com/ee/iphone/story/id1743442113) [Game Informer · Eugene Jarvis at GDC](https://gameinformer.com/b/news/archive/2014/03/20/robotron-2084-creator-eugene-jarvis-breaks-down-the-arcade-classic)
 
@@ -309,7 +309,7 @@ The sockets show crystals toward Surge. They do not count your powers.
 
 **Reward · All waves · Adaptation · Book 1**
 
-Gold shots and 2× PTS. During a duel, look for the speed arrows. Every sixth gem accelerates casting. Ordinary kills and pickups pay double until the boss enters or Surge ends. The last two waves have shorter Surges.
+Every sixth crystal speeds up casting. Gold 2× means double kill and crystal points in Survive and Defeat. A bolt marks faster casting during Hunts and duels. Stages 8 and 9 have shorter Surges.
 
 Our burst of magic rewards a return through the crowd. [DCC Fan Site · Magic Missile](https://www.dccfansite.com/entry/magic-missile/) [Apple · Staying alive in Vampire Survivors](https://apps.apple.com/ee/iphone/story/id1743442113)
 
@@ -317,9 +317,9 @@ Our burst of magic rewards a return through the crowd. [DCC Fan Site · Magic Mi
 
 ### Power marks
 
-**Choices · Choice and editor · Adaptation · Books 1, 4**
+**Upgrades · Court map and results · Adaptation · Books 1, 4**
 
-A bolt, a small Mongo and a burst. Choose Fast Cast, Mongo or Dash Blast after waves 1, 2, 4 and 6. Two ranks per power. Spend all points to play.
+A bolt, a small Mongo and a burst. Court stage bests earn up to six points. Buy two levels each of Fast Cast, Mongo and Dash Blast. Equip one power across all stages or leave points unspent. The [Royal Favor](../survival/Waves.md#field-and-scoring) after wave 2 in stages 4–9 is free and lasts for that attempt.
 
 A rank changes how you move or fight. The little pet is Mongo. [Crawler 4,122 · Mongo](https://crawler4122.com/book-1/mongo/) [Penguin · Book 4, p. 20](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=20)
 
@@ -327,7 +327,7 @@ A rank changes how you move or fight. The little pet is Mongo. [Crawler 4,122 ·
 
 ### Gate and runner signals
 
-**Entrances · Waves 04, 05, 08 · Signal · Play cue**
+**Entrances · Stages 04, 05, 07–09 · Signal · Play cue**
 
 Opening wall slits and pulsing chevrons. The Dock changes the active side. Night Shift and Last Call use arrows to warn of a sprint across a row. Watch the floor beside the signals.
 
@@ -337,19 +337,17 @@ Venue cues distinguish an entrance from a solid wall.
 
 ### Target and charge
 
-**Alarm · Waves 03, 06, 09 · Signal · Play cue**
+**Alarm · Stages 03, 06, 09 · Signal · Play cue**
 
-An alarm at the boss, a target on you and crosses along the locked line. Move out of the line once it stops following. In the final fight, expect a second aim after braking.
-
-An attack tell. Crosses mark the route, including the stretch beyond you.
+The alarm and a badge above the boss warn of a rush. Move across the line of attack as the heading locks. Each rush travels straight until the wall.
 
 [Court-FX.aseprite](../survival/art/Court-FX.aseprite) · [signals.asm](../survival/signals.asm)
 
-### First and second locks
+### Champion’s rushes
 
-**Guard · Wave 09 · Signal · Play cue**
+**Guard · Stage 09 · Signal · Play cue**
 
-One mark, then two, inside a shield. While the champion is shielded, auto-cast cannot hurt it. You can still use the companion and area attacks.
+One, two or three stripes show which rush is coming. While the champion is shielded, auto-cast cannot hurt it. You can still use the companion and area attacks.
 
 Armor is a rule of the Championship.
 
@@ -357,7 +355,7 @@ Armor is a rule of the Championship.
 
 ### Weak side and star
 
-**Opportunity · Waves 03, 06, 09 · Signal · Play cue**
+**Opportunity · Stages 03, 06, 09 · Signal · Play cue**
 
 A star at the opening, an arrow, then a multiplier. For the Keeper, circle to the side indicated. 2× confirms your position. Either Dozer takes the bonus from any direction.
 
@@ -369,7 +367,7 @@ A temporary attack opening. Fading bonus stars on the clock affect points.
 
 **Contact · All waves · Signal · Play cue**
 
-Light center, red spokes and fragments. Confirm a hit or a crash and keep moving. Only the diamonds can be collected.
+Light center, red spokes and fragments. Confirm a hit or a crash and keep moving. Collect crystals or hearts, and let the sparks fade.
 
 Effects can yield space to live actors and spells.
 
@@ -589,9 +587,9 @@ A compact cousin of the lashed boats in Book 4. The submerging deck is a timing 
 
 ### Young Octo-Sharks
 
-**Avoid · Board 08 · Book 4**
+**Avoid · Boards 08, 09 · Book 4**
 
-A pair of blue fins, teeth, red arms and spray. One long school. The spray between the animals is dangerous too.
+Blue fins, teeth and red arms. A pair crosses The Akula. A single shark crosses Royal Regatta. The spray between the animals is dangerous too.
 
 Young Octo-Sharks feature near the Akula. The little pair is our arrangement. [Mana Toast · Creatures and bosses](https://manatoastmedia.com/creatures-and-bosses/) [Dinniman · The Gate of the Feral Gods](https://mattdinniman.com/books/the-gate-of-the-feral-gods/)
 
@@ -609,9 +607,9 @@ Book 4, ch. 25 describes this jellyfish near the Akula. A touch is the problem. 
 
 ### Cargo ship
 
-**Ride · Boards 08, 09 · Book 4**
+**Ride · Board 08 · Book 4**
 
-Pilot house, scarlet keel, portholes and mint rail. Land on the mint rail. On the last board it moves in the opposite direction.
+Pilot house, scarlet keel, portholes and mint rail. Land on the mint rail for the last ride on The Akula.
 
 A shortened version of the ship in the Book 4 opening. [Penguin · Book 4 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19)
 
@@ -631,7 +629,7 @@ Fish monsters in the cargo hold open Book 4. Gold coloring and a racing pair are
 
 **Avoid · Board 09 · Adaptation · Book 4**
 
-A red cap and a curved hull over little propellers. Stay off the hull. The cargo ship across the bank is the one you can board.
+A red cap and a curved hull over little propellers. Stay off the hull. Ride the pontoon and plank beyond the bank.
 
 Book 4 shows a small airship about the size of a rowboat. We call our low-flying version a skiff. [Penguin · Book 4, p. 50](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=50)
 
@@ -711,7 +709,7 @@ Brief points feedback. The arch sparkles confirm a rescue.
 
 **Read the lane · All boards · Signal · Play cue**
 
-A faint shadow, scuff and droplets. A red burst or blue splash on a miss. A retries the current climb. Rescues stay put. Your unbanked points and clean bonus are lost.
+A faint shadow, scuff and droplets. A red burst or blue splash on a miss. A miss costs one heart and the clean bonus. Return to the last bank, or to the dock on timeout. After the last heart, A retries the crossing. Lit gates and their points survive the retry.
 
 Shows takeoff, landing, impact or water. There is nothing to collect.
 
@@ -723,7 +721,7 @@ Shows takeoff, landing, impact or water. There is nothing to collect.
 
 **Opening · Title · Book 1**
 
-Crown between high ears, white chin and a very direct stare. A opens the games. B opens trophies.
+Crown between high ears, white chin and a very direct stare. A opens the games. Select opens trophies.
 
 The Persian show cat is the host. This portrait was drawn for the gift. [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/) [Penguin · Book 1 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=14)
 
@@ -743,7 +741,7 @@ Arcade signs for the spell, the arena and the three crossings. [DCC Fan Site · 
 
 **Navigation · All three maps · Staging · Books 1, 2, 3, 4**
 
-Travel through moonlit roofs, the court and a harbor. Checks mark completed stages. Look for the next open node, flags for saved crossings and locks ahead.
+Travel through moonlit roofs, the court and a harbor. Checks mark completed stages. Look for the diamond at the next open stage and locks ahead. Puddle saves after the third gate.
 
 Illustrated routes through three parts of Donut’s show. They compress places and repetitions. [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/) [Dinniman · Carl’s Doomsday Scenario](https://mattdinniman.com/books/carls-doomsday-scenario/) [Dinniman · The Dungeon Anarchist’s Cookbook](https://mattdinniman.com/books/the-dungeon-anarchists-cookbook/) [Dinniman · The Gate of the Feral Gods](https://mattdinniman.com/books/the-gate-of-the-feral-gods/)
 
@@ -753,7 +751,7 @@ Illustrated routes through three parts of Donut’s show. They compress places a
 
 **Status · Play and pause · Signal · Play cue**
 
-Filled hearts, clock, star and digits. Hearts count chances in Magic and Court. The timer is a bonus in Magic and Crossing. In Court it counts to the bell.
+Filled hearts, clock, star and digits. All three games start each stage with three hearts. Magic times a bonus. Court counts down Survive waves. Puddle starts a deadline at the dock and a separate speed award on the first hop.
 
 Game information. The total in each game is the sum of its stage bests.
 
@@ -763,7 +761,7 @@ Game information. The total in each game is the sum of its stage bests.
 
 **Result · After a clear · Signal · Play cue**
 
-Game badge and crown, with laurels for a finale. SCORE is this clear. ADDED is the improvement. A advances, B retries and Start returns to the map.
+Game badge and crown, with laurels for a finale. STAGE is this clear. TOTAL adds the stage bests. B opens the map. Start replays Magic or Puddle and opens Court upgrades. A advances through Stage 8. On Stage 9, A returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion) on the first verified 27th clear.
 
 Celebration and record-keeping. Ties keep the best.
 
@@ -773,7 +771,7 @@ Celebration and record-keeping. Ties keep the best.
 
 **Achievements · Goals and skills · Adaptation · Book 1**
 
-Crystal stands and tiny stars. Start switches shelves. Open an earned case to read it and clear its star.
+Crystal stands and tiny stars. Start switches shelves. Open an earned case to read it and clear its star. On Grand Champion, press Start to replay the ending.
 
 The dungeon’s habit of awarding achievements inspires these original goals and skill prizes. The gift text and dedication are personal. [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/)
 
@@ -801,7 +799,7 @@ All 18 are emblems drawn for the collection. [Trophy art and inscriptions](../ar
 | Court | Velvet Rope | Shield | Clear Stage 3 or later with all three hearts. |
 | Court | Bite Club | Fang | Win a stage in which Mongo damages the boss. |
 | Puddle | Dry Clean Only | Parasol | Rescue all three gates on a board without a miss. |
-| Puddle | Express Delivery | Stopwatch | Rescue three different gates on one board, each before the third clock deduction. The clock starts on the first hop of each successful crossing and counts 180 active ticks. |
+| Puddle | Express Delivery | Stopwatch | Rescue three different gates on one board, each before the third clock deduction. Each successful crossing must take fewer than 180 active ticks from its first hop. |
 | Puddle | Perfect Balance | Bullseye | Bank a gate after earning two or more CENTER bonuses on new rows during that crossing. |
 
 ## Set dressing by stage
