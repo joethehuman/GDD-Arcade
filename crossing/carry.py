@@ -4,7 +4,7 @@ The campaign's maximum is much lower than 99,990. Seed only the two counters,
 then use real movement, collision, gate and restart logic on the exact ROM.
 No output from this test is used to demonstrate normal completion.
 """
-from playtest import BUILD, Driver, ROM, PLAY, cross, retry
+from playtest import BUILD, Driver, ROM, PLAY, cross, traffic_miss
 
 
 def test(tens):
@@ -15,17 +15,13 @@ def test(tens):
         d.p.memory[addr:addr + 3] = list(bytes.fromhex(f"{tens:06d}")[::-1])
     d.tick(4)
     # Driver also compares every HUD transfer, including provisional points.
-    d.tick(3, "up")
-    d.tick(220)
-    retry(d, 1)
+    traffic_miss(d)
     assert d.word("Score") == d.word("Best") == tens
     if tens == 9999:
         cross(d, 1)
         assert d.word("Best") == d.word("Score") == tens + d["Last"]
         assert d.word("Best") >= 10000
-        d.tick(3, "up")
-        d.tick(220)
-        retry(d, 1)
+        traffic_miss(d)
         assert d["Bits"] == 2 and d["Mode"] == PLAY
         d.p.screen.image.save(BUILD / "crossing-carry.png")
     print(f"Score fixture {tens * 10:,} → {d.word('Score') * 10:,}, best {d.word('Best') * 10:,}")

@@ -33,11 +33,13 @@
 
 ## Princess Puddle Jumper
 
-**27 gates.** Rescue Carl, Mongo and Donut in order through three different gold gates per stage. Choose the gates in any order. Hop with the D-pad, A for Up or B for Down. Hold to repeat, then tap again to leave a ride. Traffic crosses still ground. Wind or ripples move with rides. Aim for the mint edge. Red ends and bubbles warn of a dive.
+**27 gates.** Rescue Carl, Mongo and Donut in order through three different gold gates per stage. Choose the gates in any order. Hop with the D-pad, A for Up or B for Down. Hold to repeat, then tap again to leave a ride. Traffic crosses still ground. Wind or ripples move with rides. Aim for the mint edge. The top row tracks hearts, stage, rescues and score. Look below the dock for the controls, clock and rescue awards.
+
+**Reading a ride.** Watch for a short deck beside a longer one, then a bigger gap. On stages 7–9 red and white stripes mark a pontoon that starts sinking if you stay aboard. Bubbles and a low note give the first warning. Leave before the red exclamation marks disappear. B from a striped pontoon leads back to a safe bank. Plain decks stay up.
 
 **Two clocks.** Each dock starts a deadline of 18 seconds on Stage 1, falling by one second per stage to 11 on stages 8 and 9. The speed bonus starts on the first hop. Earn 10 per new highest row, another 20 for a close departure or centered landing on a new row, and 100 per gate plus up to 150 for speed. That bonus falls by 10 every 60 ticks. A clean stage adds 100.
 
-**Recovery.** With hearts left, return to the last safe bank and its points. The clock resumes with at least two seconds. Timeout returns you to the dock. After the last heart, A restores three hearts and keeps lit gates and their points. Restart Stage in pause abandons all three crossings after confirmation. Only gate three saves the stage.
+**Recovery.** With hearts left, return to the last safe bank and its points. The clock resumes with at least two seconds. Timeout returns you to the dock. After the last heart, A restores three hearts and keeps lit gates and their points. A retry can change the starting layout on stages 3, 4, 7, 8 and 9. Restart Stage in pause abandons all three crossings after confirmation. Only gate three saves the stage.
 
 ## Trophies and Grand Champion
 

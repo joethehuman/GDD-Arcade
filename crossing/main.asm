@@ -23,6 +23,11 @@ DEF LEFT  EQU 2
 DEF UP    EQU 4
 DEF DOWN  EQU 8
 
+; Row zero of the crossing is the arch wall, between two one-cell HUDs.
+DEF FIELD_Y EQU 8
+DEF FIELD_MAP EQU (FIELD_Y / 8) * 32
+DEF FOOTER EQU 17 * 32
+
 DEF PLAY  EQU 0
 DEF DEAD  EQU 1
 DEF BANKED EQU 2
@@ -127,6 +132,10 @@ wHopNotes:  ds 3 ; pulse 2 in octave four
 wGateNotes: ds 4 ; pulse 1 an octave higher
 wFirst:     ds 1 ; one-hot gate bit, retained between crossings
 wMostCenters: ds 1 ; best completed crossing this attempt
+wVariant:   ds 1 ; selected at the start of an attempt, never during play
+wAlternate: ds 1 ; row using the second strip/contact pair, or zero
+wDiveOther: ds 1 ; second marked deck, equal to wDiveX if there is only one
+wDwell:     ds 1 ; time riding a marked float, or time left underwater
 wClean:     ds 1 ; claims before the first miss
 
     ds $c0fd - @
@@ -138,11 +147,15 @@ wMap:       ds 18 * 32
 wAttrs:     ds 18 * 32
     ds $c700 - @
 ; No collision tests on a results card. Reuse these pages for the next
-; board's tile upload, then replace them with its five hot contact tables.
+; board's tile upload, then restore its contact tables and alternate.
 wContacts:  ds 5 * 256
 wColors:    ds 40
+    ds $cd00 - @
+wOtherContacts: ds 256
 wContactsEnd:
 ASSERT LOW(wContacts) == 0 && wContactsEnd <= $cf00
+DEF GRID_OFFSET EQU wLanes + 8 * LANE_SIZE - wGates
+
 SECTION UNION "DMA code", HRAM[$ff80]
 hTransfer:  ds 16
 
@@ -166,6 +179,12 @@ ENDC
     ; The collection dispatcher also runs on standalone boot. It already
     ; cleared both active WRAM windows and all video memory.
     RESTORE_BEST wBest
+    ; Sample human launch timing once. Subsequent retries advance through
+    ; all four validated plans. No RNG or speed changes during play.
+    ldh a,[$ff04]
+    swap a
+    and 3
+    ld [wVariant],a
     CHECK_EXIT wBest
     ld hl, Transfer
     ld de, hTransfer
@@ -284,7 +303,7 @@ ENDC
 .waitPad:
     ; Sample the pad after returning the HUD ramps to the board.
     ldh a, [rLY]
-    cp 24
+    cp 18
     jr nz, .waitPad
     call input_update
     LEAVE_ON_SELECT wBest
@@ -297,6 +316,11 @@ ENDC
     call Render
     ldh a, [rLY]
     ld [wLogicLY], a
+    ; The displayed frame, not the pending one, determines the palette pass.
+    ; Cards use signed tiles. Never recolor the bottom of a pause or result.
+    ldh a,[rLCDC]
+    bit 4,a
+    call nz,FooterInks
     call WaitBlank
     call Upload
     ldh a, [rLY]
@@ -341,7 +365,7 @@ IF DEF(COLLECTION)
     ; Install the shared card colors once while the board is hidden.
     inc a
     ld [sCardTint],a
-    call ActionInks
+    ; FooterInks has already installed the card keycaps in BG0.
     ld hl,UIColors
     ld a,$80+3*8
     ldh [$ff68],a
@@ -355,7 +379,16 @@ IF DEF(COLLECTION)
     ld a,[sCardTint]
     and a
     jr nz,.resume
-    call HudInks
+    ; FooterInks already installed the next header except for BG6.
+    ; Leave more VBlank time for the two full map planes and OAM.
+    ld a,$80+6*8
+    ldh [$ff68],a
+    ld hl,UIColors+24
+    ld c,$69
+    REPT 8
+        ld a,[hl+]
+        ldh [c],a
+    ENDR
     jr .normal
 .resume:
     ; Returning from any card, BG0 and BG4–6 already hold the HUD colors.
@@ -409,7 +442,6 @@ HudInks:
         ld a,[hl+]
         ldh [c],a
     ENDR
-ActionInks:
     ld a,$80
     ldh [$ff68],a
     ld hl,ActionColors
@@ -420,9 +452,9 @@ ActionInks:
     ENDR
     ret
 
-; All eight ramps can be occupied by the board. Use the existing wait
-; before line 24 to hand four ramps back after their last HUD scanline.
-; The first two playfield rows, including claimed gates, only use BG1–3.
+; All eight ramps can be occupied in the six lanes. The arch wall
+; (lines 8–23) only uses BG1–3. The dock (120–135) only uses BG0/3/4.
+; Both safe intervals are checked when compiling every board.
 ; Four consecutive bytes cost 64 dots after polling for mode 0.
 MACRO RETURN_RAMP
     ld hl,\3
@@ -447,9 +479,25 @@ ENDM
 BoardInks:
     ld c,$69
     RETURN_RAMP 8,6,wColors+24
-    RETURN_RAMP 16,0,Palettes
-    RETURN_RAMP 18,4,wColors+8
-    RETURN_RAMP 20,5,wColors+16
+    RETURN_RAMP 10,0,Palettes
+    RETURN_RAMP 12,4,wColors+8
+    RETURN_RAMP 14,5,wColors+16
+    RETURN_RAMP 16,7,wColors+32
+    ret
+
+; Restore the three bottom roles while the full starting bank is visible.
+; These assignments are constant even on a miss or the last tick of a timer.
+FooterInks:
+    ld c,$69
+    RETURN_RAMP 129,6,ActionColors
+    RETURN_RAMP 131,5,UIColors+16
+    RETURN_RAMP 133,7,UIColors+8
+IF DEF(COLLECTION)
+    ; The footer uses only 5, 6 and 7. Neither the keycaps nor the
+    ; red clock can see these writes to next frame's cream and hearts.
+    RETURN_RAMP 136,0,ActionColors
+    RETURN_RAMP 138,4,UIColors+8
+ENDC
     ret
 
 Transfer:
@@ -512,6 +560,13 @@ Preload:
     ld a, [wNextBank]
     call ArcadeCopy
     ld bc, (1 << 8) | 8 ; followed by five 8-byte background palettes
+    ld a, [wNextBank]
+    call ArcadeCopy
+    ; Below the scenery, outside the 160 local patterns. Read this under
+    ; the result card so even the fastest A retry has both choices ready.
+    ld hl, $5e00
+    ld de, wOtherContacts
+    ld bc, 8 << 8
     ld a, [wNextBank]
     jp ArcadeCopy
 
@@ -628,8 +683,27 @@ ENDC
     ld a, [wNextBank]
     ld [wStageBank], a
     call ArcadeCopy
+    ; Copy the fixed rows and attributes only. Render will replace each
+    ; moving strip in full. Skipping them keeps the heaviest stage change
+    ; inside the same frame, ahead of the dock's palette handoff.
     ld de, wMap
-    ld bc, 36 << 8
+    ld bc, 3 << 8
+    ld a, [wStageBank]
+    call ArcadeCopy
+    FOR row, 1, 7
+        ld a, [wLanes + row * LANE_SIZE]
+        and a
+        jr nz, .moving{d:row}
+        ld hl, Stage1 + GRID_OFFSET + FIELD_MAP + row * 64
+        ld de, wMap + FIELD_MAP + row * 64
+        ld bc, 2 << 8
+        ld a, [wStageBank]
+        call ArcadeCopy
+.moving{d:row}:
+    ENDR
+    ld hl, Stage1 + GRID_OFFSET + 15 * 32
+    ld de, wMap + 15 * 32
+    ld bc, (3 + 18) << 8
     ld a, [wStageBank]
     call ArcadeCopy
     ; A new session round changes the opening offsets, never mid-crossing.
@@ -661,7 +735,7 @@ ENDC
     add hl, de
     dec b
     jr nz, .align
-    call InitDive
+    call InitRides
     call TuneStage
 IF DEF(COLLECTION)
     ld a,[wStage]
@@ -677,6 +751,7 @@ IF DEF(COLLECTION)
 ENDC
 
 Spawn:
+    call ReleaseFloat
     xor a
     ld [wMode], a
     ld [wLanding], a
@@ -685,7 +760,7 @@ Spawn:
     call Blank
     ld a, 72
     ld [wX], a
-    ld a, 128
+    ld a, FIELD_Y + 7 * 16
     ld [wY], a
     ld a, 7
     ld [wRow], a
@@ -737,6 +812,7 @@ ENDC
     ret z
     ld a,3
     ld [wHearts],a
+    call InitRides
     jp Spawn
 .card:
 IF DEF(COLLECTION)

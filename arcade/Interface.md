@@ -48,13 +48,13 @@ Keep the same three heart tiles at the far left of row 0 in all games. Spend one
 | --- | --- | --- |
 | Magic | Hearts, stage or combo, ice room fraction, clock and score | Row 17 has A Jump, B Trap and foes left. |
 | Court | Hearts, gold wave fraction, cream objective and ice count. A gold crown marks a hunt. Boss name and health replace the wave during a duel. | Row 17 has Dash, Nova, the chain, Surge and six crystal sockets. The intermission shows awards and the next wave. |
-| Puddle | Hearts, gold stage number, ice gate fraction and score | Row 1 shows A Up, B Down and the clock. A rescue briefly shows who made it and the points earned. |
+| Puddle | Hearts, gold stage number, ice gate fraction and score | Row 17 shows A Up, B Down and the clock. A rescue briefly shows who made it and the points earned. |
 
 ## Apply colors in code
 
 - **Launcher.** Use `Page` and `Canvas`. The shared `UI_MENU` row pairs `button()` at ink 2 with `text()` at ink 3. Each 8 × 8 cell has one palette. When composing a different row, reuse the same named values. Keep painted plates and dynamic labels separate.
 - **Cards.** In [scorecards.asm](scorecards.asm), use `PAPER` for body, `HONEY` for gold, `ICE` for information and `BLUSH` for red. For example, `CENTER 10,BLUSH,"RESTART STAGE?"` leaves the choice below it free to use gold. Use `ActionText` for full-size keys and `ResultFooter` for packed strips. The latter uses `UI_ACTIONS` so gold keys and cream verbs can share a cell. Disabled strips use `PAPER`.
-- **HUDs.** [Magic](../magic/art.py) and [Court](../survival/assets.py) reuse the common rows. The Magic ledge markers and storm share the gold and warning rows. [Puddle](../crossing/main.asm) gives the HUD colors back to the board during the existing wait for input. Keep gate and deck colors independent.
+- **HUDs.** [Magic](../magic/art.py) and [Court](../survival/assets.py) reuse the common rows. The Magic ledge markers and storm share the gold and warning rows. [Puddle](../crossing/main.asm) restores the lane colors during the gate wall and prepares the control colors during the dock. Keep BG1–3 for the wall and BG0/3/4 for the dock. The footer uses BG6 for keys and text, BG5 for the gold timer and BG7 for warnings. During the footer, restore BG0 and BG4 for the next header. Only BG6 still needs changing at VBlank.
 
 | Card roles in order | PAPER | HONEY | ICE | BLUSH | ACTIONS |
 | --- | ---: | ---: | ---: | ---: | ---: |

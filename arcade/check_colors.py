@@ -76,9 +76,9 @@ def menus(image, game):
             inks(c, 17, UI_NIGHT, left=40, right=48)
             inks(c, 17, UI_NIGHT, UI_LILAC, left=56, right=88)
         elif game == 2:
-            inks(c, 1, UI_NIGHT, UI_GOLD, UI_CREAM, right=120)
+            inks(c, 17, UI_NIGHT, UI_GOLD, UI_CREAM, right=120)
             c.step(900)
-            inks(c, 1, UI_NIGHT, UI_RED, UI_HEART[2], left=120)
+            inks(c, 17, UI_NIGHT, UI_RED, UI_HEART[2], left=120)
         else:
             inks(c, 0, UI_NIGHT, UI_GOLD, left=32, right=56)
             inks(c, 0, UI_NIGHT, UI_ICE, left=56, right=72)

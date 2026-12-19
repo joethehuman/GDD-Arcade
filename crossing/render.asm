@@ -1,16 +1,35 @@
-; The stream contains 8 rows of 32 tile IDs per half. Rotating the
-; source pixel by three picks the phase and the first coarse tile.
+; Short lanes have 32 tile IDs per phase. A 256px group at $7000+
+; has two copies of each phase and 64 IDs, so a 32-byte fetch is safe
+; even one pixel before the seam. Alternate rows use the same packing.
 MACRO DRAW_LANE
+    ld a, [wAlternate]
+    cp \1
+    ld a, $7c
+    jr z, .picture\@
     ld a, [wLanes + \1 * LANE_SIZE + PICTURE]
-    and $7f
+    and a
     jr z, .skip\@
+.picture\@:
     ld h, a
+    cp $70
     ld a, [wLanes + \1 * LANE_SIZE + PHASE]
+    jr c, .short\@
     rrca
     rrca
     rrca
     ld l, a
-    ld de, wMap + 64 + \1 * 64
+    and $e0
+    add l
+    jr nc, .ready\@
+    inc h
+    jr .ready\@
+.short\@:
+    rrca
+    rrca
+    rrca
+.ready\@:
+    ld l, a
+    ld de, wMap + FIELD_MAP + \1 * 64
     call Strip
 .skip\@:
 ENDM
@@ -24,6 +43,14 @@ Render:
 IF DEF(COLLECTION)
     ; Only the last crash can lead to the loss card. The earlier
     ; two return directly to the last bank after the impact.
+    cp BANKED
+    jr nz, .impact
+    ; Only the final landing freezes before moving the lanes (PlayFrame).
+    ld a, [wCount]
+    cp 3
+    jp z, .actors
+    jr .board
+.impact:
     cp DEAD
     jr nz, .board
     ld a, [wLanding]
@@ -42,12 +69,13 @@ ENDC
 .actors:
     call EdgeWarning
     call Actors
-    ld a, [wDive]
-    and a
-    call nz, DiveSprites
     ld a, [wDiveRow]
     and a
-    call z, Signals
+    jr z, .signals
+    call DiveSprites
+    jp HUD
+.signals:
+    call Signals
     jp HUD
 
 ; Alert on the outgoing edge only, about half a second before a ride
@@ -99,6 +127,11 @@ Strip:
     push hl
     call .line
     pop hl
+    ld a, h
+    cp $70
+    jr c, .half
+    inc h
+.half:
     inc h
 .line:
     ld bc, 1 << 8
@@ -113,7 +146,7 @@ LightGate:
     dec a
     ld c, a
     ld b, 0
-    ld hl, wMap + 64
+    ld hl, wMap + FIELD_MAP
     add hl, bc
     ld a, TTaken
     ld [hl+], a
@@ -125,7 +158,7 @@ LightGate:
     ld [hl+], a
     inc a
     ld [hl], a
-    ld hl, wAttrs + 64
+    ld hl, wAttrs + FIELD_MAP
     add hl, bc
     ld a, 2
     ld [hl+], a
@@ -142,8 +175,8 @@ IF DEF(COLLECTION)
     ret z
 ENDC
     ; Keys stay gold, verbs cream. Only the timer turns red at three.
-    xor a
-    ld hl,wAttrs+32
+    ld a,6
+    ld hl,wAttrs+FOOTER
     REPT 15
         ld [hl+],a
     ENDR
@@ -155,7 +188,7 @@ ENDC
     cp BANKED
     ld a,5
     jr z,.clock
-    dec a
+    ld a,7
 .clock:
     REPT 5
         ld [hl+],a
@@ -184,11 +217,11 @@ ENDC
     call TrimScore
     ; Only a final impact or a completed rescue replaces the controls.
     xor a
-    ld hl, wMap + 32
+    ld hl, wMap + FOOTER
     REPT 20
         ld [hl+], a
     ENDR
-    ld de, wMap + 32
+    ld de, wMap + FOOTER
     ld a, [wMode]
     cp DEAD
     jp z, .miss
@@ -202,7 +235,7 @@ IF !DEF(COLLECTION)
     jp z, Text
 ENDC
 .timer:
-    ld de, wMap + 48
+    ld de, wMap + FOOTER + 16
     ld a, CHARVAL("~")
     ld [de], a
     inc de
@@ -214,9 +247,9 @@ ENDC
     cp 4
     jr nc, .promptRow
     ld a, CHARVAL("!")
-    ld [wMap + 47], a
+    ld [wMap + FOOTER + 15], a
 .promptRow:
-    ld de,wMap+32
+    ld de,wMap+FOOTER
     ld hl,MsgKeys
     jp Text
 .miss:
@@ -321,8 +354,8 @@ Two:
 
 AlertText:
     push hl
-    ld hl,wAttrs+32
-    ld a,4
+    ld hl,wAttrs+FOOTER
+    ld a,7
     REPT 15
         ld [hl+],a
     ENDR
@@ -385,10 +418,10 @@ IF DEF(COLLECTION)
 ELSE
     ; Hide every board-specific tile before the next tile bank is loaded.
     ; The HUD and three claimed gate arches use static art.
-    ld hl, wMap + 2 * 32
+    ld hl, wMap + FIELD_MAP
     ld b, 16
     call EraseRows
-    ld hl, wAttrs + 2 * 32
+    ld hl, wAttrs + FIELD_MAP
     ld b, 16
     call EraseRows
     FOR i, 0, 3
@@ -529,7 +562,7 @@ Signals:
 GateSprites:
     ld hl, wOAM
     xor a
-    REPT 56
+    REPT 64
         ld [hl+], a
     ENDR
     ld hl, wOAM + 20
@@ -540,7 +573,7 @@ GateSprites:
         ld a, [wGates + n]
         add 4
         ld b, a
-        ld c, 36
+        ld c, FIELD_Y + 16 + 4
         ld de, (TCarl << 8) | 4
         ld a, [wFirst]
         bit n, a
@@ -656,7 +689,7 @@ Actors:
     jr nz, .air
     ld a, [wTarget]
     swap a
-    add 40
+    add FIELD_Y + 24
     call AimMark
     jr .effect
 .air:
@@ -681,7 +714,7 @@ Actors:
     ld hl, wOAM + 32
     ld a, [wRow]
     swap a
-    add 36
+    add FIELD_Y + 20
     ld c, a
     ld a, [wFrame]
     and 8
@@ -808,7 +841,7 @@ Sparks:
     ld c, [hl]
     jr Fan
 .arc:
-    db 40, 39, 37, 36, 35, 34, 33, 33, 32, 32, 33, 34, 35, 36, 37, 39
+    db 32, 31, 29, 28, 27, 26, 25, 25, 24, 24, 25, 26, 27, 28, 29, 31
 .miss:
     ld hl, wLanding
     ld a, [hl]

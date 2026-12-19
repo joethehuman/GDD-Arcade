@@ -47,8 +47,24 @@ PlayFrame:
 .travel:
     ; Departure uses the position just shown. A successful vertical hop
     ; leaves that track immediately, even on its last safe pixel.
+IF DEF(COLLECTION)
+    ; On the final landing the arch is already locked in. Freeze the
+    ; displayed lanes for the victory chime. Render can reuse both map
+    ; planes while the cartridge commits the record and awards.
+    ld a, [wHop]
+    cp 1
+    jr nz, .drift
+    ld a, [wTarget]
+    and a
+    jr nz, .drift
+    ld a, [wCount]
+    cp 2
+    jr z, .bonus
+.drift:
+ENDC
     call MoveLanes
     call MoveDive
+.bonus:
     ld a, [wStarted]
     and a
     jr z, .move
@@ -287,6 +303,8 @@ MoveLanes:
     inc l
     inc l
     inc l
+    ; A zero length encodes a 256px group. The natural byte wrap
+    ; also handles two-pixel steps in either direction.
     bit 7, a
     jr z, .positive
     add [hl]
@@ -339,7 +357,7 @@ Contact:
     ld c, a
     ld a, [wX]
     sub c
-    cp 40
+    cp FLOAT_BEAM
     jr nc, .hull
     ld b, MISS_DIVE
     ld a, $80
@@ -353,6 +371,13 @@ Contact:
     ENDR
     ld h, [hl]
     ld l, c
+    ld a, [wAlternate]
+    ld c, a
+    ld a, [wRow]
+    cp c
+    jr nz, .read
+    ld h, HIGH(wOtherContacts)
+.read:
     ld a, [hl]
     ret
 
@@ -449,6 +474,9 @@ Hop:
     jr nz, .credit
     xor a
     ld [wHold], a
+    push bc
+    call BoardFloat
+    pop bc
 .credit:
     ld a, [wFarthest]
     ld hl, wRow
@@ -646,6 +674,7 @@ RecoverCrossing:
     ld a,60
     ld [wDeadline],a
 .bank:
+    call ReleaseFloat
     xor a
     ld [wMode],a
     ld [wMiss],a
@@ -657,8 +686,8 @@ RecoverCrossing:
     ld a,[wSafeRow]
     ld [wRow],a
     ld [wTarget],a
-    inc a
     swap a
+    add FIELD_Y
     ld [wY],a
     ld a,[wSafeX]
     ld [wX],a

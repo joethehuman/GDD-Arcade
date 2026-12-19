@@ -5,6 +5,7 @@ import json
 
 from playtest import BUILD, DEAD, HOP, PAUSE, PLAY, ROM, projected, retry, run_tracks
 from probe import Observer
+from tiles import formation
 
 
 def at_board(stage):
@@ -23,92 +24,130 @@ def at_board(stage):
     return d
 
 
-def fort(d):
-    d.slide(120)
-    run_tracks(d, [6], "crab")
-    # Start just before the first bubble. Stay aboard for the whole warning.
-    for _ in range(450):
-        if d["DiveX"] == 117:
-            break
-        d.tick(1)
-    assert d["DiveX"] == 117
-    d.tap("up", 12)
-    assert d["Row"] == 4 and not d["Dive"]
+# Occupied ticks before the drops. The second note starts a 22-tick
+# critical period. Use only visible landings on the three real playfields.
+CALM = {7: 96, 8: 84, 9: 72}
+ROWS = {7: 4, 8: 3, 9: 2}
 
 
-def regatta(d):
-    """Find an intentional transfer to a pontoon about to sink.
+def reach_bank(d):
+    stage = d["Stage"]
+    if stage == 7:
+        d.slide(120)
+        run_tracks(d, [6], "pier")
+    else:
+        d.slide(40)
+        run_tracks(d, [6, 5] if stage == 8 else [6, 5, 4], "entry")
+    assert d["Row"] == d["DiveRow"] + 1
 
-    Require a route to the upper plank with time for a full hop on the last
-    dry tick. All predictions are checked by playing the resulting buttons.
-    """
-    d.slide(72)
-    run_tracks(d, [6, 5, 4], "entry")
-    _, _, top = projected(d, 1)
-    _, mid, _ = projected(d, 2)
-    start = d["DiveX"]
-    choices = []
-    for x in (24, 40):
-        walk = abs(x - d["X"]) // 16 * 12 + 5
-        for wait in range(10, 360):
-            land = walk + wait + HOP
-            left = (start + mid(land)) % 216
-            if not (4 <= left <= 13 and 10 <= x - left <= 30):
+
+def board_float(d, marked=True, forward=False, edge=False):
+    """Choose an actual marked or dependable deck, leaving room to ride."""
+    stage = d["Stage"]
+    row = ROWS[stage]
+    deadline = (d["Seconds"]-1)*60 + d["Deadline"]
+    length = CALM[stage]+48
+    addr = d.names["wLanes"] + 8*row
+    phase = d.p.memory[addr+1]
+    _, drift, _ = projected(d, row)
+    marks = {(phase + d[k]) % 256 for k in ("DiveX", "DiveOther")}
+    if row != 4:
+        _, next_drift, _ = projected(d, row-1)
+        upper = d.p.memory[addr-7]
+    options = []
+    for x in range(8, 153, 16):
+        walk = abs(d["X"]-x)//16*12+5
+        for wait in range(5, deadline-walk-length-32):
+            t = walk + wait + HOP
+            last = t + length - 1
+            go = x + drift(last) - drift(t)
+            if not 8 <= go <= 152:
                 continue
-            jump = land
-            while (start + mid(jump + 1)) % 216 <= 53:
-                jump += 1
-            takeoff = x + mid(jump) - mid(land)
-            if top(takeoff, jump + HOP) <= 9:
-                choices.append((jump, abs(x - left - 20), x, wait))
-    assert choices
-    _, _, x, wait = min(choices)
+            pos = (x + phase - drift(t)) % 256
+            if not any((start in marks) == marked and abs(pos-start-20) <= 10
+                       for start, width in formation(stage, row, d["Variant"])):
+                continue
+            if forward and row != 4:
+                aim = (go + upper - next_drift(last+HOP)) % 256
+                if not any(6 <= aim-off < width-6
+                           for off, width in formation(stage, row-1, d["Variant"])):
+                    continue
+            target = (12 if row == 4 else 148) if edge else 80
+            options.append((4*abs(go-target)+t, x, wait))
+    assert options, ("no float", stage, d["Variant"], marked, forward, deadline)
+    _, x, wait = min(options)
     d.slide(x)
     d.tick(wait)
-    d.tap("up", 12)
-    assert d["Row"] == 2 and not d["Dive"]
+    d.note("approach")
+    d.tap("a", HOP)
+    assert d["Row"] == row and d["Dwell"] == int(marked)
+    d.note("aboard")
 
 
-def immersion(stage, escape):
+def exercise(d, outcome, pause=False, folder=None):
+    stage = d["Stage"]
+    calm = CALM[stage]
+    reach_bank(d)
+    board_float(d, outcome != "solid", outcome == "forward", outcome == "edge")
+
+    def mark(tag):
+        d.note(tag)
+        if folder:
+            d.p.screen.image.save(folder / f"{stage}-{tag}.png")
+
+    if outcome == "solid":
+        d.tick(calm+50)
+        assert d["Mode"] == PLAY and not (d["Dwell"] or d["Dive"])
+        d.tap("b", 12)
+        assert d["Row"] == ROWS[stage]+1
+        return
+    d.tick(calm-1)
+    assert d["Dive"] == 0
+    d.tick(1)
+    assert d["Dive"] == 1 and d["BubbleTime"]
+    assert d.p.memory[0xff18] in (0x9d, 0xff)  # write-only on hardware
+    d.tick(3)
+    mark("warning")
+    if pause:
+        d.tick(1, "start")
+        assert d["Mode"] == PAUSE
+        fields = ("X", "DiveX", "Dive", "Dwell", "Clock", "Deadline", "Seconds")
+        frozen = [d[k] for k in fields]
+        d.tick(41)
+        assert frozen == [d[k] for k in fields]
+        d.tick(1, "start")
+        assert d["Mode"] == PLAY
+    d.tick(22)
+    assert d["Dive"] == 1
+    d.tick(1)
+    assert d["Dive"] == 2 and d["BubbleTime"]
+    d.tick(5)
+    mark("critical")
+    d.tick(16)
+    assert d["Mode"] == PLAY and d["Dive"] == 2 and d["Dwell"] == calm+48
+    mark("last")
+    if outcome in ("forward", "back"):
+        d.tap("a" if outcome == "forward" else "b", HOP)
+        assert d["Mode"] == PLAY and d["Dive"] == 3
+        assert d["Row"] == ROWS[stage] + (-1 if outcome == "forward" else 1)
+        mark(outcome)
+    else:
+        d.tick(1)
+        assert d["Mode"] == DEAD and d["Dive"] == 3 and d["Miss"] == 4
+        d.tick(4)
+        mark("lost")
+        retry(d, 4)
+        assert d["Row"] == ROWS[stage]+1 and not (d["Dive"] or d["Dwell"])
+
+
+def immersion(stage, outcome):
     d = at_board(stage)
     folder = BUILD / "crossing-dives"
     folder.mkdir(exist_ok=True)
     try:
-        (fort if stage == 7 else regatta)(d)
-        for _ in range(60):
-            if d["Dive"]:
-                break
-            d.tick(1)
-        assert d["Dive"] == 1
-        _, drift, _ = projected(d, d["Row"])
-        x = d["DiveX"]
-        lead = next(n for n in range(1, 80) if 54 <= x + drift(n) <= 80)
-        assert lead >= 36
-        d.tick(6)
-        d.p.screen.image.save(folder / f"{stage}-warning.png")
-        d.tick(1, "start")
-        assert d["Mode"] == PAUSE
-        frozen = [d[k] for k in ("X", "DiveX", "Dive", "Clock", "Deadline", "Seconds")]
-        d.tick(41)
-        assert frozen == [d[k] for k in ("X", "DiveX", "Dive", "Clock", "Deadline", "Seconds")]
-        d.tick(1, "start")
-        d.tick(lead - 7)
-        assert d["Mode"] == PLAY and d["Dive"] == 2
-        d.p.screen.image.save(folder / f"{stage}-last.png")
-        if escape:
-            d.tap("up", 12)
-            assert d["Mode"] == PLAY and d["Dive"] == 3
-            assert d["Row"] == (3 if stage == 7 else 1)
-            d.p.screen.image.save(folder / f"{stage}-escaped.png")
-        else:
-            d.tick(1)
-            assert d["Mode"] == DEAD and d["Dive"] == 3 and d["Miss"] == 4
-            d.tick(4)
-            d.p.screen.image.save(folder / f"{stage}-lost.png")
-            retry(d, 4)
-        outcome = "escape" if escape else "loss"
+        exercise(d, outcome, pause=True, folder=folder)
         (folder / f"{stage}-{outcome}.json").write_text(json.dumps(d.record) + "\n")
-        print(stage, outcome, lead, "active warning ticks", d.busy, "objects/line", d.line, "latest LY")
+        print(stage, outcome, d.busy, "objects/line", d.line, "latest LY")
     finally:
         d.stop()
 
@@ -130,8 +169,8 @@ def hold(stage):
 
 if __name__ == "__main__":
     print("ROM", hashlib.sha256(ROM.read_bytes()).hexdigest())
-    for level in (7, 9):
-        immersion(level, False)
-        immersion(level, True)
+    for level in ROWS:
+        for case in ("loss", "forward", "back", "solid", "edge"):
+            immersion(level, case)
     for level in range(1, 10):
         hold(level)

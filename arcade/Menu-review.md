@@ -19,7 +19,7 @@ Everyone shares one automatic save. A fresh game starts with Stage 1 open in eac
 | Trophy room | Use the D-pad to choose. Start switches Goals and Skills. A opens a case. Left and Right browse all 18. A jumps to the next unread trophy while stars remain. B steps back. Select returns to the title or picker. |
 | Ending | A advances from Grand Champion to the credits. Press A again to return to the game picker. Release between presses. Select exits to the picker. |
 
-Gold buttons show what you can press now. In Puddle, look above the gates for **A Up**, **B Down**, and the clock. In Court, a hollow button beside a filling meter means the move is still recharging.
+Gold buttons show what you can press now. In Puddle, look below the dock for **A Up**, **B Down**, and the clock. In Court, a hollow button beside a filling meter means the move is still recharging.
 
 ## Scores and replays
 
@@ -90,6 +90,8 @@ An expanding Nova takes priority over Dash Blast. **Crowd Control** is a trophy 
 ### Princess Puddle Jumper
 
 Take Carl, Mongo and then Donut to three different gold gates. Choose their gates in any order. A or Up hops toward the gates. B or Down hops back. Use Left and Right to line up. Tap again to leave a moving deck. The countdown starts at the dock and resets for each crossing. It runs from 18 seconds in stage 1 to 11 in stages 8 and 9. A hop launched in time gets to land. Pause freezes the countdown.
+
+Watch the next mint edge before boarding. Stages 3, 4, 7, 8 and 9 have four arrangements. A last-heart retry changes the arrangement and keeps earned gates. On stages 7–9, red and white stripes identify a pontoon that can sink. Its timer starts at touchdown. When the ends dip and bubbles rise, look for a way across. Red exclamation marks are the last warning. B always leads back to a bank from a striped deck.
 
 Each new highest row earns 10. A close departure or centered landing can add 20. A gate pays 100 plus a speed award starting at 150 and dropping by 10 each second after the first hop. A clean stage adds 100. Any miss costs the clean bonus. A bank recovery preserves the progress you earned before leaving that bank and keeps the clock running with at least two seconds left. Timeout or loss of the last heart costs the unbanked climb. B on the loss card returns to the map. Reaching the third gate saves the stage score, skill progress and the next unlock.
 

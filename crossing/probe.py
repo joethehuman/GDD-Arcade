@@ -5,7 +5,8 @@ import hashlib
 import itertools
 import json
 
-from playtest import BUILD, CLEAR, Driver, PAUSE, PLAY, ROM, STAGES, TRAINS, cross, hulls, route
+from playtest import BUILD, CLEAR, Driver, PAUSE, PLAY, ROM, STAGES, cross, route
+from tiles import STARTS, TRAINS, formation, hulls
 
 
 class Observer(Driver):
@@ -21,7 +22,7 @@ class Observer(Driver):
                       for line in (BUILD / "crossing.inc").read_text().splitlines()
                       if line.startswith("DEF T")}
         self.caps = self.tiles["TDip"]
-        self.water = {7: [0] * 4, 9: [0] * 4}
+        self.water = {s: [0] * 4 for s in (7, 8, 9)}
 
     def monitor(self):
         super().monitor()
@@ -35,6 +36,7 @@ class Observer(Driver):
             base = 0x4000 * self["NextBank"]
             if page == 8:
                 assert bytes(mem[0xc700:0xcc28]) == self.data[base:base + 1320], ("contacts", frame)
+                assert bytes(mem[0xcd00:0xce00]) == self.data[base+0x1e00:base+0x1f00], ("alternate", frame)
             else:
                 source = base + 0x1400 + (page - 1) * 1024
                 bank = int(page > 3)
@@ -46,7 +48,7 @@ class Observer(Driver):
         if self["Mode"] == PAUSE:
             # Gate markers stay above the card. No warnings obscure the menu.
             assert not signals and not any(self.obj[:20])
-            assert self.bg[32:38] == bytes(self.font[c] for c in "PAUSED")
+            assert self.bg[544:550] == bytes(self.font[c] for c in "PAUSED")
             return
         if self["Mode"] == CLEAR:
             assert not signals
@@ -68,7 +70,7 @@ class Observer(Driver):
             lead = ((28 * abs(speed) + 15) // 16 * 16 + abs(speed) - 1) // abs(speed)
             eta = next((t for t in range(lead + 1)
                         if 1 <= (edge + phase - (fraction + t * speed) // 16) % pitch <= width - 2), 99)
-            post = (i * 16 + 36, 8 if speed > 0 else 160)
+            post = (i * 16 + 28, 8 if speed > 0 else 160)
             lit = post in signals
             # A fractional step can start the cue up to two frames early.
             assert lit == (0 < eta <= 28) or (lit and 28 < eta <= lead), (name, i, frame, eta)
@@ -93,7 +95,7 @@ class Observer(Driver):
             lane = self.names["wLanes"] + 8 * self["Target"]
             if self.p.memory[lane] == 2:
                 # The two paw pixels stay at the destination while the body rises.
-                assert self.obj[16:20] == bytes([16*self["Target"] + 40, self["X"] + 4,
+                assert self.obj[16:20] == bytes([16*self["Target"] + 32, self["X"] + 4,
                                                 self.tiles["TShadow"], 7])
         awarded = self["Flash"] >= 23 and self["Feedback"] in (1, 2)
         glints = sum(bool(self.obj[i]) and self.obj[i + 2] == self.tiles["TSpark"]
@@ -105,44 +107,47 @@ class Observer(Driver):
             assert not glints
 
     def inspect_water(self):
-        stage = self["Stage"]
-        row = 4 if stage == 7 else 2
-        x, cue = self["DiveX"], self["Dive"]
+        stage, cue = self["Stage"], self["Dive"]
+        row = {7: 4, 8: 3, 9: 2}[stage]
         assert self["DiveRow"] == row
         lane = self.names["wLanes"] + 8 * row
-        pitch = self.p.memory[lane + 4]
-        assert x < 3 * pitch and (self.p.memory[lane + 1] + x) % pitch == 0
-        if 54 <= x <= (80 if stage == 7 else 98):
-            expected = 3
-        elif stage == 7 and 81 <= x <= 103:
-            expected = 1 if x >= 92 else 2
-        elif stage == 9 and 18 <= x <= 53:
-            expected = 1 if x <= 35 else 2
-        else:
-            expected = 0
-        assert cue == expected, (self.p.frame_count, x, cue)
+        phase = self.p.memory[lane+1]
+        x, other = self["DiveX"], self["DiveOther"]
+        bands = STARTS[stage][self["Variant"]][1]
+        decks = formation(stage, row, self["Variant"])
+        assert {(x+phase) % 256, (other+phase) % 256} == {decks[i][0] for i in bands}
         self.water[stage][cue] += 1
-        marks = [self.obj[i:i + 4] for i in range(40, 56, 4) if self.obj[i]]
+        marks = [self.obj[i:i+4] for i in range(40, 64, 4) if self.obj[i]]
+        y = 24 + 16*row
+        assert len(marks) == len(bands)*2 + (2 if cue else 0)
+        for start in ([other] if other != x else []) + ([] if cue else [x]):
+            for side in (0, 1):
+                assert marks.pop(0) == bytes([y+4, (start+8+side*32) % 256,
+                                              self.tiles["TStrap"], 4+32*side])
         if not cue:
-            assert not marks
             return
-        assert len(marks) == 4
         if cue == 3:
+            # Includes clipped left and right ends. All visible tiles of
+            # the sunken deck must be the same uninterrupted water pattern.
+            signed = x-256 if x >= 208 else x
             for line in (0, 1):
-                at = (2 + row * 2 + line) * 32 + x // 8 - 1
-                assert self.bg[at:at + 8] == bytes([self.bg[at + 8]]) * 8, ("dip", at)
+                at = (1 + row*2 + line)*32
+                lo = max(0, signed//8-1)
+                hi = min(20, signed//8+7)
+                assert len(set(self.bg[at+lo:at+hi])) <= 1, ("dip", x, at)
             assert all(m[3] & 7 == 5 for m in marks)
         else:
             for j, offset in enumerate((8, 40)):
-                y, ox, tile, attr = marks[j]
-                assert (y, ox) == (32 + 16 * row, x + offset)
-                assert attr == (4 if j == 0 else 36)
-                assert tile == self.caps + cue - 1
-            # Both bubbles and at least one whole tip remain visible even
-            # with Donut on the deck, without exceeding the object limit.
-            assert [m[1] for m in marks[2:]] == [x + 1, x + 47]
-            if self["Row"] == row and not self["Hop"]:
-                assert max(abs(self["X"] - pos) for pos in (x + 4, x + 36)) >= 16
+                oy, ox, tile, attr = marks[j]
+                assert (oy, ox) == (y, (x+offset) % 256)
+                assert attr == 4 + 32*j
+                assert tile == (self.tiles["TAlarm"] if cue == 2 else self.caps)
+            if cue == 2:
+                for j, mark in enumerate(marks[2:]):
+                    assert mark == bytes([y + ((self["Dwell"] // 2) & 3), (x+16+j*16) % 256,
+                                          self.tiles["TBand"], 4+32*j])
+            else:
+                assert [m[1] for m in marks[2:]] == [(x+1) % 256, (x+47) % 256]
 
 
 def check_preload():
@@ -153,7 +158,7 @@ def check_preload():
         assert all(set(range(1, 29)) <= set(lamps) for lamps in d.lamps.values())
         assert len(d.lamps) == sum(row and row[0] in TRAINS or 0
                                   for _, lanes in STAGES for row in lanes)
-        assert all(min(count) for count in d.water.values())
+        assert all(count[0] for count in d.water.values())  # full warnings in dive_test.py
         assert all(d.rewards) and d.sights
         return dict(frames=d.p.frame_count, rewards=d.rewards, sights=d.sights,
                     uploads=d.uploads, verified_pages=len(d.pages), water=d.water,
@@ -195,7 +200,7 @@ class Repeater(Driver):
         if before is not None:
             assert self["Frame"] == (before + count) % 256, (self.p.frame_count, self["Run"])
             self.line = max(self.line, self["LogicLY"])
-            assert self.line < 144 and 144 <= self["UploadLY"] < 154
+            assert self.line < 129 and 144 <= self["UploadLY"] < 154
 
 
 def check_rounds():
