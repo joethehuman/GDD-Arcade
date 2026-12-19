@@ -63,7 +63,7 @@ The first stage opens directly in the arena. **Controls** in pause shows the but
 
 #### Upgrades
 
-Donut carries one power across all nine stages, including replays. Press **Start** on the Court map, a clear or a loss. You can play with points left over.
+Donut carries one power across all nine stages, including replays. The map shows its name and **LV1** or **MAX**. If you have points and no power equipped, it reads **NO POWER**. Press **Start** on the Court map, a clear or a loss. You can play with points left over.
 
 1. **Earn.** Court adds your best clear from each stage. You earn one point at each new total of **2,000 · 10,000 · 20,000 · 32,000 · 45,000 · 60,000**. A single clear can cross several marks. On a replay only the improvement counts. **Next Point** shows the current total and next target.
 2. **Upgrade.** Use Up and Down to preview a power. A spends one point on the highlighted row. The first point unlocks it at **LV1** and the second brings it to **MAX**. Each purchase saves immediately. Your very first power equips automatically.
@@ -72,7 +72,7 @@ Donut carries one power across all nine stages, including replays. Press **Start
 
 | Power | First point | Second point |
 | --- | --- | --- |
-| Fast Cast | About four automatic shots per second | About six per second |
+| Fast Cast | About four automatic shots per second | About five per second in waves and six against bosses |
 | Mongo | A companion circles and bites enemies | A twin attacks from the other side |
 | Dash Blast | Landing a dash deals two damage nearby | A wider burst deals four damage |
 

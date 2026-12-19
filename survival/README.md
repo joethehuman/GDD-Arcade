@@ -30,7 +30,7 @@ The top row shows hearts, the current wave and a count of seconds, enemies or cr
 
 **Points and retries.** See [Court points](../arcade/Menu-review.md#court-points) for every award. A boss loss lets you return to the start of that fight with the score and resources you brought in. Press A on **Boss Retry**. A change of equipped power or rank, a trip to the map or a return to games forfeits that checkpoint. Death in a normal wave sends you back to wave 1 of the same stage. Old records stay intact until beaten.
 
-**Powers take effect as soon as you play.** Fast Cast reduces the 20-tick spell interval to 14, then 10. Mongo orbits and bites. The second level adds a clockwork double on the opposite side. Dash Blast detonates at the end of a dash, making the landing point a tactical choice. Level two doubles the damage and widens the radius. An active full Nova takes precedence.
+**Powers take effect as soon as you play.** Fast Cast reduces the 20-tick spell interval to 14. At MAX it takes 12 ticks in waves and 10 in boss fights. Surge halves each interval. The collection map shows the equipped rank or **NO POWER** if you have points and no power equipped. Mongo orbits and bites. The second level adds a clockwork double on the opposite side. Dash Blast detonates at the end of a dash, making the landing point a tactical choice. Level two doubles the damage and widens the radius. An active full Nova takes precedence.
 
 ## Reading a boss
 
@@ -61,14 +61,14 @@ python survival/campaign_check.py
 
 The direct cartridge is `build/survival/arcade-survival.gbc`. The map and symbols are alongside it. `check.py --rom PATH` can verify a copied image. `make arcade` assembles those gameplay sources with the collection save and cards. See the [credits](../CREDITS.md) for the editable art sources. Use the relevant checks for the change. The optional `--pressure` sweep in `campaign_check.py` is for a wider balance study.
 
-The [collection check](../arcade/check_court.py) starts with a blank test cartridge, buys Fast Cast twice, clears all nine stages and replays Murder Dozer with Mongo. A second pass independently counts all rewards, checks the wave HUD and compares the final save. Three separate retry routes verify the boss entry state and the equipment warning. The reference clear takes 38,879 gameplay ticks and earns 114,290 points. See `build/arcade/court.json` for each objective and its totals.
+The [collection check](../arcade/check_court.py) starts with a blank test cartridge, buys Fast Cast twice, clears all nine stages and replays Murder Dozer with Mongo. A second pass independently counts all rewards, checks cast intervals, Nova refills and the wave HUD, and compares the final save. Three separate retry routes verify the boss entry state and the equipment warning. The reference clear takes 38,324 gameplay ticks and earns 114,250 points. See `build/arcade/court.json` for each objective and its totals.
 
 The direct recordings start from power-on with held-button sets. Route discovery used game state for observation. Playback uses no memory edits or saved states. [Mixed](clear.json) takes Mongo, Dash Blast, Fast Cast and Mongo. [Fast](fast-cast.json) takes Fast Cast twice and Dash Blast twice.
 
 | Direct recording | Frames | Final score | Crystals | Hearts left |
 | --- | ---: | ---: | ---: | ---: |
 | Mixed | 41,067 | 114,370 | 1,898 | 2 |
-| Fast | 40,518 | 116,610 | 1,854 | 1 |
+| Fast | 40,056 | 114,080 | 1,764 | 1 |
 
 [A third recording](no-wave3-xp.json) checks the Dozer without collecting any crystals during its stage.
 

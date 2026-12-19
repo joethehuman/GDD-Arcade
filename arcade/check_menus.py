@@ -484,8 +484,8 @@ LEVELS = EXTRA + 9
 MILESTONES = (2000, 10000, 20000, 32000, 45000, 60000)
 NAMES = (b"NONE", b"FAST CAST", b"MONGO", b"DASH BLAST")
 COURT_INPUTS = json.loads(Path("arcade/court-inputs.json").read_text())
-TOTALS = (5530, 13440, 23450, 34920, 47630, 58730, 74900, 93610, 114290)
-REPLAY_TOTAL = 114810
+TOTALS = (5530, 13440, 23090, 34420, 46690, 58710, 74880, 93570, 114250)
+REPLAY_TOTAL = 115130
 
 
 def court_steps(key):
@@ -527,8 +527,10 @@ def editor(c, levels, equipped):
     assert card_row(c, 7)[8:].strip() == NAMES[equipped]
     focus = field(c, 1, "cursor")
     if levels[focus] == 1 and left:
-        change = (b"4\x04" b"6 SHOTS/S", b"1\x04" b"2 MONGOS", b"2\x04" b"4 DAMAGE")[focus]
+        change = (b"4\x04" b"5 SHOTS/S", b"1\x04" b"2 MONGOS", b"2\x04" b"4 DAMAGE")[focus]
         assert card_row(c, 14)[7:].strip() == change
+    if focus == 0 and levels[0] == 2:
+        assert card_row(c, 14)[7:].strip() == b"5 SHOTS/SEC"
     for i, y in ((0, 9), (2, 12)):
         line = card_row(c, y)
         assert (line[1] == 4) == (focus == i)
@@ -597,7 +599,7 @@ def court(c):
             assert (c["hResult"], c["hUnread"], c["hFresh"]) == trophies
             assert card_row(c, 14)[1] == 3 and c.ram() == before
             c.shot(f"wave-{n:02}-returned")
-    assert c.profile(1)[SKILL:SKILL+3] == bytes([6, 4, 0])
+    assert c.profile(1)[SKILL:SKILL+3] == bytes([7, 4, 0])
     c.exit()
     assert c.picker_score() == TOTALS[-1]
     return unspent, boss
@@ -625,7 +627,7 @@ def wave_replay(c):
     assert powers(c) == (0, 2, 0)
     court_route(c, "3-mongo")
     c.step(45)
-    result(c, 1, 10530, 10530, REPLAY_TOTAL, gain=520)
+    result(c, 1, 10530, 10530, REPLAY_TOTAL, gain=880)
     assert not c["sCourtGain"] and c["sCourtLeft"] == 2
     assert c.profile(1)[SKILL+2] == 1 and c["hFresh"] == 15
     c.shot("bite-club-replay")
@@ -1096,31 +1098,67 @@ def court_save(total, levels=(0, 0, 0), active=0, clears=1):
 
 def upgrade_map(image):
     """The same power stays visible when the balance gives way to a best."""
+    # The Court route occupies switchable bank 29 at CPU address $4000.
+    bank = (29-1)*0x4000
+
     def label(row):
-        start = 28*0x4000 + SYM["CourtInfo"] + row*320
+        start = bank + SYM["CourtInfo"] + row*320
         return image[start:start+320]
 
     def shown(c):
         page = (0x9c00 if c.m[0xff40] & 8 else 0x9800) + 14*32
-        bank = (c.m[1, page] >> 3) & 1
-        return bytes(c.m[bank, 0x8140:0x8280])
+        vram = (c.m[1, page] >> 3) & 1
+        return bytes(c.m[vram, 0x8140:0x8280])
 
-    for active in range(4):
-        levels = tuple(int(active == n) for n in (1, 2, 3))
+    def replay(row, value):
+        # Five-digit scores can use the full-height BEST. Larger scores
+        # keep the compact legend and all seven digit positions.
+        full = value < 100000
+        expected = bytearray(label(row+12))
+        if full:
+            start = bank + SYM["CourtBest"]
+            expected[10*16:14*16] = image[start:start+64]
+        digits = str(value).rjust(5 if full else 7)
+        for tile, char in enumerate(digits, 19-len(digits)):
+            start = SYM["MapDigits"] + 16*"0123456789 ".index(char)
+            expected[tile*16:(tile+1)*16] = image[start:start+16]
+        return expected
+
+    for active, rank in ((0, 0), *product(range(1, 4), (1, 2))):
+        levels = tuple(rank if active == n else 0 for n in (1, 2, 3))
         data = court_save(9999990, levels, active)
         with boot(image, data) as c:
             c.picker(1)
             c.map(1)
-            # While browsing the next stop, either "6 points to spend"
-            # or the active power beside "5 to spend".
-            expected = bytearray(label(9+active))
+            # NO POWER or the specific rank, plus the correct unspent count.
+            index = 9 + 2*(active-1) + rank if active else 9
+            expected = bytearray(label(index))
             if active:
-                expected[11*16:19*16] = label(17)[:8*16]
+                expected[11*16:19*16] = label(9-rank)[11*16:19*16]
             assert shown(c) == expected
             c.tap("left")
-            assert shown(c)[:12*16] == label(18+active)[:12*16]
+            assert shown(c) == replay(index, 9999990)
             c.tap("right")
             assert shown(c) == expected and c.ram() == data
+
+    for index, total in enumerate(MILESTONES, 4):
+        data = court_save(total)
+        with boot(image, data) as c:
+            c.picker(1)
+            c.map(1)
+            assert shown(c) == label(index)
+            c.tap("left")
+            assert shown(c) == replay(index, total)
+            assert c.ram() == data
+
+    for score in (99990, 100000):
+        data = court_save(score, (2, 2, 2), 3)
+        with boot(image, data) as c:
+            c.picker(1)
+            c.map(1)
+            assert shown(c) == label(15)
+            c.tap("left")
+            assert shown(c) == replay(15, score) and c.ram() == data
 
 
 @contextmanager
@@ -1219,6 +1257,8 @@ def configurations(image, unspent, boss, replay):
                 c.tap("a", 7)
                 assert c["hCardKind"] == 3
                 assert card_row(c, 10)[8:].strip() == NAMES[active]
+                if live_levels[0] == 2:
+                    assert card_row(c, 13)[7:].strip() == b"5 SHOTS/SEC"
                 c.tap("b", 5)
                 assert c["hPauseChoice"] == 2 and c["hCardKind"] == 2
                 c.tap("up", 5)

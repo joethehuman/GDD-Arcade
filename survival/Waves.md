@@ -10,13 +10,13 @@ The clock runs only in **Survive**. **Defeat** counts actual kills from a fixed 
 | --- | --- | --- | ---: |
 | 1 · Green Room | Survive 18s · Defeat 30 | 1 | 0:32 |
 | 2 · Feeding Time | Defeat 32 · Survive 18s · Defeat 36 | 2 | 0:48 |
-| 3 · Murder Dozer | Survive 18s · Defeat 32 · Boss | 2 | 0:44 |
+| 3 · Murder Dozer | Survive 18s · Defeat 32 · Boss | 2 | 0:43 |
 | 4 · Loading Dock | Survive 18s · Defeat 36 · Survive 16s · Hunt 3 | 2 | 1:02 |
 | 5 · Night Shift | Defeat 36 · Survive 20s · Hunt 3 · Survive 22s | 2 | 1:12 |
-| 6 · The Keeper | Hunt 3 · Survive 20s · Defeat 36 · Boss | 1, 3 | 1:03 |
-| 7 · Pen Break | Survive 18s · Defeat 40 · Survive 20s · Hunt 4 · Survive 24s | 2, 4 | 1:39 |
-| 8 · Last Call | Defeat 36 · Survive 18s · Survive 16s · Hunt 4 · Defeat 48 · Survive 25s | 2, 4 | 1:50 |
-| 9 · Championship | Survive 22s · Defeat 40 · Hunt 4 · Survive 22s · Survive 26s · Boss | 2, 5 | 2:02 |
+| 6 · The Keeper | Hunt 3 · Survive 20s · Defeat 36 · Boss | 1, 3 | 1:01 |
+| 7 · Pen Break | Survive 18s · Defeat 40 · Survive 20s · Hunt 4 · Survive 24s | 2, 4 | 1:37 |
+| 8 · Last Call | Defeat 36 · Survive 18s · Survive 16s · Hunt 4 · Defeat 48 · Survive 25s | 2, 4 | 1:48 |
+| 9 · Championship | Survive 22s · Defeat 40 · Hunt 4 · Survive 22s · Survive 26s · Boss | 2, 5 | 2:00 |
 
 ## Recovery
 
@@ -82,7 +82,7 @@ Later approaches last 45 ticks. After the first star, signal a far-side lane for
 - After the second wave of stages 4–9, the game waits for a [Royal Favor](announcer.asm). Quick Dash cuts cooldown to 48 ticks. Crystal Magnet raises walking reach to 18. Long Surge adds 60 ticks on each refill. These expire at stage end.
 - [Court points](../arcade/Menu-review.md#court-points) cover every award. The 500 for a wave and the 1,100 for a stage stack, along with 100 per heart and 500 for zero hits. Only a stage clear saves its best. Scores use packed decimal tens with a final zero, capped at 9,999,990.
 - The [boss retry](rounds.asm) copies the live stage counters before the boss enters. It restores the same position, hearts, pickups already collected, cooldowns, score, favor, hit flag and trophy progress. Death during a wave restarts the whole stage. The checkpoint lives only in working RAM.
-- [Upgrades](../arcade/Menu-review.md#upgrades) use the total of stage bests across all nine stages. One level costs one point. Equip one power. Fast Cast reduces the delay to 14 then 10 ticks. Mongo orbits at radius 20, bites for two damage with a 16-tick enemy cooldown and gains a Clockwork twin at level two. Dash Blast deals two at the landing point to radius 32, then four to radius 44. A full Nova takes precedence. The standalone game retains its cumulative checkpoints, session high and choices after stages 1, 2, 4 and 6.
+- [Upgrades](../arcade/Menu-review.md#upgrades) use the total of stage bests across all nine stages. One level costs one point. Equip one power. Fast Cast cuts the interval to 14 ticks at LV1. At MAX it takes 12 ticks in Survive, Defeat and Hunt, and 10 in duels. With Surge those MAX intervals become 6 and 5. Mongo orbits at radius 20, bites for two damage with a 16-tick enemy cooldown and gains a Clockwork twin at level two. Dash Blast deals two at the landing point to radius 32, then four to radius 44. A full Nova takes precedence. The standalone game retains its cumulative checkpoints, session high and choices after stages 1, 2, 4 and 6.
 - Each Mongo can [bite](combat.asm) one target per tick, skipping enemies still on cooldown. Against ordinary and crowned enemies the reach is 11 pixels while Donut moves and eight while she stays in place, including when a wall blocks her. Boss reach stays at 13.
 
 ## Cast and formations

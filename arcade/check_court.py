@@ -14,7 +14,7 @@ import sys
 
 from check_menus import (GAMES, ROM, VARS, boot, card_row, court, court_choices,
                          court_save, court_steps, field, live, loss_card,
-                         upgrade_awards, wave_replay)
+                         upgrade_awards, upgrade_map, wave_replay)
 from check_profiles import SKILL, SYM, encode
 from survival.check import check_oam
 
@@ -61,6 +61,7 @@ class Audit:
         observe(c, self, {
             "startTour": self.start,
             "input_update": self.frame,
+            "cast.ready": self.cast,
             "contact.hurt": self.hit,
             "rewardFoe": self.kill,
             "pickup": self.collect,
@@ -83,6 +84,8 @@ class Audit:
         self.hits = 0
         self.offered = None
         self.hearts = 3
+        self.crystals = 0
+        self.refill = None
         self.history = []
         self.stages.append(dict(stage=self.stage, encounters=self.history, points=self.points))
         self.last = None
@@ -90,6 +93,11 @@ class Audit:
         self.frozen = 0
 
     def frame(self):
+        if self.refill is not None:
+            assert self("novaWait") == self.refill
+            if self.crystals % 6 == 0:
+                assert self("fireWait") == 0 and self("surge")
+            self.refill = None
         mode = self("mode")
         if mode == 9 and self.mode != mode:
             assert self("bout") == 3 and self("favor") == 0
@@ -190,7 +198,20 @@ class Audit:
         self.hearts = min(3, self.hearts+1)
         self.offered["pickups"] += 1
 
+    def cast(self):
+        # The cooldown loaded by a real shot. An empty field, three shots
+        # in flight or a sixth crystal can change the time to the next one.
+        interval = (20, 14, 10 if self.goal.startswith("B") else 12)[self("rapid")]
+        if self("surge"):
+            interval //= 2
+            self.round["surge_casts"] += 1
+        assert self.c.p.register_file.A == interval
+        self.round["casts"] += 1
+
     def collect(self):
+        assert self("xp") == self.crystals % 6
+        self.crystals += 1
+        self.refill = max(0, self("novaWait")-12) if self.crystals % 6 else 0
         self.ordinary("crystals")
 
     def kill(self):
@@ -316,6 +337,8 @@ class Duel:
         observe(c, self, {"input_update": self.frame})
 
     def frame(self):
+        if field(self.c, 1, "mode") == 5:  # Pause and Controls stay in the same fight.
+            return
         live_boss = field(self.c, 1, "mode") == 1 and field(self.c, 1, "boss") > 0
         if live_boss and not self.fighting:
             m = self.c.m
@@ -345,6 +368,13 @@ def boss_retries(image, stage):
             if read("boss"):
                 break
         assert read("savedDuel") == 1 and read("boss")
+        c.tap("start", 7)
+        c.tap("down", 5)
+        c.tap("down", 5)
+        c.tap("a", 7)
+        assert card_row(c, 13)[7:].strip() == b"6 SHOTS/SEC"
+        c.tap("b", 5)
+        c.tap("b", 5)
         for attempt in range(3):
             c.step(1800)
             if duel.error is not None:
@@ -384,15 +414,19 @@ def heart_expiry(image):
         c.picker(1)
         c.map(1)
         c.launch()
-        c.step(345, "left")
+        c.step(7)
+        c.step(84, "left", "up")
         slot = field(c, 1, "heartSlot")
         assert slot and field(c, 1, "heart") == 2
         cell = int.from_bytes(c.m[RAM["heartCell"]:RAM["heartCell"]+2], "big")
         life = RAM["drops"]+slot
         assert c.m[life] == 240 and (c.m[0, cell], c.m[1, cell]) == (26, 4)
-        c.step(478, "left")
+        # Clear the next pack from the corner without collecting the heart.
+        c.step(110, "left", "up")
+        c.step(3, "left", "up", "b")
+        c.step(365, "left", "up")
         assert c.m[life] == 1 and (c.m[0, cell], c.m[1, cell]) == (26, 4)
-        c.step(1, "left")
+        c.step(1, "left", "up")
         assert not field(c, 1, "heartSlot") and field(c, 1, "heart") == 2
         for bank, key in enumerate(("floorMap", "floorColors")):
             assert c.m[bank, cell] == c.m[RAM[key]+cell-0x9800]
@@ -422,6 +456,7 @@ def run(image):
         earned = c.ram()
         wave_replay(c)
     court_choices(image)
+    upgrade_map(image)
     upgrade_awards(image)
     for stage in (3, 6, 9):
         boss_retries(image, stage)

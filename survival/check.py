@@ -381,14 +381,14 @@ def fast_cast(path):
                     if mode in (CHOOSE, NEXT, WON):
                         settled.append((g.frame, g("wave")+1, g.decimal("score")*10))
         assert settled == [
-            (2113, 1, 5500), (5116, 2, 13410), (7769, 3, 24030),
-            (11585, 4, 35240), (16130, 5, 48400), (20027, 6, 59610),
-            (26257, 7, 76440), (32975, 8, 96260), (40505, 9, 116610),
+            (2113, 1, 5500), (5116, 2, 13410), (7782, 3, 23610),
+            (11596, 4, 34190), (16163, 5, 46830), (20030, 6, 58050),
+            (26122, 7, 73900), (32594, 8, 92790), (40042, 9, 114080),
         ], settled
         assert bosses == {3, 6, 9} and mode == WON and g("heart") == 1
         assert (g("rapid"), g("mongo"), g("impact")) == (2, 0, 2)
-        assert g.decimal("stars") == 1854 and g("bestChain") == 6
-        assert g.decimal("best") == 11661
+        assert g.decimal("stars") == 1764 and g("bestChain") == 6
+        assert g.decimal("best") == 11408
         print(f"Fast Cast II and Dash Blast II in {g.frame} frames, {settled}")
 
 

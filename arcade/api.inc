@@ -14,10 +14,10 @@ DEF MENU_ART        EQU 7
 ; All games keep three contiguous bytes and add a zero on display.
 DEF ARCADE_SCORE_BYTES EQU 3
 
-; Ticks between automatic shots, by Fast Cast rank. The pause preview
-; and the actual caster draw from the same progression.
+; Ticks between automatic shots. Entry 3 keeps MAX's original tempo
+; in boss fights. The caster and the Court preview use the same table.
 MACRO COURT_CAST_INTERVALS
-    db 20,14,10
+    db 20,14,12,10
 ENDM
 MACRO RESTORE_BEST
 IF !DEF(COLLECTION)

@@ -1032,7 +1032,7 @@ makeCard:
     dw 0
 .maxFast:
     ROW 15,5,LILAC,"MAX"
-    ROW 4,6,LILAC,"6 PER SEC     "
+    ROW 4,6,LILAC,"5 PER SEC     "
     dw 0
 .maxMongo:
     ROW 15,8,LILAC,"MAX"
@@ -1043,7 +1043,7 @@ makeCard:
     ROW 4,12,LILAC,"WIDE 2X BLAST "
     dw 0
 .faster:
-    ROW 4,6,SPLIT,"4 TO 6 PER SEC"
+    ROW 4,6,SPLIT,"4 TO 5 PER SEC"
     dw 0
 .twin:
     ROW 4,9,SPLIT,"CLOCKWORK TWIN"
