@@ -1,6 +1,6 @@
 # Princess Puddle Jumper · nine stages, 27 rescues
 
-One screen holds ten columns at x8, 24, 40, 56, 72, 88, 104, 120, 136 and 152. Width is 160 pixels and height is 144. The top two tile rows show three hearts, stage, gates, score, button labels and a clock. Gold gates sit at y16. Donut starts under column 5, center x72 at y128. The six lane centers from the start toward the exits sit at y120, 104, 88, 72, 56 and 40. A or Up goes forward. B or Down goes backward. A fresh direction commits one 16-pixel hop in eight video frames. Keep the last deliberate turn buffered while airborne. A held direction repeats after 16 frames and then every ten. Holding stops on a ride. A new tap can leave immediately.
+One screen holds ten columns at x8, 24, 40, 56, 72, 88, 104, 120, 136 and 152. Width is 160 pixels and height is 144. The top row shows three hearts, stage, gates and score. The bottom row carries buttons and clock, or the current rescue and award. Gold gates start at y8. Donut starts under column 5, center x72 at y120. The six lane centers from the start toward the exits sit at y112, 96, 80, 64, 48 and 32. A or Up goes forward. B or Down goes backward. A fresh direction commits one 16-pixel hop in eight video frames. Keep the last deliberate turn buffered while airborne. A held direction repeats after 16 frames and then every ten. Holding stops on a ride. A new tap can leave immediately.
 
 ## What carries over from the classics
 

@@ -10,7 +10,7 @@ MACRO DRAW_LANE
     rrca
     rrca
     ld l, a
-    ld de, wMap + 64 + \1 * 64
+    ld de, wMap + FIELD_MAP + \1 * 64
     call Strip
 .skip\@:
 ENDM
@@ -113,7 +113,7 @@ LightGate:
     dec a
     ld c, a
     ld b, 0
-    ld hl, wMap + 64
+    ld hl, wMap + FIELD_MAP
     add hl, bc
     ld a, TTaken
     ld [hl+], a
@@ -125,7 +125,7 @@ LightGate:
     ld [hl+], a
     inc a
     ld [hl], a
-    ld hl, wAttrs + 64
+    ld hl, wAttrs + FIELD_MAP
     add hl, bc
     ld a, 2
     ld [hl+], a
@@ -142,8 +142,8 @@ IF DEF(COLLECTION)
     ret z
 ENDC
     ; Keys stay gold, verbs cream. Only the timer turns red at three.
-    xor a
-    ld hl,wAttrs+32
+    ld a,6
+    ld hl,wAttrs+FOOTER
     REPT 15
         ld [hl+],a
     ENDR
@@ -155,7 +155,7 @@ ENDC
     cp BANKED
     ld a,5
     jr z,.clock
-    dec a
+    ld a,7
 .clock:
     REPT 5
         ld [hl+],a
@@ -184,11 +184,11 @@ ENDC
     call TrimScore
     ; Only a final impact or a completed rescue replaces the controls.
     xor a
-    ld hl, wMap + 32
+    ld hl, wMap + FOOTER
     REPT 20
         ld [hl+], a
     ENDR
-    ld de, wMap + 32
+    ld de, wMap + FOOTER
     ld a, [wMode]
     cp DEAD
     jp z, .miss
@@ -202,7 +202,7 @@ IF !DEF(COLLECTION)
     jp z, Text
 ENDC
 .timer:
-    ld de, wMap + 48
+    ld de, wMap + FOOTER + 16
     ld a, CHARVAL("~")
     ld [de], a
     inc de
@@ -214,9 +214,9 @@ ENDC
     cp 4
     jr nc, .promptRow
     ld a, CHARVAL("!")
-    ld [wMap + 47], a
+    ld [wMap + FOOTER + 15], a
 .promptRow:
-    ld de,wMap+32
+    ld de,wMap+FOOTER
     ld hl,MsgKeys
     jp Text
 .miss:
@@ -321,8 +321,8 @@ Two:
 
 AlertText:
     push hl
-    ld hl,wAttrs+32
-    ld a,4
+    ld hl,wAttrs+FOOTER
+    ld a,7
     REPT 15
         ld [hl+],a
     ENDR
@@ -385,10 +385,10 @@ IF DEF(COLLECTION)
 ELSE
     ; Hide every board-specific tile before the next tile bank is loaded.
     ; The HUD and three claimed gate arches use static art.
-    ld hl, wMap + 2 * 32
+    ld hl, wMap + FIELD_MAP
     ld b, 16
     call EraseRows
-    ld hl, wAttrs + 2 * 32
+    ld hl, wAttrs + FIELD_MAP
     ld b, 16
     call EraseRows
     FOR i, 0, 3
@@ -540,7 +540,7 @@ GateSprites:
         ld a, [wGates + n]
         add 4
         ld b, a
-        ld c, 36
+        ld c, FIELD_Y + 16 + 4
         ld de, (TCarl << 8) | 4
         ld a, [wFirst]
         bit n, a
@@ -656,7 +656,7 @@ Actors:
     jr nz, .air
     ld a, [wTarget]
     swap a
-    add 40
+    add FIELD_Y + 24
     call AimMark
     jr .effect
 .air:
@@ -681,7 +681,7 @@ Actors:
     ld hl, wOAM + 32
     ld a, [wRow]
     swap a
-    add 36
+    add FIELD_Y + 20
     ld c, a
     ld a, [wFrame]
     and 8
@@ -808,7 +808,7 @@ Sparks:
     ld c, [hl]
     jr Fan
 .arc:
-    db 40, 39, 37, 36, 35, 34, 33, 33, 32, 32, 33, 34, 35, 36, 37, 39
+    db 32, 31, 29, 28, 27, 26, 25, 25, 24, 24, 25, 26, 27, 28, 29, 31
 .miss:
     ld hl, wLanding
     ld a, [hl]

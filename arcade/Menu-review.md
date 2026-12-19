@@ -19,7 +19,7 @@ Everyone shares one automatic save. A fresh game starts with Stage 1 open in eac
 | Trophy room | Use the D-pad to choose. Start switches Goals and Skills. A opens a case. Left and Right browse all 18. A jumps to the next unread trophy while stars remain. B steps back. Select returns to the title or picker. |
 | Ending | A advances from Grand Champion to the credits. Press A again to return to the game picker. Release between presses. Select exits to the picker. |
 
-Gold buttons show what you can press now. In Puddle, look above the gates for **A Up**, **B Down**, and the clock. In Court, a hollow button beside a filling meter means the move is still recharging.
+Gold buttons show what you can press now. In Puddle, look below the dock for **A Up**, **B Down**, and the clock. In Court, a hollow button beside a filling meter means the move is still recharging.
 
 ## Scores and replays
 

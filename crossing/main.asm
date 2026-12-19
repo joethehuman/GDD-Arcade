@@ -23,6 +23,11 @@ DEF LEFT  EQU 2
 DEF UP    EQU 4
 DEF DOWN  EQU 8
 
+; Row zero of the crossing is the arch wall, between two one-cell HUDs.
+DEF FIELD_Y EQU 8
+DEF FIELD_MAP EQU (FIELD_Y / 8) * 32
+DEF FOOTER EQU 17 * 32
+
 DEF PLAY  EQU 0
 DEF DEAD  EQU 1
 DEF BANKED EQU 2
@@ -143,6 +148,8 @@ wContacts:  ds 5 * 256
 wColors:    ds 40
 wContactsEnd:
 ASSERT LOW(wContacts) == 0 && wContactsEnd <= $cf00
+DEF GRID_OFFSET EQU wLanes + 8 * LANE_SIZE - wGates
+
 SECTION UNION "DMA code", HRAM[$ff80]
 hTransfer:  ds 16
 
@@ -284,7 +291,7 @@ ENDC
 .waitPad:
     ; Sample the pad after returning the HUD ramps to the board.
     ldh a, [rLY]
-    cp 24
+    cp 18
     jr nz, .waitPad
     call input_update
     LEAVE_ON_SELECT wBest
@@ -297,6 +304,11 @@ ENDC
     call Render
     ldh a, [rLY]
     ld [wLogicLY], a
+    ; The displayed frame, not the pending one, determines the palette pass.
+    ; Cards use signed tiles. Never recolor the bottom of a pause or result.
+    ldh a,[rLCDC]
+    bit 4,a
+    call nz,FooterInks
     call WaitBlank
     call Upload
     ldh a, [rLY]
@@ -420,9 +432,9 @@ ActionInks:
     ENDR
     ret
 
-; All eight ramps can be occupied by the board. Use the existing wait
-; before line 24 to hand four ramps back after their last HUD scanline.
-; The first two playfield rows, including claimed gates, only use BG1–3.
+; All eight ramps can be occupied in the six lanes. The arch wall
+; (lines 8–23) only uses BG1–3. The dock (120–135) only uses BG0/3/4.
+; Both safe intervals are checked when compiling every board.
 ; Four consecutive bytes cost 64 dots after polling for mode 0.
 MACRO RETURN_RAMP
     ld hl,\3
@@ -447,9 +459,19 @@ ENDM
 BoardInks:
     ld c,$69
     RETURN_RAMP 8,6,wColors+24
-    RETURN_RAMP 16,0,Palettes
-    RETURN_RAMP 18,4,wColors+8
-    RETURN_RAMP 20,5,wColors+16
+    RETURN_RAMP 10,0,Palettes
+    RETURN_RAMP 12,4,wColors+8
+    RETURN_RAMP 14,5,wColors+16
+    RETURN_RAMP 16,7,wColors+32
+    ret
+
+; Restore the three bottom roles while the full starting bank is visible.
+; These assignments are constant even on a miss or the last tick of a timer.
+FooterInks:
+    ld c,$69
+    RETURN_RAMP 129,6,ActionColors
+    RETURN_RAMP 131,5,UIColors+16
+    RETURN_RAMP 133,7,UIColors+8
     ret
 
 Transfer:
@@ -628,8 +650,27 @@ ENDC
     ld a, [wNextBank]
     ld [wStageBank], a
     call ArcadeCopy
+    ; Copy the fixed rows and attributes only. Render will replace each
+    ; moving strip in full. Skipping them keeps the heaviest stage change
+    ; inside the same frame, ahead of the dock's palette handoff.
     ld de, wMap
-    ld bc, 36 << 8
+    ld bc, 3 << 8
+    ld a, [wStageBank]
+    call ArcadeCopy
+    FOR row, 1, 7
+        ld a, [wLanes + row * LANE_SIZE]
+        and a
+        jr nz, .moving{d:row}
+        ld hl, Stage1 + GRID_OFFSET + FIELD_MAP + row * 64
+        ld de, wMap + FIELD_MAP + row * 64
+        ld bc, 2 << 8
+        ld a, [wStageBank]
+        call ArcadeCopy
+.moving{d:row}:
+    ENDR
+    ld hl, Stage1 + GRID_OFFSET + 15 * 32
+    ld de, wMap + 15 * 32
+    ld bc, (3 + 18) << 8
     ld a, [wStageBank]
     call ArcadeCopy
     ; A new session round changes the opening offsets, never mid-crossing.
@@ -685,7 +726,7 @@ Spawn:
     call Blank
     ld a, 72
     ld [wX], a
-    ld a, 128
+    ld a, FIELD_Y + 7 * 16
     ld [wY], a
     ld a, 7
     ld [wRow], a

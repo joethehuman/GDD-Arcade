@@ -52,12 +52,12 @@ def keys(c, message):
     """Only active keys get gold. The timer has its own five cells."""
     font = hud_font()
     text = message.ljust(15)
-    assert bytes(c.m[0, 0x9820:0x9820+len(text)]) == bytes(font[ch] for ch in text)
+    assert bytes(c.m[0, 0x9a20:0x9a20+len(text)]) == bytes(font[ch] for ch in text)
     warning = message == "TIME UP"
-    assert bytes(c.m[1, 0x9820:0x982f]) == bytes([4 if warning else 0] * 15)
+    assert bytes(c.m[1, 0x9a20:0x9a2f]) == bytes([7 if warning else 6] * 15)
     for x, ch in enumerate(text):
         if ch in "ab":
-            key = c.p.screen.image.crop((x*8, 8, x*8+8, 16)).convert("RGB")
+            key = c.p.screen.image.crop((x*8, 136, x*8+8, 144)).convert("RGB")
             assert sorted(key.getcolors())[-1][1] == display_rgb(UI_GOLD), (ch, key.getcolors())
 
 

@@ -27,10 +27,10 @@ def badges(d, order):
     for j, g in enumerate(sorted(order)):
         y, x, tile, palette = obj[4*j:4*j+4]
         expected, ramp = EMBLEMS[order.index(g)]
-        assert (x, y, palette) == (stops[g]+4, 36, ramp)
+        assert (x, y, palette) == (stops[g]+4, 28, ramp)
         assert tile in (expected, expected+1)
     for g, x in enumerate(stops):
-        addr = 0x9840 + x//8 - 1
+        addr = 0x9820 + x//8 - 1
         assert d.c.m[0, addr] == TILES["Taken" if g in order else "Gate"]
         assert d.c.m[1, addr] == (2 if g in order else 1)
 
@@ -39,7 +39,7 @@ class Party(Crossing):
     def note(self, name):
         if name == "claimed":
             badges(self, self.expected)
-            line = self.c.m[0, 0x9820:0x9834]
+            line = self.c.m[0, 0x9a20:0x9a34]
             who = ("CARL", "MONGO", "DONUT")[len(self.expected)-1]
             claim = f"{who+' SAFE':16}+{self['Last']*10}"
             assert line == [FONT[ch] for ch in claim]

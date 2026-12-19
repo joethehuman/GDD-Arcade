@@ -46,7 +46,7 @@ class Observer(Driver):
         if self["Mode"] == PAUSE:
             # Gate markers stay above the card. No warnings obscure the menu.
             assert not signals and not any(self.obj[:20])
-            assert self.bg[32:38] == bytes(self.font[c] for c in "PAUSED")
+            assert self.bg[544:550] == bytes(self.font[c] for c in "PAUSED")
             return
         if self["Mode"] == CLEAR:
             assert not signals
@@ -68,7 +68,7 @@ class Observer(Driver):
             lead = ((28 * abs(speed) + 15) // 16 * 16 + abs(speed) - 1) // abs(speed)
             eta = next((t for t in range(lead + 1)
                         if 1 <= (edge + phase - (fraction + t * speed) // 16) % pitch <= width - 2), 99)
-            post = (i * 16 + 36, 8 if speed > 0 else 160)
+            post = (i * 16 + 28, 8 if speed > 0 else 160)
             lit = post in signals
             # A fractional step can start the cue up to two frames early.
             assert lit == (0 < eta <= 28) or (lit and 28 < eta <= lead), (name, i, frame, eta)
@@ -93,7 +93,7 @@ class Observer(Driver):
             lane = self.names["wLanes"] + 8 * self["Target"]
             if self.p.memory[lane] == 2:
                 # The two paw pixels stay at the destination while the body rises.
-                assert self.obj[16:20] == bytes([16*self["Target"] + 40, self["X"] + 4,
+                assert self.obj[16:20] == bytes([16*self["Target"] + 32, self["X"] + 4,
                                                 self.tiles["TShadow"], 7])
         awarded = self["Flash"] >= 23 and self["Feedback"] in (1, 2)
         glints = sum(bool(self.obj[i]) and self.obj[i + 2] == self.tiles["TSpark"]
@@ -129,13 +129,13 @@ class Observer(Driver):
         assert len(marks) == 4
         if cue == 3:
             for line in (0, 1):
-                at = (2 + row * 2 + line) * 32 + x // 8 - 1
+                at = (1 + row * 2 + line) * 32 + x // 8 - 1
                 assert self.bg[at:at + 8] == bytes([self.bg[at + 8]]) * 8, ("dip", at)
             assert all(m[3] & 7 == 5 for m in marks)
         else:
             for j, offset in enumerate((8, 40)):
                 y, ox, tile, attr = marks[j]
-                assert (y, ox) == (32 + 16 * row, x + offset)
+                assert (y, ox) == (24 + 16 * row, x + offset)
                 assert attr == (4 if j == 0 else 36)
                 assert tile == self.caps + cue - 1
             # Both bubbles and at least one whole tip remain visible even

@@ -65,7 +65,7 @@ def check(rom, original=None):
             data = 0x528 + 3 + 8 * lane_no
             page = bank[data + 7] - 0xc7
             assert bank[data + 5] == 0x4a + 2 * page
-            start = 0x56b + 576 + (2 + 2 * lane_no) * 32
+            start = 0x56b + 576 + (1 + 2 * lane_no) * 32
             for phase in range(8):
                 phases += 1
                 rows = [phase_row(bank, bank[start + 32 * (y // 8)], phase, page, y)

@@ -94,10 +94,9 @@ ResumeBoard:
     ; even when pausing halfway through a hop onto a fixed bank.
     xor a
     ld [wMode], a
-    DEF GRID_OFFSET EQU wLanes + 8 * LANE_SIZE - wGates
     FOR part, 0, 2
-        ld hl, Stage1 + GRID_OFFSET + (4 + part * 18) * 32
-        ld de, wMap + (4 + part * 18) * 32
+        ld hl, Stage1 + GRID_OFFSET + (3 + part * 18) * 32
+        ld de, wMap + (3 + part * 18) * 32
         ld bc, 12 << 8
         ld a, [wStageBank]
         call ArcadeCopy
@@ -128,14 +127,14 @@ IF DEF(COLLECTION)
 ELSE
     call GateSprites
     call HUD
-    ld hl, wMap + 4 * 32
+    ld hl, wMap + 3 * 32
     ld b, 12
     call EraseRows
-    ld hl, wAttrs + 4 * 32
+    ld hl, wAttrs + 3 * 32
     ld b, 12
     call EraseRows
-    ld hl, wMap + 4 * 32 + 2
-    ld de, wMap + 15 * 32 + 2
+    ld hl, wMap + 3 * 32 + 2
+    ld de, wMap + 14 * 32 + 2
     REPT 16
         ld a, TCap
         ld [hl+], a
@@ -144,7 +143,7 @@ ELSE
         inc de
     ENDR
     ld hl, wAttrs + 5 * 32
-    ld de, wAttrs + 14 * 32
+    ld de, wAttrs + 13 * 32
     REPT 20
         ld a, 1
         ld [hl+], a
@@ -226,9 +225,9 @@ ELSE
     ld hl, PauseReady
 .help:
     ld a, 1
-    ld [wAttrs + 14 * 32 + 2], a
-    ld [wAttrs + 14 * 32 + 12], a
-    ld de, wMap + 14 * 32 + 2
+    ld [wAttrs + 13 * 32 + 2], a
+    ld [wAttrs + 13 * 32 + 12], a
+    ld de, wMap + 13 * 32 + 2
     jp Text
 ENDC
 

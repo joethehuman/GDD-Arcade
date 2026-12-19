@@ -114,11 +114,11 @@ class Driver:
         assert self.bg[3:20] == bytes(self.font[c] for c in heading), (p.frame_count, heading)
         assert self.attr[:20] == bytes([4]*3 + [0, 5, 5, 0, 0] + [6]*3 + [0]*9)
         if self["Mode"] == PLAY or (self["Mode"] == DEAD and self["Hearts"]):
-            assert self.bg[32:47] == bytes(self.font[c] for c in " a UP   b DOWN ")
+            assert self.bg[544:559] == bytes(self.font[c] for c in " a UP   b DOWN ")
             timer = ("!" if self["Seconds"] < 4 else " ") + f"~{self['Seconds']:02}S"
-            assert self.bg[47:52] == bytes(self.font[c] for c in timer)
+            assert self.bg[559:564] == bytes(self.font[c] for c in timer)
         elif self["Mode"] == DEAD:
-            assert self.bg[48:52] == bytes(4)
+            assert self.bg[560:564] == bytes(4)
         if p.sound.ndarray.any():
             self.audio += 1
 
@@ -523,7 +523,7 @@ def geometry(data, labels):
             page = labels[f"Board{number}Contacts"] + ((data[start+5] & 0x7f) - 0x40) * 256
             contact = labels[f"Board{number}Contacts"] + (data[start+7] - 0xc7) * 256
             assert page == labels[f"Strip{number}_{kind}_{period}_{int(speed < 0 and kind not in ('Plank', 'Canopy'))}"]
-            attr = labels[f"Stage{number}"] + 67 + 576 + 64 * (index + 1)
+            attr = labels[f"Stage{number}"] + 67 + 576 + 32 + 64 * index
             mirror = data[attr] & 32
             if boat:
                 lines = (3, 11) if kind == "Crates" else (3,)

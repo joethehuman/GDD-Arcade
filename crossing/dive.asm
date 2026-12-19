@@ -133,11 +133,11 @@ FloodDeck:
     ld a, [wDive]
     cp DIVE_GONE
     ret nz
-    ld hl, wMap + 64 + 2 * 64
+    ld hl, wMap + FIELD_MAP + 2 * 64
     ld a, [wDiveRow]
     cp 2
     jr z, .x
-    ld hl, wMap + 64 + 4 * 64
+    ld hl, wMap + FIELD_MAP + 4 * 64
 .x:
     ld a, [wDiveX]
     srl a
@@ -171,7 +171,7 @@ DiveSprites:
     ret z
     ld a, [wDiveRow]
     swap a
-    add 32
+    add FIELD_Y + 16
     ld c, a
     ld a, [wDiveX]
     add 8

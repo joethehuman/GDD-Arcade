@@ -437,7 +437,6 @@ def stage(stops, lanes, number, glyphs, ids, streams):
     assert len(heading) == 20
     grid[:20] = bytes(glyphs[ch] for ch in heading)
     attrs[:20] = bytes([4]*3 + [0, 5, 5, 0, 0] + [6]*3 + [0]*9)
-    attrs[47:52] = bytes([1] * 5)
     source, stamps = SCENES[number - 1]
     colors = []
     profiles, labels = {}, {}
@@ -478,7 +477,7 @@ def stage(stops, lanes, number, glyphs, ids, streams):
 
     for r, row in stamps.items():
         assert len(row) == 10
-        y = 2 + r * 2
+        y = 1 + r * 2
         for n, item in enumerate(row):
             spawn = r == 7 and n == 4
             if spawn or (r == 0 and 16 * n + 8 in stops):
@@ -511,15 +510,15 @@ def stage(stops, lanes, number, glyphs, ids, streams):
         label, mirror = labels[r]
         for half, ramp in enumerate(COLORS[base_actor(name)]):
             attr = palette(ramp) | banks[label][half] | (32 if mirror else 0)
-            start = (2 + 2 * r + half) * 32
+            start = (1 + 2 * r + half) * 32
             attrs[start:start + 20] = bytes([attr]) * 20
         kind = 2 if name in RIDES else 1
         page = list(streams).index(label)
         lines.append(f"    db {kind}, {phase}, 0, {speed}, {period}, HIGH({label}), 0, HIGH(wContacts) + {page}")
     lines.append(db(bytes(8)))  # The spawn row is always safe.
-    # The collection HUD borrows BG0 and BG4–6 until just after line 16.
-    # Both rows above the first lane must use fixed gate and wall colors.
-    assert all((attrs[y*32+x] & 7) in (1, 2, 3) for y in (2, 3) for x in range(20)), source
+    # BoardInks and FooterInks change colors only inside these fixed rows.
+    for y, available in ((1, {1, 2, 3}), (2, {1, 2, 3}), (15, {0, 3, 4}), (16, {0, 3, 4})):
+        assert {a & 7 for a in attrs[y*32:y*32+20]} <= available, (source, y)
     assert len(colors) <= 5, (source, colors)
     colors.extend([colors[0]] * (5 - len(colors)))
     return "\n".join(lines + [db(grid), db(attrs)]), colors
@@ -596,7 +595,7 @@ def main(editor):
             # right. Count backwards from its arrival on the incoming edge.
             phase = hulls(name)[0][1] - 1 if speed > 0 else (1 - 159 - ahead) % pitch
             assert phase + ahead <= pitch, "split wrapping signal interval"
-            output.append(db([8 * i + 1, phase, ahead, i * 16 + 36, 8 if speed > 0 else 160]))
+            output.append(db([8 * i + 1, phase, ahead, i * 16 + 28, 8 if speed > 0 else 160]))
             count += 1
         assert count <= 4
         output.append("    db 0")

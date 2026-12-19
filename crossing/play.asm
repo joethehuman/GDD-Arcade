@@ -657,8 +657,8 @@ RecoverCrossing:
     ld a,[wSafeRow]
     ld [wRow],a
     ld [wTarget],a
-    inc a
     swap a
+    add FIELD_Y
     ld [wY],a
     ld a,[wSafeX]
     ld [wX],a
