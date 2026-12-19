@@ -123,6 +123,22 @@ bites:
     ld a,[mongo]
     and a
     ret z
+    ; Give the orbit a wider sweep through a pack when Donut actually
+    ; moves. Holding into a wall keeps the stationary bite radius.
+    ld a,[px]
+    ld hl,lastX
+    cp [hl]
+    jr nz,.moving
+    ld a,[py]
+    inc hl
+    ASSERT lastY == lastX + 1
+    cp [hl]
+    ld a,8
+    jr z,.reach
+.moving:
+    ld a,11
+.reach:
+    ld [reach],a
     xor a
     ld [source],a
 .start:
@@ -156,22 +172,23 @@ bites:
     ld d,a
     ld a,l
     cp BOSS_SLOT
-    ld a,8
+    ld a,[reach]
     jr nz,.limit
     ld a,13
 .limit:
     cp d
     jr c,.next
+    ; The cooldown belongs to this enemy. Continue through the pack
+    ; until this companion lands one bite or runs out of targets.
+    push hl
     ld a,l
     add 6
     ld l,a
     ld a,[hl]
     and a
-    jr nz,.skip
+    jr nz,.cooling
     ld [hl],16
-    ld a,l
-    sub 6
-    ld l,a
+    pop hl
 IF DEF(COLLECTION)
     ld a,l
     cp BOSS_SLOT
@@ -183,6 +200,8 @@ ENDC
     ld a,2
     call damage
     jr .skip
+.cooling:
+    pop hl
 .next:
     ld a,l
     add MOB_SIZE

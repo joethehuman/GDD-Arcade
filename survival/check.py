@@ -160,26 +160,26 @@ def clear_run(path):
                     assert g.gb.screen.image.size == (160, 144)
         assert events == [
             (222, 1, 1, 0), (2113, 2, 1, 5500), (2287, 1, 2, 5500),
-            (5184, 2, 2, 13670), (5360, 1, 3, 13670), (8169, 7, 3, 21700),
-            (8196, 6, 3, 22900), (8240, 1, 4, 22900), (10363, 9, 4, 27980),
-            (10421, 1, 4, 27980), (12020, 2, 4, 34220), (12194, 1, 5, 34220),
-            (14561, 9, 5, 39880), (14618, 1, 5, 39880), (16796, 6, 5, 47570),
-            (16873, 1, 6, 47570), (18895, 9, 6, 52600), (18955, 1, 6, 52600),
-            (20985, 7, 6, 57000), (21012, 2, 6, 58400), (21160, 1, 7, 58400),
-            (23456, 9, 7, 63720), (23512, 1, 7, 63720), (27023, 6, 7, 75040),
-            (27099, 1, 8, 75040), (29164, 9, 8, 79740), (29217, 1, 8, 79740),
-            (33711, 6, 8, 94480), (33785, 1, 9, 94480), (36292, 9, 9, 99620),
-            (36353, 1, 9, 99620), (40913, 7, 9, 114650), (40940, 4, 9, 115950),
+            (5181, 2, 2, 13610), (5360, 1, 3, 13610), (8163, 7, 3, 21640),
+            (8190, 6, 3, 22940), (8240, 1, 4, 22940), (10410, 9, 4, 28030),
+            (10466, 1, 4, 28030), (12077, 2, 4, 33850), (12257, 1, 5, 33850),
+            (14624, 9, 5, 39400), (14681, 1, 5, 39400), (16675, 6, 5, 47200),
+            (16747, 1, 6, 47200), (18769, 9, 6, 52120), (18829, 1, 6, 52120),
+            (20850, 7, 6, 56530), (20877, 2, 6, 57730), (21025, 1, 7, 57730),
+            (23329, 9, 7, 62980), (23386, 1, 7, 62980), (26989, 6, 7, 74190),
+            (27063, 1, 8, 74190), (29136, 9, 8, 78700), (29190, 1, 8, 78700),
+            (33728, 6, 8, 92920), (33803, 1, 9, 92920), (36306, 9, 9, 98070),
+            (36362, 1, 9, 98070), (41025, 7, 9, 113070), (41052, 4, 9, 114370),
         ], events
-        assert dozer and sound and hits == 14 and g("heart") == 2, hits
-        assert g.decimal("stars") == 1904 and g("bestChain") == 5
+        assert dozer and sound and hits == 12 and g("heart") == 2, hits
+        assert g.decimal("stars") == 1898 and g("bestChain") == 6
         assert (g("rapid"), g("mongo"), g("impact")) == (1, 2, 1)
         print(f"{g.frame} frames, {events}")
         print(f"OAM {peak_count}/40, scanline {peak_line}/10, latest active LY {latest}, {hits} contacts")
         g.step(3, "a")
         g.step(3)
         assert g("mode") == PLAY and g("wave") == 0 and g.decimal("score") == 0
-        assert g.decimal("best") == 11595 and not any(g(n) for n in ("rapid", "mongo", "impact"))
+        assert g.decimal("best") == 11437 and not any(g(n) for n in ("rapid", "mongo", "impact"))
 
 
 def controls(path):
@@ -354,9 +354,9 @@ def no_final_xp(path):
             assert g("mode") != DEAD
             # The wave index changes before the checkpoint copy completes.
             if g("wave") == 2 and g("mode") in (PLAY, NEXT):
-                assert g.decimal("stars") == 185 and not g("surge")
+                assert g.decimal("stars") == 184 and not g("surge")
         g.step(38)
-        assert g("mode") == NEXT and g.decimal("score") == 2032
+        assert g("mode") == NEXT and g.decimal("score") == 2076
         assert g("heart") == 1 and g("rapid") == 0 and g("mongo") == 2
     print("Dozer defeated without collecting any crystals in wave three")
 

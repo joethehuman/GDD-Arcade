@@ -229,6 +229,83 @@ class Audit:
         assert live(self.c, 1)[0] == expected, (self.stage, self.goal, self.points, live(self.c, 1))
 
 
+class Bites:
+    """Check each companion's first available target before damage changes the pack."""
+    def __init__(self, c):
+        self.c = c
+        self.error = None
+        self.seen = set()
+        observe(c, self, {"bites.start": self.aim, "bites.ordinary": self.strike,
+                          "bites.skip": self.done})
+
+    def aim(self):
+        def read(key):
+            return field(self.c, 1, key)
+
+        self.expected = None
+        m = self.c.m
+        pal = RAM["pals"] + read("source")
+        x, y = m[pal:pal+2]
+        if x >= 160 or not 12 <= y < 132:
+            return
+        moved = (read("px"), read("py")) != (read("lastX"), read("lastY"))
+        cooling = False
+        for addr in range(RAM["enemies"], RAM["boss"]+8, 8):
+            if not m[addr]:
+                continue
+            dx, dy = abs(x-m[addr+1]), abs(y-m[addr+2])
+            distance = max(dx, dy) + min(dx, dy)//2
+            if addr == RAM["boss"]:
+                if distance > 13:
+                    continue
+            elif distance > 8:
+                if distance > 11:
+                    continue
+                if not moved:
+                    self.seen.add("wall" if read("moveDir") else "idle")
+                    continue
+                self.seen.add("moving")
+            if m[addr+6]:
+                cooling = True
+                continue
+            if cooling:
+                self.seen.add("second target")
+            self.expected = addr
+            break
+
+    def strike(self):
+        addr = self.c.p.register_file.HL
+        assert addr == self.expected and self.c.m[addr+6] == 16
+        self.seen.add("twin" if field(self.c, 1, "source") else "mongo")
+        self.expected = None
+
+    def done(self):
+        assert self.expected is None
+
+
+def mongo_reach(image):
+    # A diagonal into the wall, a turn through the pack, then stop.
+    for rank, stage in ((1, 9), (2, 7)):
+        with boot(image, court_save(60000, (0, rank, 0), 2, stage-1)) as c:
+            c.picker(1)
+            c.map(1)
+            c.launch()
+            audit = Bites(c)
+            c.step(80)
+            c.step(135, "left", "up")
+            c.step(40, "right")
+            c.step(55, "down")
+            c.step(130)
+            c.step(30, "right", "up")
+            if audit.error is not None:
+                raise audit.error
+            assert {"moving", "idle", "mongo"} <= audit.seen
+            if rank == 1:
+                assert "wall" in audit.seen and "twin" not in audit.seen
+            else:
+                assert {"twin", "second target"} <= audit.seen
+
+
 class Duel:
     """Sample the first playable frame of each boss attempt."""
     def __init__(self, c):
@@ -336,6 +413,7 @@ def velvet_rope(image):
 
 
 def run(image):
+    mongo_reach(image)
     heart_expiry(image)
     velvet_rope(image)
     with boot(image) as c:

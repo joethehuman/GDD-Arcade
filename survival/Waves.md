@@ -83,6 +83,7 @@ Later approaches last 45 ticks. After the first star, signal a far-side lane for
 - [Court points](../arcade/Menu-review.md#court-points) cover every award. The 500 for a wave and the 1,100 for a stage stack, along with 100 per heart and 500 for zero hits. Only a stage clear saves its best. Scores use packed decimal tens with a final zero, capped at 9,999,990.
 - The [boss retry](rounds.asm) copies the live stage counters before the boss enters. It restores the same position, hearts, pickups already collected, cooldowns, score, favor, hit flag and trophy progress. Death during a wave restarts the whole stage. The checkpoint lives only in working RAM.
 - [Upgrades](../arcade/Menu-review.md#upgrades) use the total of stage bests across all nine stages. One level costs one point. Equip one power. Fast Cast reduces the delay to 14 then 10 ticks. Mongo orbits at radius 20, bites for two damage with a 16-tick enemy cooldown and gains a Clockwork twin at level two. Dash Blast deals two at the landing point to radius 32, then four to radius 44. A full Nova takes precedence. The standalone game retains its cumulative checkpoints, session high and choices after stages 1, 2, 4 and 6.
+- Each Mongo can [bite](combat.asm) one target per tick, skipping enemies still on cooldown. Against ordinary and crowned enemies the reach is 11 pixels while Donut moves and eight while she stays in place, including when a wall blocks her. Boss reach stays at 13.
 
 ## Cast and formations
 

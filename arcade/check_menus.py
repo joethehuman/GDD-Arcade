@@ -485,7 +485,7 @@ MILESTONES = (2000, 10000, 20000, 32000, 45000, 60000)
 NAMES = (b"NONE", b"FAST CAST", b"MONGO", b"DASH BLAST")
 COURT_INPUTS = json.loads(Path("arcade/court-inputs.json").read_text())
 TOTALS = (5530, 13440, 23450, 34920, 47630, 58730, 74900, 93610, 114290)
-REPLAY_TOTAL = 114430
+REPLAY_TOTAL = 114810
 
 
 def court_steps(key):
@@ -625,7 +625,7 @@ def wave_replay(c):
     assert powers(c) == (0, 2, 0)
     court_route(c, "3-mongo")
     c.step(45)
-    result(c, 1, 10150, 10150, REPLAY_TOTAL, gain=140)
+    result(c, 1, 10530, 10530, REPLAY_TOTAL, gain=520)
     assert not c["sCourtGain"] and c["sCourtLeft"] == 2
     assert c.profile(1)[SKILL+2] == 1 and c["hFresh"] == 15
     c.shot("bite-club-replay")
@@ -634,7 +634,7 @@ def wave_replay(c):
     c.launch()
     c.step(2100)
     assert field(c, 1, "mode") == 3
-    assert live(c, 1)[1] == 10150 and sum(c.records(1)) == REPLAY_TOTAL
+    assert live(c, 1)[1] == 10530 and sum(c.records(1)) == REPLAY_TOTAL
     loss_card(c, 1)
     c.shot("wave-loss")
     c.tap("start", 6)

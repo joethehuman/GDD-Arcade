@@ -67,7 +67,7 @@ The direct recordings start from power-on with held-button sets. Route discovery
 
 | Direct recording | Frames | Final score | Crystals | Hearts left |
 | --- | ---: | ---: | ---: | ---: |
-| Mixed | 40,950 | 115,950 | 1,904 | 2 |
+| Mixed | 41,067 | 114,370 | 1,898 | 2 |
 | Fast | 40,518 | 116,610 | 1,854 | 1 |
 
 [A third recording](no-wave3-xp.json) checks the Dozer without collecting any crystals during its stage.
