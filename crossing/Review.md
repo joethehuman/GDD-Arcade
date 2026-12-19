@@ -2,6 +2,8 @@
 
 The crossing clock starts on spawn. A and B mirror Up and Down. Unlimited retries preserve successful gates during the current attempt. On exit, the last completed stage stays checked and unfinished gates disappear. Old saves retain unlocks, records and earned trophies. [Layout, contact rules and transfer windows](Boards.md) describe the current build. The comparisons below are historical. They predate the [three-heart revision](../docs/Three-hearts.md), the split HUD and the four new ride arrangements. See the [current clock checks](Boards.md#checking-the-clocks) and [controller tests](README.md#build-and-test) to evaluate the revised stages. The Akula and Royal Regatta now both allow 11 seconds per crossing.
 
+This review records an earlier build. For the current lane arrangements, dock returns and timing bounds, see [the nine routes](Boards.md#the-nine-routes). Stages 4–6 have changed since this comparison.
+
 ## The late stages
 
 The figures below describe the share of starting ticks when holding Up from a bank gets through the named traffic group. Each uses all ten columns and a complete cycle of that group at the normal opening offset. These are movement opportunities. They cannot predict a person's success rate.

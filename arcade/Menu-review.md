@@ -7,7 +7,7 @@ Everyone shares one automatic save. A fresh game starts with Stage 1 open in eac
 | Screen | Controls and progress |
 | --- | --- |
 | Dedication and title | A or Start skips the dedication. Release, then press A or Start to choose a game. Select from the title opens the trophy room. B does nothing at the title. |
-| Choose a game | Move with the D-pad. **TOTAL** adds the selected game's best stage scores. The cup counts trophies across all three games. **NEW** counts unread prizes. A or Start opens the map, Select opens trophies and B returns to the title. |
+| Choose a game | Puddle starts selected, followed by Magic and Court. Move with the D-pad. **TOTAL** adds the selected game's best stage scores. The cup counts trophies across all three games. **NEW** counts unread prizes. A or Start opens the map, Select opens trophies and B returns to the title. |
 | Map | Each game remembers where you left the crown until power-off. The first visit starts at the newest open stage. Hold to move along a row. Tap again at a bend or use Up and Down to switch rows. Checks mark completed stages. The diamond marks the next one. Locked stops flash. |
 | Launch | A plays or replays. Start opens **Upgrades** on every Court stage. In Magic and Puddle, Start also plays. B or Select returns to games. Release to launch. Select cancels a held launch. |
 | Pause | Start opens on **Resume**. Release the D-pad, then use Up or Down and A. **Stage Map** is always second. B or Start closes pause from any row. Court’s third row opens **Controls**. Magic can pause before the first move. |
@@ -25,11 +25,21 @@ Gold buttons show what you can press now. In Puddle, look below the dock for **A
 
 Only a clear saves a score. Even if you pass your best on the way, losing leaves that record and the total alone. All three games show **YOU DIED** with a floating Donut, the stage and your next choices. In Magic, A restores your score and hearts from the start of the current room. In Court, the card shows which wave you reached. A starts again at wave 1 unless the card says **Boss Retry**.
 
-In Puddle the first two misses cost one heart each. After a brief impact, Donut returns to her last safe bank automatically. A timeout sends her back to the dock with a fresh clock. Lose the last heart and A retries with three hearts, keeping the lit gates and their points.
+In Puddle, any miss returns Donut to the bottom dock with a full countdown. The first two returns are automatic. After losing the last heart, press A to refill all three and try the crossing again. Lit gates and their points stay with you during this attempt.
 
 Each game has nine stages and keeps its own total. On a clear, **STAGE** shows this attempt. **TOTAL** adds the best score from each completed stage. Beat that score on a replay and the new score takes its place.
 
 A run worth 740 in Moon Court and 3,980 in Furnace posts **STAGE 4720**. Replay both rooms and score 2,390 and 3,980. The new best is 6,370, so the total rises by 1,650. A tie shows **MATCHED BEST**. A lower replay shows **BEST 6370**. You can still earn a trophy on a replay.
+
+### Princess Puddle Jumper
+
+Take Carl, Mongo and then Donut to three different gold gates. Choose their gates in any order. A or Up hops toward the gates. B or Down hops back. Use Left and Right to line up. Tap again to leave a moving deck. The countdown starts at the dock and resets for each crossing. It runs from 18 seconds in stage 1 to 11 in stages 8 and 9. A hop launched in time gets to land. Pause freezes the countdown.
+
+Banks let you line up and wait while the clock runs. Each gate has a hazard or ride in front of it. In Over City watch the slow lemur before the giraffe. At Platform 83 line up on the middle bank before the second run. Iron Tangle has no bank. Use the gap behind the slow janitor to read the three lanes ahead.
+
+Watch the next mint edge before boarding. Stages 3, 4, 7, 8 and 9 have four arrangements. A last-heart retry changes the arrangement and keeps earned gates. On stages 7–9, red and white stripes identify a pontoon that can sink. Its timer starts at touchdown. When the ends dip and bubbles rise, look for a way across. Red exclamation marks are the last warning. B always leads back to a bank from a striped deck.
+
+Each new highest row earns 10. A close departure or centered landing can add 20. A gate pays 100 plus a speed award starting at 150 and dropping by 10 each second after the first hop. A clean stage adds 100. Any miss costs the clean bonus. A miss also wipes the points and centered landings from the failed crossing. The speed award starts fresh on the next trip. B on the loss card returns to the map. Reaching the third gate saves the stage score, skill progress and the next unlock.
 
 ### Magic Missile Mayhem
 
@@ -87,14 +97,6 @@ An expanding Nova takes priority over Dash Blast. **Crowd Control** is a trophy 
 - A swift boss victory earns 4,500. Each fading star costs 500 down to 1,000. Pause to check the bonus. See [boss tactics](../survival/README.md#reading-a-boss).
 - Each wave adds 500. Finish the stage for another 1,100, plus 100 per heart and 500 if you never took a hit. From stage 3 onward, healing back to three hearts still qualifies for Velvet Rope. Only a stage clear posts the score.
 
-### Princess Puddle Jumper
-
-Take Carl, Mongo and then Donut to three different gold gates. Choose their gates in any order. A or Up hops toward the gates. B or Down hops back. Use Left and Right to line up. Tap again to leave a moving deck. The countdown starts at the dock and resets for each crossing. It runs from 18 seconds in stage 1 to 11 in stages 8 and 9. A hop launched in time gets to land. Pause freezes the countdown.
-
-Watch the next mint edge before boarding. Stages 3, 4, 7, 8 and 9 have four arrangements. A last-heart retry changes the arrangement and keeps earned gates. On stages 7–9, red and white stripes identify a pontoon that can sink. Its timer starts at touchdown. When the ends dip and bubbles rise, look for a way across. Red exclamation marks are the last warning. B always leads back to a bank from a striped deck.
-
-Each new highest row earns 10. A close departure or centered landing can add 20. A gate pays 100 plus a speed award starting at 150 and dropping by 10 each second after the first hop. A clean stage adds 100. Any miss costs the clean bonus. A bank recovery preserves the progress you earned before leaving that bank and keeps the clock running with at least two seconds left. Timeout or loss of the last heart costs the unbanked climb. B on the loss card returns to the map. Reaching the third gate saves the stage score, skill progress and the next unlock.
-
 ## Grand Champion
 
 Finish all nine stages in each game, in any order. The last clear saves the accomplishment before offering **A Ending** alongside the normal scores and trophy announcements. Take as long as you like on each screen. Skill trophies are optional.
@@ -103,28 +105,28 @@ To watch again, open **Trophies → Goals → Grand Champion** and press **Start
 
 ## All 18 trophies
 
-Goals count unique stages. Earn skills by meeting the condition and finishing the stage, including on replay. A locked case shows the best progress so far. When one clear earns several prizes, their names cycle on the result card. You can leave immediately and still find them all in the trophy room. Opening one card clears just its star. A power cycle restores the remaining stars without repeating the unlock chime. Clear all 27 stages to open Grand Champion and see who gets the crown. You can earn any remaining skill trophies later.
+Game-specific goals and the three rows of skills follow picker order. Goals count unique stages. Earn skills by meeting the condition and finishing the stage, including on replay. A locked case shows the best progress so far. When one clear earns several prizes, their names cycle on the result card. You can leave immediately and still find them all in the trophy room. Opening one card clears just its star. A power cycle restores the remaining stars without repeating the unlock chime. Clear all 27 stages to open Grand Champion and see who gets the crown. You can earn any remaining skill trophies later.
 
 | Shelf | Trophy | Unlock |
 | --- | --- | --- |
+| Goals | Mongo Approves | Clear Puddle stage 3. |
 | Goals | Spellbound | Clear Magic stage 3. |
 | Goals | Dozer Dodger | Defeat the Murder Dozer in Court stage 3. |
-| Goals | Mongo Approves | Clear Puddle stage 3. |
 | Goals | Triple Threat | Clear one stage in each game. |
 | Goals | Halfway to Royalty | Clear 14 different stages. |
+| Goals | Puddle Queen | Clear all nine Puddle stages. |
 | Goals | Best in Show | Clear all nine Magic stages. |
 | Goals | Long Live the Queen | Clear all nine Court stages. |
-| Goals | Puddle Queen | Clear all nine Puddle stages. |
 | Goals | Grand Champion | Clear all 27 stages. |
+| Puddle | Dry Clean Only | Rescue all three gates in a stage without a miss. |
+| Puddle | Express Delivery | Rescue three different gates in one stage, each before the third clock deduction. The speed award starts on the first hop of each successful crossing. Take fewer than 180 active ticks. |
+| Puddle | Perfect Balance | Land near the center of two rides on new rows and reach a gate on the same crossing. |
 | Magic | Chain of Command | Reach a chain of five in either room, then finish the stage. |
 | Magic | Flawless Coat | Finish Room 2 with all three hearts. |
 | Magic | One and Done | Clear either room in one pounce and finish the stage. |
 | Court | Crowd Control | Win a stage after defeating at least five enemies with one blast. |
 | Court | Velvet Rope | Clear stage 3 or later with all three hearts. |
 | Court | Bite Club | Win a stage in which Mongo damages the boss. |
-| Puddle | Dry Clean Only | Rescue all three gates in a stage without a miss. |
-| Puddle | Express Delivery | Rescue three different gates in one stage, each before the third clock deduction. The speed award starts on the first hop of each successful crossing. Take fewer than 180 active ticks. |
-| Puddle | Perfect Balance | Land near the center of two rides on new rows and reach a gate on the same crossing. |
 
 ## One automatic save
 

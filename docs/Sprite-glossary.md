@@ -709,7 +709,7 @@ Brief points feedback. The arch sparkles confirm a rescue.
 
 **Read the lane · All boards · Signal · Play cue**
 
-A faint shadow, scuff and droplets. A red burst or blue splash on a miss. A miss costs one heart and the clean bonus. Return to the last bank, or to the dock on timeout. After the last heart, A retries the crossing. Lit gates and their points survive the retry.
+A faint shadow, scuff and droplets. A red burst or blue splash on a miss. A miss costs one heart and the clean bonus. Every miss sends Donut back to the bottom dock with a full clock and clears provisional points. After the last heart, A retries the crossing. Lit gates and their points survive the retry.
 
 Shows takeoff, landing, impact or water. There is nothing to collect.
 
@@ -731,7 +731,7 @@ The Persian show cat is the host. This portrait was drawn for the gift. [Dinnima
 
 **Picker · Game selection · Signal · Book 1**
 
-A glinting seal, a crystal burst and an arch. Each motif returns in its own game and results. The crown marks the transition.
+An arch, a glinting seal and a crystal burst. Each motif returns in its own game and results. The crown marks the transition.
 
 Arcade signs for the spell, the arena and the three crossings. [DCC Fan Site · Magic Missile](https://www.dccfansite.com/entry/magic-missile/) [Mana Toast · Puddle Jumper tome](https://manatoastmedia.com/dcc-puddle-jumper-tome/)
 
@@ -741,7 +741,7 @@ Arcade signs for the spell, the arena and the three crossings. [DCC Fan Site · 
 
 **Navigation · All three maps · Staging · Books 1, 2, 3, 4**
 
-Travel through moonlit roofs, the court and a harbor. Checks mark completed stages. Look for the diamond at the next open stage and locks ahead. Puddle saves after the third gate.
+Travel through a harbor, moonlit roofs and the court. Checks mark completed stages. Look for the diamond at the next open stage and locks ahead. Puddle saves after the third gate.
 
 Illustrated routes through three parts of Donut’s show. They compress places and repetitions. [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/) [Dinniman · Carl’s Doomsday Scenario](https://mattdinniman.com/books/carls-doomsday-scenario/) [Dinniman · The Dungeon Anarchist’s Cookbook](https://mattdinniman.com/books/the-dungeon-anarchists-cookbook/) [Dinniman · The Gate of the Feral Gods](https://mattdinniman.com/books/the-gate-of-the-feral-gods/)
 
@@ -783,24 +783,24 @@ All 18 are emblems drawn for the collection. [Trophy art and inscriptions](../ar
 
 | Shelf | Engraving | Emblem | What earns it |
 | --- | --- | --- | --- |
+| Goals | Mongo Approves | Mongo | Clear board 3. |
 | Goals | Spellbound | Wand | Clear Magic Stage 3. |
 | Goals | Dozer Dodger | Dozer | Defeat the Murder Dozer in Stage 3. |
-| Goals | Mongo Approves | Mongo | Clear board 3. |
 | Goals | Triple Threat | Three sparks | Clear one stage in each game. |
 | Goals | Halfway to Royalty | Hourglass | Clear 14 different stages. |
+| Goals | Puddle Queen | Sailboat | Clear all nine boards. |
 | Goals | Best in Show | Rosette | Clear all nine Magic stages. |
 | Goals | Long Live the Queen | Diadem | Clear all nine Court stages. |
-| Goals | Puddle Queen | Sailboat | Clear all nine boards. |
 | Goals | Grand Champion | Cup | Clear all 27 stages. |
+| Puddle | Dry Clean Only | Parasol | Rescue all three gates on a board without a miss. |
+| Puddle | Express Delivery | Stopwatch | Rescue three different gates on one board, each before the third clock deduction. Each successful crossing must take fewer than 180 active ticks from its first hop. |
+| Puddle | Perfect Balance | Bullseye | Bank a gate after earning two or more CENTER bonuses on new rows during that crossing. |
 | Magic | Chain of Command | Links | Make a chain of five in either room and finish the stage. |
 | Magic | Flawless Coat | Heart | Finish Room 2 with all three hearts. |
 | Magic | One and Done | Paw | Sweep either room in one pounce and finish the stage. |
 | Court | Crowd Control | Nova | Win a stage after defeating at least five enemies with one blast. |
 | Court | Velvet Rope | Shield | Clear Stage 3 or later with all three hearts. |
 | Court | Bite Club | Fang | Win a stage in which Mongo damages the boss. |
-| Puddle | Dry Clean Only | Parasol | Rescue all three gates on a board without a miss. |
-| Puddle | Express Delivery | Stopwatch | Rescue three different gates on one board, each before the third clock deduction. Each successful crossing must take fewer than 180 active ticks from its first hop. |
-| Puddle | Perfect Balance | Bullseye | Bank a gate after earning two or more CENTER bonuses on new rows during that crossing. |
 
 ## Set dressing by stage
 

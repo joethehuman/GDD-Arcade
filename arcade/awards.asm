@@ -1,14 +1,36 @@
 ; Trophy order and unlock rules live in CountAwards. A changing selection
 ; recolors the cases and updates the title and state below the shelves.
 SECTION "Trophy room", ROM0
+; sCursor, medals, descriptions and unread prizes always use trophy IDs.
+; Translate only for shelf layout, grid movement and card browsing.
+CaseSlot:
+    push hl
+    ld hl,CaseSlots
+    jr LookupCase
+CaseId:
+    push hl
+    ld hl,CaseOrder
+LookupCase:
+    push de
+    ld e,a
+    ld d,0
+    add hl,de
+    ld a,[hl]
+    pop de
+    pop hl
+    ret
+
 Awards:
     xor a
     ldh [hArcadeReady],a
     ldh a,[hFresh]
     and a
-    jr z,.first
+    jr nz,.fresh
+    ld a,[CaseOrder]
+    jr .select
+.fresh:
     dec a
-.first:
+.select:
     ldh [sCursor],a
     xor a
     ldh [hFresh],a
@@ -16,7 +38,7 @@ Shelf:
     xor a
     ldh [hChime],a
     OPEN_PAGE Gallery
-    ; Global IDs 0..17. sPage is the first ID on the current shelf.
+    ; Both orderings keep Goals at 0..8 and Skills at 9..17.
     xor a
     ldh [sPage],a
     ldh a,[sCursor]
@@ -63,6 +85,7 @@ Shelf:
     ld a,[hl+]
     dec b
     dec a
+    call CaseSlot
     ld c,a
     ldh a,[sPage]
     ld d,a
@@ -110,6 +133,7 @@ Shelf:
     bit 3,b
     jr nz,.down
     ldh a,[sCursor]
+    call CaseSlot
     sub [hl]
 .column:
     cp 3
@@ -135,11 +159,13 @@ Shelf:
     jr .move
 .up:
     ldh a,[sCursor]
+    call CaseSlot
     sub [hl]
     add 6
     jr .vertical
 .down:
     ldh a,[sCursor]
+    call CaseSlot
     sub [hl]
     add 3
 .vertical:
@@ -148,6 +174,7 @@ Shelf:
     sub 9
 .move:
     add [hl]
+    call CaseId
     ldh [sCursor],a
     call Click
     call ArrangeCases
@@ -156,11 +183,13 @@ Shelf:
     jp .wait
 .turn:
     ldh a,[sCursor]
+    call CaseSlot
     add 9
     cp 18
     jr c,.flip
     sub 18
 .flip:
+    call CaseId
     ldh [sCursor],a
     call Click
     jp Shelf
@@ -351,6 +380,7 @@ ArrangeCases:
     ld c,3
     ldh a,[sPage]
     add d
+    call CaseId
     ld e,a
     ldh a,[sCursor]
     cp e
@@ -643,20 +673,23 @@ PrizeCard:
     call nz,SceneTick
     jr .wait
 .browse:
-    and 1
     ldh a,[sCursor]
+    call CaseSlot
+    bit 0,b
     jr z,.prev
     inc a
     cp 18
-    jr c,.change
+    jr c,.slot
     xor a
-    jr .change
+    jr .slot
 .prev:
     and a
     jr nz,.dec
     ld a,18
 .dec:
     dec a
+.slot:
+    call CaseId
 .change:
     ldh [sCursor],a
     call Click

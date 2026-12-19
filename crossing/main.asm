@@ -113,11 +113,6 @@ wFlash:     ds 1
 wMiss:      ds 1
 wEdge:      ds 1
 wCenters:   ds 1 ; centered landings on new rows of this crossing
-wSafeRow:   ds 1 ; last safe departure on this climb
-wSafeX:     ds 1
-wSafePoints: ds 1
-wSafeCenters: ds 1
-wSafeBestRow: ds 1
 wAliveEnd:
 wQuick:     ds 1 ; gates under three seconds on this board
 wLanding:   ds 1 ; visual timer for footfalls and impacts

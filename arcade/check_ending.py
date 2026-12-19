@@ -166,7 +166,7 @@ def collection(image, game):
         c.tap("a")
         assert c["sCursor"] == prizes[1]-1 and c["hUnread"] == len(prizes)-2
         c.tap("right")
-        assert c["sCursor"] == prizes[1]
+        assert c["sCursor"] == (6, 8, 5)[game]  # next displayed case after the game clear
         c.tap("b")
         c.tap("select")
         assert not c["hArcadeReady"]  # entered from the title

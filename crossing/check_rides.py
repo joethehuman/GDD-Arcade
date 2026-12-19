@@ -5,7 +5,7 @@ from check_restart import Crossing, ROM, boot, confirm, cross, pause, reset
 from check_party import starts
 from check_ending import records
 from dive_test import CALM, board_float, exercise, reach_bank
-from playtest import CLEAR, DEAD, HOP, PLAY
+from playtest import CLEAR, DEAD, HOP, PLAY, retry
 from tiles import STARTS
 
 
@@ -30,7 +30,7 @@ def sideways(d):
     d.tick(HOP-3)
     assert d["Mode"] == PLAY and not d["Hop"] and d["Dwell"] == CALM[d["Stage"]]+6
     d.tap("down", HOP)
-    assert d["Row"] == d["SafeRow"] and not d["Dwell"] and not d["Dive"]
+    assert d["Row"] == d["DiveRow"]+1 and not d["Dwell"] and not d["Dive"]
 
 
 def missed_attempt(image, initial, stage, delay, plan, last):
@@ -47,7 +47,12 @@ def missed_attempt(image, initial, stage, delay, plan, last):
 
         kept = rescued()
         for hearts in (2, 1, 0):
-            c.step((d["Seconds"] - 1)*60 + d["Deadline"] + 20)
+            c.step((d["Seconds"] - 1)*60 + d["Deadline"] + 1)
+            assert d["Mode"] == DEAD and d["Miss"] == 5
+            if hearts:
+                retry(d, 5)
+            else:
+                c.step(19)
             assert d["Mode"] == (PLAY if hearts else DEAD) and d["Hearts"] == hearts
             assert d["Variant"] == plan and rescued() == kept and c.ram() == initial
         c.tap("a", 4)

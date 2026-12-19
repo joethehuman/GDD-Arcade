@@ -4,9 +4,9 @@
 
 Press **Start → Down → A** during play for the current stage on its map. Select returns to the picker on the same game. Each game remembers its own last map stop until power-off. B steps back, including from a result to its map. On every Court map and result, Start opens Upgrades. B closes it and restores the original actions. Puddle keeps Restart Stage behind its own confirmation.
 
+- [Princess Puddle Jumper](../crossing/README.md) · [9 stages](../crossing/Boards.md)
 - [Magic Missile Mayhem](../magic/README.md) · [9 stages, 18 rooms](../magic/README.md#nine-stages)
 - [Royal Court Chaos](../survival/README.md) · [9 stages](../survival/Waves.md)
-- [Princess Puddle Jumper](../crossing/README.md) · [9 stages](../crossing/Boards.md)
 
 ## Build and verify
 
@@ -29,7 +29,7 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 15 | Rotating trophy titles, Court boss cues, the middle upgrade row, [Ghost Donut](ghost.py), [ending art](ending.py) and both closing scores |
 | 28–31 | Illustrated maps and trophy room art |
 
-The RC2 Puddle revision links 322,958 bytes into a 512 KiB ROM. Free space in the three home banks is 3,797 bytes in Magic, 2,839 in Court and 6,721 in Puddle. Fixed ROM has 2,071 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 727 bytes of WRAM bank 1 and 14 bytes of HRAM unallocated. The Court encounter state uses 343 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
+This revision links 324,731 bytes into a 512 KiB ROM. Free space in the three home banks is 3,797 bytes in Magic, 2,826 in Court and 6,857 in Puddle. Fixed ROM has 1,903 bytes free after the vector reserve. The build leaves 192 bytes of WRAM0, 727 bytes of WRAM bank 1 and 14 bytes of HRAM unallocated. The Court encounter state uses 343 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -37,7 +37,7 @@ Check the map for the banks that actually contain sections. The size limit for e
 
 ## Transition contract
 
-Cold boot loads signed type and ornaments, reads the automatic save and shows the dedication. [Nine Lives at the Midway](title_music.asm) opens there and loops under the title. The picker stops the theme. The menu draws into the other map and pattern bank before every page turn. On neutral input [the dispatcher](main.asm) resets the stack and workspaces, preserving the three save pages at `$d400–$d6ff`. The launch note decays until the game initializes sound. Select can cancel even during tile uploads. The picker requires release on return. Magic and Puddle run at normal speed and Court at double speed. Direct builds skip the launcher.
+Cold boot loads signed type and ornaments, reads the automatic save and shows the dedication. [Nine Lives at the Midway](title_music.asm) opens there and loops under the title. The picker stops the theme. On cold boot it selects Puddle, then cycles through Magic and Court. [Display order](menu.py) maps game IDs 3, 1, 2 to rows and trophy IDs to shelf slots. The cartridge keeps the original game numbers, profile pages, trophy bits and unread IDs. The menu draws into the other map and pattern bank before every page turn. On neutral input [the dispatcher](main.asm) resets the stack and workspaces, preserving the three save pages at `$d400–$d6ff`. The launch note decays until the game initializes sound. Select can cancel even during tile uploads. The picker requires release on return. Magic and Puddle run at normal speed and Court at double speed. Direct builds skip the launcher.
 
 [The transition](screen.asm) uses the signed crown and rules at `$9c00` with objects hidden. Each game uploads only unsigned patterns before switching the display. `BOOT_TILES` asserts alignment, the `$9000` boundary and a maximum of 128 blocks. The largest transfer starts immediately after waiting for VBlank. Reserve the signed patterns in both VRAM banks even when a game has the entire screen.
 
@@ -57,7 +57,7 @@ Both paths use the same [two pages](ending.asm) at normal speed. Their four glin
 
 ### Score capacity
 
-Magic's [room bounds](../magic/Rooms.md) total 131,200. Puddle's [board bounds](../crossing/Boards.md) total 11,940. The speed award and per-crossing deadline use independent clocks.
+Magic's [room bounds](../magic/Rooms.md) total 131,200. Puddle's [board bounds](../crossing/Boards.md) total 12,120. The speed award and per-crossing deadline use independent clocks.
 
 Court also fits seven places. The [program](../survival/program.asm) has 20,460 timed ticks, at most one admission per tick and 402 finite enemies. Each paid enemy can give 20 for a kill, 20 for a crystal and at most 230 extra in a ten-tick blast with 14 starting enemies and ten arrivals. Budget 300 per paid enemy, 11 trails of six crystals at 20, 21 crowns at 300, three bosses at 4,500, 34 waves at 500 and nine stage bonuses at 1,900. The total stays below 6.4 million. Hunt escorts and boss reinforcements carry no ordinary points. A retry restores the score from the start of the fight.
 
@@ -69,7 +69,7 @@ Cold boot installs 128 patterns in VRAM bank 0 and 114 in bank 1. The launch fla
 
 Both map planes cost 72 GDMA blocks. A title adds 14. Court animates the preview in the map buffer. A closing Dock can use ten more blocks. Look up the caption before VBlank.
 
-The [interface guide](Interface.md) describes the shared colors and card slots. [UI_INKS](../art/interface.py) defines the four common ramps. UI_ACTIONS pairs gold keys with cream labels on compact rows. Magic keeps the HUD ramps resident and restores BG7 lighting after a card. Court restores Nova. Puddle returns to a safe bank after an impact while hearts remain. The final impact leads to the loss card unless the player retries early. Its cards protect BG3–6 during preload. On live frames the top HUD uses BG0 and BG4–6. During the gate wall, HBlank transfers on lines 8–17 restore BG6, 0, 4, 5 and 7 before input on line 18. While the dock is visible, lines 129–134 prepare BG6, 5 and 7 for the bottom HUD. Signed cards skip both transfers.
+The [interface guide](Interface.md) describes the shared colors and card slots. [UI_INKS](../art/interface.py) defines the four common ramps. UI_ACTIONS pairs gold keys with cream labels on compact rows. Magic keeps the HUD ramps resident and restores BG7 lighting after a card. Court restores Nova. Puddle returns to the starting dock with a fresh clock after an impact while hearts remain. The final impact leads to the loss card unless the player retries early. Its cards protect BG3–6 during preload. On live frames the top HUD uses BG0 and BG4–6. During the gate wall, HBlank transfers on lines 8–17 restore BG6, 0, 4, 5 and 7 before input on line 18. While the dock is visible, lines 129–134 prepare BG6, 5 and 7 for the bottom HUD. Signed cards skip both transfers.
 
 Run `make check-colors` after any menu or HUD change. A record compares the before and after totals, including the seven-digit cap. The HRAM list holds at most 18 distinct trophy IDs. Opening a case consumes only that ID and clears the matching SRAM marker.
 
@@ -77,9 +77,9 @@ The [menu tests](check_menus.py) check both signed planes and the complete Magic
 
 | Game | Unsigned tile span, banks 0 / 1 | Transfer constraints |
 | --- | --- | --- |
+| Puddle | 255 / 256 | Over City uses the last unsigned slot in bank 1. Each stage shares five hot contact pages and one alternate page at $cd00 for a second spacing pattern. Banked gates and provisional points remain separate. |
 | Magic | 178 / 256 | The collection streams two 128-tile object blocks in separate blanks and loads colors alongside the first map. The direct build uses a short routine in the empty room buffer. |
 | Court | 254 / 256 | The last object ends at $8fff. Keep the bank 5 call routine at $d240, directly above the 576-byte card attribute plane. Return to bank 2 before accessing save data. |
-| Puddle | 255 / 256 | Over City uses the last unsigned slot in bank 1. Each stage shares five hot contact pages and one alternate page at $cd00 for a second spacing pattern. Banked gates and provisional points remain separate. |
 
 ## Timing and memory
 

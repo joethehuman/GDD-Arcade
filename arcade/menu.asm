@@ -57,11 +57,11 @@ Picker:
         ld a,[sMagic+256*N]
         ld hl,Status{d:N}
         call Index16
-        ld de,Plane+(4+N*4)*32+4
+        ld de,Plane+(4+PickerRow{d:N}*4)*32+4
         ld b,10
         call CopyLine
         ld a,[sMagic+256*N]
-        ld de,Plane+(4+N*4)*32+15
+        ld de,Plane+(4+PickerRow{d:N}*4)*32+15
         call MenuNumber
     ENDR
     call Highlight
@@ -137,17 +137,17 @@ Highlight:
     ldh [hPageClock],a
     FOR N,3
         ld a,MenuBlank
-        ld [Plane+(N*4+3)*32+19],a
-        ld [Plane+(N*4+4)*32+19],a
-        ld hl,Ink+(N*4+2)*32+4
+        ld [Plane+(PickerRow{d:N}*4+3)*32+19],a
+        ld [Plane+(PickerRow{d:N}*4+4)*32+19],a
+        ld hl,Ink+(PickerRow{d:N}*4+2)*32+4
         ldh a,[hArcadeChoice]
         cp N+1
         ld c,0
         jr nz,.paint{d:N}
         ld a,CursorTop
-        ld [Plane+(N*4+3)*32+19],a
+        ld [Plane+(PickerRow{d:N}*4+3)*32+19],a
         inc a
-        ld [Plane+(N*4+4)*32+19],a
+        ld [Plane+(PickerRow{d:N}*4+4)*32+19],a
         ld c,3
 .paint{d:N}:
         FOR I,4

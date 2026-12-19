@@ -146,9 +146,9 @@ SCENES = (
     ("Hatchery", {0: "0101010101", 2: "547A432B45", 4: "64824A3946", 7: "549A427345"}),
     ("Freight",  {0: "0010010010", 2: "2458656452", 5: "7656458457", 7: "7458656459"}),
     ("Pens",     {0: "0101010101", 3: "7546956457", 7: "8568459358"}),
-    ("City",     {0: "1010010010", 2: "2598456539", 4: "3564756533", 7: "7546354573"}),
-    ("Station",  {0: "0100100100", 1: "5473498245", 4: "5488432345", 7: "5432482845"}),
-    ("Tangle",   {0: "0101010101", 4: "9652856359", 7: "7456456857"}),
+    ("City",     {0: "1010010010", 2: "2598456539", 7: "7546354573"}),
+    ("Station",  {0: "0100100100", 4: "5488432345", 7: "5432482845"}),
+    ("Tangle",   {0: "0101010101", 7: "7456456857"}),
     ("Harbor",   {0: "0101010101", 3: "3526544533", 5: "7584568547", 7: "7546584587"}),
     ("Akula",    {0: "1000100010", 4: "7652546457", 7: "3456544653"}),
     ("Regatta",  {0: "0101010101", 3: "6542454356", 7: "3544454453"}),
@@ -174,16 +174,20 @@ STAGES = (
         ("Herd", 96, -16, 6), ("Vespa", 80, 16, 46), ("Tuskling", 96, -16, 22),
     )),
     ((24, 88, 120), (
-        ("Canopy", 256, -16, 20), None, ("Giraffe", 80, 14, 56), None,
+        ("Canopy", 256, -16, 20), None, ("Giraffe", 80, 14, 56),
+        # A slower pass leaves time to read the giraffe before the canopy bank.
+        ("Lemur", 72, 4, 8),
         ("Wagon", 64, -15, 52), ("Lemur", 72, 15, 24),
     )),
     ((24, 72, 136), (
-        None, ("Drek", 96, 14, 58), ("Monorail", 72, -16, 25), None,
+        # Stagger the two monorails around the Drek crossing.
+        ("Monorail", 72, -16, 10), ("Drek", 96, 14, 58), ("Monorail", 72, -16, 25), None,
         ("Train", 72, 16, 66), ("Jikininki", 56, -16, 20),
     )),
     ((40, 88, 136), (
         ("Jikininki", 96, 16, 44), ("Monorail", 72, -16, 43), ("Express", 96, 16, 32),
-        None, ("Drek", 96, -15, 4), ("Train", 72, 16, 48),
+        # Same strip as the final lane. The broad, slow gap is a moving rest.
+        ("Jikininki", 96, 3, 10), ("Drek", 96, -15, 4), ("Train", 72, 16, 48),
     )),
     ((24, 72, 120), (
         ("Pontoon", 256, -10, 29), ("Crates", 256, 16, 4), None,
@@ -533,6 +537,7 @@ def stage(stops, lanes, number, glyphs, ids, streams):
     assert len(heading) == 20
     grid[:20] = bytes(glyphs[ch] for ch in heading)
     attrs[:20] = bytes([4]*3 + [0, 5, 5, 0, 0] + [6]*3 + [0]*9)
+    assert len(lanes) == 6 and lanes[0] and lanes.count(None) <= 2
     source, stamps = SCENES[number - 1]
     colors = []
     profiles, labels = {}, {}

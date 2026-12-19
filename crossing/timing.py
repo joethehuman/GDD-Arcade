@@ -3,7 +3,8 @@
 Check two independent ways across. Give a patient pilot two extra pixels
 and at least 18 ticks on every deck. Give a second pilot the full legal
 surface and insist on seven consecutive launch ticks at every ride and
-gate. A traffic opening tolerates two ticks either side of a fixed rhythm.
+gate. Check short traffic runs with two ticks either side of a fixed
+rhythm. Test the longer streets as two separate, seven-tick openings.
 These are route bounds, not human completion rates.
 """
 
@@ -81,6 +82,7 @@ def wait_times(safe):
 def dry(lanes):
     period = cycle(lanes)
     ticks = np.arange(period + len(lanes) * 21, dtype=np.int32)[:, None]
+    assert len(lanes) <= 3  # longer runs use street_times, including their middle lane
     choices = [(16, 10, 10), *((pace,) * len(lanes) for pace in (9, 10, 11, 13, 15, 18, 21))]
     choices = list({c[:len(lanes)] for c in choices})
     # Horizontal position and the opening offset add before the modulo.
@@ -109,6 +111,62 @@ def dry(lanes):
     return dict(cycle=period, worst_straight=straight, worst_with_one_sidestep=sidestep,
                 plus_minus_two_straight=tolerant, plus_minus_two_one_sidestep=tolerant_step,
                 rhythms=len(choices), launches_checked=len(SEEDS) * 10 * period)
+
+
+def street_times(lanes, gates):
+    """From dock to bank (City) or a specific gate (Tangle), at every phase.
+
+    Hold Up for three hops. Look for at least 12 ticks in the moving gap,
+    optionally tap one column sideways and hold Up again. Each hold can
+    start three ticks early or late, independently. All lanes already
+    exclude two extra pixels at both edges of each hazard.
+    """
+    assert len(lanes) == (6 if gates else 4)
+    period = cycle(lanes)
+    t = np.arange(period, dtype=np.int32)[:, None]
+    x = np.arange(8, 184, dtype=np.int32)[None, :]
+    paths = [l.safe[(x + l.phase - t*l.speed//16) % l.pitch] for l in lanes]
+
+    def after(path, delay):
+        return np.roll(path, -delay, axis=0)
+
+    def hold(paths):
+        good = True
+        for path, start, end in zip(paths, (8, 24, 34), (16, 26, 36)):
+            for dt in range(start-3, end+4):
+                good = good & after(path, dt)
+        return good
+
+    entry = hold(paths[:2])
+    exit_wait = wait_times(hold(paths[3:]))
+    # Earliest arrival in lane three. Count every tick to the next hazard.
+    room = after(wait_times(~paths[2]), 34-3)
+    duration = np.full_like(room, 2*period)
+    for step in ((0, -1, 1) if gates else (0,)):
+        # The load on both ends of a sidestep must fit the same clear gap.
+        ready = 34 + 18 + 16*abs(step)
+        wait = after(exit_wait, ready)
+        safe = entry & (room > ready + 3 - (34-3))
+        # Convert starting columns to finishing columns. Tangle's gates
+        # are all interior, so a wrapped edge is never a valid target.
+        safe = np.roll(safe, 16*step, axis=1) & (room > ready + wait + 3 - (34-3))
+        finish = ready + wait + (44 if gates else 24) + 3
+        # Include the walk from x72, a look at traffic and the dock wait.
+        walk = 36 + 12*np.abs((x-16*step-72)//16)
+        cost = np.where(safe, finish+t, 2*period)
+        soon = np.minimum.accumulate(cost[::-1], axis=0)[::-1]
+        delay = np.minimum(soon, soon[0]+period)-t
+        np.minimum(duration, delay[(t+walk) % period, x-8] + walk, out=duration)
+
+    # Pick any bank column in City. In Tangle all three gates must work
+    # separately, even as the last rescue of a run.
+    cols = np.array(gates or range(8, 153, 16)) - 8
+    bounds = np.stack([duration[:, cols+seed] for seed in SEEDS])
+    if not gates:
+        bounds = bounds.min(axis=2, keepdims=True)
+    return dict(cycle=period, launch_window=7, spare_pixels=2,
+                worst=bounds.max(axis=(0, 1)).tolist(), collection=bounds[0].max(axis=0).tolist(),
+                launches_checked=len(SEEDS)*period*len(cols))
 
 
 def approach(openings):
@@ -228,22 +286,34 @@ def run():
     driver.stop()
     data = ROM.read_bytes()
     results, crossings = [], []
+    ceiling = 0
     for board in range(1, len(STAGES) + 1):
         approaches = {}
         all_starts = []
         limit = 60 * data[labels["CrossingTimes"] + board - 1]
         for variant in range(4 if board in STARTS else 1):
             rows, gates = read_lanes(data, labels, board, variant)
+            assert len(rows) == 6 and rows[1] and list(rows.values()).count(None) <= 2
+            if not variant:
+                active = sum(l is not None for l in rows.values())
+                ceiling += 3 * (170 + 150 + active*20) + 100
             all_starts.append(rows)
             precise = flexible = 0
             for group in blocks(rows):
                 lanes = [rows[k] for k in group]
                 if lanes[0].state == 1:
                     if not variant:
-                        report = dry(lanes)
-                        # Two extra ticks for the late end of a five-tick launch.
-                        approaches[tuple(group)] = (15 + report["plus_minus_two_one_sidestep"]
-                                                     + 2 + 21 * len(lanes) + HOP)
+                        if len(lanes) > 3:
+                            report = street_times(lanes, gates if group[-1] == 1 else [])
+                            bound = max(report["worst"])
+                        else:
+                            report = dry(lanes)
+                            # A final run must line up with the actual gate.
+                            # Budget a full bank traversal, then no sidestep.
+                            wait = (9*12 + report["plus_minus_two_straight"] if group[-1] == 1
+                                    else report["plus_minus_two_one_sidestep"])
+                            bound = 15 + wait + 2 + 21*len(lanes) + HOP
+                        approaches[tuple(group)] = bound
                         results.append(dict(board=board, lanes=group, **report))
                     precise += approaches[tuple(group)]
                     flexible += approaches[tuple(group)]
@@ -255,11 +325,10 @@ def run():
                 flexible += max(window["worst_from_any_column"])
                 results.append(dict(board=board, plan=variant, lanes=group,
                                     patient=patient, flexible=window))
-            if board in STARTS or board == 2:
-                print(board, variant, "patient", precise, "window", flexible, "of", limit, flush=True)
-                assert max(precise, flexible) < limit
-                crossings.append(dict(board=board, plan=variant, patient=precise,
-                                      flexible=flexible, ticks=limit))
+            print(board, variant, "patient", precise, "window", flexible, "of", limit, flush=True)
+            assert max(precise, flexible) < limit
+            crossings.append(dict(board=board, plan=variant, patient=precise,
+                                  flexible=flexible, ticks=limit))
         if board in STARTS:
             # Equal slopes make this invariant over time. There must be no
             # one boarding position that works in all four arrangements.
@@ -267,7 +336,8 @@ def run():
                 if lane and lane.state == 2:
                     masks = [np.roll(r[row].safe, -r[row].phase) for r in all_starts]
                     assert not np.logical_and.reduce(masks).any(), (board, row)
-    record = dict(sha256=sha256(data).hexdigest(), run_offsets=list(SEEDS),
+    assert ceiling == 12120
+    record = dict(sha256=sha256(data).hexdigest(), run_offsets=list(SEEDS), ceiling=ceiling,
                   blocks=results, crossings=crossings)
     (BUILD / "crossing-timing.json").write_text(json.dumps(record, indent=2) + "\n")
 

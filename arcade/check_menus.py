@@ -137,14 +137,43 @@ def display_rgb(code):
     return tuple(v & 0xf8 for v in bytes.fromhex(code))
 
 
+# Preserve logical IDs while checking display order independently of the compiler.
+SHELVES = (2, 0, 1, 3, 4, 7, 5, 6, 8, 15, 16, 17, 9, 10, 11, 12, 13, 14)
+
+
 def picker_segments(c, counts):
     """Every position, including the active row, uses ice only for clears."""
     for game, stages in enumerate(LENGTHS):
-        y = 35 + 32*game
+        y = 35 + 32*((game+1) % 3)
         step = 72 // stages
         for i in range(stages):
             color = c.p.screen.image.getpixel((37 + i*step, y))[:3]
             assert (color == display_rgb(UI_ICE)) == (i < counts[game])
+
+
+def saved_order(image):
+    """Mixed progress exposes swapped rows even after migrating an older save."""
+    data = room_save(4, 5, 8)
+    with boot(image, data) as c:
+        c.tap("a")
+        for key, game in (("down", 2), ("right", 0), ("down", 1), ("up", 2), ("left", 1)):
+            assert c["hArcadeChoice"] == game+1
+            picker_segments(c, (2, 5, 8))
+            assert c.picker_score() == sum(c.records(game))
+            c.map(game, (3, 6, 9)[game])
+            c.tap("b")
+            c.tap(key)
+        assert c["hArcadeChoice"] == 1 and c.ram() == data
+
+
+def shelf_stars(c, unread):
+    """The saved star ID follows its carving, even across a change of shelf."""
+    star = next(int(line.split()[-1]) for line in (ROM.parent / "menu.inc").read_text().splitlines()
+                if line.startswith("DEF NewStar "))
+    base = 0x9c00 if c.m[0xff40] & 8 else 0x9800
+    for i in range(9):
+        tile = c.m[0, base + (3+3*(i//3))*32 + 6+6*(i%3)]
+        assert (tile == star) == (SHELVES[c["sPage"]+i]+1 in unread)
 
 
 def opening(c):
@@ -152,26 +181,27 @@ def opening(c):
     menu_press(c, "b")  # No parent. Select opens trophies here and in the picker.
     assert not c["sTarget"]
     menu_press(c, "select")
+    assert c["sCursor"] == 2
     c.shot("locked")
     back = (118, 128, 126, 136)
     keycap = c.p.screen.image.crop(back)
     assert sorted(n for n, _ in keycap.getcolors()) == [17, 47]
     goals_button = keycap.tobytes()
     menu_press(c, "left")
-    assert c["sCursor"] == 2
+    assert c["sCursor"] == 1
     menu_press(c, "up")
     assert c["sCursor"] == 8
     menu_press(c, "start")
-    assert c["sCursor"] == 17 and c["sPage"] == 9
+    assert c["sCursor"] == 14 and c["sPage"] == 9
     assert c.p.screen.image.crop(back).tobytes() == goals_button, "Skills clipped B"
     c.shot("skills")
     menu_press(c, "a")
     c.shot("skill-goal")
     for key in ("up", "down"):
         menu_press(c, key)
-        assert c["sCursor"] == 17
+        assert c["sCursor"] == 14
     menu_press(c, "right")
-    assert c["sCursor"] == 0
+    assert c["sCursor"] == 2
     menu_press(c, "b")
     menu_press(c, "b")
     assert not c["hArcadeReady"]
@@ -179,6 +209,9 @@ def opening(c):
     assert c["hArcadeReady"]
     c.shot("fresh")
     picker_segments(c, (0, 0, 0))
+    assert c["hArcadeChoice"] == 3
+    menu_press(c, "down")
+    assert c["hArcadeChoice"] == 1
     menu_press(c, "a")
     menu_press(c, "right")
     assert c["sCursor"] == c["sLimit"] == 1
@@ -795,7 +828,7 @@ def unfinished(image, data, two):
         c.shot("duplicate")
         d.tick(240)
         assert d["Mode"] == 0 and d["Hearts"] == 2
-        assert d["Row"] == 2 and d["X"] == 24 and d["Pending"] == d["SafePoints"]
+        assert d["Row"] == 7 and d["X"] == 72 and not d["Pending"]
         assert d["Bits"] == 1 and c.ram() == data
         for hearts in (1, 0):
             d.tick((d["Seconds"] - 1)*60 + d["Deadline"] + 24)
@@ -862,7 +895,7 @@ def gallery(image, data, puddle_total):
         c.shot("skills")
         menu_press(c, "a")
         for i in range(18):
-            cursor = (9+i) % 18
+            cursor = SHELVES[(9+i) % 18]
             assert c["sCursor"] == cursor
             c.shot(f"trophy-{cursor+1:02}")
             menu_press(c, "right")
@@ -883,9 +916,9 @@ def gallery(image, data, puddle_total):
         assert c["hArcadeReady"] and c["hArcadeChoice"] == 1
         c.tap("select")
         c.step(23, "down")
-        assert c["sCursor"] == 6
+        assert c["sCursor"] == 5
         c.step(30)
-        assert c["sCursor"] == 6 and c.ram() == data
+        assert c["sCursor"] == 5 and c.ram() == data
 
 
 def shared_hero(image):
@@ -1363,6 +1396,10 @@ def simultaneous(image, replay):
         c.shot("four-picker")
         menu_press(c, "select")
         c.shot("four-shelf")
+        shelf_stars(c, (5, 4, 17, 16))
+        menu_press(c, "start")
+        shelf_stars(c, (5, 4, 17, 16))
+        menu_press(c, "start")
         for viewed, trophy in enumerate((5, 4, 17, 16)):
             menu_press(c, "a")
             assert c["sCursor"] == trophy-1 and c["hUnread"] == 3-viewed
@@ -1524,6 +1561,7 @@ def check(image):
     print("SHA-256", sha256(image).hexdigest(), flush=True)
     shared_hero(image)
     transitions(image)
+    saved_order(image)
     with boot(image) as c:
         opening(c)
         before, after = magic(c)

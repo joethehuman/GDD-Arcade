@@ -6,11 +6,11 @@ There is no opening lesson or live advice. Traps change color, linked groups wea
 
 ## Princess Puddle Jumper
 
-One set of hearts covers Carl, Mongo and Donut. A collision freezes play for 16 frames and returns Donut to her last stationary takeoff. A timeout costs one heart and starts the current rescue at the dock. A retry after the third miss refills the hearts and keeps the lit gates. Restart Stage clears the board. Any miss forfeits the clean bonus.
+One set of hearts covers Carl, Mongo and Donut. Every miss costs one heart and discards the failed climb. After the 16-frame impact, Donut returns to the original dock with both clocks reset. Completed rescues and their points survive. A retry after the third miss refills the hearts and keeps the lit gates. Restart Stage clears the board. Any miss forfeits the clean bonus.
 
 The [crossing clocks](../crossing/Boards.md) run 18, 17, 16, 15, 14, 13, 12, 11 and 11 seconds. The opening boards ask for a decision sooner. More space between Drek packs and a different train phase make the middle crossings less brittle. Stage 7 offers a change of pace on the water. Stage 8 combines moving traffic with three transfers. Stage 9 starts with three lanes of opposing traffic before a safe bank, a diving pontoon and a westbound plank. It keeps the same clock as Stage 8 so the far gate remains a viable first choice.
 
-The [straight crossing check](../crossing/playtest.py) reads the actual collision data. It counts possible starting frames in a full traffic cycle for a player who holds Up or taps every 24 frames. Stage 6 measures each exit column. Stage 9 measures all ten columns leading to its bank. Each column in a row gave the same counts.
+The [straight crossing check](../crossing/playtest.py) reads the actual collision data. It counts possible starting frames in a full traffic cycle for a player who holds Up or taps every 24 frames. Stage 6 measures the last three lanes in each exit column. The [whole crossing](../crossing/Boards.md#checking-the-clocks) also accounts for reaching the slow lane and lining up without a safe bank. Stage 9 measures all ten columns leading to its bank. Each column in a row gave the same counts.
 
 | Traffic stretch | Held Up | Even taps |
 | --- | ---: | ---: |

@@ -1,7 +1,7 @@
 """Compare the physical surface, scenery and collision bytes in every strip.
 
-Usage: python crossing/visibility.py path/to/collection.gbc [rc2.gbc]
-The optional baseline is the two-row-at-top integrated RC2 cartridge.
+Usage: python crossing/visibility.py path/to/collection.gbc [prior.gbc] [--rc25]
+Without --rc25 the optional baseline uses the older two-row RC2 HUD.
 """
 from pathlib import Path
 import sys
@@ -66,12 +66,19 @@ def fixed_tile(rom, bank, y, x):
     return attr & 7, pixels
 
 
-def check(rom, original=None):
+def check(rom, original=None, rc25=False):
+    shift = 0 if rc25 else 1
+    converted = {(4, 4), (5, 1), (6, 4)}
     phases = samples = fixed = 0
     for n, (gates, lanes) in enumerate(STAGES, 1):
         offset = (15+n) * 0x4000
         bank = rom[offset:offset + 0x4000]
         assert bank[0x528:0x52b] == bytes(gates)
+        kinds = bank[0x533:0x563:8]
+        assert len(kinds) == 6 and kinds[0] and kinds.count(0) <= 2
+        if n >= 7:
+            marked = {7: 4, 8: 3, 9: 2}[n]
+            assert kinds[marked-1] == 2 and kinds[marked] == 0
         if original:
             prior = original[offset:offset + 0x4000]
             assert bank[0x500:0x52b] == prior[0x500:0x52b], (n, "palette or gate")
@@ -80,7 +87,7 @@ def check(rom, original=None):
                     continue
                 for y in (1 + r*2, 2 + r*2):
                     for x in range(20):
-                        assert fixed_tile(rom, bank, y, x) == fixed_tile(original, prior, y+1, x), (n, r, y, x)
+                        assert fixed_tile(rom, bank, y, x) == fixed_tile(original, prior, y+shift, x), (n, r, y, x)
                         fixed += 1
         for r, lane in enumerate(lanes, 1):
             if not lane:
@@ -98,15 +105,18 @@ def check(rom, original=None):
                     phases += 1
                     where = n, r, name, alt, phase
                     rows = [phase_row(bank, bank[start + 32*(y//8)], phase, base, y) for y in range(16)]
-                    if original and pitch != 256:
-                        # No art or timing changes to *any* hazard or Freight's crate.
+                    if original and (n, r) in converted:
+                        assert not prior[data] and bank[data] == 1, where
+                    elif original and (rc25 or pitch != 256):
+                        # Compare existing strips and contacts even when
+                        # the compiler assigned a different graphics page.
                         assert bank[data:data+5] == prior[data:data+5], where
-                        assert all(bank[start+i] & 7 == prior[start+32+i] & 7 for i in (0, 32)), where
-                        old = (prior[data+5]-0x40)*256
-                        old_hit = (prior[data+7]-0xc7)*256
+                        assert all(bank[start+i] & 7 == prior[start+shift*32+i] & 7 for i in (0, 32)), where
+                        old = 0x3c00 if alt else (prior[data+5]-0x40)*256
+                        old_hit = 0x1e00 if alt else (prior[data+7]-0xc7)*256
                         assert bank[contact:contact+256] == prior[old_hit:old_hit+256], where
                         for y in range(16):
-                            attr = prior[start + 32 + 32*(y//8)]
+                            attr = prior[start + 32*shift + 32*(y//8)]
                             assert rows[y] == phase_row(prior, attr, phase, old, y), where
                     scenery = list(gaps(rows, phase, name, decks, pitch))
                     if phase == 0:
@@ -145,9 +155,12 @@ def check(rom, original=None):
                         pos = x + phase
                         assert bank[contact + (pos & 255)] == bank[contact + pos % pitch], (n, r, pos)
     if original:
-        print(f"{fixed} gate wall, safe bank and dock tiles identical to RC2")
+        print(f"{fixed} gate wall, safe bank and dock tiles identical to the baseline")
     print(f"{phases} lane phases and {samples} paw positions checked in ROM")
 
 
 if __name__ == "__main__":
-    check(*(Path(name).read_bytes() for name in sys.argv[1:]))
+    rc25 = "--rc25" in sys.argv
+    images = [Path(name).read_bytes() for name in sys.argv[1:] if name != "--rc25"]
+    assert not rc25 or len(images) == 2
+    check(*images, rc25=rc25)

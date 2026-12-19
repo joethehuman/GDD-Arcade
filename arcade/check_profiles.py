@@ -98,8 +98,9 @@ class Cart:
     def picker(self, game):
         self.tap("a")
         assert self["hArcadeReady"]
-        if game:
-            self.tap("down" if game == 1 else "up")
+        assert self["hArcadeChoice"] == 3  # Puddle, Magic, Court
+        if game != 2:
+            self.tap("down" if game == 0 else "up")
         assert self["hArcadeChoice"] == game+1
 
     def map(self, game, cursor=None):

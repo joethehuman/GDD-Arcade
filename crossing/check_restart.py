@@ -10,7 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "arcade"))
 from check_menus import Crossing, cross, display_rgb, express, live, loss_card
 from interface import UI_GOLD
 from check_profiles import ROM, SYM, boot
-from playtest import DEAD, Driver, PAUSE, PLAY, ROM as SOLO, hud_font, run_tracks
+from check_ending import records
+from playtest import DEAD, Driver, HOP, PAUSE, PLAY, ROM as SOLO, hud_font, projected, retry, run_tracks
 
 
 def play(c, stage=1):
@@ -106,8 +107,8 @@ def controls(image):
         # A collision costs one heart, with no card or repeating input.
         c.step(200, "up")
         assert d["Mode"] == PLAY and d["Falls"] == 1 and d["Hearts"] == 2
-        assert not c["hCardKind"] and not d["Hop"] and d["Pending"] == d["SafePoints"]
-        assert d["Row"] == d["SafeRow"] == 2 and d["X"] == 72 and d["Seconds"] < 18
+        assert not c["hCardKind"] and not d["Hop"] and not d["Pending"]
+        assert d["Row"] == 7 and d["X"] == 72 and d["Seconds"] < 18
         c.step(2)
         for left in (1, 0):
             c.step((d["Seconds"] - 1)*60 + d["Deadline"] + 20)
@@ -256,6 +257,60 @@ def direct_map(image):
                 assert d["Count"] == d["Bits"] == 0 and live(c, 2) == (0, 0)
 
 
+def last_rail(d):
+    """Take the two runs through Platform 83 and stop one hop from the gate."""
+    d.slide(104)
+    run_tracks(d, [6, 5], "platform")
+    d.slide(136)
+    line = [projected(d, row)[0] for row in (3, 2, 1)]
+    opening = next(t for t in range(18, 400) if all(
+        gap(136, t+dt) >= 2 for gap, start, end in zip(line, (8, 24, 34), (16, 26, 39))
+        for dt in range(start, end+1)))
+    d.tick(opening)
+    d.tick(31, "up")
+    d.tick(4)
+    assert d["Row"] == 1 and d["Pending"] >= 6 and d["Seconds"] < 14
+
+
+def late_loss(image):
+    initial = records((5, 3, 4))
+    with boot(image, initial) as c:
+        c.picker(2)
+        c.map(2, 5)
+        c.launch()
+        d = Crossing(c)
+        for slot in (0, 1):
+            cross(d, slot, board_records=True)
+        saved = d.word("Score")
+        skill = d["Quick"], d["Clean"], d["MostCenters"]
+        for hearts in (2, 1):
+            last_rail(d)
+            for _ in range(72):
+                if d["Mode"] == DEAD:
+                    break
+                d.tick(1)
+            assert d["Row"] == 1 and not d["Pending"]
+            retry(d, 1)
+            assert (d["Hearts"], d["Falls"]) == (hearts, 3-hearts)
+            assert (d["Bits"], d["First"], d["Count"]) == (3, 1, 2)
+            assert live(c, 2) == (10*saved, 0) and c.ram() == initial
+            assert skill == (d["Quick"], d["Clean"], d["MostCenters"])
+        # The final jump adds one row, a rescue, any close departure
+        # and the remaining speed award. No failed points or clean bonus.
+        last_rail(d)
+        close = projected(d, 1)[0](136, 0) <= 5
+        speed = d["Bonus"] - int(d["Clock"] <= HOP)
+        last = d["Pending"] + 1 + 10 + 2*close + speed
+        d.tap("up", 12)
+        d.tick(36)
+        assert d["Last"] == last
+        assert d["Clean"] == 2 and d["Bits"] == 7 and d["Hearts"] == 1
+        assert c.records(2)[4] == (saved + d["Last"])*10
+        earned = c.copies(2)
+    with boot(image, earned) as c:
+        assert c["sRiver"] == 5 and c.records(2)[4] == (saved + last)*10
+
+
 def failed_write(image):
     with boot(image) as c:
         d = play(c)
@@ -304,6 +359,7 @@ if __name__ == "__main__":
     deadline(image)
     replay(image)
     direct_map(image)
+    late_loss(image)
     failed_write(image)
     solo()
     print("Restart, hops, deadline, failed verification and replay OK", sha256(image).hexdigest())

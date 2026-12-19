@@ -1,13 +1,27 @@
 # Goddamnit Donut Arcade
-## RC2.5 collection gameplay reference
+## Collection gameplay reference
 
 **Three games, nine stages each.** Stage 1 is open in each game. Clear a stage to unlock the next permanently. Each stage starts with three hearts. A hit costs one. Retries are unlimited.
 
-**Choose and pause.** Press A or Start on the dedication and again on the title. Release between presses. Use the D-pad to choose a game and a stage. A plays. B steps back. Start pauses. B or Start resumes from pause. Start → Down → A takes you to the current stage map. Select leaves play for the game picker.
+**Choose and pause.** Press A or Start on the dedication and again on the title. Release between presses. The picker starts on Princess Puddle Jumper, followed by Magic Missile Mayhem and Royal Court Chaos. Use the D-pad to choose a game and a stage. A plays. B steps back. Start pauses. B or Start resumes from pause. Start → Down → A takes you to the current stage map. Select leaves play for the game picker.
 
 **Results.** A advances after stages 1–8. After Stage 9 it returns to Games or offers the ending. B opens the map. Start replays Magic or Puddle and opens Court upgrades. To replay a Court clear, press B then A. On a loss, A retries.
 
 **One automatic save.** Each game’s TOTAL adds its nine stage bests. A better clear replaces the previous best. Ties, lower scores and losses leave it intact. Replays can earn trophies. Unlocks, purchases, equipment, records and unread stars survive power-off. Leaving a stage gives up live retry checkpoints. If a result says NOT SAVED, the last verified save is the safe point.
+
+## Princess Puddle Jumper
+
+**27 gates.** Rescue Carl, Mongo and Donut in order through three different gold gates per stage. Choose the gates in any order. Hop with the D-pad, A for Up or B for Down. Hold to repeat hops. Release and tap again to leave a moving deck. Traffic crosses still ground. Wind or ripples move with rides. Aim for the mint edge. The top row tracks hearts, stage, rescues and score. Look below the dock for the controls, clock and rescue awards.
+
+**Reading a ride.** Look ahead for changes in width, speed and spacing. Plain decks stay up, but any ride can carry you offscreen. On stages 7–9, red and white stripes mark temporary pontoons. Their timer starts when you land. A sideways hop keeps it running. Pause freezes it. Dipping ends, bubbles and a low note give the first warning. A second note and red exclamation marks mean jump now. Hop forward or press B to retreat to the bank before the deck collapses.
+
+**Two clocks.** Each dock starts a deadline of 18 seconds on Stage 1, falling by one second per stage to 11 on stages 8 and 9. The speed bonus starts on the first hop. Earn 10 per new highest row, another 20 for a close departure or centered landing on a new row, and 100 per gate plus up to 150 for speed. That bonus falls by 10 every 60 ticks. A clean stage adds 100.
+
+**Recovery.** Every miss costs one heart and the clean bonus. Start the crossing again at the bottom dock with a full countdown and a fresh speed bonus. Keep rescued friends and their points. Lose the points and precision progress from the failed trip. After the last heart, A refills all three hearts and keeps the lit gates. Only gate three saves the stage.
+
+**Banks.** Rest and line up while the clock runs. Every gate has traffic or a ride in front of it. Watch for the slower lemur in Over City. Line up on Platform 83’s only bank before crossing the two monorails and the Drek pack. Iron Tangle has no bank. Look for room behind the slow janitor before you commit to the last three lanes.
+
+**Starting layouts.** Stages 3, 4, 7, 8 and 9 each have four arrangements. Launch timing picks the first. Ordinary misses and rescues keep it. A last-heart retry or Restart Stage moves to the next arrangement. To abandon this attempt and all its lit gates, pause, press Down twice and A, then move from Cancel to Restart and tap A again. B backs out.
 
 ## Magic Missile Mayhem
 
@@ -31,20 +45,8 @@
 
 **Points.** Survive and Defeat pay 10 per kill and crystal. One blast adds 10 for the second kill, 20 for the third and so on. A crown pays 300 in the first three seconds, 200 in the next three and 100 after that. Bosses pay 4,500 down to 1,000 in steps of 500. Hunts and bosses suspend ordinary points. Add 500 per wave, 1,100 per stage, 100 per remaining heart and 500 for taking no hits.
 
-## Princess Puddle Jumper
-
-**27 gates.** Rescue Carl, Mongo and Donut in order through three different gold gates per stage. Choose the gates in any order. Hop with the D-pad, A for Up or B for Down. Hold to repeat hops. Release and tap again to leave a moving deck. Traffic crosses still ground. Wind or ripples move with rides. Aim for the mint edge. The top row tracks hearts, stage, rescues and score. Look below the dock for the controls, clock and rescue awards.
-
-**Reading a ride.** Look ahead for changes in width, speed and spacing. Plain decks stay up, but any ride can carry you offscreen. On stages 7–9, red and white stripes mark temporary pontoons. Their timer starts when you land. A sideways hop keeps it running. Pause freezes it. Dipping ends, bubbles and a low note give the first warning. A second note and red exclamation marks mean jump now. Hop forward or press B to retreat to the bank before the deck collapses.
-
-**Two clocks.** Each dock starts a deadline of 18 seconds on Stage 1, falling by one second per stage to 11 on stages 8 and 9. The speed bonus starts on the first hop. Earn 10 per new highest row, another 20 for a close departure or centered landing on a new row, and 100 per gate plus up to 150 for speed. That bonus falls by 10 every 60 ticks. A clean stage adds 100.
-
-**Recovery.** With hearts left, return to the last safe bank and its points. The clock resumes with at least two seconds. Timeout returns you to the dock. After the last heart, A restores three hearts and keeps lit gates and their points. Only gate three saves the stage.
-
-**Starting layouts.** Stages 3, 4, 7, 8 and 9 each have four arrangements. Launch timing picks the first. Ordinary misses and rescues keep it. A last-heart retry or Restart Stage moves to the next arrangement. To abandon this attempt and all its lit gates, pause, press Down twice and A, then move from Cancel to Restart and tap A again. B backs out.
-
 ## Trophies and Grand Champion
 
-Select at the title or picker opens trophies. Start switches Goals and Skills. A opens a case or jumps to the next unread one. Read a case to clear its star. Nine goals track progress and nine skills reward specific feats on completed stages. See [all 18 conditions](../arcade/Menu-review.md#all-18-trophies).
+Select at the title or picker opens trophies. Start switches Goals and Skills. The skill rows follow the picker order. A opens a case or jumps to the next unread one. Read a case to clear its star. Nine goals track progress and nine skills reward specific feats on completed stages. See [all 18 conditions](../arcade/Menu-review.md#all-18-trophies).
 
 **Clear all 27 stages in any order.** Skill trophies are optional. The first verified finish offers A Ending on the result. Press A for the celebration, again for credits and again for Games. Select exits. To watch later, open the bottom-right Grand Champion case on Goals and press Start. Previously completed saves can replay it too.

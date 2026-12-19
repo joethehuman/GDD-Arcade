@@ -4,11 +4,11 @@ A private Game Boy Color collection for Jessie. The three games share a launcher
 
 | Game | Scope | Guide | Build |
 | --- | --- | --- | --- |
+| Princess Puddle Jumper | 9 stages and 27 gates | [Stages](crossing/Boards.md) | `make crossing` |
 | Magic Missile Mayhem | 9 stages and 18 rooms | [Stage pairs](magic/README.md#nine-stages) | `make magic` |
 | Royal Court Chaos | 9 stages, 34 waves and 3 bosses | [Stages](survival/Waves.md) | `make survival` |
-| Princess Puddle Jumper | 9 stages and 27 gates | [Stages](crossing/Boards.md) | `make crossing` |
 
-**RC2.5 · Private handheld review.** See the [gameplay reference](docs/Gameplay.md) for the integrated rules and the [player guide](arcade/Menu-review.md) for all 18 trophies. The earlier RC1 download and its hardware checklist describe the December 13 cartridge.
+**Handheld review after RC2.5.** The picker starts on Puddle, followed by Magic and Court. See the [gameplay reference](docs/Gameplay.md) for the integrated rules and the [player guide](arcade/Menu-review.md) for all 18 trophies. The earlier RC1 download and its hardware checklist describe the December 13 cartridge.
 
 The [arcade interface guide](arcade/Interface.md) covers shared colors, typography, layout and controls. Run `make -j1 check-colors` to check the collection’s rendered menu and HUD colors.
 
@@ -16,7 +16,7 @@ The [arcade interface guide](arcade/Interface.md) covers shared colors, typograp
 
 **Nine stages per game.** Magic pairs its 18 rooms in order. The first room carries its score into the second and restores one heart, up to three. Finishing both rooms posts a single stage score. See [retries and older saves](docs/Nine-stages.md).
 
-**Three hearts.** Every stage starts with three whole hearts. The HUD keeps the controls and live counts in place. Puddle returns you to the last safe bank after a hit. Court can drop a heart while you are hurt. Magic gives nearby seals a little more room to connect. See the [player guide](arcade/Menu-review.md) for retries and the [balance notes](docs/Three-hearts.md) for the stage changes and checks.
+**Three hearts.** Every stage starts with three whole hearts. The HUD keeps the controls and live counts in place. In Puddle every missed crossing starts over at the bottom dock with a full clock. Completed rescues and their points stay with you for the attempt. Court can drop a heart while you are hurt. Magic gives nearby seals a little more room to connect. See the [player guide](arcade/Menu-review.md) for retries and the [balance notes](docs/Three-hearts.md) for the stage changes and checks.
 
 **Court waves · December 18, 2026.** Royal Court Chaos has [34 waves and three bosses](survival/Waves.md) across the nine map stops. Follow the clock, target or crown. Between waves, collect crystals and watch for heart recovery. From Loading Dock onward, choose one free Royal Favor per stage. A retries a failed boss from the opening bell. The [player guide](arcade/Menu-review.md#royal-court-chaos) covers powers and scoring.
 
@@ -34,7 +34,7 @@ Everyone shares one automatic save. Each game adds up its best scores by stage. 
 
 Download the `.gbc` and matching `.sha256` from the private release. Keep their filenames and run `shasum -a 256 -c goddamnit-donut-arcade-v1.0-rc1_*.sha256` in the download folder. For offline play, download and open the self-contained HTML preview. Use the arrow keys, **Z** for A, **X** for B, **Enter** for Start and **P** for Select. Use **Power cycle** to hear the opening from the beginning. The preview has separate, local test data.
 
-RC1 has 36 stages, B for trophies at the title and flags for unfinished boards. In RC2 and RC2.5, use Select for trophies at the title or picker. Puddle saves on the third gate. The 27th verified stage clear offers the ending.
+RC1 has 36 stages, B for trophies at the title and flags for unfinished boards. From RC2 onward, use Select for trophies at the title or picker. Puddle saves on the third gate. The 27th verified stage clear offers the ending.
 
 ## Build and verify
 
@@ -52,6 +52,7 @@ Build serially. On macOS Aseprite batch export needs a logged-in desktop session
 ```sh
 make -j1 arcade magic survival crossing arcade-report arcade-inventory
 make -j1 check-menus check-court check-ending check-colors
+"$PYTHON" crossing/timing.py
 "$PYTHON" crossing/check_party.py
 "$PYTHON" crossing/check_rides.py
 "$PYTHON" crossing/visibility.py build/arcade/arcade.gbc
@@ -61,7 +62,9 @@ The report checks header, mapper, checksums, bank ownership and memory budgets. 
 
 ### Reproduce from committed sources
 
-For RC2.5, use the archive procedure below with the candidate commit and compare the collection against SHA-256 `b6a490412a5ab1a7a225b2c77db3620b4639d877d7caa81a63675d4af4c5d86d`. The [Puddle checks](crossing/README.md#build-and-test) cover the revised starts, temporary decks and HUD.
+Use the archive procedure below with this review commit. The collection SHA-256 is `872f3adcbe2f23997917ea36c747032ecee3ebea0dfb3a846b2075a83cbb85c2`. To compare existing Puddle art and collisions, run `"$PYTHON" crossing/visibility.py build/arcade/arcade.gbc path/to/RC2.5.gbc --rc25`.
+
+For RC2.5 at `a071e2d`, use the archive procedure below with the candidate commit and compare the collection against SHA-256 `b6a490412a5ab1a7a225b2c77db3620b4639d877d7caa81a63675d4af4c5d86d`. The [Puddle checks](crossing/README.md#build-and-test) cover the revised starts, temporary decks and HUD.
 
 The integrated RC2 collection has SHA-256 `3789e41490e5eb22c1c6ff78221b4553d5aa1f6b20d17d1765fe53ee430514f0`. For an independent build use the archive procedure below with the RC2 commit in place of the RC1 tag and compare against this digest. Start with an empty build directory. If Aseprite aborts in macOS application registration, verify the logged-in desktop session and retry the serial build in a fresh extraction.
 

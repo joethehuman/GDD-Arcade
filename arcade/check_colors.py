@@ -37,7 +37,7 @@ def ending(image):
 def menus(image, game):
     with boot(image) as c:
         c.picker(game)
-        inks(c, 3+4*game, UI_SELECTED, UI_GOLD, left=37, right=125)
+        inks(c, 3+4*((game+1) % 3), UI_SELECTED, UI_GOLD, left=37, right=125)
         inks(c, 14, UI_NIGHT, UI_ICE, right=104)
         inks(c, 16, UI_NIGHT, UI_GOLD, UI_CREAM)
         c.map(game)

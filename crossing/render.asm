@@ -42,7 +42,7 @@ Render:
     jp z, .actors
 IF DEF(COLLECTION)
     ; Only the last crash can lead to the loss card. The earlier
-    ; two return directly to the last bank after the impact.
+    ; two return directly to the starting dock after the impact.
     cp BANKED
     jr nz, .impact
     ; Only the final landing freezes before moving the lanes (PlayFrame).

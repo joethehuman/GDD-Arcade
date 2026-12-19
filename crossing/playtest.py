@@ -203,6 +203,68 @@ def run_tracks(d, lanes, name, direction="up", near=False):
     d.note(name + "-out")
 
 
+def street(d, gate=None):
+    """Two ordinary Up holds with a look around on the slow third lane.
+
+    Over City can exit anywhere on the canopy bank. Iron Tangle must
+    line up with a gate, possibly with one sidestep in the moving gap.
+    Leave at least three ticks either side of each hold and two pixels
+    clear of traffic. Releasing on the fifth tick of the last hop stops
+    the repeat in the middle of its ten-tick interval.
+    """
+    gaps = [projected(d, r)[0] for r in range(6, 0 if gate else 2, -1)]
+    def clear(gap, x, a, b):
+        return min(gap(x, a-3), gap(x, b+3)) >= 2
+
+    def hold(hops):
+        d.tick(21 + (hops-2)*10, "up")
+        d.tick(3)
+
+    best = None
+    deadline = (d["Seconds"]-1)*60 + d["Deadline"]
+    starts = (gate, gate-16, gate+16) if gate else range(8, 153, 16)
+    for x in starts:
+        aim = gate or x
+        walk = abs(d["X"]-x)//16 * 12 + 5
+        hop = 16 if x != aim else 0
+        for t in range(walk+15, deadline):
+            if best and t + 52 + hop >= best[0]:
+                break
+            if not (clear(gaps[0], x, t+8, t+16) and clear(gaps[1], x, t+24, t+26)):
+                continue
+            # Both ends of a sideways hop must fit the same broad gap.
+            ready = t + 34 + 18 + hop
+            if not all(clear(gaps[2], col, t+34, ready) for col in {x, aim}):
+                continue
+            for leave in range(ready, min(ready+220, deadline)):
+                if gaps[2](aim, leave+3) < 2:
+                    break
+                if not clear(gaps[3], aim, leave+8, leave+16):
+                    continue
+                if gate and not (clear(gaps[4], aim, leave+24, leave+26)
+                                 and clear(gaps[5], aim, leave+34, leave+36)):
+                    continue
+                plan = leave, x, t-walk, leave-t-34-hop
+                best = min(best or plan, plan)
+                break
+    assert best, ("no street route", d["Stage"], gate, deadline)
+    _, start, wait, rest = best
+    d.slide(start)
+    d.tick(wait)
+    d.note("street-entry")
+    hold(3)
+    assert d["Mode"] == PLAY and d["Row"] == 4
+    d.note("street-gap")
+    d.tick(18)
+    if gate and start != gate:
+        d.tap("right" if start < gate else "left", 16)
+    d.tick(rest-18)
+    assert d["Mode"] == PLAY and d["Row"] == 4
+    hold(4 if gate else 2)
+    assert d["Mode"] == (BANKED if gate else PLAY), (best, gate, d["Miss"])
+    d.note("street-out")
+
+
 def board(d, gate, swept=False):
     """The introductory crate stays on the original regular pitch."""
     launch = gate - 32
@@ -351,23 +413,15 @@ def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False)
         rides(d, [2, 1], gate, swept)
     elif stage == 4:
         if d["Row"] == 7:
-            d.slide([40, 72, 104][slot])
-            run_tracks(d, [6, 5], "city-street")
-            d.slide([72, 104, 136][slot])
-            run_tracks(d, [3], "city-rush")
+            street(d)
         rides(d, [1], gate, swept)
     elif stage == 5:
         d.slide([40, 72, 104][slot])
         run_tracks(d, [6, 5], "station-entry")
-        d.slide([24, 72, 120][slot])
-        run_tracks(d, [3, 2], "station-mid")
         d.slide(gate)
-        d.tap("up", 12)
+        run_tracks(d, [3, 2, 1], "station-gate")
     elif stage == 6:
-        d.slide([40, 72, 104][slot])
-        run_tracks(d, [6, 5], "tangle-entry")
-        d.slide(gate)
-        run_tracks(d, [3, 2, 1], "tangle-line")
+        street(d, gate)
     elif stage == 7:
         d.slide([56, 72, 104][slot])
         run_tracks(d, [6], "fortress-pier")
@@ -391,7 +445,8 @@ def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False)
     clean = 10 if d["Count"] == 3 and not d["Falls"] else 0
     assert d.word("Score") - banked == d["Last"]
     extra = d["Last"] - 17 - d["Bonus"] - clean
-    assert 0 <= extra <= 10 and extra % 2 == 0
+    active = sum(lane is not None for lane in STAGES[stage-1][1])
+    assert 0 <= extra <= 2 * active and extra % 2 == 0
     if board_records:
         # In the collection, only a full stage can set a record.
         expected = max(previous, d.word("Score")) if d["Count"] == 3 else previous
@@ -407,11 +462,17 @@ def retry(d, reason):
     assert d["Mode"] == DEAD and d["Miss"] == reason, (d["Mode"], d["Miss"], reason)
     saved = d["Bits"], d.word("Score"), d.word("Best"), d["Stage"]
     if d["Hearts"]:
-        checkpoint = tuple(d["Safe"+name] for name in ("Row", "X", "Points", "Centers", "BestRow"))
-        clock = d["Bonus"], d["Clock"]
+        lanes = d.names["wLanes"]
+        phases = bytes(d.p.memory[lanes:lanes+64])
+        hearts, falls, variant = d["Hearts"], d["Falls"], d["Variant"]
+        assert not d["Pending"]
         d.tick(d["Landing"] + 1)
-        assert checkpoint == tuple(d[name] for name in ("Row", "X", "Pending", "Centers", "Farthest"))
-        assert clock == (d["Bonus"], d["Clock"])
+        assert phases == bytes(d.p.memory[lanes:lanes+64])
+        assert (hearts, falls, variant) == (d["Hearts"], d["Falls"], d["Variant"])
+        assert (d["Row"], d["X"], d["Farthest"]) == (7, 72, 7)
+        assert not any(d[k] for k in ("Pending", "Centers", "Started", "Hold", "Queue", "Hop"))
+        assert (d["Bonus"], d["Clock"], d["Deadline"]) == (15, 60, 60)
+        assert d["Seconds"] == max(11, 19-d["Stage"])
     else:
         d.tick(1, "a")
         assert (d["Row"], d["X"], d["Bonus"], d["Pending"], d["Hearts"]) == (7, 72, 15, 0, 3)

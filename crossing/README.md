@@ -10,7 +10,7 @@ Lead Carl, Mongo and finally Donut to three different gold gates. Choose the gat
 | A or Up | Hop toward the gates. |
 | B or Down | Hop back toward the dock. |
 | Hold | Repeat after 16 ticks, then every ten. Tap again to leave a moving deck. |
-| With hearts left | After the impact you return to the last safe bank. A timeout returns you to the dock with a new clock. |
+| With hearts left | After any miss you return to the bottom dock with the full countdown. Lit gates and their points stay put. |
 | Last heart | A retries with three hearts and the lit gates intact. B on the collection loss card opens the map. Retries are unlimited. |
 | Start | Pause or resume. Pause opens on Resume. In the collection, press Down then A for Stage Map. B resumes from pause. |
 | Select | Return to the collection picker. In the direct build, return to stage 1. |
@@ -22,11 +22,13 @@ Lead Carl, Mongo and finally Donut to three different gold gates. Choose the gat
 
 Three hearts last across all three rescues. The clock starts at the dock for every crossing. Stages 1–9 allow **18, 17, 16, 15, 14, 13, 12, 11 and 11 seconds**. Pause freezes it. At three seconds a warning appears and the last seconds tick aloud. A jump launched before time expires gets to land.
 
+Use a bank to wait and change columns while the clock runs. All six lanes of Iron Tangle are active. Use the gap behind the slow janitor to check the next three. The final lane of every stage is traffic or a ride.
+
 Look for moving ripples or wind behind rides. The ground behind hazards stays still. Let vehicles, tails and visible links clear your path. The red rail signal warns of an arriving train. Aim both central paw pixels at the mint lip of a raft. On stages 7–9 red and white stripes mark temporary pontoons. Their clock starts when you land. The ends dip and bubbles appear. At the second low note, look for two red exclamation marks. Hop off before the surface disappears. B from a striped pontoon always leads back to a bank. Plain decks stay up. A flashing marker at the edge warns that the current is about to carry you off the screen.
 
 Flooded Pens, Over City and stages 7–9 each have four starting arrangements. Timing on the stage map affects the first one. Restarting or retrying after the last heart gives a new arrangement. Ordinary misses and rescues keep the same one. The controls and timer sit below the full dock. The score and count remain above the gates while the footer shows a rescue award.
 
-Each new furthest row earns 10. Earn 20 extra for a close departure or a centered landing. A gate pays 100 plus a speed bonus starting at 150 that drops 10 every 60 ticks from the first hop. A clean stage adds 100. The live score includes the current climb. A miss costs the clean finish. With a heart left, you keep the points up to the last safe bank and the clock continues. A timeout or last-heart retry loses the current climb. Claimed gates keep their points. The collection saves only when the third gate lights up. The direct build updates its session best after each gate and shifts opening positions on each new run.
+Each new furthest row earns 10. Earn 20 extra for a close departure or a centered landing. A gate pays 100 plus a speed bonus starting at 150 that drops 10 every 60 ticks from the first hop. A clean stage adds 100. The live score includes the current climb. Any miss costs the clean finish and all points and centered landings from that crossing. Claimed gates keep their points. The next trip starts with the full speed award. The collection saves only when the third gate lights up. The direct build updates its session best after each gate and shifts opening positions on each new run.
 
 See [stage layouts and timings](Boards.md), [source art](Art.md) and [review notes](Review.md).
 
@@ -53,7 +55,7 @@ make check-colors arcade-report
 The first line builds `build/dungeon-crossing.gbc`, a direct-boot 512 KiB CGB MBC5 ROM, and matching RGBDS symbols and map. The collection assembles the same sources with its own launcher, stage records and unlocks. Keep the [shared bank and score contracts](../arcade/README.md). Run cross-game checks and the resource report at the integration revision with matching game and reporting code.
 
 - [playtest.py](playtest.py) reads lane state to plan legitimate moves, writes button durations to `build/crossing-clear.json`, events to `build/crossing-frames.json`, and images to `build/crossing-evidence/`. It replays those buttons after a cold boot. Pass `--rom path/to/copy.gbc` to check a matching review copy. Images from previous builds can remain in the same folder. Use the current frame manifest to select them.
-- After building the collection and the direct cartridges, [check_restart.py](check_restart.py) checks both pause menus, the crossing clock, button aliases, failed save feedback and the standalone score reset. [check_party.py](check_party.py) tests all six gate orders on each of the 24 stage and arrangement combinations, plus power cycles and reserved save fields. [check_rides.py](check_rides.py) covers all starts, both escapes, loss, edge travel, a sidestep, a dependable deck and each possible last gate after a refill. [visibility.py](visibility.py) compares lane graphics with contact positions.
+- After building the collection and the direct cartridges, [check_restart.py](check_restart.py) checks both pause menus, the crossing clock, repeated misses on the final rail, button aliases, failed save feedback and the standalone score reset. [check_party.py](check_party.py) tests all six gate orders on each of the 24 stage and arrangement combinations, plus power cycles and reserved save fields. [check_rides.py](check_rides.py) covers all starts, both escapes, loss, edge travel, a sidestep, a dependable deck and each possible last gate after a refill. [visibility.py](visibility.py) compares lane graphics with contact positions.
 - [carry.py](carry.py) seeds two counters to test otherwise unreachable score limits. Leave this separate from play footage. [timing.py](timing.py) reads contact and lane data from the linked ROM. It writes the all-phase model to `build/crossing-timing.json`.
 - [dive_test.py](dive_test.py) and [sound_test.py](sound_test.py) use the current cold tape to reach each stage. [probe.py](probe.py) checks the prefetch, incoming lamps, diving decks, aim and rewards. Its two optional flags exercise all gate orders at varied timings and one uninterrupted 32-round session. Results go to `build/crossing-probes.json`.
 

@@ -24,6 +24,11 @@ BUILD = Path("build/arcade")
 TITLES = ("MAGIC MISSILE MAYHEM", "ROYAL COURT CHAOS", "PRINCESS PUDDLE JUMPER")
 LENGTHS = tuple(map(len, NAMES))
 
+# Zero-based game and trophy IDs are persistent. Only their positions move.
+GAME_ORDER = (2, 0, 1)  # Puddle, Magic, Court
+CASE_ORDER = (*GAME_ORDER, 3, 4, *(5 + g for g in GAME_ORDER), 8,
+              *(9 + 3 * g + i for g in GAME_ORDER for i in range(3)))
+
 # The painted plates keep their own ground. The action row shares a palette
 # with the two tiles where ARCADE and the portrait meet.
 OPENING_KEYS = ("#171322", "#4c3440", "#" + UI_GOLD, "#" + UI_CREAM)
@@ -252,7 +257,9 @@ def picker(badges):
     )
     masthead(p, "CHOOSE A GAME")
     for i, title in enumerate(TITLES):
-        y = 16 + 32 * i
+        row = GAME_ORDER.index(i)
+        p.constants[f"PickerRow{i}"] = row
+        y = 16 + 32 * row
         crest(p, y, i)
         # A single pointer and a solid highlight. Keep the same footprint
         # and bearings for each label when the selection moves.
@@ -272,7 +279,7 @@ def picker(badges):
         p.add(cell.patterns())
     p.constants["BadgeStart"] = len(p.slots)
     for i in range(3):
-        p.reserve(f"Badge{i}", 1, 3 + 4 * i, 2, 2)
+        p.reserve(f"Badge{i}", 1, 3 + 4 * GAME_ORDER.index(i), 2, 2)
         for j in range(4):
             p.slots[-4 + j] = badges[i][0][16 * j : 16 * j + 16]
     cursor = Canvas(8, 16)
@@ -336,6 +343,9 @@ def compile_menu(editor):
         print('SECTION "Map numerals", ROM0\nMapDigits:', file=f)
         for digit in "0123456789 ":
             print("    db " + ",".join(map(str, strip(digit, 1, top=1))), file=f)
+        print("CaseOrder: db " + ",".join(map(str, CASE_ORDER)), file=f)
+        slots = [CASE_ORDER.index(i) for i in range(18)]
+        print("CaseSlots: db " + ",".join(map(str, slots)), file=f)
         for g in range(3):
             page = map_page(g, TITLES[g])
             emit(f, page, 28 + g)
@@ -343,7 +353,7 @@ def compile_menu(editor):
         subprocess.run([editor, "-b", "art/Dungeon-Tiles.aseprite", "--save-as", sheet], check=True)
         with Image.open(sheet) as src:
             atlas = src.convert("L")
-            shelf, prize = trophy_pages(atlas)
+            shelf, prize = trophy_pages(atlas, CASE_ORDER)
         emit(f, shelf, 31)
         emit(f, prize, 31)
         with Image.open(BUILD / "Princess-Donut.png") as cat, Image.open(BUILD / "Title.png") as plate:

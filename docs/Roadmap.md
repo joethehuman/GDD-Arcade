@@ -1,5 +1,9 @@
 # Arcade handoff
 
+## Dock return · Handheld review
+
+Starting from RC2.5 at `a071e2d`, the picker and trophy shelves put Puddle first. Save IDs, records and unlock rules stay in place. Each Puddle rescue now needs a full crossing. See the [updated lanes and timing checks](../crossing/Boards.md) for stages 4–6 and the [gameplay reference](Gameplay.md) for the booklet changes. The private candidate awaits Joe’s handheld review.
+
 ## RC2.5 · Handheld review
 
 RC2 at `30dc69b` remains the rollback point. RC2.5 combines the [Court cadence and map ranks](../survival/README.md) from `f768c3e` with the [Puddle rides and HUD](../crossing/README.md) from `ad6dc0c`. The ending test adds the three rescue awards to account for different paths and launch timings. See the [gameplay reference](Gameplay.md) for the current rules. On hardware, check Fast Cast MAX around the Champion fight, the warning cues on stages 7–9 and the status and control rows across pauses and retries.

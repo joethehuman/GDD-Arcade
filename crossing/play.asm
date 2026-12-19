@@ -209,23 +209,6 @@ TryHop:
 .aim:
     ld [wAim], a
 .launch:
-    ; Capture a stationary takeoff only. A retreat cannot re-award a row.
-    ld a,[wRow]
-    call Lane
-    ld a,[hl]
-    and a
-    jr nz,.moving
-    ld a,[wRow]
-    ld [wSafeRow],a
-    ld a,[wX]
-    ld [wSafeX],a
-    ld a,[wPending]
-    ld [wSafePoints],a
-    ld a,[wCenters]
-    ld [wSafeCenters],a
-    ld a,[wFarthest]
-    ld [wSafeBestRow],a
-.moving:
     ld a, 8
     ld [wHop], a
     ld a, 1
@@ -638,15 +621,7 @@ ENDC
     ld [wMode], a
     xor a
     ld [wHop], a
-    ; Remove only the failed stretch from the visible score.
-    ld a,[wHearts]
-    and a
-    jr z,.pending
-    ld a,[wSeconds]
-    and a
-    jr z,.pending
-    ld a,[wSafePoints]
-.pending:
+    ; Only completed rescues survive a miss.
     ld [wPending], a
     ld hl, wFalls
     ld a, [hl]
@@ -656,49 +631,13 @@ ENDC
 .sound:
     jp MissSound
 
-; The impact freezes play for sixteen frames. Keep both clocks and motion
-; phases. On timeout start a fresh climb even with hearts remaining.
+; Freeze the impact for sixteen ticks, then use the same fresh dock
+; and clocks as a rescue. Spawn leaves gates, score and lane phases intact.
 RecoverCrossing:
     ld a,[wLanding]
     and a
     ret nz
-    ld a,[wSeconds]
-    and a
-    jp z,Spawn
-    ; A last-second collision must not cost a second heart before
-    ; another hop is possible. This never restores the speed bonus.
-    cp 2
-    jr nc,.bank
-    ld a,2
-    ld [wSeconds],a
-    ld a,60
-    ld [wDeadline],a
-.bank:
-    call ReleaseFloat
-    xor a
-    ld [wMode],a
-    ld [wMiss],a
-    ld [wFlash],a
-    ld [wQueue],a
-    ld [wHold],a
-    ld [wRepeat],a
-    ld [wClose],a
-    ld a,[wSafeRow]
-    ld [wRow],a
-    ld [wTarget],a
-    swap a
-    add FIELD_Y
-    ld [wY],a
-    ld a,[wSafeX]
-    ld [wX],a
-    ld [wAim],a
-    ld a,[wSafeCenters]
-    ld [wCenters],a
-    ld a,[wSafeBestRow]
-    ld [wFarthest],a
-    ld a,UP
-    ld [wDir],a
-    ret
+    jp Spawn
 
 ; Add the provisional or rescued points to the score addressed by HL.
 ; A is binary tens (under 100 on a climb). Return packed BCD in A:B:C,

@@ -1,7 +1,7 @@
 ; The dedication runs once. Its pickup resolves into the title loop.
 SECTION "Opening", ROM0
 Opening:
-    ld a,1
+    ld a,CROSSING_BANK
     ldh [hArcadeChoice],a
     call input_update
     OPEN_PAGE Dedication

@@ -137,7 +137,7 @@ def exercise(d, outcome, pause=False, folder=None):
         d.tick(4)
         mark("lost")
         retry(d, 4)
-        assert d["Row"] == ROWS[stage]+1 and not (d["Dive"] or d["Dwell"])
+        assert d["Row"] == 7 and not (d["Dive"] or d["Dwell"])
 
 
 def immersion(stage, outcome):

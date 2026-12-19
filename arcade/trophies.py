@@ -384,7 +384,7 @@ def digits(p):
         p.add(strip(str(n), 1))
 
 
-def gallery(base):
+def gallery(base, order):
     p = Page("Gallery", base)
     p.add(*(bytes(16) for _ in range(20)))
     p.palette(0, 2, 20, 1, 2)
@@ -410,8 +410,9 @@ def gallery(base):
     art = list(masters())
     enlarged = bytearray()
     for i, c in enumerate(art):
-        x = 24 + i % 3 * 48
-        y = 24 + (i % 9) // 3 * 24
+        slot = order.index(i)
+        x = 24 + slot % 3 * 48
+        y = 24 + (slot % 9) // 3 * 24
         p.palette(x // 8 - 2, y // 8, 6, 3, 3)
         big = Canvas(32, 32)
         for dy, row in enumerate(c.rows):
@@ -463,7 +464,7 @@ def gallery(base):
     p.extras["SkillLabels"] = bytes(
         p.unique(skills.tile(x, y)) for y in (1, 16) for x in range(10, 15)
     )
-    p.extras["SkillCases"] = bytes(p.unique(c.tile(x, y)) for c in art[9:]
+    p.extras["SkillCases"] = bytes(p.unique(art[i].tile(x, y)) for i in order[9:]
                                  for y in range(2) for x in range(2))
     p.ids[12][:] = bytes(range(20))
     digits(p)
@@ -576,7 +577,7 @@ def inspection(base, atlas):
     return p
 
 
-def trophy_pages(atlas):
+def trophy_pages(atlas, order):
     # Preserve the six palettes used by the illustrations in both rooms.
     # Slots 0 and 2 handle all text, indicators and buttons.
     palettes = [
@@ -589,7 +590,7 @@ def trophy_pages(atlas):
         ("171322", "17516c", "3dccce", "c4ffe3"),
         ("171322", "783645", "cd7046", "ffe29a"),
     ]
-    shelf = gallery(palettes)
+    shelf = gallery(palettes, order)
     palettes[2] = (UI_NIGHT, "4c416c", UI_MUTED, UI_ICE)
     return shelf, inspection(palettes, atlas)
 
