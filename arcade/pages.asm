@@ -432,6 +432,14 @@ CaptionText:
     ld a,[sEquipped]
     and a
     jr z,.emptySlot
+    ; Six balances followed by LV1 and MAX for each owned power.
+    dec a
+    ld e,a
+    ld d,0
+    ld hl,sOwned
+    add hl,de
+    add a
+    add [hl]
     add 6
     jr .balance
 .emptySlot:
@@ -439,11 +447,11 @@ CaptionText:
     and a
     jr z,.action
 .balance:
-    ; Indices 3..11 for new stops, 12..20 for stops with a best.
+    ; Indices 3..14 for new stops, 15..26 for stops with a best.
     add 2
     bit 1,b
     jr z,.set
-    add 9
+    add 12
 .set:
     ld b,a
 .action:
@@ -499,10 +507,22 @@ CaptionText:
     jr z,.best
     cp 9
     ret c
-    cp 12
+    cp 15
     jr c,.equipped
-    cp 21        ; $ff is a save warning
+    cp 27        ; $ff is a save warning
     ret nc
+    ; With five digits or fewer, use the blank leading places to
+    ; separate BEST from the rank and give it full-height lettering.
+    ld a,[ScoreBuffer+1]
+    cp 10
+    jr nz,.best
+    ld hl,CourtBest
+    ld de,Caption+320+10*16
+    ld b,4
+    call Blocks
+    ld hl,ScoreBuffer+2
+    ld c,5
+    jr .digit
 .best:
     ld hl,ScoreBuffer
     ld de,Caption+320+12*16
@@ -522,14 +542,14 @@ CaptionText:
     ret
 
 ; A new stop has no best yet. If there are points left, pair the
-; equipped power with "N TO SPEND" from the first 8 tiles of its
-; replay label. The warning, stage count and best strips never reach here.
+; equipped power with "N TO SPEND" from the matching NO POWER strip.
+; The warning, stage count and best strips never reach here.
 .equipped:
     ld a,[sCourtLeft]
     and a
     ret z
     dec a
-    ld hl,CourtInfo+13*320
+    ld hl,CourtInfo+4*320+11*16
     ld bc,320
     call Strip
     ld de,Caption+320+11*16

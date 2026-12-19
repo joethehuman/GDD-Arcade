@@ -553,23 +553,34 @@ def map_page(g, title):
     if g == 0:
         notes.append(strip("ROOM 2 READY", ink=2, top=1))
     if g == 1:
-        for n in range(1, 7):
-            notes.append(strip(f"{n} POINT{'S' if n != 1 else ''} TO SPEND", ink=2, top=1))
+        # Each set starts with six unspent balances, then two ranks per
+        # power. Replays reserve seven full-width digits at x96 for BEST.
         powers = ("FAST CAST", "MONGO", "DASH BLAST")
-        for power in powers:
-            row = Canvas(160, 8)
-            row.text(8, 1, power, 3, narrow=True)
-            row.text(110, 1, "EQUIPPED", 2, narrow=True)
-            notes.append(row.patterns())
-        # The first eight tiles can also replace EQUIPPED on new stops.
-        # BEST and the seven score digits stay clear of this region.
-        assert len(notes) == 13
-        for label in (*(f"{n} TO SPEND" for n in range(1, 7)), *powers):
-            assert 8 + width(label, narrow=True) <= 64
-            row = Canvas(160, 8)
-            row.text(8, 1, label, 3 if label in powers else 2, narrow=True)
-            row.text(69, 1, "BEST", narrow=True)
-            notes.append(row.patterns())
+        states = [("NO POWER", f"{n} PT" if n == 1 else f"{n} PTS") for n in range(1, 7)]
+        states += [(power, rank) for power in powers for rank in ("LV1", "MAX")]
+        for replay in (False, True):
+            for n, (power, rank) in enumerate(states, 1):
+                row = Canvas(160, 8)
+                row.text(8, 1, power, 3, narrow=True)
+                x = 8 + width(power, narrow=True) + 5
+                if replay:
+                    assert x + width(rank, small=True) <= 77
+                    row.text(x, 2, rank, 2, small=True)
+                    row.text(80, 2, "BEST", small=True)
+                else:
+                    if n > 6:
+                        assert x + width(rank, narrow=True) <= 88
+                        row.text(x, 1, rank, 2, narrow=True)
+                    # CaptionText can copy just tiles 11..18 to replace
+                    # EQUIPPED with the balance without obscuring the rank.
+                    label = f"{n} TO SPEND" if n <= 6 else "EQUIPPED"
+                    row.text(152 - width(label, narrow=True), 1, label, 2, narrow=True)
+                notes.append(row.patterns())
+        assert len(notes) == 28
+        # Most scores leave space for the full-size legend beside the digits.
+        best = Canvas(32, 8)
+        best.text(8, 1, "BEST", narrow=True)
+        p.extras["CourtBest"] = best.patterns()
     p.extras[name + "Actions"] = b"".join(prompts)
     p.extras[name + "Info"] = b"".join(notes)
     p.extras[name + "Labels"] = b"".join(captions(g))

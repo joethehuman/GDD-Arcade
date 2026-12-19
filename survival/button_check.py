@@ -80,25 +80,28 @@ def walls():
 
 
 def pickup():
+    # The current mixed route casts Nova on frame 530, then dashes
+    # through the sixth crystal on frame 579 of the Green Room.
     with Game(ROM) as g:
-        g.play(0, 595)
-        assert g("xp") == 5 and g("novaWait") == 226 and g("blastStamp") == 1
-        g.play(595, 614)
+        g.play(0, 549)
+        assert g("xp") == 5 and g("novaWait") == 209 and g("blastStamp") == 1
+        g.play(549, 579)
         assert g.decimal("stars") == 6 and not g("xp") and not g("novaWait")
-        assert 150 <= g("surge") <= 156
+        assert g("surge") == 155
         assert bytes(g.mem[0x9a26:0x9a2b]) == b"\x61NOVA"
         assert g.mem[0x9a2e:0x9a34] == [102]*6
         g.step(2, "b")
         assert g("blastStamp") == 2 and g("novaWait") == 239
-    # An early tap, while the sixth crystal is still ahead of Donut,
-    # must be consumed once on the next update after the refill.
+    # A tap four frames before pickup must fire once on the refill.
     with Game(ROM) as g:
-        g.play(0, 609)
-        assert g("xp") == 5 and g("novaWait") > 200
-        g.step(1, "b down right")
-        g.step(5, "down right")
-        assert g.decimal("stars") == 6 and g("surge")
-        assert g("blastStamp") == 2 and not g("novaBuffer") and g("novaWait") > 230
+        g.play(0, 574)
+        assert g("xp") == 5 and g("novaWait") == 184
+        g.step(1, "a b right")
+        g.step(3, "a right")
+        assert g("novaBuffer") == 3 and g("blastStamp") == 1
+        g.step(1, "a right")
+        assert g.decimal("stars") == 6 and g("surge") == 155
+        assert g("blastStamp") == 2 and not g("novaBuffer") and g("novaWait") == 240
 
 
 if __name__ == "__main__":

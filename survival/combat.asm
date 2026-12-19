@@ -284,7 +284,16 @@ cast:
     inc hl
     ld a,[nearest]
     ld [hl],a
+    ; Slow MAX in the crowd, but preserve every boss opening. DE still
+    ; has a zero high byte from the four-byte projectile search.
+    ld a,[objective]
+    cp DUEL
     ld a,[rapid]
+    jr nz,.rank
+    cp 2
+    jr nz,.rank
+    inc a
+.rank:
     ld e,a
     ld hl,.cadence
     add hl,de

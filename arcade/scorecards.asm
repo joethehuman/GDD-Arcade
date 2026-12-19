@@ -33,7 +33,7 @@ hPauseChoice:: ds 1
 hPauseFrom:: ds 1          ; Magic can pause before its first move
 hBackGuard:: ds 1           ; ignore the tail of the last gameplay B press
 hPickCursor: ds 1           ; focus in the upgrade list
-hPowerKind: ds 1            ; selected power × 3 + displayed rank
+hPowerKind: ds 1            ; selected power × 3 + displayed rank, or DUEL_FAST
 hPowerClock: ds 1
 hRibbonIndex: ds 1
 hRibbonClock: ds 1
@@ -1705,6 +1705,7 @@ PowerNames:
     db 31," DASH BLAST "
     ASSERT @ - PowerNames == 3*13
 
+DEF DUEL_FAST EQU 12        ; last description, only on a live boss's Controls card
 ShowPower:
     ld e,a
     ld d,0
@@ -1718,7 +1719,17 @@ ShowPower:
     ldh a,[hCardKind]
     cp 3
     ld a,[hl]
-    jr z,.level
+    jr nz,.preview
+    add b
+    cp 2                    ; Fast Cast MAX
+    jr nz,.kind
+    ld a,[objective]
+    cp 3                    ; duel
+    ld a,2
+    jr nz,.kind
+    ld a,DUEL_FAST
+    jr .kind
+.preview:
     and a
     jr z,.unlock
     cp 1
@@ -1736,6 +1747,7 @@ ShowPower:
     ld a,1
 .level:
     add b
+.kind:
     ldh [hPowerKind],a
 .caption:
     ld hl,.descriptions
@@ -1767,17 +1779,18 @@ ShowPower:
 .descriptions:
     db "3 SHOTS/SEC "
     db "4 SHOTS/SEC "
-    db "6 SHOTS/SEC "
+    db "5 SHOTS/SEC "
     db "NO GUARD    "
     db "AUTO BITES  "
     db "TWO MONGOS  "
     db "DASH ONLY   "
     db "DASH + BURST"
     db "WIDE BURST  "
-    db "4",4,"6 SHOTS/S "
+    db "4",4,"5 SHOTS/S "
     db "1",4,"2 MONGOS  "
     db "2",4,"4 DAMAGE  "
-    ASSERT @ - .descriptions == 12*12
+    ASSERT @ - .descriptions == DUEL_FAST*12
+    db "6 SHOTS/SEC "
 
 PreviewStart:
     ld de,sCard+13*32+1
@@ -1793,6 +1806,8 @@ PowerExample::
     ld hl,hPowerClock
     inc [hl]
     ldh a,[hPowerKind]
+    cp DUEL_FAST
+    jr z,.draw
     cp 3
     jr c,.draw
     ld a,[hl]
@@ -1831,6 +1846,11 @@ PowerExample::
     ld c,a
     ld b,0
     ldh a,[hPowerKind]
+    cp DUEL_FAST
+    jr nz,.rank
+    ld a,3
+    jr .bolt
+.rank:
     cp 3
     jr c,.bolt
     cp 6
