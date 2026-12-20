@@ -1,8 +1,36 @@
 # Magic Missile Mayhem · Local review
 
+## Book 5 finale
+
+The [finale notes](Book5.md) describe the new rooms, reference sources and shared files. In the [project environment](../README.md#build-and-verify) run these checks from the checkout root.
+
+```sh
+make -j1 arcade magic survival crossing arcade-report arcade-inventory
+make -j1 check-magic check-colors
+python magic/check_finale.py
+python magic/pressure.py
+```
+
+[The collection check](check_finale.py) starts from disposable per-room records and checks the rendered map labels, room names, pauses, break, clears, trophy and gallery changes in VRAM. It boots the earned paired save again, clears The Masquerade on one heart, enters Best in Show on two, loses with 7,010 provisional points and retries with A. Room 1 returns with three hearts, zero points, 40 seconds, no chain or buffered action and the saved 27,160 intact.
+
+| Room | One pounce | Separate catches, meter reset | Warning | Local tiles |
+| --- | ---: | ---: | ---: | ---: |
+| Hump Town | 13,580 | 980 | 43 | 42 |
+| Trophy Hall | 7,170 | 900 | 41 | 34 |
+| The Masquerade | 13,580 | 980 | 39 | 82 |
+| Best in Show | 13,580 | 980 | 36 | 100 |
+
+The scores above are additions per room. Both routes kept all three hearts. The two independent climbs in [pressure.py](pressure.py) also cleared Best in Show in seven distinct pounces before the meter expired. One intercepted the Jikininki high, the other after the drop. The original campaign still pays 130,820 for 18 sweeps and 15,710 for 102 individual catches.
+
+In the collection runs the peak was 36 objects, 10 on one line and logic through line 116. The gallery uses 228 background patterns including the 128 shared ones and both poses. All 256 object patterns are still assigned. In a separate instrumented pass, the last field display write finished by line 152 in both builds. The gallery writes replace 12 tile IDs per cue. The longer paintings load behind the previous card or crown before play starts.
+
+**Play judgment.** The high Vespa and the drop from the right still reward a deliberate setup. A player can split the room into two shorter climbs and ignore the sweep bonus. A late jump on the final knight can break a seven-hit chain. The sweep is optional. Check visibility under a thumb, the gold stripe through the upper boxes and the balance of the waltz, strike and chain on the handheld speaker. These results are from emulation.
+
 ## Nine-stage review
 
 The [paired stage checks](../docs/Nine-stages.md) use the collection ROM. The two direct controller runs through all 18 rooms still score 130,820 with one pounce per room and 15,710 with 102 separate landings. [The HUD check](check.py) follows both the stage and room number on each entry. The collection also checks that only the second room publishes a record. Losing there returns A to Room 1 and clears both rooms’ provisional scores and skills. The archived room-only retries below predate this rule.
+
+Earlier reviews retain the original room names and measurements. Room 17 is now The Masquerade.
 
 ## Archive · Challenge review · December 17
 

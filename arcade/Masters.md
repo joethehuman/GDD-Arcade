@@ -1,6 +1,6 @@
 # Arcade artwork · editable masters
 
-75 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
+78 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
 
 The [shared atlas](../art/Dungeon-Tiles.aseprite) supplies the approved player art and lettering. [Shared colors](../art/royal_inks.py) map the indexed coat and crown to the display. Edit the [result numerals](scorecards.py), [menu](menu.py), [caption font](../art/interface.py) and effect grids in [Magic](../magic/art.py), [Survival](../survival/assets.py) and [Crossing](../crossing/tiles.py).
 
@@ -20,12 +20,13 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 
 ## Magic Platformer
 
-[Art notes and sprite usage](../magic/Art.md) · 21 masters
+[Art notes and sprite usage](../magic/Art.md) · 24 masters
 
 | Source | Pixels | Frames | Layers, back to front |
 | --- | ---: | ---: | --- |
 | [Backstage](../magic/art/Backstage.aseprite) | 160×128 | 1 | 01 • stage, ropes and footlights / 02 • gathered velvet / 03 • scalloped pelmet / 04 • cymbal lights |
 | [Bell-Tower](../magic/art/Bell-Tower.aseprite) | 160×128 | 1 | 01 • river and distant spires / 02 • belfry and hinges / 03 • cast bell and clapper / 04 • clapper rope and side lanterns |
+| [Best-in-Show-Gallery](../magic/art/Best-in-Show-Gallery.aseprite) | 160×128 | 2 | 01 • Dusk / 02 • Aisles and arches / 03 • Beams / 04 • Crown and velvet / 05 • Award alcoves / 06 • Pleated rosette / 07 • Paw print / 08 • Laurel branches / 09 • Carved silk / 10 • Pink crest / 11 • Crab cape / 12 • Blue plumes / 13 • Bubble collar |
 | [Best-in-Show](../magic/art/Best-in-Show.aseprite) | 160×128 | 1 | 01 • plum starfield and scalloped hall / 02 • crown and jewels / 03 • inner proscenium / 04 • wing lights and golden stars |
 | [Cast](../magic/art/Cast.aseprite) | 160×64 | 1 | Goblin - Stolen loot / Goblin - Ears and grin / Goblin - Pouches / Goblin - Scramble / Goblin - Tucked under magic / Tuskling Knight - Swept tusks / Tuskling Knight - Evening dress / Tuskling Knight - Hooves / Tuskling Knight - Raised goblet / Tuskling Knight - Tucked under magic / Brindled Vespa - Resting wings / Brindled Vespa - Perched / Brindled Vespa - Wing stroke / Brindled Vespa - Eyes and sting / Brindled Vespa - Tucked under magic / Jikininki - Janitor cap and teeth / Jikininki - Ragged tails / Jikininki - Long fingers / Jikininki - Hands poised / Jikininki - Dropping / Jikininki - Crumpled / Jikininki - Tucked under magic |
 | [Feed-Run](../magic/art/Feed-Run.aseprite) | 160×128 | 1 | 01 • masonry and ventilation / 02 • vaulted animal pens / 03 • brass feed hopper / 04 • hopper supports |
@@ -42,7 +43,9 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 | [Seals](../magic/art/Seals.aseprite) | 64×64 | 1 | Tint / Blue glass / Goblin / Refraction / Linked group / Tuskling / Vespa / Janitor |
 | [Sky-Market](../magic/art/Sky-Market.aseprite) | 160×128 | 1 | 01 • sunset above docks / 02 • fluted market posts / 03 • scalloped market awnings / 04 • wind lanterns and side stalls |
 | [Surfaces](../magic/art/Surfaces.aseprite) | 48×48 | 1 | 01 • moonstone / 02 • brass angle / 03 • curved eaves / 04 • rail girders / 05 • carved stone / 06 • gold filigree |
+| [The-Masquerade](../magic/art/The-Masquerade.aseprite) | 160×128 | 1 | 01 • House / 02 • Twin arcades / 03 • Jewel window / 04 • Parquet / 05 • Crimson silk / 06 • Cut glass and candlelight / 07 • Gilded mask / 08 • Sconces |
 | [Transfer](../magic/art/Transfer.aseprite) | 160×128 | 1 | 01 • lift shaft / 02 • cross braces / 03 • amber signal housings / 04 • route arrows and switch marks |
+| [Trophy-Hall-Ribbons](../magic/art/Trophy-Hall-Ribbons.aseprite) | 160×128 | 1 | 01 • vaulted trophy niches / 02 • first-place cup / 03 • award ribbons / 04 • brass floor plaques / 05 • Four satin ribbons / 06 • Gold mask |
 | [Trophy-Hall](../magic/art/Trophy-Hall.aseprite) | 160×128 | 1 | 01 • vaulted trophy niches / 02 • first-place cup / 03 • award ribbons / 04 • brass floor plaques |
 | [Watchtower](../magic/art/Watchtower.aseprite) | 160×128 | 1 | 01 • charred red dusk / 02 • watch posts / 03 • inward standards / 04 • brazier arch |
 

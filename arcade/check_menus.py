@@ -254,7 +254,7 @@ def loss_card(c, game):
     assert card_row(c, 12).strip() == label.encode()
     assert card_row(c, 14).strip() == name.encode()
     for y in range(18):
-        if y != 14:  # BEST IN SHOW is a stage name.
+        if y != 14:  # BEST IN SHOW is a Magic room name.
             row = card_row(c, y)
             assert b"SCORE" not in row and b"BEST" not in row
     # The title strip doubles as the portrait, including on return from Upgrades.
@@ -428,6 +428,7 @@ def magic(c):
         c.shot(f"stage-{stage:02}-clear")
     assert c.profile(0)[SKILL:SKILL+3] == bytes([7, 3, 1])
     assert card_row(c, 1)[4:16].strip() == b"ALL 9 STAGES"
+    assert card_row(c, 10).strip() == b"THE MASQUERADE"
     c.tap("start", 42)
     assert c["sCursor"] == 9 and field(c, 0, "wStage") == 16
     assert live(c, 0) == (0, 27160)

@@ -24,7 +24,7 @@ The counts describe when a route opens. They cannot predict how often players wi
 
 Any number of pounces can clear a room. The single-pounce bonus remains 500. The stars and the burst now use the same slightly wider link, up to 52 pixels apart horizontally and 34 vertically, with a combined limit of 64. The old limits were 48, 32 and 60.
 
-Enemies move faster in Furnace and Feed Run. Seals hold longer in several crowded and split rooms. Backstage gives 176 steps to connect its traps. Best in Show cuts that to 144 and has the shortest gaps between storms. The [room table](../magic/Rooms.md#stage-pressure) lists each setting.
+Enemies move faster in Furnace and Feed Run. Seals hold longer in several crowded and split rooms. The Masquerade gives 176 steps to connect its traps. Best in Show cuts that to 144 and has the shortest gaps between storms. The [room table](../magic/Rooms.md#stage-pressure) lists each setting.
 
 The [controller routes](../magic/check.py) clear all eighteen rooms without damage in two ways, once with one pounce per room and once with 102 separate pops. In [Feed Run](../magic/Feed%20Run.md), 15 consecutive waits from 29 through 43 frames worked for the same four-foe setup. Other approaches have different timing.
 

@@ -23,13 +23,20 @@ LIGHTS = {
     "Watchtower":    "231431 3f1c37 622937 863b3e   2d172e 894039 f48248 ffe596   29172f 652b3d b84640 ff995e   231431 572038 a03b39 ef8955",
     "Hump-Town":     "141736 27244d 473567 79517b   271831 773f5b dc7564 ffe2a3   241633 5c3356 a45b66 ffb970   141736 49284b 8b4659 d98e70",
     "Trophy-Hall":   "21122c 3a1636 5a2050 87395d   2e1531 73304e da8652 fff2aa   2e1531 632245 b33b5f ffbb6c   21122c 54263e 935140 d28c4d",
+    # Keep these two original ramps with their retired inlays below.
     "Backstage":     "12132d 211b41 3b2759 623b74   241a38 603a69 c9698c ffe3a7   241a38 482957 985178 f59b75   12132d 4a1d46 87264e c04459",
     "Best-in-Show":  "1c1635 30204d 50316b 8962a9   311935 944241 e8963b fffbb8   321936 6a325a c74d76 ffbd5c   1c1635 542c49 9c5340 e59d53",
 }
 
 
 def lighting(stage):
-    colors = LIGHTS[stage["set"]].split()
+    name = stage["set"]
+    if name in ("The-Masquerade", "Best-in-Show-Gallery"):
+        # The two ballroom masters use their display colors directly.
+        return stage["colors"]
+    if name == "Trophy-Hall-Ribbons":
+        name = "Trophy-Hall"
+    colors = LIGHTS[name].split()
     assert len(colors) == 16 and colors[12] == colors[0]
     return [colors[k:k+4] for k in range(0, 16, 4)]
 
@@ -411,12 +418,14 @@ def decorate(screen, name, tiles):
         stamp(4, 3, CLOUD)
         stamp(11, 4, CLOUD, flip=True)
         pair(1, 7, GOTHIC)
-    elif name == "Trophy-Hall":
+    elif name in ("Trophy-Hall", "Trophy-Hall-Ribbons"):
         stamp(14, 2, GARLAND, 7)
-        # Leave the pale janitor's cap clear on the left shelf.
-        stamp(9, 3, plaque(FAN), 7)
+        if name == "Trophy-Hall":
+            # The revised painting carries the ballroom mask here.
+            stamp(9, 3, plaque(FAN), 7)
         stamp(14, 12, GOTHIC)
         stamp(16, 12, GOTHIC)
+    # Keep the original editable inlays with the two earlier paintings.
     elif name == "Backstage":
         # Let the painted lamp and pelmet show through above the beam.
         pair(6, 3, SPOT)

@@ -60,11 +60,12 @@ From the project root, fetch and verify main first. This builds an empty extract
 )
 ```
 
-The report checks header, mapper, bank assignments, memory and padding. The inventory checks 72 editable masters. From the build directory printed above, choose the relevant checks for the work. Use disposable progress only.
+The report checks header, mapper, bank assignments, memory and padding. The inventory checks the [editable masters](arcade/Masters.md). From the build directory printed above, choose the relevant checks for the work. Use disposable progress only.
 
 | Check | Coverage |
 | --- | --- |
 | `make -j1 check-menus` | Selection, progression, scores, attempts, pause, replay, 18 trophies, previous saves, interrupted writes and cold boots |
+| `python magic/check_finale.py` | [Magic Stages 8 and 9](magic/Book5.md), room lettering, both play styles, gallery animation, retry and trophy |
 | `make -j1 check-court` | Wave objectives, cast timing, powers, Royal Favors, boss losses and retries |
 | `make -j1 check-ending` | Each possible last game, credits, replay, button release and save failure |
 | `make -j1 check-colors` | Shared menu, HUD, result, warning and ending colors |

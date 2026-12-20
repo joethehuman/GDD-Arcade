@@ -4,7 +4,7 @@ A school of very small actors has to read in motion. The 160×144 screen is the 
 
 ## What stays
 
-Use [the master index](Masters.md) for the 72 editable files in this checkout. The [sprite glossary](../docs/Sprite-glossary.md) gives the booklet names and source connections. Preserve the approved shared [tile atlas](../art/Dungeon-Tiles.aseprite), personal [dedication](../art/Dedication.aseprite), [title](../art/Title.aseprite), [portrait](Princess-Donut.aseprite) and [badges](Channel-Badges.aseprite).
+Use [the master index](Masters.md) for the editable files in this checkout. The [sprite glossary](../docs/Sprite-glossary.md) gives the booklet names and source connections. Preserve the approved shared [tile atlas](../art/Dungeon-Tiles.aseprite), personal [dedication](../art/Dedication.aseprite), [title](../art/Title.aseprite), [portrait](Princess-Donut.aseprite) and [badges](Channel-Badges.aseprite).
 
 Some names below describe older adventure reference art. The playable subjects and their current masters are in [Magic](../magic/Art.md), [Court](../survival/Art.md) and [Crossing](../crossing/Art.md).
 
