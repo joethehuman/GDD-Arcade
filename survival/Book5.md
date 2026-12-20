@@ -2,7 +2,7 @@
 
 [Full stage rules](Waves.md) · [Silhouettes and tiles](Art.md) · [Booklet and integration notes](Book5-handoff.md)
 
-**Review candidate on `codex/book5-court`**, based on `a27eae3`. The [existing main handoff](../docs/Roadmap.md#final-handheld-acceptance) still identifies the earlier cartridge. Keep this private until Joe decides on the combined build and plays it on the handheld.
+The original Court review used `49d4851` on `a27eae3`. The [combined play review](../docs/Book5-review.md#royal-court-chaos) adds the three-game measurements. See the [main handoff](../docs/Roadmap.md#final-handheld-acceptance) for physical checks.
 
 ## From Championship to Hunting Grounds
 

@@ -49,6 +49,8 @@ Use these 160 × 144 PNGs under `Screens/` in the Court review folder. Preserve 
 
 ## Integration
 
+These are the original branch instructions and measurements. The [integrated cartridge](../arcade/README.md#cartridge-and-banks) now includes all three changes. Use the [combined packaging handoff](../docs/Book5-packaging.md) for print.
+
 Base is `a27eae373e2f810b17b591cf8d6a01040ed54d9a`. The review branch is `codex/book5-court`. All gameplay, music, art and direct-build changes are in `survival/`. No edits to Magic, Puddle, common palettes, save layout or the ending engine.
 
 | Shared path | Court changes to retain |

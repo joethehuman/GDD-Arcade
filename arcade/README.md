@@ -12,7 +12,7 @@ Press **Start → Down → A** during play for the current stage on its map. Sel
 
 Use the [project environment](../README.md#build-and-verify) and run `make arcade arcade-report` and `make check-menus`. The [Makefile](../Makefile) assembles each game twice. The collection links `menu-*.o` with `COLLECTION` defined against one ROM0 dispatcher. Each direct ROM links its own `boot-*.o` and a single game with session scoring. [Menu checks](check_menus.py) reuse direct game routes and symbols, then [restart checks](../crossing/check_restart.py) exercise the collection and standalone board reset paths.
 
-[Resource accounting](resources.py) verifies cartridge flags, checksums, bank ownership, tile limits and unused ROM fill in `build/arcade/resources.json`. Use `make arcade-inventory` when editable masters change. The older `check-arcade*` scripts describe `v0.2-collection` and assume the former selector and session scoring.
+[Resource accounting](resources.py) verifies cartridge flags, checksums, bank ownership, tile limits and unused ROM fill in `build/arcade/resources.json`. Use `make arcade-inventory` when editable masters change. Run [`make check-book5`](check_book5.py) to compare full frames across game changes with cold launches of the same stages and layouts. The older `check-arcade*` scripts describe `v0.2-collection` and assume the former selector and session scoring.
 
 ## Cartridge and banks
 
@@ -29,7 +29,7 @@ This is a native 160 × 144 color-only cartridge with an [MBC5 mapper](https://g
 | 15 | Rotating trophy titles, Court boss cues, the middle upgrade row, [Ghost Donut](ghost.py), [ending art](ending.py) and both closing scores |
 | 28–31 | Illustrated maps and trophy room art |
 
-The [Magic finale](../magic/Book5.md) and [Court finale](../survival/Book5.md) share the 512 KiB cartridge. The home banks have 3,663 bytes free in Magic, 2,045 in Court and 6,862 in Puddle. The build leaves 192 bytes of WRAM0, 897 bytes of WRAM bank 1 and 14 bytes of HRAM unallocated. Court encounter state uses 157 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
+The [River Palace](../crossing/River%20Palace.md), [Magic](../magic/Book5.md) and [Court](../survival/Book5.md) changes together link 331,174 bytes in the 512 KiB cartridge. The fixed bank has 1,870 bytes free after the vector reserve. The tightest map and trophy banks are 29 and 31, with 146 and 390 bytes free. The home banks have 3,663 bytes free in Magic, 2,045 in Court and 6,862 in Puddle. The build leaves 192 bytes of WRAM0, 897 bytes of WRAM bank 1 and 14 bytes of HRAM unallocated. Court encounter state uses 157 bytes at `$dc00` in WRAM bank 1. Check `build/arcade/resources.json` after changes.
 
 Check the map for the banks that actually contain sections. The size limit for each home bank is 16 KiB even if most of the cartridge is empty. Move infrequently used tables and art into data banks first. Keep the hot simulation in the mapped home bank. A future code overlay must call through fixed code and restore the correct bank on every exit.
 
@@ -77,7 +77,7 @@ The [menu tests](check_menus.py) check both signed planes and the complete Magic
 
 | Game | Unsigned tile span, banks 0 / 1 | Transfer constraints |
 | --- | --- | --- |
-| Puddle | 255 / 256 | Over City uses the last unsigned slot in bank 1. Each stage shares five hot contact pages and one alternate page at $cd00 for a second spacing pattern. Banked gates and provisional points remain separate. |
+| Puddle | 255 / 256 | Over City uses the last unsigned slot in bank 1. River Palace has one free unsigned slot per bank. Each stage shares five hot contact pages and one alternate page at $cd00 for a second spacing pattern. Banked gates and provisional points remain separate. |
 | Magic | 228 / 256 | The collection streams two 128-tile object blocks in separate blanks and loads colors alongside the first map. The direct build uses a short routine in the empty room buffer. |
 | Court | 254 / 256 | The last object ends at $8fff. Keep the bank 5 call at $d240 above the card attribute plane and the bank 12 Hunting Grounds call at $d250. Stage 9 replaces unsigned bank 0 patterns 128–239 in one extra VBlank. Return to bank 2 before accessing save data. |
 

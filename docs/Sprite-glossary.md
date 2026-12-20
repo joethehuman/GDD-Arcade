@@ -1,6 +1,6 @@
 # A reader’s guide to the arcade cast
 
-Use these names for the manual. Start with what a player needs to recognize, then explain the reference. See [the editable master index](../arcade/Masters.md), [the playtest plan](Playtest-plan.md), [rooms](../magic/Rooms.md), [waves](../survival/Waves.md) and [boards](../crossing/Boards.md). The local illustrated review includes each sprite in its game colors. This directory distinguishes the source subject from its arcade job. It covers Books 1 through 5, including River Palace, The Masquerade and Hunting Grounds.
+Use these names for the manual. Start with what a player needs to recognize, then explain the reference. See [the Book 5 print notes](Book5-packaging.md), [the editable master index](../arcade/Masters.md), [the playtest plan](Playtest-plan.md), [rooms](../magic/Rooms.md), [waves](../survival/Waves.md) and [boards](../crossing/Boards.md). The local illustrated review includes each sprite in its game colors. This directory distinguishes the source subject from its arcade job. It covers Books 1 through 5, including River Palace, The Masquerade and Hunting Grounds.
 
 - **Book** means the character, creature, spell, item or vehicle is attested. Sizes, colors, matchups, behavior and placement may be adapted.
 - **Adaptation** identifies a specific starting point and gives the part we invented. An alias here is a booklet name.
@@ -257,7 +257,7 @@ Based on the Over City Village Guard Swordsman in Book 2, ch. 3. The billing, sh
 
 **Boss · 88 HP · Stage 08 · Adaptation · Book 1**
 
-Crown, teeth on the grille and blue tracks. Sidestep the first rush and change direction for the second. Expect a third below half health. Use Mongo, Nova or Dash Blast through the shield. Bolts work again after the final crash. The star gives 54 ticks of triple damage.
+Crown, teeth on the grille and blue tracks. Sidestep the first rush and change direction for the second. Expect a third below half health. Use Mongo, Nova or Dash Blast through the shield. Bolts work again after the final crash. The star gives 54 ticks of triple damage. The grille can still hurt Donut.
 
 An arena rematch with the Book 1 machine. The armor, crown and second run are original to the arcade championship. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Penguin · Book 1, p. 40](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=40)
 
@@ -627,7 +627,7 @@ A compact cousin of the lashed boats in Book 4. The submerging deck is a timing 
 
 **Avoid · Board 08 · Book 4**
 
-Blue fins, teeth and red arms. A pair crosses The Akula. The spray between the animals is dangerous too.
+Blue fins, teeth and red arms. A pair crosses The Akula. The spray between the animals is dangerous too. The [Naiad](#naiad) swims the next stage.
 
 Young Octo-Sharks feature near the Akula. The little pair is our arrangement. [Mana Toast · Creatures and bosses](https://manatoastmedia.com/creatures-and-bosses/) [Dinniman · The Gate of the Feral Gods](https://mattdinniman.com/books/the-gate-of-the-feral-gods/)
 

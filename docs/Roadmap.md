@@ -1,25 +1,25 @@
 # Arcade handoff
 
-**December 19, 2026 · Final handheld acceptance pending.** Use `main` for Goddamnit Donut Arcade. All completed work is integrated. Fetch `origin/main` before starting new work. Keep earlier worktrees and ROMs as history.
+**December 20, 2026 · Book 5 integrated, handheld acceptance pending.** Use `main` for Goddamnit Donut Arcade. All completed work is integrated. Fetch `origin/main` before starting new work. Keep earlier worktrees and ROMs as history.
 
 | Item | Where to look |
 | --- | --- |
 | Current cartridge | `ROMs/Current Main/Goddamnit Donut Arcade - MAIN.gbc` on the project Mac |
 | Build identity | `ROMs/Current Main/Build.md` and the matching SHA-256 file |
 | Source and rebuild | [Build from main](../README.md#reproduce-from-committed-sources) · [Cartridge and banks](../arcade/README.md#cartridge-and-banks) |
-| Game and packaging | [Gameplay reference](Gameplay.md) · [All 18 trophies](../arcade/Menu-review.md#all-18-trophies) · [Cast guide](Sprite-glossary.md) |
+| Game and packaging | [Book 5 review](Book5-review.md) · [Print handoff](Book5-packaging.md) · [Gameplay reference](Gameplay.md) · [All 18 trophies](../arcade/Menu-review.md#all-18-trophies) · [Cast guide](Sprite-glossary.md) |
 
-The acceptance image is 524,288 bytes. Its SHA-256 is `5b8345a8d99be5a2f6f83380c080d25dfe0bbb0efe86668659766da660f39369`. The final game change was `cec4612`. The handoff commit changes only documentation. Use the full **main** commit in the build record to identify the source.
+The acceptance image is 524,288 bytes. Its SHA-256 is `bd5e0a9cb6ca09505c4845fe9f3e954a3e43302160a49ef19eabe0cf966e49f8`. The combined game tree is `6e9ba96`. The verification and handoff changes leave its ROM unchanged. Use the full **main** commit in the build record to identify the source.
 
 ## Final handheld acceptance
 
 Joe makes the final call on gameplay, any cartridge operation, tagging and release. No v1.0.0 tag or release has been made. Keep the gift private. Use disposable progress for testing and protect the player’s save. Record the build hash, device, firmware and any failed step.
 
 - [ ] **Boot and buttons.** Check the dedication, title, Puddle → Magic → Court order, maps and both trophy shelves. Hold A through a transition and try Select during launch. Check the full HUD, pause, resume, map return and a replay.
-- [ ] **Puddle.** On Platform 83, miss with 2/3 rescues. With hearts left, check the starting dock, full clock and retained rescues. Lose the last heart and retry at 0/3. Try Restart Stage and a striped deck on stages 7–9. Check the warning notes and a B retreat.
-- [ ] **Magic.** Carry points and up to one restored heart into Room 2. Lose in Best in Show. In the [Book 5 build](../magic/Book5.md), retry at The Masquerade with 40 seconds and an empty chain. Check the gold line across both spectator boxes. Try holding A through the break and retry.
-- [ ] **Court.** Check Fast Cast MAX and another equipped power in Championship. Lose against the Champion and retry from Wave 1. Judge the return trip and choose a fresh Royal Favor after Wave 2. Confirm the purchased level and equipment stay put.
-- [ ] **Court · [Book 5 candidate](../survival/Book5.md) only.** Championship is Stage 8. Try Hunting Grounds with Mongo and Dash Blast. Check the crouch, both landing marks and the fan near the bottom edge, first muted and then with sound. Try losing to VRAH and replaying from Jungle Patrol.
+- [ ] **Puddle.** On Platform 83, miss with 2/3 rescues. With hearts left, check the starting dock, full clock and retained rescues. Lose the last heart and retry at 0/3. Try Restart Stage and a striped deck on stages 7–9. Check the warning notes and a B retreat. Look for the pair of Young Octo-Sharks in The Akula and the full Naiad wake in River Palace.
+- [ ] **Magic.** Carry points and up to one restored heart into Room 2. Lose in Best in Show. Retry at [The Masquerade](../magic/Book5.md) with 40 seconds and an empty chain. Look for the mask in Trophy Hall and both costumes cheering in Best in Show. Check the gold line across both spectator boxes. Try holding A through the break and retry.
+- [ ] **Court.** Compare Pen Break and Championship with Fast Cast MAX and another power. Note hearts at the start and end of Last Call, the first playable boss frame and the first rush. Lose against the Champion and retry from Wave 1. Judge the return trip and choose a fresh Royal Favor after Wave 2. Confirm the purchased level and equipment stay put.
+- [ ] **Court · [Hunting Grounds](../survival/Book5.md).** From Stage 8, advance to Stage 9 and try Mongo and Dash Blast. Check the crouch, both landing marks and the fan near the bottom edge, first muted and then with sound. Try losing to VRAH and replaying from Jungle Patrol.
 - [ ] **Finish and sound.** Check the Stage 9 actions, Grand Champion, credits inscription and replay from the trophy card. Listen to the speaker across play, pause, a loss, a clear and both ending pages.
 - [ ] **Cold boot.** After a verified save, note stage bests, unlocks, unread stars, Court purchases and equipment. Power cycle with disposable progress. Verify those records survive and unfinished play starts fresh.
 
@@ -29,7 +29,22 @@ Every attempt starts with three hearts, zero stage points and fresh temporary re
 
 ## Integration history
 
-The previous main is `d71324608376922a10955a9278555badd68bdead`. It remains in Git history and is pinned locally as `refs/rollback/arcade-pre-integration-d713246`. To inspect it without changing main, use `git show d713246`. The matching image remains in `ROMs/Review/goddamnit-donut-arcade-nine-stages_2026-12-18_d713246.gbc`. A source rollback does not restore battery data.
+### December 20 · Book 5
+
+All three approved commits have the same parent, `a27eae373e2f810b17b591cf8d6a01040ed54d9a`. It was the tip of main when integration started. The three merges retain the source histories. The generated inventory now lists 80 masters, including every earlier one.
+
+| Revision | Work |
+| --- | --- |
+| `49d4851` | Championship at 8, Hunting Grounds at 9, Quill, VRAH, 33 ordinary waves and four bosses |
+| `a42dbfa` | Trophy Hall, The Masquerade and the two costumed spectators in Best in Show |
+| `e472622` | River Palace, the palace landmark and the swimming Naiad |
+| `6e9ba96` | Combined cartridge, illustrated routes, pause and result text, reports and stage index |
+
+The [integration review](Book5-review.md) records the checks, limitations and open balance questions. Follow the [packaging handoff](Book5-packaging.md) for Review 10. The previous cartridge is reproducible from `a27eae3`. Rolling back source does not restore battery data.
+
+### December 19 · Whole-stage attempts
+
+At that integration the previous main was `d71324608376922a10955a9278555badd68bdead`. It remains in Git history and is pinned locally as `refs/rollback/arcade-pre-integration-d713246`. To inspect it without changing main, use `git show d713246`. The matching image remains in `ROMs/Review/goddamnit-donut-arcade-nine-stages_2026-12-18_d713246.gbc`. A source rollback does not restore battery data.
 
 | Revision | Work present on main |
 | --- | --- |
@@ -39,11 +54,11 @@ The previous main is `d71324608376922a10955a9278555badd68bdead`. It remains in G
 | `fa06e61` | Puddle-first picker and trophies, original dock recovery, revised banks and stable save IDs |
 | `cec4612` | Full-stage retries across all three games, with earlier Magic room credit preserved |
 
-The integrated candidate included all 27 local branch tips and both GitHub branch tips at the time of the audit. The 16 commits since the previous main include the five existing merges. Their trees matched clean merges of their recorded parents. No historical branch needed another merge.
+The December 19 candidate included all 27 local branch tips and both GitHub branch tips at the time of the audit. The 16 commits since the previous main include the five existing merges. Their trees matched clean merges of their recorded parents. No historical branch needed another merge.
 
 **Emulator verification.** The clean collection matched the reviewed bytes. PyBoy covered all 27 stages, 18 rooms, 27 rescues, 34 waves, three bosses, all 18 trophies, all three final-game routes and credits replay. Checks covered paired and older saves, failed and interrupted writes, power cycles, purchases, input release and shared colors. Native captures and audio were inspected. See the local evidence in `Review/Main verification - cec4612/`. Physical results remain open above.
 
-**Packaging.** Use the [gameplay reference](Gameplay.md) on main. Review 06 predates full-stage retries. Refresh the text about losing rescues, retrying Room 2, retrying bosses and keeping a favor. Its 16 registered screens matched the integrated image pixel for pixel. Recheck against the accepted build before print.
+**Packaging at that revision.** Review 06 predated full-stage retries. Its 16 registered screens matched the December 19 image pixel for pixel.
 
 [Shared interface](../arcade/Interface.md) · [Stage balance](Three-hearts.md) · [Puddle rides](../crossing/Boards.md) · [Magic scenery](../magic/Art.md) · [Court progression](../survival/Waves.md) · [Grand Champion](../arcade/Menu-review.md#grand-champion)
 

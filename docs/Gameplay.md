@@ -2,7 +2,7 @@
 
 ## Collection gameplay reference
 
-Use this guide for the private manual and carton. This checkout includes the [Magic finale](../magic/Book5.md) for review. Check the integrated build before printing. The [build and verification instructions](../README.md#build-and-verify) identify the cartridge. [The cast guide](Sprite-glossary.md) covers character names and artwork.
+Use this guide for the private manual and carton. See the [combined Book 5 handoff](Book5-packaging.md) for the changes to copy and illustrations. Use the accepted build for print. The [build and verification instructions](../README.md#build-and-verify) identify the cartridge. [The cast guide](Sprite-glossary.md) covers character names and artwork.
 
 **3 games · 27 stages · 18 trophies**
 
@@ -55,7 +55,7 @@ The columns follow the game picker. A row describes three independent stages. Th
 
 **Banks.** You can wait and line up here while the clock runs. Stages 1, 2 and 7 have two intermediate banks. Stage 6 has none. The others have one each. Every gate has traffic or a ride in front of it. Watch for the slower lemur in Over City. Line up on Platform 83’s only bank before crossing the two monorails and the Drek pack. Iron Tangle has no bank. Look for room behind the slow janitor before you commit to the last three lanes.
 
-**River Palace.** Pass the paired fish, flying gnome skiff and horned Naiad. The swimmer and its wake are dangerous. Wait on the green bank, then ride a pontoon to the left-moving timber. Two of the three pontoons have stripes. For the far right gate, ride the pontoon well to the right before transferring.
+**River Palace.** The Young Octo-Sharks still cross The Akula in a pair. At the palace, pass the paired fish, flying gnome skiff and horned Naiad. The swimmer and its wake are dangerous. Wait on the green bank, then ride a pontoon to the left-moving timber. Two of the three pontoons have stripes. For the far right gate, ride the pontoon well to the right before transferring.
 
 **Starting layouts.** Stages 3, 4, 7, 8 and 9 each have four arrangements. Launch timing picks the first. Ordinary misses and rescues keep it. A retry after the last heart or a confirmed Restart Stage moves to the next arrangement. To abandon this attempt and all its lit gates, pause, press Down twice and A, then move from Cancel to Restart and tap A again. B backs out.
 
@@ -65,7 +65,7 @@ The columns follow the game picker. A row describes three independent stages. Th
 
 **Scoring and recovery.** Pops pay 100, 200, 400, 800, 1,600, 3,200 and 6,400 while the chain holds. A hit or empty chain meter breaks the chain. A one-pounce sweep adds 500 per room. Each second left on the 40-second clock adds 10. Play continues at zero. Press A to skip the two-second break. Room 2 carries the points, restores one heart up to three and resets the chain and timer. Each room waits for a fresh Left, Right, A or B press. Clear both rooms in one attempt. Losing the last heart in either room sends the next attempt back to Room 1.
 
-**The Masquerade.** The last room is Best in Show. The two spectators in the boxes cheer when Donut clears it. Best in Show is also the trophy for clearing all nine Magic stages.
+**The Masquerade.** The last room is Best in Show. The two spectators in the boxes cheer when Donut clears it. Mongo wears crab claws and Kiwi wears bubbles. Neither counts toward a clear. Best in Show is also the trophy for clearing all nine Magic stages.
 
 ## Royal Court Chaos
 
@@ -79,9 +79,9 @@ The columns follow the game picker. A row describes three independent stages. Th
 
 **Royal Favors.** After wave 2 of stages 4–9, choose one free benefit with Up, Down and A. Quick Dash cuts recharge by a quarter. Crystal Magnet extends pickup reach on foot. Long Surge adds a second. The favor lasts through the rest of this attempt, including the boss. Earn a new choice after Wave 2 on each retry.
 
-**Bosses.** Sidestep Murder Dozer in Stage 3 and strike the star for double damage. Get behind The Keeper in Stage 6 for double damage during recovery. In Stage 8, the Champion leads the second rush and adds a third below half health. The shield blocks bolts. Mongo, Nova and Dash Blast still hit. The final crash opens a triple-damage window.
+**Bosses.** Sidestep Murder Dozer in Stage 3 and strike the star for double damage. Get behind The Keeper in Stage 6 for double damage during recovery. In Stage 8, the Champion leads the second rush and adds a third below half health. The shield blocks bolts. Mongo, Nova and Dash Blast still hit. The final crash opens a triple-damage window. Touching the Champion can still cost a heart. Championship and Hunting Grounds each restore a missing heart after Waves 2 and 5.
 
-**Hunting Grounds.** When the little feathered dinosaur folds low, turn away from your current line. VRAH uses the same trick. Watch the four corners close on the landing spot, then turn or dash clear. Red hooks warn of a second leap. Wait for the gold star for double damage. Cut sideways across the fan of three thorns. [Stage guide](../survival/Waves.md#encounters)
+**Hunting Grounds.** When Quill, the little feathered dinosaur, folds low, turn away from your current line. VRAH uses the same trick. Watch the four corners close on the landing spot, then turn or dash clear. Red hooks warn of a second leap. During the gold star the open shell is safe to touch and takes double damage. Cut sideways across the fan of three thorns. [Stage guide](../survival/Waves.md#encounters)
 
 After a boss loss, A takes you back to Wave 1 of that stage. Your purchased upgrades and equipped power stay with you.
 

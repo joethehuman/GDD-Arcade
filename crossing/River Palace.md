@@ -1,6 +1,6 @@
 # River Palace · Princess Puddle Jumper
 
-Private Book 5 review for Jessie. The Puddle finale is the only game change on this branch. The collection also contains the versions of Magic Missile Mayhem and Royal Court Chaos from `a27eae3`.
+The original Puddle review compares `e472622` with `a27eae3`. Its integration notes and measurements below refer to that comparison. See the [combined review](../docs/Book5-review.md) and [packaging handoff](../docs/Book5-packaging.md) for the current cartridge.
 
 ## Packaging handoff
 

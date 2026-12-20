@@ -129,3 +129,7 @@ check-ending: arcade magic survival crossing
 check-menus: arcade magic survival crossing
 	"$(PYTHON)" arcade/check_menus.py
 	"$(PYTHON)" crossing/check_restart.py
+
+.PHONY: check-book5
+check-book5: arcade magic survival crossing
+	"$(PYTHON)" arcade/check_book5.py

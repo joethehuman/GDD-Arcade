@@ -30,7 +30,7 @@ The [lighting pass](lighting.asm) writes one box per cue during the normal clear
 
 ## Integration
 
-Start with the changes relative to `a27eae3`. This branch only supplies Magic’s part of the collection expansion.
+The notes and sizes below describe the Magic branch at `a42dbfa` relative to `a27eae3`. See the [integrated figures](../arcade/README.md#cartridge-and-banks) and [print handoff](../docs/Book5-packaging.md).
 
 | Shared surface | Keep when combining the three branches |
 | --- | --- |

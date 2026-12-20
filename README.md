@@ -1,14 +1,14 @@
 # Goddamnit Donut Arcade
 
-A private Game Boy Color collection for Jessie. **`main` is authoritative.** All three games are integrated and ready for Joe’s final ModRetro Chromatic acceptance pass. Physical acceptance and the v1.0.0 release are still pending.
+A private Game Boy Color collection for Jessie. **`main` is authoritative.** The Book 5 finales are integrated for Joe’s ModRetro Chromatic playthrough. Physical acceptance and the v1.0.0 release are still pending.
 
 **Current cartridge on the project Mac**
 
 `ROMs/Current Main/Goddamnit Donut Arcade - MAIN.gbc`
 
-The adjacent `Build.md` records the exact main commit, verification and checksum. The collection is 524,288 bytes with MBC5 and 8 KiB of battery-backed RAM. Its SHA-256 is `5b8345a8d99be5a2f6f83380c080d25dfe0bbb0efe86668659766da660f39369`. The ROM folders are local. Earlier review files, worktrees and the private RC1 release are historical.
+The adjacent `Build.md` records the exact main commit, verification and checksum. The collection is 524,288 bytes with MBC5 and 8 KiB of battery-backed RAM. Its SHA-256 is `bd5e0a9cb6ca09505c4845fe9f3e954a3e43302160a49ef19eabe0cf966e49f8`. The ROM folders are local. Earlier review files, worktrees and the private RC1 release are historical.
 
-[Handheld checklist and handoff](docs/Roadmap.md#final-handheld-acceptance) · [Gameplay for packaging](docs/Gameplay.md) · [Controls, trophies and saves](arcade/Menu-review.md)
+[Handheld checklist and handoff](docs/Roadmap.md#final-handheld-acceptance) · [Book 5 review](docs/Book5-review.md) · [Gameplay](docs/Gameplay.md) · [Packaging handoff](docs/Book5-packaging.md) · [Controls, trophies and saves](arcade/Menu-review.md)
 
 ## Play
 
@@ -55,7 +55,7 @@ From the project root, fetch and verify main first. This builds an empty extract
   unset PYTHONPATH
   cd "$out"
   make -j1 arcade magic survival crossing arcade-report arcade-inventory
-  printf '%s  %s\n' 5b8345a8d99be5a2f6f83380c080d25dfe0bbb0efe86668659766da660f39369 build/arcade/arcade.gbc | shasum -a 256 -c -
+  printf '%s  %s\n' bd5e0a9cb6ca09505c4845fe9f3e954a3e43302160a49ef19eabe0cf966e49f8 build/arcade/arcade.gbc | shasum -a 256 -c -
   printf 'Build directory %s\n' "$PWD"
 )
 ```
@@ -65,7 +65,9 @@ The report checks header, mapper, bank assignments, memory and padding. The inve
 | Check | Coverage |
 | --- | --- |
 | `make -j1 check-menus` | Selection, progression, scores, attempts, pause, replay, 18 trophies, previous saves, interrupted writes and cold boots |
-| `python magic/check_finale.py` | [Magic Stages 8 and 9](magic/Book5.md), room lettering, both play styles, gallery animation, retry and trophy |
+| `make -j1 check-book5` | Mixed and cold launches of the last two stages, both Magic rooms, pauses, return to play, CPU speed and unchanged save |
+| `"$PYTHON" crossing/check_palace.py` | [River Palace](crossing/River%20Palace.md), four layouts, six gate orders, the Naiad, resets, records and ending |
+| `"$PYTHON" magic/check_finale.py` | [Magic Stages 8 and 9](magic/Book5.md), room lettering, both play styles, gallery animation, retry and trophy |
 | `make -j1 check-court` | Wave objectives, cast timing, powers, Royal Favors, boss losses and retries |
 | `make -j1 check-ending` | Each possible last game, credits, replay, button release and save failure |
 | `make -j1 check-colors` | Shared menu, HUD, result, warning and ending colors |
