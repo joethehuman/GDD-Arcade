@@ -12,7 +12,7 @@ The [nine map stops](README.md#nine-stages) pair consecutive rooms. The numbers 
 
 ## Rules shared by all rooms
 
-- **Start and finish.** First movement, A or B wakes each room. A stage starts with three hearts. Clear every enemy in both rooms, with no combination or time requirement. A hit breaks the scoring chain, gives 70 simulation steps of protection and costs one heart. Enter Room 2 with the first room’s score and one heart restored, up to three. At zero hearts, A restores the current room’s entry score and hearts. A completed pair can improve the stage best. On the final card A returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion) on the first verified 27th clear. Start replays Stage 9 and B opens its map. The standalone build keeps a cumulative score, reports the run chain at ALL CLEAR and starts another run with A. Select leaves the collection game. Start pauses during play.
+- **Start and finish.** First movement, A or B wakes each room. A stage starts with three hearts. Clear every enemy in both rooms, with no combination or time requirement. A hit breaks the scoring chain, gives 70 simulation steps of protection and costs one heart. Enter Room 2 with the first room’s score and one heart restored, up to three. At zero hearts, A restarts the entire stage at Room 1 with three hearts and zero stage points. Release the button and press again to move. A completed pair can improve the stage best. On the final card A returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion) on the first verified 27th clear. Start replays Stage 9 and B opens its map. The standalone build keeps a cumulative score, reports the run chain at ALL CLEAR and starts another run with A. Select leaves the collection game. Start pauses during play.
 - **Motion.** Left and Right accelerate to 1.875 px per step. A tap rises 19–23 px in the first eight steps, a nine-step press 27 px, a twelve-step press 33 px, a held jump up to 39 px. A rebound starts 14 px above the orb’s feet. Release for a 3 px kick or hold for up to another 34 px. An orb already high in the air may put Donut directly onto the shelf above. Hold Down in descent to reach 4 px per step. The next shelf catches Donut. Release and press Down again to drop through just that shelf. A new cast or jump can queue for seven steps. The ledge grace counter starts at five. A simulation step is one active frame at about 59.73 Hz, excluding hit stops and pause.
 - **Contact.** Paws can overhang a shelf by 3 px at either end. A live enemy hits if the centers are at most 7 px apart and Donut’s paws are between 5 px above and 9 px below its feet. Rising from at least 12 px below lets her jump up through a guarded shelf. Cast, dodge or land clear on the way back. A hit adds a four-frame stop, seven steps of recoil and 70 steps of protection. The three hearts reset at the start of each stage.
 - **Trap and release.** B casts forward 5 px per step up to 75 px, with 6 px horizontal and 7 px vertical tolerance. The next shot is available after 15 steps and passes existing seals. A seal lasts 144 to 224 active steps. It holds for the first 40, rises at one pixel per eight steps while 136 or more remain, then one per four until the warning, and drifts toward x80 inside the patrol. Its lift stops at its room limit or 16 px above the catch, whichever comes first. Committed divers keep their horizontal mark. Purple in the last 47 steps signals imminent escape. The last 16 allow it to sink back to its catch height. Sides and upward passes are safe. Descend within 10 px of the center to burst. Stars mark the biggest linked group, breaking ties by spawn order. Other pairs still pop together. Seals wait while the fuse travels and a fresh cast may join it. Both preview and propagation require |Δx| ≤ 52, |Δy| ≤ 34 and |Δx| + |Δy| ≤ 64, measured at feet. A linked neighbor lights a six-step fuse and can propagate again. A burst pauses normal motion for three frames and grants at least twelve protected steps for the rebound.
@@ -24,7 +24,7 @@ The [nine map stops](README.md#nine-stages) pair consecutive rooms. The numbers 
 | --- | --- | --- |
 | G · scavenger | Patrol at 6/16 px per step. Swing the sack on alternate steps of the walk cycle. | Use as a reliable anchor or let it approach until one shot can connect two groups. |
 | K · Tuskling Knight | Walk at 10/16 for phases 0–79 of 128. Raise the goblet through 80–101, then rush at 27/16 for up to 26 steps. Turning at a post ends the rush. | The bright eyes, planted feet and direction signal the charge. Wait for it to close a gap or catch it from above. Feed Run uses a sentry that reacts to Donut’s approach. |
-| V · Brindled Vespa | Move at 11/16 on its own patrol. Stay low for the first half of each 64-step cycle, then rise and fall 16 px. The apex spans phases 44–51. Backstage caps the rise at 8 px. | Seal at the bottom for an easy jump, at the apex for a shortcut to a higher ledge. |
+| V · Brindled Vespa | Move at 11/16 on its own patrol. Stay low for the first half of each 64-step cycle, then rise and fall 16 px. The apex spans phases 44–51. The Masquerade caps the rise at 8 px. | Seal at the bottom for an easy jump, at the apex for a shortcut to a higher ledge. |
 | J · Jikininki | Creep at 5/16 along a gold-marked balcony. Trigger within 22 px horizontally when Donut’s feet are at least 12 px lower and at most 8 px below the landing. Lock x, crouch for 22 steps, fall 3 px per step, recover for 36 steps and patrol the landing. | Step away from the crouch, turn and cast. The landing is harmless for 28 crumpled and eight amber steps. A second option is to intercept it high. It drops only once. |
 
 ## Stage pressure
@@ -157,25 +157,25 @@ A crescent moon and domes over a sunken center. **Entry 16.** Shelves `104[48–
 
 Leave an outside shelf for the exit. A patient route catches all three charges. Look for the middle scavenger before jumping up through the bowl. A final catch can join a running fuse.
 
-## 16–18 · Broadcast finale
+## 16–18 · The show circuit
 
 ### 16 · Trophy Hall
 
-Gold plinths and a cool wine-colored gallery. **Entry 16.** Shelves `104[0–88] 80[64–160] 56[0–96] 40[88–152]`.
+Four ribbons and a small gold mask join the cup in the wine-colored gallery. **Entry 16.** Shelves `104[0–88] 80[64–160] 56[0–96] 40[88–152]`.
 **2G 2V 2J · 600–6,300.** `G72<@128/6[70–86]+14 V116<@128/23[102–152]+16 J50>@104→128[20–54]+6 V132<@80/55[104–152]+16 J76<@56→80[68–88]+0 G115<@40/9[94–146]+0`.
 
 The alternating ledges feed each Jikininki toward another target. Taking the two separately makes the ascent safer. Check both Vespas before starting the downward line.
 
-### 17 · Backstage
+### 17 · The Masquerade
 
-Dark curtains behind split footlights and a high bridge. **Entry 80.** Shelves `104[0–64,96–160] 72[16–64,96–144] 48[40–120]`.
+Twin chandeliers frame a gilded mask. The glass window shows the gap between the lower decks. **Entry 80.** Shelves `104[0–64,96–160] 72[16–64,96–144] 48[40–120]`.
 **2G 2K 2J 1V · 700–12,700.** `G34>@128[8–70]+6 K131<@128/27[90–152]+6 K48>@104/70[48–60]+14 G129<@104/15[129–154]+14 J27>@72→104[19–32]+8 J113<@72→104[100–113]+8 V93>@48/37[47–113]+8`.
 
 Take one side before committing to the high bridge. Its Vespa opens to the right. Catch it high beside the Jikininki or let the dropper fall for a lower burst. A y40 catch still allows a landing at y26, two pixels below Donut’s ceiling.
 
 ### 18 · Best in Show
 
-A gold crown of ledges over a reprise of the opening pair. **Entry 21.** Shelves `104[0–56] 96[104–160] 72[16–64,96–144] 48[48–112]`.
+Gold ledges form a crown around a paw rosette. Two costumed guests watch from the boxes above the cups. Only the enemies on the field count toward the clear. **Entry 21.** Shelves `104[0–56] 96[104–160] 72[16–64,96–144] 48[48–112]`.
 **1G 3K 2V 1J · 700–12,700.** `G66<@128/5[8–78]+6 K118<@128/68[94–152]+14 V24>@104/7[8–50]+16 V132>@96/39[132–152]+16 K32<@72/57[22–58]+6 J108<@72→96[107–116]+6 K80>@48/19[54–106]+8`.
 
 Both [alternate routes](pressure.py) start with a floor goblin. Climb left and catch the Jikininki high or turn right and catch it on the way back from its landing. Each takes seven separate landings without losing the meter. The [one-pounce route](check.py) can add the seventh catch during the burst. The last knight guards the golden top step.

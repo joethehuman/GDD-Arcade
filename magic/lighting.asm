@@ -1,5 +1,5 @@
 ; Only the brightest ink in the room's accent ramp can change. The
-; BG transfer is two bytes during VBlank. The direct card also
+; palette transfer is two bytes during VBlank. The direct card also
 ; selects Mongo’s object inks in place of the active janitor.
 ; Raise the lanterns with a pop. Decay over 16 steps or the closing leap.
 LightRoom:
@@ -79,6 +79,38 @@ ENDC
     ldh [rBGPD],a
     ld a,[hl]
     ldh [rBGPD],a
+
+    ; Best in Show. The two gallery boxes answer each other during the
+    ; usual 37-frame clear. A pending lightning restore owns the blank
+    ; instead of LightRoom, so leave four frames before the first cue.
+    ld a,[wMode]
+    cp CELEBRATE
+    ret nz
+    ld a,[wStage]
+    cp ROOM_COUNT-1
+    ret nz
+    ld a,[wCountdown]
+    ld hl,BoxLeftCheer
+    cp 33
+    jr z,.left
+    ld hl,BoxRightCheer
+    cp 27
+    jr z,.right
+    ld hl,BoxLeftRest
+    cp 17
+    jr z,.left
+    ld hl,BoxRightRest
+    cp 11
+    ret nz
+.right:
+    ROW $9830,4
+    ROW $9850,4
+    ROW $9870,4
+    ret
+.left:
+    ROW $9820,4
+    ROW $9840,4
+    ROW $9860,4
     ret
 Lanterns:
     INCBIN "build/magic/lamps.pal"

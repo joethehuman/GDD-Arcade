@@ -18,7 +18,7 @@ NAMES = [
         "IRON TANGLE",
         "SAND CASTLE",
         "TROPHY HALL",
-        "BEST IN SHOW",
+        "THE MASQUERADE",
     ),
     (
         "GREEN ROOM",
@@ -163,6 +163,28 @@ CUP = """
 """
 
 
+# Half of the high gold domino from the ballroom. Its feathers leave
+# the moving crown over the last node unobstructed.
+DOMINO = """
+....1...........
+....22.........1
+.....32.......12
+......32..1..123
+.21....221211232
+.2321...12223212
+..12332211222233
+...1122333211321
+....122111222122
+.....12100001123
+..111.1210000012
+...1122221000012
+......1222221121
+........11122211
+...........111..
+................
+"""
+
+
 def spires(c):
     # Moon Court above the keep, then the railway and the final stage.
     c.palette(0, 2, 20, 10, 4)
@@ -191,12 +213,14 @@ def spires(c):
         c.stamp(x, 64, "2222222222222222 1111111111111111 1..............1")
         c.palette(i * 2, 11, 2, 1, 7)
         c.stamp(x, 88, ".22111111111122. .12111111111121. ..111111111111.. ...1111111111...")
-    for x in (0, 16, 32, 112, 128, 144):
+    for x in (0, 16, 32, 144):
         c.stamp(x, 64, CURTAIN, mirror=x >= 80)
     c.palette(9, 8, 2, 2, 1)
     c.stamp(73, 64, CUP)
-    for x in (50, 59, 98, 107):
-        c.stamp(x, 68 if x in (50, 107) else 73, STAR)
+    c.stamp(104, 64, DOMINO)
+    c.stamp(120, 64, DOMINO, mirror=True)
+    for x, y in ((50, 68), (59, 73), (98, 73)):
+        c.stamp(x, y, STAR)
 
 
 PILLAR = """

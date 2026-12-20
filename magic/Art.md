@@ -12,7 +12,7 @@ The [arcade art direction](../arcade/Art%20direction.md) and the project's [Dung
 
 ## In-game sheets
 
-The approved tiles, motion edits and small effects come from [Dungeon-Tiles](../art/Dungeon-Tiles.aseprite) and the editable pixel rows in [art.py](art.py). [Scenery](scenery.py) adds the second plane of architecture, light ramps and highlights to each room before packing. [Lighting](lighting.asm) updates one accent ink during VBlank. The clock, score, platform and floor inks stay fixed. New art lives in 21 layered Aseprite masters. The compiler exports them and the original adventure atlas together at 1×. Generated tiles, maps and captures stay under `build/magic/`.
+The approved tiles, motion edits and small effects come from [Dungeon-Tiles](../art/Dungeon-Tiles.aseprite) and the editable pixel rows in [art.py](art.py). [Scenery](scenery.py) adds the second plane of architecture, light ramps and highlights to each room before packing. [Lighting](lighting.asm) updates one accent ink during VBlank. The clock, score, platform and floor inks stay fixed. The [master index](../arcade/Masters.md) includes 21 active Magic sources and three earlier room paintings. The compiler exports the active masters and the original atlas at 1×. Generated tiles, maps and captures stay under `build/magic/`.
 
 | Element | Source and extent | States and silhouette |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ The approved tiles, motion edits and small effects come from [Dungeon-Tiles](../
 
 The [inlays](scenery.py) share one palette across an entire 8×8 cell. A transparent dot keeps the ink index underneath, which can change color when the inlay switches ramps. Keep the short cloud clear of Moon Court’s disk and use opaque corners on Iron Tangle’s flywheels. Reuse the painted chain link in High Keep and the cloud tip under Sky Market’s garland before placing the foreground trim. Check the packed counts below after an edit. They determine the transfer length on room entry.
 
-Every master below is a single 160×128 canvas with four named layers. It begins one tile below the HUD. Each 8×8 square uses a single local background ramp defined in [stages.py](stages.py). One ramp favors distant structure, another the walkable rim, another the floor and the last a local accent. The compiler rejects inks outside the four ramps. The count includes the visible surfaces and any alignment tile. Shared type and interface art use a separate 128 slots.
+Every master below is a layered 160×128 canvas. The last has two frames for the [gallery reaction](Book5.md#the-gallery-reaction). It begins one tile below the HUD. Each 8×8 square uses a single local background ramp defined in [stages.py](stages.py). One ramp favors distant structure, another the walkable rim, another the floor and the last a local accent. The compiler rejects inks outside the four ramps. The count includes the visible surfaces, the alternate pose where present and any alignment tile. Shared type and interface art use a separate 128 slots.
 
 | Room and source | Main shapes and atmosphere | Local tiles |
 | --- | --- | ---: |
@@ -50,9 +50,11 @@ Every master below is a single 160×128 canvas with four named layers. It begins
 | 13 [Sand Castle](art/Sand-Castle.aseprite) | Desert gate, split obelisks and sun crest echo the pyramid of ledges. | 40 |
 | 14 [Watchtower](art/Watchtower.aseprite) | Two posts and inward-facing standards guard a red arch. | 40 |
 | 15 [Hump Town](art/Hump-Town.aseprite) | Blue domes catch the crescent light above the bowl and carved center door. | 42 |
-| 16 [Trophy Hall](art/Trophy-Hall.aseprite) | A two-handled trophy and ribbon niches follow the alternating wide shelves. | 34 |
-| 17 [Backstage](art/Backstage.aseprite) | Velvet wings, scalloped pelmet and footlights frame the high Vespa. | 34 |
-| 18 [Best in Show](art/Best-in-Show.aseprite) | A cool amethyst diadem sits above the last jump. Dark plum separates Donut’s crown from the paw banner below. | 40 |
+| 16 [Trophy Hall](art/Trophy-Hall-Ribbons.aseprite) | The original cup anchors the room. Four rosettes carry cut satin tails. A little mask over the central drop previews the ballroom. | 34 |
+| 17 [The Masquerade](art/The-Masquerade.aseprite) | Gilded mask, paired chandeliers and dark crimson wings. Masked guests watch through the violet arches. | 82 |
+| 18 [Best in Show](art/Best-in-Show-Gallery.aseprite) | Twin pools of light, trophy alcoves and a paw rosette under the crown. The two costumed guests occupy separate boxes. | 100 |
+
+Keep the original [Trophy Hall](art/Trophy-Hall.aseprite), [Backstage](art/Backstage.aseprite) and [Best in Show](art/Best-in-Show.aseprite) paintings and their inlay grids as editable references. In the revised final room the gallery uses ramp 6 for pink, blue and white. The floor shares ramp 5 with the gold ledges.
 
 [Surfaces](art/Surfaces.aseprite) is a 48×48 grayscale sheet with six named layers. The rows cover moonstone, brass angle, curved eaves, rail girders, carved stone and gold filigree. Each has a mirrored cap, span, rivet, two floor pieces and the gold downward flourish. The compiler stamps them onto the same intervals used for collision. The metal Furnace borrows the rail trim. Every Jikininki starts over a gold flourish.
 
@@ -60,7 +62,7 @@ Every master below is a single 160×128 canvas with four named layers. It begins
 
 The 160×64 cast sheet holds 31 poses on a 16×16 grid. Twenty-one regular silhouettes use four objects each. The two folded hornets share an upper pattern. Eight narrow poses fit the middle eight columns and can save a slot beside a passing shot. The 64×64 seal sheet holds sixteen poses. Mirror motion with the hardware flip bit. Keep the sentry facing out until it braces.
 
-Bank 0 uses at most 178 patterns. All 256 unsigned object patterns in bank 1 are assigned. A direct boot copies two 64-tile pages and a final 128-tile block with the display off. The collection splits transfers across its boot screen. The direct card restores Mongo’s crest palette when the pale janitor is off stage. Keep the shared signed range above $8fff untouched.
+Bank 0 uses at most 228 patterns. All 256 unsigned object patterns in bank 1 are assigned. A direct boot copies two 64-tile pages and a final 128-tile block with the display off. The collection splits transfers across its boot screen. The direct card restores Mongo’s crest palette when the pale janitor is off stage. Keep the shared signed range above $8fff untouched.
 
 Limit the scene to 40 objects and 10 per line, including clipped X. Four seals together with Donut fill the row. If all four are already sealed, the held spell fires as soon as the lane opens. With a live actor left, fold one silhouette to keep the spell visible. Reserve space for burst numerals moving through a spell. The compiler tests that this cannot hide a fifth target. See the [hardware object limits](https://github.com/gbdev/pandocs/blob/master/src/OAM.md).
 

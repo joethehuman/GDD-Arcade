@@ -2,7 +2,7 @@
 
 ## Collection gameplay reference
 
-Use this guide for the private manual and carton. It describes the integrated collection on `main` for final handheld acceptance. The [build and verification instructions](../README.md#build-and-verify) identify the cartridge. [The cast guide](Sprite-glossary.md) covers character names and artwork.
+Use this guide for the private manual and carton. This checkout includes the [Magic finale](../magic/Book5.md) for review. Check the integrated build before printing. The [build and verification instructions](../README.md#build-and-verify) identify the cartridge. [The cast guide](Sprite-glossary.md) covers character names and artwork.
 
 **3 games · 27 stages · 18 trophies**
 
@@ -39,7 +39,7 @@ The columns follow the game picker. A row describes three independent stages. Th
 | 6 | Iron Tangle · 13s | Transfer → **Iron Tangle** | The Keeper · 3 waves + boss |
 | 7 | Gnome Fortress · 12s | **Sand Castle** → Watchtower | Pen Break · 5 waves |
 | 8 | The Akula · 11s | Hump Town → **Trophy Hall** | Last Call · 6 waves |
-| 9 | Royal Regatta · 11s | Backstage → **Best in Show** | Championship · 5 waves + Champion |
+| 9 | Royal Regatta · 11s | **The Masquerade** → Best in Show | Championship · 5 waves + Champion |
 
 [Crossing layouts](../crossing/Boards.md) · [Room pairs](../magic/README.md#nine-stages) · [Wave objectives and recovery](../survival/Waves.md#stage-routes)
 
@@ -62,6 +62,8 @@ The columns follow the game picker. A row describes three independent stages. Th
 **18 rooms in nine pairs.** Run and steer with Left and Right. Tap A for a low jump or hold to go higher. Hold B to cast repeatedly. Press Down to drop through a shelf or fall faster. Trap foes in blue seals and land on top to pop them. Stars mark the largest linked group. Purple warns of escape. From Stage 4, move off the gold line before lightning strikes.
 
 **Scoring and recovery.** Pops pay 100, 200, 400, 800, 1,600, 3,200 and 6,400 while the chain holds. A hit or empty chain meter breaks the chain. A one-pounce sweep adds 500 per room. Each second left on the 40-second clock adds 10. Play continues at zero. Press A to skip the two-second break. Room 2 carries the points, restores one heart up to three and resets the chain and timer. Each room waits for a fresh Left, Right, A or B press. Clear both rooms in one attempt. Losing the last heart in either room sends the next attempt back to Room 1.
+
+**The Masquerade.** The last room is Best in Show. The two spectators in the boxes cheer when Donut clears it. Best in Show is also the trophy for clearing all nine Magic stages.
 
 ## Royal Court Chaos
 

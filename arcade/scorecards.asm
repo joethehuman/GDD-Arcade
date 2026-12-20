@@ -1056,6 +1056,7 @@ MagicClear::
     call FinishKeys
     ld hl,.final
     call CardLines
+    call ResultName
     pop de
     pop bc
 .feat:
@@ -1081,7 +1082,6 @@ MagicClear::
     ret
 .final:
     CENTER 1,HONEY,"ALL 9 STAGES"
-    CENTER 10,ICE,"BRAVO, CHAMPION!"
     db $ff
 .both:
     CENTER 12,HONEY,"TWO SWEEPS +1000"

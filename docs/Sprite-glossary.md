@@ -41,6 +41,14 @@ Donut’s feathered Mongoliensis comes from the menagerie in Book 1, ch. 46. Orb
 
 [Dungeon-Tiles.aseprite](../art/Dungeon-Tiles.aseprite)
 
+### The gallery pair
+
+**Magic · Stage 9, Best in Show · Costume detail · Book 5**
+
+Look up when the last seal pops. A small pink crested spectator lifts two crab claws. A larger pink and blue guest with five white bubbles answers from the other box. Neither is a target. The costumes recall Mongo and Kiwi’s performance. The pearl-like collar is the arcade shorthand for Kiwi’s bubbles. [Royal Archives · Book 5, ch. 72](https://dcc.nospoilers.wiki/book-5)
+
+[Best-in-Show-Gallery.aseprite](../magic/art/Best-in-Show-Gallery.aseprite) · [Art and reference notes](../magic/Book5.md)
+
 ### Donut’s tiara
 
 **Last rescue · Third gate on each board · Adaptation · Book 1**
@@ -825,9 +833,9 @@ The settings are suggestions from the books. Room architecture, lighting, scener
 | [M13 · Sand Castle](../magic/art/Sand-Castle.aseprite) | Warm sandstone recalls the sand castle. | [Dinniman · The Gate of the Feral Gods](https://mattdinniman.com/books/the-gate-of-the-feral-gods/) |
 | [M14 · Watchtower](../magic/art/Watchtower.aseprite) | Two posts guard the way above the sand. | [Dinniman · The Gate of the Feral Gods](https://mattdinniman.com/books/the-gate-of-the-feral-gods/) |
 | [M15 · Hump Town](../magic/art/Hump-Town.aseprite) | Crescent, domes and a lowered street in Hump Town. | [Penguin · Book 4 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19) |
-| [M16 · Trophy Hall](../magic/art/Trophy-Hall.aseprite) | Rosettes and cups for Donut’s show career. | [Penguin · Book 1 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=14) [Mana Toast · Donut](https://manatoastmedia.com/dcc-donut/) |
-| [M17 · Backstage](../magic/art/Backstage.aseprite) | Curtains and footlights on the broadcast set. | [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/) |
-| [M18 · Best in Show](../magic/art/Best-in-Show.aseprite) | The royal finale brings back the opening pair. | [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/) [Penguin · Book 1 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=14) |
+| [M16 · Trophy Hall](../magic/art/Trophy-Hall-Ribbons.aseprite) | Donut’s show cup, four satin rosettes and a little mask above the high drop. | [Penguin · Book 1 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=14) [Mana Toast · Donut](https://manatoastmedia.com/dcc-donut/) |
+| [M17 · The Masquerade](../magic/art/The-Masquerade.aseprite) | The chandelier ballroom and masked guests introduce the sixth-floor party. | [Dinniman · The Butcher’s Masquerade](https://mattdinniman.com/books/the-butchers-masquerade/) [DCC Fan Site · Festivities](https://www.dccfansite.com/entry/butchers-masquerade/) |
+| [M18 · Best in Show](../magic/art/Best-in-Show-Gallery.aseprite) | A paw-print ribbon and [two costumed spectators](#the-gallery-pair) frame Donut’s crown-shaped stage. | [Royal Archives · Book 5, ch. 67 and 72](https://dcc.nospoilers.wiki/book-5) [Penguin · Book 1 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=14) |
 | [W01 · Green Room](../survival/art/Venue-Fixtures.aseprite) | Velvet, lamps and the paw crest of a television green room. | [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/) |
 | [W02 · Feeding Time](../survival/art/Venue-Fixtures.aseprite) | Feeding rails, troughs and hooks from the pet pens. | [DCC Fan Site · The Menagerie](https://www.dccfansite.com/book/1/ch/46/) |
 | [W03 · Murder Dozer](../survival/art/Venue-Fixtures.aseprite) | Striped plates and wheel scars anticipate the Book 1 machine. | [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Penguin · Book 1, p. 40](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=40) |

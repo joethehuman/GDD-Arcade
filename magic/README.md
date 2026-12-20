@@ -36,8 +36,10 @@ The map names each stage after one of its landmarks. The gold stage number brief
 | 5 | Rooftops | Platform 83 | A fast approach leads to a long lower run below four targets. |
 | 6 | Transfer | Iron Tangle | Six enemies, then seven, with less space between strikes. |
 | 7 | Sand Castle | Watchtower | Fewer targets leave room to breathe as the patrols speed up. |
-| 8 | Hump Town | Trophy Hall | The bowl and the tiered hall each demand a different route. |
-| 9 | Backstage | Best in Show | Seven foes in each room, the fastest patrols and the shortest lightning warnings. |
+| 8 | Hump Town | **Trophy Hall** | Follow the cup and ribbons up the alternating ledges. |
+| 9 | **The Masquerade** | Best in Show | Cross the ballroom, then climb the crown past the fastest patrols and shortest lightning warnings. |
+
+The last two map names are in bold. In [the finale](Book5.md), the two guests high above the competition are spectators. Best in Show is both the final room and the trophy for all nine Magic stages.
 
 The 40-second bonus and chain restart in Room 2. Finish both rooms in one attempt to save your score and skills. Losing the last heart or leaving ends the attempt. [Earlier saves](../docs/Nine-stages.md#bringing-an-earlier-save-forward) keep the value of an unmatched room best in the total. The direct cartridge carries forward the run total through the last completed pair.
 
@@ -54,6 +56,8 @@ python magic/feed_trial.py
 python magic/pressure.py
 python magic/score_bounds.py
 ```
+
+To check the collection finale, run `make -j1 arcade magic survival crossing` and then `python magic/check_finale.py`. The check uses only disposable in-memory progress.
 
 Both builds assemble the same game sources with different score and results code. The direct ROM is `build/magic/Magic Platformer.gbc`. Use `python magic/check.py path/to/copy.gbc` to check an identical copy after building. The direct tests produce `clear.json`, `singles.json`, `checks.json` and native pictures under `build/magic/`. Each input pair gives a frame count and the complete held-button set. The separate arithmetic fixture seeds only the running score. Both full plays start at cold boot with controller inputs alone.
 

@@ -4,7 +4,7 @@ Each map has nine stops. A stop asks for [two rooms in Magic Missile Mayhem](../
 
 ## Why these pairs
 
-All 18 Magic rooms keep their artwork, music, ledges, enemies and timing. Consecutive rooms preserve the choices that give the run its rhythm. High Keep brings seven enemies early in Stage 2, then Feed Run offers a single lane and four targets. Stage 4 introduces lightning in Bell Tower. Stage 7 has two fewer enemies than Stage 6, but the patrols move faster.
+All 18 Magic rooms keep their music, ledges, enemies and timing. The [Book 5 paintings](../magic/Book5.md) lead from Trophy Hall into The Masquerade and Best in Show. Consecutive rooms preserve the choices that give the run its rhythm. High Keep brings seven enemies early in Stage 2, then Feed Run offers a single lane and four targets. Stage 4 introduces lightning in Bell Tower. Stage 7 has two fewer enemies than Stage 6, but the patrols move faster.
 
 Stage 9 puts seven enemies in each room. In Stage 6 the quiet intervals before lightning last 140 and 126 active steps. In Stage 9 they last 78 and 66. The final warning lasts 36 steps, down from 48 at the end of Stage 6. Best in Show also has the shortest trap lifetime. See the [room timing table](../magic/Rooms.md#stage-pressure).
 
@@ -40,5 +40,5 @@ The [save checks](../arcade/check_profiles.py) cover all 19 possible prior room 
 
 - Take a hit twice in Moon Court. Check that Furnace opens with two hearts and the same points. Hold A through the break. Enemies should wait for a new press.
 - Lose in Furnace after scoring. Press A and check Moon Court, three hearts and zero points. After winning, replay both rooms and compare the stage best.
-- Compare Transfer and Iron Tangle with Backstage and Best in Show. Check whether the lightning warnings, traps and rising numbers stay readable during a chain.
+- Compare Transfer and Iron Tangle with The Masquerade and Best in Show. Check whether the lightning warnings, traps and rising numbers stay readable during a chain.
 - Use disposable progress for any cartridge test. Confirm that a completed stage survives a power cycle and an unfinished new pair leaves the prior record alone.
