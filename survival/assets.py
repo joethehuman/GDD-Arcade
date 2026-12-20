@@ -151,6 +151,21 @@ champions = artwork("Pit-Champions", (64, 80))
 bg[121:124] = [master(i, cast) for i in (0, 2, 4)]
 bg[124:128] = square(champions, 0)
 
+# Stage 9 owns the upper scenery window while the other eight arenas
+# are off screen. Use one aligned transfer. Keep signed card ink, pickups,
+# both HUDs, the original bosses and the complete bank-1 sheet resident.
+scythe = artwork("Scythe", (96, 48))
+quill = artwork("Quill", (32, 16))
+ruins = artwork("Hunting-Grounds", (64, 32))
+hunt = [master((pose//4*3+y)*12 + pose%4*3+x, scythe)
+        for pose in range(8) for y in range(3) for x in range(3)]
+hunt += [master(i, quill) for i in range(8)]
+for index in range(8):
+    hunt.extend(square(ruins, index))
+assert len(hunt) == 112
+assert not any(a & b for tile in hunt[80:] for a, b in zip(tile[::2], tile[1::2]))
+(build / "grounds.bin").write_bytes(b"".join(hunt))
+
 # Three poses share one set of tile numbers along each wall. VBlank copies
 # the ten changing tiles together. XP can occupy one of those cells
 # without losing the doorway underneath it.
@@ -301,18 +316,37 @@ def landmarks(stage, cells, attr):
         mount(17, 4, 6, 0)
         mount(17, 14, 10, 0, True)
     elif stage == 7:
-        pair(20, 0, 1)
-        pair(20, 0, 15, up=True)
-        pair(18, 4, 1, 2)
-        pair(18, 4, 15, 2, True)
-        pair(19, 0, 8)
-    elif stage == 8:
+        # Both sets of broadcast fittings stay on the bill for Last Call.
         pair(22, 0, 1)
+        pair(18, 4, 1, 2)
         mount(21, 9, 1, 2)
-        pair(23, 0, 13)
-        pair(22, 0, 15, up=True)
         pair(23, 0, 3, up=True)
+        pair(19, 0, 8, 2)
+        pair(23, 0, 13)
+        pair(20, 0, 15, up=True)
         pair(7, 4, 15, 2, True)
+    elif stage == 8:
+        # IDs 16..23 map to slots 208..239 in the local scenery window.
+        # Preserve open lanes at the center and every warning position.
+        for x in (2, 6, 8):
+            pair(18, x, 1)
+        pair(16, 0, 1)
+        pair(16, 4, 1)
+        mount(19, 9, 1, 2)
+        for y in (3, 13):
+            pair(17, 0, y, 2)
+        mount(18, 0, 5)
+        mount(18, 18, 11, 1, True)
+        for x in (2, 8):
+            pair(22, x, 15, 2)
+        pair(20, 0, 15)
+        pair(20, 6, 15)
+        mount(20, 14, 15, 1, True)
+        mount(22, 4, 15, 2)
+        mount(21, 3, 6, 0)
+        mount(21, 14, 11, 0)
+        mount(23, 15, 3, 1, True)
+        mount(23, 2, 13, 1)
 
 
 def arena(stage):
@@ -381,21 +415,19 @@ def arena(stage):
                 if (u, v) in ((4, 4), (7, 6), (9, 2)):
                     tile = 2
             elif stage == 7:
-                if (u,v) in ((2,6), (3,4), (5,3), (7,2)):
-                    tile = 7
-                if u >= 6 and 3 <= v <= 5 and (u+v)%2:
-                    tile = 250
-                if v >= 6 and u in (5,6,7) and (u+v)%2:
-                    tile = 250
-            elif stage == 8:
                 if u+v in (8, 10) and 2 <= v <= 6:
                     tile = 16
-                if (u, v) in ((6, 6), (9, 4)):
-                    tile = 15
-                if v == 1 and 2 <= u <= 6:
-                    tile = 251
+                if (u, v) in ((6, 6), (9, 4), (3, 3)):
+                    tile = 7
+                if v in (1, 2) and 2 <= u <= 7 and (u+v) % 2:
+                    tile = 250
                 if u == 1 and 4 <= v <= 7:
                     tile = 19
+            elif stage == 8:
+                if (u, v) in ((2, 3), (5, 2), (7, 4), (6, 7)):
+                    tile = 3
+                if (u, v) in ((3, 2), (8, 3), (5, 5)):
+                    tile = 2
             if not u:
                 tile, palette = (248 if stage in (0,1,7) else 10), 1
             if not v:
@@ -404,8 +436,8 @@ def arena(stage):
                     tile, palette = 9, 2
                 elif stage == 7:
                     palette = 2
-                elif stage == 8 and 3 <= u <= 6:
-                    tile, palette = 12, 2
+                elif stage == 8:
+                    tile, palette = 5, 1
             if not u and not v:
                 tile, palette = 11, 1
             if stage == 3:
@@ -464,8 +496,8 @@ floors = [
     ["10132d 1d2143 303664 6ffff0", "10132d 34345f 7466a8 6ffff0", "10132d 55487d e9b468 6ffff0"],
     ["211522 322030 472838 6ffff0", "211522 613134 a16346 6ffff0", "211522 773630 edba55 6ffff0"],
     ["0c2125 183131 284438 6ffff0", "0c2125 354e3c 777350 6ffff0", "0c2125 583535 d8844c 6ffff0"],
-    ["1b112a 2a1839 472350 6ffff0", "1b112a 483069 8959a2 6ffff0", "1b112a 692d55 dd8961 6ffff0"],
     ["171328 282038 463047 6ffff0", "171328 624036 a46b45 6ffff0", "171328 77402f ecb552 6ffff0"],
+    ["0b1c26 132932 203838 6ffff0", "0b1c26 184236 468554 6ffff0", "0b1c26 383e36 897451 6ffff0"],
 ]
 interface = [
     *(" ".join(row) for row in UI_INKS),
@@ -488,7 +520,7 @@ def pairs(angles, radius):
                  for i in range(angles) for f in (math.cos, math.sin))
 
 
-# Four eight-bar bass parts. One cell is a pulse, '-' leaves the effects
+# Five eight-bar bass parts. One cell is a pulse, '-' leaves the effects
 # exposed. The motifs answer in a different register every four bars.
 notes = "- G2 A2 Bb2 B2 C3 D3 E3 F3 G3 A3 Bb3 B3 C4 D4 E4".split()
 pitch = [0, 43, 45, 46, 47, 48, 50, 52, 53, 55, 57, 58, 59, 60, 62, 64]
@@ -513,6 +545,11 @@ parts = [
        D3 - D3 - A2 - D3 -     F3 G3 - F3 - - - A2
        D3 - - D3 A2 - D3 -     F3 - - C4 - - G3 -
        Bb2 - D3 - G2 - D3 -    A2 - E3 - A3 - - -""",
+    # A 3 + 3 + 2 tread in the overgrowth. Wait for the last pounce.
+    """D3 - - A2 - - F3 -     D3 - - A2 - - E3 -
+       D3 - - C3 - - G2 -     Bb2 - F3 - A2 - - -
+       D3 - - A2 - - A3 -     D3 - - A2 - - G3 -
+       Bb2 - - G2 - - D3 -    A2 - E3 - - - - -""",
 ]
 assert len(notes) == len(pitch) and all(len(part.split()) == 64 for part in parts)
 wave_words = [0] + [round(2048 - 65536 / (440*2**((m-69)/12))) for m in pitch[1:]]

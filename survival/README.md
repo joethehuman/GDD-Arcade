@@ -1,6 +1,6 @@
 # Royal Court Chaos
 
-Clear 34 waves and three boss fights in nine arenas. Auto-cast buys space, crystals refuel Nova and the three bosses reward a well-timed change of direction. Read the [stage specifications](Waves.md) for layouts and timings, and the [art inventory](Art.md) for editable masters, silhouettes and palette rules.
+Clear 33 waves and four boss fights in nine arenas. Auto-cast buys space, crystals refuel Nova and the four bosses reward a well-timed change of direction. Read the [stage specifications](Waves.md) for layouts and timings, and the [art inventory](Art.md) for editable masters, silhouettes and palette rules.
 
 ## Controls and decisions
 
@@ -34,15 +34,18 @@ The top row shows hearts, the current wave and a count of seconds, enemies or cr
 
 ## Reading a boss
 
-When the score freezes, watch the boss. A badge and alarm announce a charge. The boss keeps tracking Donut during the windup. When the flash holds steady the direction is set. Step across the charge or dash through it. The boss always travels in a straight line once moving.
+When the score freezes, watch the boss. In Stages 3, 6 and 8, a badge and alarm announce a charge. The boss keeps tracking Donut during the windup. When the flash holds steady the direction is set. Step across the charge or dash through it. The boss always travels in a straight line once moving.
 
 | Stage | Dodge | Counterattack |
 | --- | --- | --- |
 | 3 · Murder Dozer | Sidestep one direct rush. | Close in after the wall crash. The gold star gives **2×** damage. |
 | 6 · The Keeper | Let the shield turn toward you, then cross behind the lunge. | The shield absorbs half of front damage. Follow the arrow around back. During recovery the arrow turns into **2×** when you reach the opening. |
-| 9 · Championship | Dodge the first charge, then change direction on the second. It leads your movement. Below half health, expect a faster third charge straight at Donut. | The shield blocks automatic bolts. Nova, Mongo and Dash Blast still work. Wait for the **gold star** after the final crash for **3×** damage. |
+| 8 · Championship | Dodge the first charge, then change direction on the second. It leads your movement. Below half health, expect a faster third charge straight at Donut. | The shield blocks automatic bolts. Nova, Mongo and Dash Blast still work. Wait for the **gold star** after the final crash for **3×** damage. |
+| 9 · Hunting Grounds | Dodge VRAH’s landing when the corners thicken. Red hooks warn of a second mark. Cross the line of the three thorns. | The open shell and gold star mean **2×** for every attack. Grab the two drops at the sides. |
 
 The stripes on the Champion’s shield show which rush is coming. A short brake between rushes leaves the armor closed. Only the star starts the 54-tick window for triple damage.
+
+In [Hunting Grounds](Book5.md) the orange raptor crouches before springing along the direction it expected you to go. Changing course beats it. Try the same turn against VRAH. Keep casting as you dodge. With Mongo, brush past the open shell. With Dash Blast, finish a dash alongside it. Save Nova for the star if you can.
 
 ## Build and reproduce
 
@@ -61,18 +64,18 @@ python survival/campaign_check.py
 
 The direct cartridge is `build/survival/arcade-survival.gbc`. The map and symbols are alongside it. `check.py --rom PATH` can verify a copied image. `make arcade` assembles those gameplay sources with the collection save and cards. See the [credits](../CREDITS.md) for the editable art sources. Use the relevant checks for the change. The optional `--pressure` sweep in `campaign_check.py` is for a wider balance study.
 
-The [collection check](../arcade/check_court.py) starts with a blank test cartridge, buys Fast Cast twice, clears all nine stages and replays Murder Dozer with Mongo. A second pass independently counts all rewards, checks cast intervals, Nova refills and the wave HUD, and compares the final save. Three boss losses check a fresh Wave 1. The routes cover buying and equipping Mongo, keeping that choice through power-off and re-earning the full Stage 6 and 9 scores. The reference clear takes 38,324 gameplay ticks and earns 114,250 points. See `build/arcade/court.json` for each objective and its totals.
+The [collection check](../arcade/check_court.py) starts with a blank test cartridge, buys Fast Cast twice, clears all nine stages and replays Murder Dozer with Mongo. A second pass independently counts all rewards, checks cast intervals, Nova refills and the wave HUD, and compares the final save. Four boss losses check a fresh Wave 1. The routes cover buying and equipping Mongo, keeping that choice through power-off and re-earning the full Stage 6 and 9 scores. The reference clear takes 35,338 gameplay ticks and earns 113,420 points. On earlier records, Mongo can still earn Bite Club in Stage 8 or 9 without improving a best. See `build/arcade/court.json` for each objective and its totals.
 
 The direct recordings start from power-on with held-button sets. Route discovery used game state for observation. Playback uses no memory edits or saved states. [Mixed](clear.json) takes Mongo, Dash Blast, Fast Cast and Mongo. [Fast](fast-cast.json) takes Fast Cast twice and Dash Blast twice.
 
 | Direct recording | Frames | Final score | Crystals | Hearts left |
 | --- | ---: | ---: | ---: | ---: |
-| Mixed | 41,067 | 114,370 | 1,898 | 2 |
-| Fast | 40,056 | 114,080 | 1,764 | 1 |
+| Mixed | 38,195 | 114,120 | 1,641 | 1 |
+| Fast | 37,033 | 114,560 | 1,525 | 3 |
 
 [A third recording](no-wave3-xp.json) checks the Dozer without collecting any crystals during its stage.
 
-The [corner check](corner_check.py) tests both headings at every corner, including a change of direction after the Champion commits. The [visibility check](oam_check.py) compares each rush against its original straight path and checks the actual shield, star damage and warning badges on two complete routes.
+The [corner check](corner_check.py) tests both headings at every corner, including a change of direction after the Champion commits. The [visibility check](oam_check.py) compares each rush against its original straight path and checks the actual shield, star damage and warning badges on two complete routes. It also checks all nine hunter tiles, every landing corner, thorn and star, including the bottom edge.
 
 ## Historical Batch 2A play observations
 
@@ -85,21 +88,21 @@ These earlier routes describe the build before the cartridge feedback. See the [
 
 ## Measurements and boundaries
 
-The table describes the 256 KiB **local direct cartridge**. Its three game banks use 38,194 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
+The table describes the 256 KiB **local direct cartridge**. Its three game banks use 42,285 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
 
 | Resource | Used | Remaining in allocation |
 | --- | ---: | ---: |
-| Bank 2, code and tables | 14,487 B | 1,897 B |
-| Bank 5, tiles, shutters, colors and music | 13,339 B | 3,045 B |
-| Bank 12, nine maps and attributes | 10,368 B | 6,016 B |
+| Bank 2, code and tables | 15,410 B | 974 B |
+| Bank 5, tiles, shutters, colors and music | 13,535 B | 2,849 B |
+| Bank 12, maps, attributes, hunter code and art | 13,340 B | 3,044 B |
 | WRAM0 game span | 3,648 B, including 1,000 B padding | 192 B before the common stack |
-| WRAM bank 1 | 576 B card colors, 16 B call routine, 211 B runtime, 78 B encounters, 256 B stack | 2,959 B |
+| WRAM bank 1 | 576 B card colors, 32 B call routines, 211 B runtime, 157 B encounters, 256 B stack | 2,864 B |
 | VRAM bank 0 | 4,064 B for 254 tiles, 1,152 B for maps | 2,976 B total |
 | VRAM bank 1 | 4,096 B for 256 tiles, 1,152 B for attributes | 2,944 B total |
 
-The [integrated collection](../arcade/README.md#quiet-screens) uses 13,432 bytes of bank 2, leaving 2,952 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,174 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank call at $d240, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
+The [integrated collection](../arcade/README.md#quiet-screens) uses 14,339 bytes of bank 2, leaving 2,045 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,350 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank calls at $d240 and $d250, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
 
-The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is 4,560 dots in VBlank. At double speed, [two 576-byte DMA transfers](https://github.com/gbdev/pandocs/blob/master/src/VDMA.md) take 1,152 machine cycles, before setup, palette work and [OAM transfer](https://github.com/gbdev/pandocs/blob/master/src/OAM_DMA_Transfer.md). Rearm the ten dynamic shutter tiles during a preceding card. Avoid adding new tile transfers to that first gameplay blank. Live play replaces only changed cells, warnings, HUD, Donut's ramp, objects and occasional shutter poses.
+The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is 4,560 dots in VBlank. At double speed, [two 576-byte DMA transfers](https://github.com/gbdev/pandocs/blob/master/src/VDMA.md) take 1,152 machine cycles, before setup, palette work and [OAM transfer](https://github.com/gbdev/pandocs/blob/master/src/OAM_DMA_Transfer.md). Rearm the ten dynamic shutter tiles during a preceding card. Avoid adding new tile transfers to that first gameplay blank. Hunting Grounds transfers 112 patterns in its own VBlank before the stage opens. Live play replaces only changed cells, warnings, HUD, Donut's ramp, objects and occasional shutter poses.
 
 ## Batch 2A verification history
 

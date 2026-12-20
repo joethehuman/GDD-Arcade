@@ -493,7 +493,7 @@ damage:
 ; Return NZ while closed. Use the same test for the armor icon.
 boltGuard:
     ld a,[wave]
-    cp FINAL
+    cp CHAMPIONSHIP
     jr nz,.open
     ld a,[bossState]
     and a
@@ -520,7 +520,7 @@ bossFactor:
     cp 3
     ret nz
     ld a,[wave]
-    cp FINAL
+    cp CHAMPIONSHIP
     jr nz,.double
     ld a,b
     add a
@@ -740,7 +740,7 @@ drop:
     cp DUEL
     jr nz,.normal
     ; One bonus chance from the Keeper's guards or the Champion's
-    ; trail. This extra chance belongs to the fight.
+    ; trail, or from a shed blade in the Hunting Grounds. This extra chance belongs to the fight.
     ld a,[wave]
     cp KEEPER
     jr c,.gem
@@ -971,7 +971,7 @@ pickup:
     ld [novaWait],a
     ld [fireWait],a
     ld a,[wave]
-    cp LAST_CALL
+    cp CHAMPIONSHIP
     ld a,HASTE
     jr c,.boost
     ld a,FINAL_HASTE

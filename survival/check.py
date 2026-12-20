@@ -114,15 +114,68 @@ def check_oam(items, hit):
         x, y = items[1], items[0] - 8
         touching = []
         for i in range(16, 160, 4):
-            sy, sx, tile, _ = items[i:i+4]
-            big = i == 16 and (28 <= tile < 76 or 104 <= tile < 136)
-            if sy and (tile in (11, 12, 14, 15, 18, 19, 22, 25, 26, 27, 76, 77, 252, 253, 254) or big):
-                dx = abs(x - sx + (0 if big else 4))
-                dy = abs(y - sy + (8 if big else 12))
-                if max(dx, dy) < (11 if big else 7) and dx + dy < (18 if big else 11):
-                    touching.append((tile, dx, dy))
+            sy, sx, tile, flags = items[i:i+4]
+            if not sy:
+                continue
+            if flags & 8:
+                if i == 16 and (28 <= tile < 76 or 104 <= tile < 136):
+                    dx, dy, reach, limit = x-sx, y-sy+8, 11, 18
+                elif tile in (11, 12, 14, 15, 18, 19, 22, 25, 26, 27, 76, 77, 252, 253, 254):
+                    dx, dy, reach, limit = x-sx+4, y-sy+12, 7, 11
+                else:
+                    continue
+            elif i == 16 and 128 <= tile < 200:
+                pose, offset = divmod(tile-128, 9)
+                assert not offset
+                if pose in (3, 5):  # air and open shell
+                    continue
+                dx, dy = x-sx-4, y-sy+4
+                reach, limit = (18, 28) if pose == 4 else (11, 18)
+            elif tile in (200, 201, 202, 203, 206):  # Quill or live thorn
+                dx, dy, reach, limit = x-sx+4, y-sy+12, 7, 11
+            else:
+                continue
+            if max(abs(dx), abs(dy)) < reach and abs(dx) + abs(dy) < limit:
+                touching.append((tile, dx, dy))
         assert touching, "Lost HP with no visible contact"
     return len(rows), peak
+
+
+def check_hunter(read, mem, raw):
+    """Every tile and threat must survive OAM arbitration at its actual position."""
+    assert not any(mem[SYMS["enemies"]:SYMS["boss"]:8])
+    state, pose = read("bossState"), read("hunterPose")
+    assert pose in ((0, 1), (2,), (3,), (5,), (6,), (4,), (0, 1), (7,))[state]
+    x, y = mem[SYMS["boss"]+1:SYMS["boss"]+3]
+    assert 16 <= x <= 144 and 20 <= y <= 120
+    assert bytes(mem[0x980d:0x9814]) == b"  VRAH "
+    assert mem[0x9804] == (246 if state == 3 else 37)
+    filled = (read("boss")*64+159)//160
+    assert mem[0x9805:0x980d] == [112 + min(8, max(0, filled-i)) for i in range(0, 64, 8)]
+    for i in range(9):
+        sy, sx, tile, flags = raw[16+4*i:20+4*i]
+        assert (sy, sx, tile) == (y+4+8*(i//3), x-4+8*(i%3), 128+pose*9+i)
+        assert flags in (2, 4, 5)
+        if i in (0, 2, 3, 5):
+            assert (flags == 4) == (read("hunterEcho") == 1)
+    if state in (1, 2, 5):
+        ax, ay = read("aimX"), read("aimY")
+        if state == 5:
+            assert (x, y) == (ax, ay)
+        fixed = read("aimFixed")
+        for i in range(4):
+            left, top = i & 1, i >> 1
+            expected = [ay+24*top, ax-8+24*left, 204+fixed, (4 if fixed else 7)+32*i]
+            assert raw[52+4*i:56+4*i] == expected, (ax, ay, raw[52:68], expected)
+    if state in (4, 7):
+        slot = 52
+        for base in range(SYMS["thorns"], SYMS["thorns"]+24, 8):
+            if mem[base]:
+                tile, ramp = (207, 5) if state == 4 else (206, 4)
+                assert raw[slot:slot+4] == [mem[base+2]+12, mem[base+1]+4, tile, ramp]
+                slot += 4
+    if state == 3:
+        assert raw[54] == 23 and raw[55] in (12, 13)
 
 
 def clear_run(path):
@@ -167,19 +220,20 @@ def clear_run(path):
             (16747, 1, 6, 47200), (18769, 9, 6, 52120), (18829, 1, 6, 52120),
             (20850, 7, 6, 56530), (20877, 2, 6, 57730), (21025, 1, 7, 57730),
             (23329, 9, 7, 62980), (23386, 1, 7, 62980), (26989, 6, 7, 74190),
-            (27063, 1, 8, 74190), (29136, 9, 8, 78700), (29190, 1, 8, 78700),
-            (33728, 6, 8, 92920), (33803, 1, 9, 92920), (36306, 9, 9, 98070),
-            (36362, 1, 9, 98070), (41025, 7, 9, 113070), (41052, 4, 9, 114370),
+            (27026, 1, 8, 74190), (28823, 9, 8, 77790), (28883, 1, 8, 77790),
+            (33127, 7, 8, 91180), (33154, 6, 8, 92380), (33200, 1, 9, 92380),
+            (34743, 9, 9, 96090), (34804, 1, 9, 96090), (38158, 7, 9, 112920),
+            (38185, 4, 9, 114120),
         ], events
-        assert dozer and sound and hits == 12 and g("heart") == 2, hits
-        assert g.decimal("stars") == 1898 and g("bestChain") == 6
+        assert dozer and sound and hits == 15 and g("heart") == 1, hits
+        assert g.decimal("stars") == 1641 and g("bestChain") == 6
         assert (g("rapid"), g("mongo"), g("impact")) == (1, 2, 1)
         print(f"{g.frame} frames, {events}")
         print(f"OAM {peak_count}/40, scanline {peak_line}/10, latest active LY {latest}, {hits} contacts")
         g.step(3, "a")
         g.step(3)
         assert g("mode") == PLAY and g("wave") == 0 and g.decimal("score") == 0
-        assert g.decimal("best") == 11437 and not any(g(n) for n in ("rapid", "mongo", "impact"))
+        assert g.decimal("best") == 11412 and not any(g(n) for n in ("rapid", "mongo", "impact"))
 
 
 def controls(path):
@@ -362,7 +416,7 @@ def no_final_xp(path):
 
 
 def fast_cast(path):
-    """Replay a frozen collector trace. Observe all three bosses and wave awards."""
+    """Replay a frozen collector trace. Observe all four bosses and wave awards."""
     tape = json.loads((SOURCE / "fast-cast.json").read_text())
     settled = []
     bosses = set()
@@ -383,13 +437,22 @@ def fast_cast(path):
         assert settled == [
             (2113, 1, 5500), (5116, 2, 13410), (7782, 3, 23610),
             (11596, 4, 34190), (16163, 5, 46830), (20030, 6, 58050),
-            (26122, 7, 73900), (32594, 8, 92790), (40042, 9, 114080),
+            (26122, 7, 73900), (32008, 8, 92720), (37019, 9, 114560),
         ], settled
-        assert bosses == {3, 6, 9} and mode == WON and g("heart") == 1
+        assert bosses == {3, 6, 8, 9} and mode == WON and g("heart") == 3
         assert (g("rapid"), g("mongo"), g("impact")) == (2, 0, 2)
-        assert g.decimal("stars") == 1764 and g("bestChain") == 6
-        assert g.decimal("best") == 11408
+        assert g.decimal("stars") == 1525 and g("bestChain") == 6
+        assert g.decimal("best") == 11456
         print(f"Fast Cast II and Dash Blast II in {g.frame} frames, {settled}")
+        # The direct cartridge can return to the Green Room without the
+        # collection launcher. Restore the original upper scenery window.
+        assert bytes(g.mem[0, 0x8800:0x8f00]) == (BUILD / "grounds.bin").read_bytes()
+        g.step(36)
+        g.step(3, "a")
+        g.step(15)
+        assert g("mode") == PLAY and g("wave") == 0 and g("bout") == 1
+        assert g("heart") == 3 and not g.decimal("score") and g.decimal("best") == 11456
+        assert bytes(g.mem[0, 0x8800:0x8f00]) == (BUILD / "tiles.bin").read_bytes()[128*16:240*16]
 
 
 def variants(path):

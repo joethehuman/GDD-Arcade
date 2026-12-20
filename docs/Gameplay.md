@@ -27,7 +27,7 @@ To replay a Court clear, press B then A. On a loss, changing equipment in Upgrad
 
 ## Stage index
 
-The columns follow the game picker. A row describes three independent stages. The bold Magic room supplies the map name. Puddle times apply to each crossing. Court wave counts exclude the three bosses.
+The columns follow the game picker. A row describes three independent stages. The bold Magic room supplies the map name. Puddle times apply to each crossing. Court wave counts exclude the four bosses.
 
 | Stage | Princess Puddle Jumper | Magic Missile Mayhem · Room 1 → Room 2 | Royal Court Chaos |
 | --- | --- | --- | --- |
@@ -38,8 +38,8 @@ The columns follow the game picker. A row describes three independent stages. Th
 | 5 | Platform 83 · 14s | Rooftops → **Platform 83** | Night Shift · 4 waves |
 | 6 | Iron Tangle · 13s | Transfer → **Iron Tangle** | The Keeper · 3 waves + boss |
 | 7 | Gnome Fortress · 12s | **Sand Castle** → Watchtower | Pen Break · 5 waves |
-| 8 | The Akula · 11s | Hump Town → **Trophy Hall** | Last Call · 6 waves |
-| 9 | Royal Regatta · 11s | Backstage → **Best in Show** | Championship · 5 waves + Champion |
+| 8 | The Akula · 11s | Hump Town → **Trophy Hall** | Championship · 5 waves + The Champion |
+| 9 | Royal Regatta · 11s | Backstage → **Best in Show** | Hunting Grounds · 5 waves + VRAH |
 
 [Crossing layouts](../crossing/Boards.md) · [Room pairs](../magic/README.md#nine-stages) · [Wave objectives and recovery](../survival/Waves.md#stage-routes)
 
@@ -65,7 +65,7 @@ The columns follow the game picker. A row describes three independent stages. Th
 
 ## Royal Court Chaos
 
-**34 waves plus three bosses.** Steer in eight directions. Donut fires at the nearest threat. A dashes and B triggers Nova. Survive the clock, defeat the quota or hunt the gold crowns. Each crystal shortens Nova’s recharge. Every sixth refills it and starts Surge for faster casting and double ordinary kill and crystal points. Red hearts heal one and give crystal credit. Scheduled breaks restore one missing heart. Clear every wave and any boss in one attempt. Losing your last heart anywhere in a stage means starting at Wave 1 with zero points, empty crystal slots and no active favor.
+**33 waves plus four bosses.** Steer in eight directions. Donut fires at the nearest threat. A dashes and B triggers Nova. Survive the clock, defeat the quota or hunt the gold crowns. Each crystal shortens Nova’s recharge. Every sixth refills it and starts Surge for faster casting and double ordinary kill and crystal points. Red hearts heal one and give crystal credit. Scheduled breaks restore one missing heart. Clear every wave and any boss in one attempt. Losing your last heart anywhere in a stage means starting at Wave 1 with zero points, empty crystal slots and no active favor.
 
 **Permanent upgrades.** Earn one point at Court totals of 2,000, 10,000, 20,000, 32,000, 45,000 and 60,000. Press Start on a Court map or result. Up and Down choose, A buys a level, Start equips for free and B returns. Purchases save immediately. The first purchase equips automatically. One power applies across all stages. You can save points. The map shows the equipped power and LV1 or MAX. With unspent points and an empty slot it reads **NO POWER**. To check the active power during play, pause and choose Controls.
 
@@ -75,9 +75,13 @@ The columns follow the game picker. A row describes three independent stages. Th
 
 **Royal Favors.** After wave 2 of stages 4–9, choose one free benefit with Up, Down and A. Quick Dash cuts recharge by a quarter. Crystal Magnet extends pickup reach on foot. Long Surge adds a second. The favor lasts through the rest of this attempt, including the boss. Earn a new choice after Wave 2 on each retry.
 
-**Bosses.** Sidestep Murder Dozer in Stage 3 and strike the star for double damage. Get behind The Keeper in Stage 6 for double damage during recovery. In Stage 9, the Champion leads the second rush and adds a third below half health. The shield blocks bolts. Mongo, Nova and Dash Blast still hit. The final crash opens a triple-damage window. After a boss loss, A takes you back to Wave 1 of that stage. Your purchased upgrades and equipped power stay with you.
+**Bosses.** Sidestep Murder Dozer in Stage 3 and strike the star for double damage. Get behind The Keeper in Stage 6 for double damage during recovery. In Stage 8, the Champion leads the second rush and adds a third below half health. The shield blocks bolts. Mongo, Nova and Dash Blast still hit. The final crash opens a triple-damage window.
 
-**Points.** Survive and Defeat pay 10 per kill and crystal. One blast adds 10 for the second kill, 20 for the third and so on. A crown pays 300 in the first three seconds, 200 in the next three and 100 after that. Bosses pay 4,500 down to 1,000 in steps of 500. Hunts and bosses suspend ordinary points. Add 500 per wave, 1,100 per stage, 100 per remaining heart and 500 for taking no hits.
+**Hunting Grounds.** When the little feathered dinosaur folds low, turn away from your current line. VRAH uses the same trick. Watch the four corners close on the landing spot, then turn or dash clear. Red hooks warn of a second leap. Wait for the gold star for double damage. Cut sideways across the fan of three thorns. [Stage guide](../survival/Waves.md#encounters)
+
+After a boss loss, A takes you back to Wave 1 of that stage. Your purchased upgrades and equipped power stay with you.
+
+**Points.** Survive and Defeat pay 10 per kill and crystal. One blast adds 10 for the second kill, 20 for the third and so on. A crown pays 300 in the first three seconds, 200 in the next three and 100 after that. Bosses start at 4,500, 4,500, 6,500 and 9,500 respectively. Each expired star costs 500 down to 1,000. VRAH gives you the first two expirations free. Hunts and bosses suspend ordinary points. Add 500 per wave, 1,100 per stage, 100 per remaining heart and 500 for taking no hits.
 
 ## Trophies and Grand Champion
 

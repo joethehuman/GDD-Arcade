@@ -10,7 +10,7 @@ The uninstrumented cold-boot playthrough remains in check.py.
 import json
 from hashlib import sha256
 
-from check import BUILD, CLEAR, PLAY, ROM, SYMS, WON, Game, check_oam, sweep
+from check import BUILD, CLEAR, PLAY, ROM, SYMS, WON, Game, check_hunter, check_oam, sweep
 from corner_check import observe_rush
 from dock_check import enter
 
@@ -54,7 +54,9 @@ def inspect_cues(g, report):
     assert colors == [5]+[6]*4+[3, 5]+[7]*4+[5]*3+[6]*6, (g.frame, g("wave"), g("bout"), colors)
     assert bar[5] == 0
     hp = g("heart")
-    assert 1 <= hp <= 3 and g.mem[0x9800:0x9804] == [26]*hp + [27]*(3-hp) + [0]
+    assert 1 <= hp <= 3 and g.mem[0x9800:0x9803] == [26]*hp + [27]*(3-hp)
+    if not (g("wave") == 7 and g("boss")):
+        assert not g.mem[0x9803]
     if not g("novaWait"):
         assert bytes(bar[7:11]) == b"NOVA"
     if not g("dashWait"):
@@ -116,17 +118,20 @@ def before_hit(g):
         power, carry = divmod(power + carry, 2)
         g.shield_hits += 1
     elif phase == 3:
-        power *= 3 if stage == 9 else 2
+        power *= 3 if stage == 8 else 2
         g.star_hits.add(stage)
-    elif stage == 9 and phase:
+    elif stage == 8 and phase:
         assert power != 1, "auto-cast penetrated the closed visor"
     g.pending = max(0, g("boss")-power), carry
 
 
 def inspect_boss(g, x, y, raw, slot):
     phase = g("bossState")
-    observe_rush(g, x, y, raw, slot)
-    cue = {2: b" DOZER ", 5: b" KEEPER", 8: b" CHAMP!"}[g("wave")]
+    if g("wave") == 8:
+        check_hunter(g, g.mem, raw)
+    else:
+        observe_rush(g, x, y, raw, slot)
+    cue = {2: b" DOZER ", 5: b" KEEPER", 7: b"CHAMPION", 8: b"  VRAH "}[g("wave")]
     if g("wave") == 5:
         face = g("guardFace")
         behind = behind_keeper(g, x, y)
@@ -135,12 +140,12 @@ def inspect_boss(g, x, y, raw, slot):
         else:
             expected = 37 if behind else 34
         assert g.mem[0x9804] == expected, (g.frame, face, expected)
-    assert bytes(g.mem[0x980d:0x9814]) == cue, (g.frame, phase, cue)
+    assert bytes(g.mem[0x9814-len(cue):0x9814]) == cue, (g.frame, phase, cue)
     # Ordinary points stop at the bell, including pickups and chains.
     if not g.dueling:
         g.entry = g.decimal("score")
         g.dueling = True
-    assert g.decimal("score") == g.entry and 2 <= g("bossPrize") <= 9
+    assert g.decimal("score") == g.entry and 2 <= g("bossPrize") <= {2: 9, 5: 9, 7: 13, 8: 19}[g("wave")]
 
 
 def inspect(g):
@@ -152,7 +157,8 @@ def inspect(g):
         assert not g("tileCount")
     start, end = SYMS["enemies"], SYMS["boss"]
     foes = g.mem[start:end]
-    poses = ((11, 18, 252), (12, 19, 76, 253), (14, 15, 77, 254), (22, 25, 26, 27))
+    poses = ((11, 18, 252), (12, 19, 76, 253), (14, 15, 77, 254), (22, 25, 26, 27),
+             (200, 201, 202, 203))
     expected = [(foes[i+1]+4, foes[i+2]+12, poses[foes[i+3]])
                 for i in range(0, end-start, 8) if foes[i]]
     raw = g.mem[0xfe00:0xfea0]
@@ -162,28 +168,32 @@ def inspect(g):
         first = raw[18] & ~3
         if g("wave") == 2:
             assert 28 <= first < 44
-        elif g("wave") == 8:
+        elif g("wave") == 7:
             assert 44 <= first < 60
             icon = [37, 34, 34, 247, 34][g("bossState")]
-            assert g.mem[0x9804] == icon, (g.frame, g("bossState"), g.mem[0x9804])
+            assert g.mem[0x9803] == icon, (g.frame, g("bossState"), g.mem[0x9803])
             if g("bossState"):
                 assert first == (56 if g("bossState") == 3 else 52)
+        elif g("wave") == 5:
+            assert 60 <= first < 76 or 104 <= first < 136
         else:
-            assert g("wave") == 5 and (60 <= first < 76 or 104 <= first < 136)
-        slot = 4*(4+4+len(expected))
+            assert g("wave") == 8 and not expected
+        slot = 4*(4 + (9 if g("wave") == 8 else 4) + len(expected))
         inspect_boss(g, x, y-8, raw, slot)
         if g("bossState") == 3:
             assert raw[slot+2] == 23 and raw[slot+3] == 12 + bool(g("time") & 8), (
                 g.frame, x, y, g("guardFace"))
-        flip = bool(raw[19] & 32)
-        expected[:0] = [(x+dx, y+dy, (first+(j^flip),)) for j, (dx, dy)
-                        in enumerate(((0, 0), (8, 0), (0, 8), (8, 8)))]
+        if g("wave") != 8:  # check_hunter verifies the larger silhouette
+            flip = bool(raw[19] & 32)
+            expected[:0] = [(x+dx, y+dy, (first+(j^flip),)) for j, (dx, dy)
+                            in enumerate(((0, 0), (8, 0), (0, 8), (8, 8)))]
     else:
         g.dueling = False
     assert (raw[1], raw[0]) == (g("px"), g("py")+8)
     for i, (x, y, allowed) in enumerate(expected, 4):
         oy, ox, tile, attr = raw[4*i:4*i+4]
-        assert (x, y) == (ox, oy) and tile in allowed and attr & 8, (g.frame, i, tile)
+        assert (x, y) == (ox, oy) and tile in allowed, (g.frame, i, tile)
+        assert bool(attr & 8) == (tile < 200 or tile > 203)
     wave = g("wave")+1
     report = g.observed.setdefault(wave, dict(ticks=0, enemies=0, objects=0, line=0,
                                              locks=0, runners=0, flank=0, chains=0, last_gem=0))
@@ -224,7 +234,7 @@ def inspect(g):
                      if raw[i] and raw[i+2] in (0, 1, 13))
     assert live == visible, (g.frame, wave, live, visible)
     report["ticks"] += 1
-    report["enemies"] = max(report["enemies"], len(expected)-3*bool(g("boss")))
+    report["enemies"] = max(report["enemies"], sum(bool(foes[i]) for i in range(0, len(foes), 8)) + bool(g("boss")))
     report["objects"] = max(report["objects"], count)
     report["line"] = max(report["line"], line)
 
@@ -267,7 +277,7 @@ def observe(twins):
         if failures:
             raise failures[0]
         assert g("mode") == WON and g("mongo") == 2
-        assert g.shield_hits and g.star_hits == {3, 6, 9}, (g.shield_hits, g.star_hits)
+        assert g.shield_hits and g.star_hits == {3, 6, 8, 9}, (g.shield_hits, g.star_hits)
         assert {lock["rush"] for lock in g.locks} == {1, 2, 3}
         assert g.arrivals == {0, 1, 2} and g.glints
         assert g.observed[4]["ticks"] > 34*60

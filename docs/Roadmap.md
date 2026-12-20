@@ -19,6 +19,7 @@ Joe makes the final call on gameplay, any cartridge operation, tagging and relea
 - [ ] **Puddle.** On Platform 83, miss with 2/3 rescues. With hearts left, check the starting dock, full clock and retained rescues. Lose the last heart and retry at 0/3. Try Restart Stage and a striped deck on stages 7–9. Check the warning notes and a B retreat.
 - [ ] **Magic.** Carry points and up to one restored heart into Room 2. Lose in Best in Show. Retry at Backstage with 40 seconds and an empty chain. Try holding A through the break and retry.
 - [ ] **Court.** Check Fast Cast MAX and another equipped power in Championship. Lose against the Champion and retry from Wave 1. Judge the return trip and choose a fresh Royal Favor after Wave 2. Confirm the purchased level and equipment stay put.
+- [ ] **Court · [Book 5 candidate](../survival/Book5.md) only.** Championship is Stage 8. Try Hunting Grounds with Mongo and Dash Blast. Check the crouch, both landing marks and the fan near the bottom edge, first muted and then with sound. Try losing to VRAH and replaying from Jungle Patrol.
 - [ ] **Finish and sound.** Check the Stage 9 actions, Grand Champion, credits inscription and replay from the trophy card. Listen to the speaker across play, pause, a loss, a clear and both ending pages.
 - [ ] **Cold boot.** After a verified save, note stage bests, unlocks, unread stars, Court purchases and equipment. Power cycle with disposable progress. Verify those records survive and unfinished play starts fresh.
 

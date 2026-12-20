@@ -55,7 +55,7 @@ Stars mark the largest group that will pop together. The gold meter shows the ti
 
 Move with the D-pad. Donut fires at the nearest enemy. A dashes past foes. B sets off Nova nearby. When the words DASH or NOVA appear, that move is ready. Pick up the cyan crystals. Each shortens Nova's cooldown. The sixth refills it immediately and starts Surge. Try spending Nova with five diamonds lit, then collecting the sixth. Surge doubles firing speed and ordinary kill and crystal points. A gold 2× marks double points. During duels, a bolt signals Surge and the number beside the boss bar multiplies damage.
 
-There are **34 waves across nine stages**. The top row keeps the wave number, objective and remaining time or targets in view. Pause to check the objective again.
+There are **33 waves and four bosses across nine stages**. The top row keeps the wave number, objective and remaining time or targets in view. Pause to check the objective again.
 
 | Call | How to finish |
 | --- | --- |
@@ -67,7 +67,9 @@ Red hearts can drop while you’re hurt. Each restores one heart up to three, an
 
 After wave 2 in stages 4–9, pick a free **Royal Favor** with Up or Down and A. **Quick Dash** cuts the recharge time by a quarter. **Crystal Magnet** collects from farther away on foot. **Long Surge** adds a second to each new Surge. A favor lasts for this attempt, including the boss fight.
 
-Lose your last heart in any wave or against a boss in Stage 3, 6 or 9 and A restarts that stage at Wave 1. Earn your next favor by clearing Wave 2 again where offered. Your purchased levels and equipped power stay with you. You can buy or switch powers from the defeat screen before trying again.
+Lose your last heart in any wave or against a boss in Stage 3, 6, 8 or 9 and A restarts that stage at Wave 1. Earn your next favor by clearing Wave 2 again where offered. Your purchased levels and equipped power stay with you. You can buy or switch powers from the defeat screen before trying again.
+
+In **Championship**, dodge the striped rushes and attack the star for triple damage. In **Hunting Grounds**, change course when the raptor crouches. Dodge the marked landing. Red hooks mean two leaps before the star. Step sideways when three blades fan out. See [the four bosses](../survival/README.md#reading-a-boss).
 
 The first stage opens directly in the arena. **Controls** in pause shows the buttons and equipped power. B returns to pause. A or Start resumes play.
 
@@ -94,7 +96,7 @@ An expanding Nova takes priority over Dash Blast. **Crowd Control** is a trophy 
 
 - In Survive and Defeat, each kill and each crystal pays 10, or 20 during Surge. A single blast adds 10 for the second kill, 20 for the third and so on. A four-kill Nova earns 100 before pickups at normal speed.
 - A crown pays 300 in the first three seconds, 200 in the next three and 100 after that. In Hunts and boss fights the usual kill, pickup and chain points stop. Crystals still fuel attacks.
-- A swift boss victory earns 4,500. Each fading star costs 500 down to 1,000. Pause to check the bonus. See [boss tactics](../survival/README.md#reading-a-boss).
+- Murder Dozer and The Keeper start at 4,500, The Champion at 6,500 and VRAH at 9,500. When a star expires, the prize drops by 500 down to 1,000. VRAH starts counting at the third expiration. Pause to check the bonus. See [boss tactics](../survival/README.md#reading-a-boss).
 - Each wave adds 500. Finish the stage for another 1,100, plus 100 per heart and 500 if you never took a hit. From stage 3 onward, healing back to three hearts still qualifies for Velvet Rope. Only a stage clear posts the score.
 
 ## Grand Champion
@@ -126,7 +128,7 @@ Game-specific goals and the three rows of skills follow picker order. Goals coun
 | Magic | One and Done | Clear either room in one pounce and finish the stage. |
 | Court | Crowd Control | Win a stage after defeating at least five enemies with one blast. |
 | Court | Velvet Rope | Clear stage 3 or later with all three hearts. |
-| Court | Bite Club | Win a stage in which Mongo damages the boss. |
+| Court | Bite Club | Clear Stage 3, 6, 8 or 9 after Mongo damages the boss in that attempt. |
 
 ## One automatic save
 

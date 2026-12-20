@@ -83,7 +83,7 @@ playBeat:
     ld a,[boss]
     and a
     jr z,.entry
-    ; The three duels enter on a downbeat. On a pause preserve the
+    ; The four duels enter on a downbeat. On a pause preserve the
     ; phrase position, exactly as for an ordinary wave.
     ld a,[duelMusic]
     and a
@@ -98,6 +98,14 @@ playBeat:
     add hl,de
     ld e,[hl]
 .entry:
+    ld a,e
+    cp CHAMPIONSHIP
+    jr nz,.phrase
+    ld a,[bout]
+    cp 5
+    jr nz,.phrase
+    ld e,13 ; Last Call
+.phrase:
     ld hl,bass
     ld a,[hl]
     inc [hl]
@@ -165,7 +173,7 @@ playBeat:
     ldh [rNR24],a
     ret
 .tempo:  db 15,14,13, 15,14,13, 14,13,12
-.finale: db 0,0,9, 0,0,10, 0,0,11
+.finale: db 0,0,9, 0,0,10, 0,11,12
 POPS
 
 startBeat:

@@ -537,6 +537,13 @@ LossCard::
     ld a,[objective]
     cp 3
     jr nz,.where
+    ldh a,[sCursor]
+    ld hl,.champion
+    cp 8
+    jr z,.where
+    ld hl,.hunter
+    cp 9
+    jr z,.where
     ld hl,.boss
 .where:
     call CardLines
@@ -616,6 +623,12 @@ ENDM
     db $ff
 .boss:
     LINE 12,1,HONEY,"STAGE 1   BOSS    "
+    db $ff
+.champion:
+    LINE 12,1,HONEY,"STAGE 8   CHAMPION"
+    db $ff
+.hunter:
+    LINE 12,1,HONEY,"STAGE 9   VRAH    "
     db $ff
 PURGE LOSS_CELLS
 
@@ -1273,12 +1286,24 @@ CourtClear::
     ld hl,.healed
     jp CardLines
 .boss:
+    ld c,a
+    ldh a,[sCursor]
+    cp 8
+    ld a,c
+    jr nz,.regular
+    cp 13
+    jr .reward
+.regular:
     cp 9
+.reward:
     ld hl,.maximum
     jp z,CardLines
     ldh a,[sCursor]
     cp 6
     ld hl,.keeper
+    jp z,CardLines
+    cp 8
+    ld hl,.champion
     jp z,CardLines
     ld hl,.won
     jp CardLines
@@ -1316,10 +1341,10 @@ CourtClear::
     db $ff
 .all:
     CENTER 1,HONEY,"ALL 9 STAGES!"
+    CENTER 10,ICE,"VRAH DOWN!"
     db $ff
 .salute:
-    CENTER 10,ICE,"OUR PUBLIC"
-    CENTER 12,HONEY,"ADORES US!"
+    CENTER 12,HONEY,"WHO HUNTED WHOM?"
     db $ff
 .flawless:
     CENTER 12,HONEY,"NO HITS +500"
@@ -1332,6 +1357,9 @@ CourtClear::
     db $ff
 .maximum:
     CENTER 12,HONEY,"MAX BOSS BONUS!"
+    db $ff
+.champion:
+    CENTER 12,HONEY,"CHAMPION DOWN!"
     db $ff
 .won:
     CENTER 12,HONEY,"DOZER DOWN!"
@@ -2043,7 +2071,15 @@ CourtPause::
     jr .choices
 .duel:
     push af
+    ldh a,[sCursor]
+    cp 8
+    ld hl,.champion
+    jr z,.prize
+    cp 9
+    ld hl,.hunter
+    jr z,.prize
     ld hl,.bonus
+.prize:
     call CardLines
     pop af
     srl a
@@ -2072,6 +2108,14 @@ CourtPause::
     db $ff
 .incoming:
     CENTER 8,ICE,"BOSS NEXT"
+    db $ff
+.champion:
+    LINE 8,1,ICE,"CHAMPION"
+    LINE 8,14,HONEY,"+0000"
+    db $ff
+.hunter:
+    LINE 8,1,ICE,"VRAH"
+    LINE 8,14,HONEY,"+0000"
     db $ff
 .bonus:
     LINE 8,1,ICE,"BOSS BONUS"

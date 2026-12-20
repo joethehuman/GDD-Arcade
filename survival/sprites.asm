@@ -39,6 +39,9 @@ draw:
     jp hud
 ; The main ring still fits at peak load. Secondary glints use leftover slots.
 ASSERT 4+4+MOBS+1+2+SHOTS+8+SPARKS <= 40
+; The lone hunter replaces every mob. Its four marks and three
+; thorns are mutually exclusive. Reserve the larger set here.
+ASSERT 4+9+4+1+2+SHOTS+8+SPARKS <= 40
 
 ; A guaranteed 8x8 object centered on BC. D is a tile, E is its OBJ ramp,
 ; facing and bank. Preserve BCDE.
@@ -71,6 +74,7 @@ optional:
     sub 12
     cp 120
     ret nc
+.reserve:
     add 8
     ld l,a
     ld h,HIGH(lines)
@@ -233,6 +237,8 @@ drawBoss:
     ld d,28
     ld e,12
     ld a,[wave]
+    cp FINAL
+    jp z,drawHunter
     cp KEEPER
     jr nz,.track
     ld a,[guardFace]
@@ -246,7 +252,7 @@ drawBoss:
     jr z,.pose
     jr .left
 .track:
-    cp FINAL
+    cp CHAMPIONSHIP
     jr nz,.direction
     ld d,44
 .direction:
@@ -289,7 +295,7 @@ drawBoss:
     ; The visor stays shut through the whole sequence. The cracked
     ; panel means 3× is live.
     ld a,[wave]
-    cp FINAL
+    cp CHAMPIONSHIP
     jr nz,.brace
     ld a,[bossState]
     and a
@@ -397,6 +403,12 @@ scatter:
     add 136
     ld d,a
     ld a,[wave]
+    cp FINAL
+    jr nz,.old
+    ld d,BLADE_TILE
+    ld e,5
+    jr .show
+.old:
     cp KEEPER
     jr nz,.machine
     ld a,d
@@ -439,12 +451,15 @@ showAim:
     jr z,.stunned
     cp 1
     ret nz
+    ld a,[wave]
+    cp FINAL
+    ret z ; the four ground marks already show the attack
     ; Indicate the incoming attack over the boss. Leave the floor clear.
     call .above
     ld d,16
     ld e,12
     ld a,[wave]
-    cp FINAL
+    cp CHAMPIONSHIP
     jr nz,.alarm
     inc d
     ld a,[rushIndex]
@@ -474,6 +489,17 @@ showAim:
 .stunned:
     call .above
     ld a,[wave]
+    cp FINAL
+    jr nz,.classic
+    ld a,[by]
+    cp 28
+    jr nc,.cap
+    add 32
+.cap:
+    sub 16
+    ld c,a
+    jr .star
+.classic:
     cp KEEPER
     jr nz,.star
     ld a,[guardFace]
@@ -640,6 +666,14 @@ drawHerd:
     ld d,76
     jr .pose
 .ground:
+    cp QUILL
+    jr nz,.old
+    push hl
+    ld hl,quillPose
+    call courtHunt
+    pop hl
+    jr .injury
+.old:
     cp RUNNER
     jr nz,.armor
     ld e,14
@@ -717,9 +751,18 @@ drawHerd:
     ld a,[hl]
     and a
     jr z,.draw
+    ; Retain the texture bank through the injury flash. The new
+    ; orange raptor blinks red, other actors keep their warm flash.
+    bit 3,e
     ld a,e
+    jr z,.red
     and 32
     or 13
+    jr .blink
+.red:
+    and 32
+    or 4
+.blink:
     ld e,a
 .draw:
     call put
@@ -1094,3 +1137,179 @@ showSparks:
     cp LOW(spark+SPARKS*4)
     jr c,.loop
     ret
+
+; The 24px hunter appears alone. At most two Donut objects and three
+; hunter objects share a line before warnings. Submit every hazard
+; before optional effects, even during Nova and Dash Blast.
+drawHunter:
+    ld a,[hunterPose]
+    ld e,2
+    ld hl,bossDown
+    bit 0,[hl]
+    jr z,.live
+    ld a,5
+    jr .warm
+.live:
+    ld hl,boss+5
+    bit 2,[hl]
+    jr z,.body
+.warm:
+    ld e,5
+.body:
+    ld d,a
+    add a
+    add a
+    add a
+    add d
+    add SCYTHE_TILE
+    ld d,a
+    ld a,b
+    sub 8
+    ld b,a
+    ld a,c
+    sub 12
+    ld l,a
+    ld h,HIGH(lines)
+    ld a,24
+.count:
+    inc [hl]
+    inc [hl]
+    inc [hl]
+    inc l
+    dec a
+    jr nz,.count
+    ld a,c
+    sub 8
+    ld c,a
+    ; Red hooks around a green face warn that another mark follows
+    ; this landing. The open sternum glows before a three-blade fan.
+    ld a,[hunterEcho]
+    cp 1
+    jr nz,.first
+    ld e,4
+.first:
+    call .row
+    ld a,[bossState]
+    cp FAN
+    jr nz,.middle
+    ld e,5
+.middle:
+    call .row
+    ld a,[boss+5]
+    bit 2,a
+    ld e,2
+    jr z,.feet
+    ld e,5
+.feet:
+    call .row
+    ld a,[bossState]
+    cp MARK
+    jr z,.mark
+    cp LEAP
+    jr z,.mark
+    cp SLASH
+    jr z,.mark
+    cp FAN
+    jr z,.shots
+    cp VOLLEY
+    ret nz
+.shots:
+    ld hl,thorns
+.loop:
+    ld a,[hl]
+    and a
+    jr z,.next
+    push hl
+    inc l
+    ld b,[hl]
+    inc l
+    ld c,[hl]
+    ld e,4
+    ld d,THORN_TILE
+    ld a,[bossState]
+    cp FAN
+    jr nz,.armed
+    inc e
+    ld d,BLADE_TILE
+.armed:
+    call optional
+    pop hl
+.next:
+    ld a,l
+    add 8
+    ld l,a
+    cp LOW(thorns+3*8)
+    jr c,.loop
+    ret
+.row:
+    call put
+    ld a,b
+    add 8
+    ld b,a
+    inc d
+    push de
+    ld a,[hunterEcho]
+    cp 1
+    jr nz,.face
+    ld e,2
+    ld a,[boss+5]
+    bit 2,a
+    jr z,.face
+    ld e,5
+.face:
+    call put
+    pop de
+    ld a,b
+    add 8
+    ld b,a
+    inc d
+    call put
+    ld a,b
+    sub 16
+    ld b,a
+    ld a,c
+    add 8
+    ld c,a
+    inc d
+    ret
+.mark:
+    ld d,CUT_TILE
+    ld e,4
+    cp SLASH
+    jr z,.corners
+    ld a,[aimFixed]
+    and a
+    jr nz,.corners
+    ld e,7
+    ld d,SIGHT_TILE
+.corners:
+    ld a,[aimX]
+    sub 12
+    ld b,a
+    ld a,[aimY]
+    sub 12
+    ld c,a
+    call .pair
+    set 6,e
+    ld a,c
+    add 24
+    ld c,a
+.pair:
+    call .corner
+    set 5,e
+    ld a,b
+    add 24
+    ld b,a
+    call .corner
+    res 5,e
+    ld a,b
+    sub 24
+    ld b,a
+    ret
+.corner:
+    ; Fixed centers 4..156 and 12..132. The last bracket row covers
+    ; y=128..135 inclusive. The bottom HUD begins at 136. All four
+    ; fit before effects (17 objects, at most seven on one scanline).
+    ld a,c
+    sub 12
+    jp optional.reserve

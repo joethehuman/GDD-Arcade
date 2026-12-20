@@ -248,7 +248,7 @@ def loss_card(c, game):
         name = ROOMS[index]["name"].upper()
     if game == 1:
         if field(c, 1, "objective") == 3:
-            label += "   BOSS"
+            label += "   " + {8: "CHAMPION", 9: "VRAH"}.get(stage, "BOSS")
         else:
             label += f"   WAVE {field(c, 1, 'bout')}"
     assert card_row(c, 12).strip() == label.encode()
@@ -533,8 +533,8 @@ LEVELS = EXTRA + 9
 MILESTONES = (2000, 10000, 20000, 32000, 45000, 60000)
 NAMES = (b"NONE", b"FAST CAST", b"MONGO", b"DASH BLAST")
 COURT_INPUTS = json.loads(Path("arcade/court-inputs.json").read_text())
-TOTALS = (5530, 13440, 23090, 34420, 46690, 58710, 74880, 93570, 114250)
-REPLAY_TOTAL = 115130
+TOTALS = (5530, 13440, 23090, 34420, 46690, 58710, 74880, 93200, 113420)
+REPLAY_TOTAL = TOTALS[-1] + 880
 
 
 def court_steps(key):
@@ -651,7 +651,7 @@ def court(c):
             assert (c["hResult"], c["hUnread"], c["hFresh"]) == trophies
             assert card_row(c, 14)[1] == 3 and c.ram() == before
             c.shot(f"wave-{n:02}-returned")
-    assert c.profile(1)[SKILL:SKILL+3] == bytes([7, 4, 0])
+    assert c.profile(1)[SKILL:SKILL+3] == bytes([6, 4, 0]), c.profile(1)[SKILL:SKILL+3]
     c.exit()
     assert c.picker_score() == TOTALS[-1]
     return unspent, boss

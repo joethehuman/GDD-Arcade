@@ -251,10 +251,10 @@ finite:
     ld a,48
     ld [spawnWait],a
     ld a,[wave]
-    cp LAST_CALL
+    cp CHAMPIONSHIP
     jp nz,dockBell
     ld a,[bout]
-    cp 5
+    cp 4
     jp nz,dockBell
     ld a,GOLD_LANE
     ld [special],a
@@ -303,8 +303,8 @@ hunt:
     jr z,.runner
     cp PEN
     jr z,.mixed
-    cp FINAL
-    jp nz,spawn
+    cp CHAMPIONSHIP
+    jp c,spawn
 .mixed:
     ld a,[remaining]
     and 1

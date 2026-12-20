@@ -16,8 +16,8 @@ from check_menus import (GAMES, ROM, VARS, boot, card_row, court, court_choices,
                          court_save, court_steps, field, live, loss_card,
                          editor, powers, result, TOTALS, upgrade_awards, upgrade_map,
                          wave_replay, wave_start)
-from check_profiles import SKILL, SYM, encode
-from survival.check import check_oam
+from check_profiles import BESTS, SKILL, SYM, bcd, encode
+from survival.check import check_hunter, check_oam
 
 
 PROGRAM = (
@@ -28,10 +28,11 @@ PROGRAM = (
     ("D36", "S20", "H3", "S22"),
     ("H3", "S20", "D36", "B64"),
     ("S18", "D40", "S20", "H4", "S24"),
-    ("D36", "S18", "S16", "H4", "D48", "S25"),
-    ("S22", "D40", "H4", "S22", "S26", "B88"),
+    ("S14", "D32", "H4", "D36", "S22", "B88"),
+    ("D24", "S13", "H3", "S12", "S16", "B160"),
 )
-RECOVERY = ((1,), (2,), (2,), (2,), (2,), (1, 3), (2, 4), (2, 4), (2, 5))
+RECOVERY = ((1,), (2,), (2,), (2,), (2,), (1, 3), (2, 4), (2, 5), (2, 5))
+PURSES = {3: 4500, 6: 4500, 8: 6500, 9: 9500}
 RAM = VARS[GAMES[1]]
 CODE = {line.split()[1]: int(line[3:7], 16)
         for line in ROM.with_suffix(".sym").read_text().splitlines() if line.startswith("02:")}
@@ -92,6 +93,8 @@ class Audit:
         self.last = None
         self.previous = None
         self.frozen = 0
+        self.open = False
+        self.prize = PURSES.get(self.stage)
 
     def frame(self):
         if self.refill is not None:
@@ -134,9 +137,20 @@ class Audit:
         self.round["row"] = max(line, self.round["row"])
         foes = self.c.m[RAM["enemies"]:RAM["boss"]]
         live_slots = [i for i in range(0, len(foes), 8) if foes[i]]
+        if self.stage == 9 and self("boss"):
+            check_hunter(self, self.c.m, raw)
+            self.round["pose_"+str(self("hunterPose"))] += 1
+            self.round["echo"] += self("hunterEcho") == 2
+        if self.stage == 8 and self("boss"):
+            assert bytes(self.c.m[0x980c:0x9814]) == b"CHAMPION"
         for j, i in enumerate(live_slots, 8 if self("boss") else 4):
             y, x, tile, flags = raw[4*j:4*j+4]
-            assert (x, y) == (foes[i+1]+4, foes[i+2]+12) and flags & 8
+            assert (x, y) == (foes[i+1]+4, foes[i+2]+12)
+            if foes[i+3] == 4:
+                assert self.stage == 9 and 200 <= tile <= 203 and not flags & 8
+                self.round["quill"] += 1
+            else:
+                assert flags & 8
         if wait:
             assert not live_slots and not self("boss")
             assert self("surge") >= self.frozen
@@ -147,6 +161,13 @@ class Audit:
         if self.goal.startswith("B"):
             if not self.round["active"]:
                 assert self("boss") == self.limit and not self("bossDown")
+            # The first two expired openings in Hunting Grounds are free.
+            if self.open and self("bossState") != 3:
+                self.round["expired"] += 1
+                if self.stage != 9 or self.round["expired"] >= 3:
+                    self.prize = max(1000, self.prize - 500)
+            self.open = self("bossState") == 3
+            assert self("bossPrize") * 500 == self.prize
         else:
             remaining = self("remaining")
             if self.goal.startswith("S"):
@@ -186,7 +207,7 @@ class Audit:
         self.round["drops"] += 1
         self.offered = self.round
         if self.goal.startswith("B"):
-            assert self.stage in (6, 9)
+            assert self.stage in (6, 8, 9)
         else:
             budget = 1 if self.stage <= 3 else (self("bout")+1)//2
             assert self("heartOffers") <= budget
@@ -240,8 +261,8 @@ class Audit:
         assert len(self.history) == len(self.plan)
         assert bool(self("wasHit")) == bool(self.hits)
         if self.goal.startswith("B"):
-            assert self("bossDown") and 2 <= self("bossPrize") <= 9
-            self.points["boss"] += self("bossPrize")*500
+            assert self("bossDown") and self("bossPrize") * 500 == self.prize
+            self.points["boss"] += self.prize
         self.points["stage"] += 1100
         self.points["hearts"] += self.hearts*100
         self.points["flawless"] += 500 if not self.hits else 0
@@ -344,12 +365,16 @@ def boss_retries(image, stage):
         c.picker(1)
         c.map(1)
         original = c.ram()
-        c.tap("a", 13)
+        # Compare on tick seven when the opening chime has settled.
+        # Stage 9 installs its patterns in a separate blank before entry.
+        warmup = int(stage == 9)
+        c.tap("a", 13 + warmup)
         wave_start(c)
         fresh = resources()
         steps = list(court_steps(stage))
-        assert steps[:2] == [(3, ["a"]), (5, [])]
-        for count, keys in steps[2:]:
+        assert steps[:3] == [(3, ["a"]), (5, []), (62, [])]
+        steps = [(62-warmup, []), *steps[3:]]
+        for count, keys in steps:
             c.step(count, *keys)
             if read("boss"):
                 break
@@ -357,6 +382,9 @@ def boss_retries(image, stage):
         assert bool(read("favor")) == (stage >= 4)
         c.tap("start", 7)
         assert read("mode") == 5
+        if stage in (8, 9):
+            line = card_row(c, 8).split()
+            assert line == [b"CHAMPION" if stage == 8 else b"VRAH", f"+{PURSES[stage]}".encode()]
         fight = resources()
         c.tap("down", 5)
         c.tap("down", 5)
@@ -394,14 +422,14 @@ def boss_retries(image, stage):
                 editor(c, (2, 0, 0), 1)
                 c.tap("b")
                 loss_card(c, 1)
-            c.tap("a", 5)
+            c.tap("a", 5 + warmup)
             wave_start(c)
             assert read("mode") == 1 and read("time") == 7 and read("restTicks") == 71
             assert resources() == fresh and powers(c) == (2, 0, 0) and c.ram() == original
             c.shot(f"boss-{stage}-retry")
             # No second attempt at the duel alone. Play the whole stage,
             # pick another favor and earn the original clear score exactly.
-            for count, keys in steps[2:]:
+            for count, keys in steps:
                 c.step(count, *keys)
             c.step(48)
             assert read("favor") and c["sArena"] == stage
@@ -417,25 +445,31 @@ def boss_retries(image, stage):
 
 
 def heart_expiry(image):
-    """Miss one heart in Last Call. Let the mirrored floor show through again."""
+    """Miss a heart during Roll Call. Let the mirrored floor show through again."""
     with boot(image, court_save(60000, (2, 0, 0), 1, 7)) as c:
         c.picker(1)
         c.map(1)
         c.launch()
         c.step(7)
-        c.step(84, "left", "up")
+        c.step(244, "left")
         slot = field(c, 1, "heartSlot")
         assert slot and field(c, 1, "heart") == 2
         cell = int.from_bytes(c.m[RAM["heartCell"]:RAM["heartCell"]+2], "big")
         life = RAM["drops"]+slot
         assert c.m[life] == 240 and (c.m[0, cell], c.m[1, cell]) == (26, 4)
-        # Clear the next pack from the corner without collecting the heart.
-        c.step(110, "left", "up")
-        c.step(3, "left", "up", "b")
-        c.step(365, "left", "up")
+        # Circle the room, leaving the heart behind. Lose another
+        # heart before expiry to check that its offer cannot be renewed.
+        c.step(48, "up")
+        c.step(100, "right")
+        c.step(20, "right", "down")
+        c.step(60, "down")
+        c.step(20, "down", "b")
+        c.step(98, "left")
+        c.step(78, "up")
+        c.step(54, "right")
         assert c.m[life] == 1 and (c.m[0, cell], c.m[1, cell]) == (26, 4)
-        c.step(1, "left", "up")
-        assert not field(c, 1, "heartSlot") and field(c, 1, "heart") == 2
+        c.step(1, "right")
+        assert not field(c, 1, "heartSlot") and field(c, 1, "heart") == 1
         for bank, key in enumerate(("floorMap", "floorColors")):
             assert c.m[bank, cell] == c.m[RAM[key]+cell-0x9800]
         assert field(c, 1, "waveHeart") == field(c, 1, "heartOffers") == 1
@@ -454,8 +488,93 @@ def velvet_rope(image):
             assert c.profile(1)[SKILL+1] == record and c.ram() == ram
 
 
+def grounds_roundtrip(image):
+    """Load the extra sheet, hold Select through launch, then return to the cup."""
+    assets = Path("build/survival")
+    original = (assets / "tiles.bin").read_bytes()[128*16:240*16]
+    grounds = (assets / "grounds.bin").read_bytes()
+    sprites = (assets / "sprites.bin").read_bytes()
+    assert len(grounds) == len(original) == 112*16 and original != grounds
+    with boot(image, court_save(60000, (2, 0, 0), 1, 8)) as c:
+        c.picker(1)
+        c.map(1, 9)
+        save = c.ram()
+        c.step(3, "a")
+        for tick in range(14):
+            c.step(1)
+            if bytes(c.m[0, 0x8800:0x8f00]) == grounds:
+                break
+        else:
+            raise AssertionError("Hunting Grounds sheet missing on launch")
+        c.exit()
+        assert c.ram() == save
+        c.map(1, 9)
+        c.launch()
+
+        def check(sheet):
+            assert bytes(c.m[0, 0x8800:0x8f00]) == sheet
+            assert bytes(c.m[1, 0x8000:0x9000]) == sprites
+            assert c.ram() == save
+
+        for sheet in (grounds, original):
+            check(sheet)
+            c.tap("start", 9)
+            assert field(c, 1, "mode") == 5
+            check(sheet)
+            c.tap("b", 7)
+            assert field(c, 1, "mode") == 1
+            check(sheet)
+            if sheet == grounds:
+                c.tap("start", 7)
+                c.tap("down", 5)
+                c.tap("a", 32)
+                assert not c["hArcadeGame"] and c["sCursor"] == 9
+                c.tap("left")
+                assert c["sCursor"] == 8
+                c.launch()
+        c.exit()
+        assert c.ram() == save
+
+
+def old_scores_and_bites(image):
+    """A previous champion keeps every best and earns Bite Club on a lower replay."""
+    data = court_save(114250, (2, 2, 2), 2, 9)
+    payload = data[512:592]
+    scores = [5530, 7910, 9650, 11330, 12270, 12020, 16170, 18690, 20680]
+    payload[BESTS:BESTS+27] = b"".join(map(bcd, scores))
+    payload[SKILL:SKILL+3] = bytes((7, 4, 0))
+    data[512:595] = data[640:723] = encode(payload)
+    for stage, replay in ((8, 18240), (9, 20160)):
+        with boot(image, data) as c:
+            assert c.ram() == data and c.records(1) == scores
+            c.picker(1)
+            c.map(1)
+            if stage == 8:
+                c.tap("left")
+            assert c["sCursor"] == stage and not c.m[SYM["sMedals"]+14]
+            c.launch()
+            assert powers(c) == (0, 2, 0)
+            bit = False
+            for n, keys in court_steps(f"{stage}-mongo"):
+                c.step(n, *keys)
+                if field(c, 1, "bossBite") and field(c, 1, "boss"):
+                    assert not c.m[SYM["sMedals"]+14]
+                    bit = True
+            c.step(48)
+            assert bit and c["hFresh"] == 15
+            assert c.records(1) == scores and c.profile(1)[SKILL:SKILL+3] == bytes((7, 4, 1))
+            assert live(c, 1) == (replay, scores[stage-1])
+            assert not c["sCourtGain"] and c["sEquipped"] == 2
+            saved = c.copies(1)
+        with boot(image, saved) as c:
+            assert c.records(1) == scores and c.m[SYM["sMedals"]+14]
+            assert c.ram() == saved
+
+
 def run(image):
     mongo_reach(image)
+    grounds_roundtrip(image)
+    old_scores_and_bites(image)
     heart_expiry(image)
     velvet_rope(image)
     with boot(image) as c:
@@ -466,7 +585,7 @@ def run(image):
     court_choices(image)
     upgrade_map(image)
     upgrade_awards(image)
-    for stage in (3, 6, 9):
+    for stage in (3, 6, 8, 9):
         boss_retries(image, stage)
     with boot(image) as c:
         report = Audit(c)
@@ -479,6 +598,9 @@ def run(image):
         assert len(report.stages) == 9
         assert sum(len(row["encounters"]) for row in report.stages) == 37
         final = report.stages[-1]["encounters"]
+        assert all(w["counts"]["quill"] for w in final[:-1])
+        assert all(final[-1]["counts"]["pose_"+str(i)] for i in range(8))
+        assert final[-1]["counts"]["echo"]
         assert final[-1]["counts"]["pickups"] and any(w["counts"]["pickups"] for w in final[:-1])
         return report.stages
 
@@ -493,4 +615,4 @@ if __name__ == "__main__":
     for stage in stages:
         ticks = sum(w["counts"]["active"]+w["counts"]["break"] for w in stage["encounters"])
         print(stage["stage"], ticks, sum(stage["points"].values()), "points")
-    print("34 waves, 6 Royal Favors, 3 duels and Wave 1 retries, records, replay, equipment and awards passed.")
+    print("33 waves, 6 Royal Favors, 4 duels and Wave 1 retries, records, replay, equipment and awards passed.")

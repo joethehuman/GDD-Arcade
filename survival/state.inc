@@ -35,10 +35,30 @@ DEF DOCK = 3
 DEF NIGHT = 4
 DEF KEEPER = 5
 DEF PEN = 6
-DEF LAST_CALL = 7
+DEF CHAMPIONSHIP = 7
 DEF FINAL = 8
 DEF LAST_WAVE = FINAL
 DEF RUNNER = 3
+DEF QUILL = 4
+DEF HUNTER_HP = 160
+DEF BASE_PURSE = 9   ; units of 500
+DEF TITLE_PURSE = 13
+DEF HUNT_PURSE = 19
+ASSERT HUNT_PURSE * 5 < 100 ; the pause card has four digits
+DEF SCYTHE_TILE = 128
+DEF QUILL_TILE = SCYTHE_TILE + 8*9
+DEF SIGHT_TILE = QUILL_TILE + 4
+DEF CUT_TILE = SIGHT_TILE + 1
+DEF THORN_TILE = SIGHT_TILE + 2
+DEF BLADE_TILE = SIGHT_TILE + 3
+DEF WATCH = 0
+DEF MARK = 1
+DEF LEAP = 2
+DEF OPEN_SHELL = 3
+DEF FAN = 4
+DEF SLASH = 5
+DEF PROWL = 6
+DEF VOLLEY = 7
 DEF CONFIRM = %10010000
 DEF A_PRESS = %00010000
 DEF B_PRESS = %00100000
@@ -92,6 +112,7 @@ SECTION "Card colors", WRAMX[$d000], BANK[1]
 cardColors: ds MAPLEN
 ; Stays resident while the game runs. Separate from both card planes.
 courtArt: ds 16
+courtHunt: ds 16
 ASSERT @ <= $d300
 
 SECTION "Runtime", WRAMX[$d300], BANK[1]
@@ -308,5 +329,25 @@ runnerRest: ds 1
 specialWait: ds 1
 special: ds 1
 formationWait: ds 1
+; Stage 9 only. Per-actor hunting strides and the final duel are disjoint.
+; loadBout clears both. Nothing below this line enters the saved profile.
+quillPhase: ds MOBS
+quillX: ds MOBS
+quillY: ds MOBS
+hunterPose: ds 1
+hunterPass: ds 1
+hunterEcho: ds 1     ; 0 single, 1 red hooks, 2 quicker return cut
+hunterEvent: ds 1
+hunterX: ds 1
+hunterY: ds 1
+jumpVelX: ds 2
+jumpVelY: ds 2
+jumpSubX: ds 1
+jumpSubY: ds 1
+thornDir: ds 1
+; Three thorns. Life, x, y, x/y fraction, x/y signed velocity, unused.
+thorns: ds 3*8
+ASSERT HIGH(thorns)==HIGH(thorns+3*8)
+ASSERT HIGH(quillPhase)==HIGH(quillY+MOBS-1)
 tourEnd:
 ASSERT @ <= $df00

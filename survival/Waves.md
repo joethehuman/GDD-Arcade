@@ -1,6 +1,6 @@
-# Royal Court Chaos · Nine stages and 34 waves
+# Royal Court Chaos · Nine stages, 33 waves and four bosses
 
-Each map stop is one stage. It contains two to six waves. Three stages end with a separate boss. Read the [controls](README.md), [asset inventory](Art.md) and [player guide](../arcade/Menu-review.md#royal-court-chaos). The [program](program.asm) defines each wave, its entrance pattern and the recovery schedule.
+Each map stop is one stage. It contains two to five waves. Four stages end with a separate boss. Read the [controls](README.md), [asset inventory](Art.md) and [player guide](../arcade/Menu-review.md#royal-court-chaos). The [program](program.asm) defines each wave, its entrance pattern and the recovery schedule.
 
 ## Stage routes
 
@@ -15,8 +15,8 @@ The clock runs only in **Survive**. **Defeat** counts actual kills from a fixed 
 | 5 · Night Shift | Defeat 36 · Survive 20s · Hunt 3 · Survive 22s | 2 | 1:12 |
 | 6 · The Keeper | Hunt 3 · Survive 20s · Defeat 36 · Boss | 1, 3 | 1:01 |
 | 7 · Pen Break | Survive 18s · Defeat 40 · Survive 20s · Hunt 4 · Survive 24s | 2, 4 | 1:37 |
-| 8 · Last Call | Defeat 36 · Survive 18s · Survive 16s · Hunt 4 · Defeat 48 · Survive 25s | 2, 4 | 1:48 |
-| 9 · Championship | Survive 22s · Defeat 40 · Hunt 4 · Survive 22s · Survive 26s · Boss | 2, 5 | 2:00 |
+| 8 · Championship | Survive 14s · Defeat 32 · Hunt 4 · Defeat 36 · Survive 22s · The Champion | 2, 5 | 1:35 |
+| 9 · Hunting Grounds | Defeat 24 · Survive 13s · Hunt 3 · Survive 12s · Survive 16s · VRAH | 2, 5 | 1:23 |
 
 ## Recovery
 
@@ -27,8 +27,9 @@ Each stage starts with three hearts. The schedule above restores one missing hea
 | 1–3 | Wave 1 | — |
 | 4–5 | Waves 1 and 3 | — |
 | 6 | Waves 1 and 3 | Keeper reinforcements |
-| 7–8 | Waves 1, 3 and 5 | — |
-| 9 | Waves 1, 3 and 5 | Champion fight, including the charge trail |
+| 7 | Waves 1, 3 and 5 | — |
+| 8 | Waves 1, 3 and 5 | Champion fight, including the charge trail |
+| 9 | Waves 1, 3 and 5 | VRAH’s recovery drops |
 
 An unused chance carries into a later ordinary wave of the same stage. Only one heart can appear per wave, even if the player misses it. At two hearts, ordinary waves wait for a drop away from Donut. At one, a nearby defeat can help immediately. The extra boss chance belongs to the current fight. Healing preserves the hit history used for scoring.
 
@@ -54,9 +55,9 @@ The shield beside the bar indicates reduced damage. From the front, every two po
 
 **7 · Pen Break.** Loose Animals opens the opposing corners. Stampede sends four groups of ten. Flight Risk adds four sweeping flights. Ringleaders alternates crowned Knights and runners. Lockdown interleaves four pincers with three flights. Keep one diagonal clear and double back after a sweep.
 
-**8 · Last Call.** Opening Act sends three groups of twelve. The Swarm gives way to six sprints in Stampede. Heavy Hitters sends four crowned Knights. Feeding Frenzy offers a crystal trail between each of four packs of twelve. The final wave mixes runners, pincers, a sweep and four marked lanes. Each trail places three double drops from the center toward the flank. One full trail can refill Nova. Taking the opposite half leaves more space.
+**8 · Championship.** Roll Call flips the entrance wall four times. The Night Shift brings runners back in four groups of eight. Royal Guard alternates crowned Knights and runners, four targets in all. Feeding Frenzy offers a crystal trail between each of three packs of twelve.
 
-**9 · Championship.** Roll Call flips the entrance wall four times. The Night Shift brings runners back in four groups of ten. Royal Guard alternates four crowned Knights and runners. Breakout mixes diagonals, pincers and a sprint. Final Round signals four crystal lanes among the attacks. Use the last recovery and gather enough for a Surge before the 88-HP Champion.
+Last Call mixes two sprints, two pincers, a sweep and four marked lanes. Each crystal trail places three double drops from the center toward the flank. One full trail can refill Nova. Taking the opposite half leaves more space. Use the last recovery to prepare for the 88-HP Champion.
 
 The Champion approaches for 55 ticks, then braces. Each warning has its own alarm and one, two or three stripes on the visor badge. The boss name stays fixed beside the health bar. There is no target or floor line. The boss commits near the end of the warning. The heading stays fixed from then until the wall. As in the Keeper fight, if Donut is within 36 pixels on both axes during the final 16 ticks, the boss commits early to allow a sidestep.
 
@@ -70,7 +71,23 @@ After the second impact, add the third rush if the Champion has **less than 44 o
 
 The second rush leads Donut by approximately three eighths of the major-axis gap plus nine pixels, reduced by one quarter per axis on a diagonal. It uses the active dash heading or the direction held at commitment. A stationary player is targeted in place. A cardinal run parallel to a wall within eight pixels of the edge can carry the prediction around the next corner. Donut can dodge by changing course after commitment.
 
-Later approaches last 45 ticks. After the first star, signal a far-side lane for 36 ticks. Try one heavy followed by a wasp six ticks later, in the same formation as Last Call. After the second star, try one wasp. The warning commits to the wall and half. Cancel unfilled positions at the first brace. Reinforcements only enter during approach. Defeat the Champion to collect the remaining boss bonus and the heart award. In the collection, A returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion) on the first verified 27th clear. Start opens Upgrades. Press B then A to replay from the map. In the standalone game A starts a new run.
+Later approaches last 45 ticks. After the first star, signal a far-side lane for 36 ticks. Try one heavy followed by a wasp six ticks later, in the same formation as Last Call. After the second star, try one wasp. The warning commits to the wall and half. Cancel unfilled positions at the first brace. Reinforcements only enter during approach. Defeat the Champion to collect the remaining boss bonus and the heart award. A advances to Stage 9.
+
+**9 · Hunting Grounds.** Jungle Patrol alternates sides over three packs of eight. Watch the orange raptors. A Quill follows for 31 ticks, folds its crest for 17 and bounds for 20. The crouch fixes a point 24 pixels ahead along each held axis. Change course then. Each bound allows two single-pixel moves per tick, both checked against the crowd. Hunting Season flips the active side three times and sends two sprints. Hunter Killer puts a gold crown on a runner, a Knight and a runner in turn. Quills cross the shot between Donut and her quarry.
+
+Ambush opens on the diagonals. Three pincers, two flights and a sprint alternate every two seconds. The Last Hunt combines three crystal trails, two sprints, two pincers and a sweep. Bank the sixth pickup for the final bell.
+
+**VRAH · 160 HP.** This is a solo fight. The [hunter](hunt.asm) stalks toward a point 28 pixels ahead, taking one step every other tick. The opening stalk takes 54 ticks. Later ones take 30. There is no shield. All three powers can hurt the hunter throughout.
+
+| Tell | Response |
+| --- | --- |
+| Four corners track for part of a 36-tick windup. The first mark aims at Donut. Later marks lead her by 24 pixels along each held axis. | Once the corners thicken, the landing point is fixed for the last 14 ticks and the 16-tick leap. Turn across the line. The airborne body cannot hit you. |
+| Seven ticks of cutting blades at the landing | Be at least 18 pixels away on either axis, or 28 combined. Never double back through the cut. |
+| Red hooks on the first mark when the sequence starts below 80 HP | Expect a second chirp and a new 27-tick mark. It locks with nine ticks left. You still have 25 ticks including the leap to get clear. |
+| Gold star after the last cut | The open shell is safe to touch for 66 ticks. All hits deal **2×**. Two crystal drops to the sides can recharge Nova. |
+| Withdrawal for 42 ticks, then a 36-tick fan pose | Make space while the hunter retreats. Three blades preview the spread for the last 18 ticks. Step sideways. Thorns travel at two pixels per tick and vanish at the edge. |
+
+Murder Dozer and The Keeper start at 4,500, The Champion at 6,500 and VRAH at 9,500. Each expired opening costs 500 down to 1,000. Only VRAH lets the first two stars expire at full value. In the collection, A after the Stage 9 clear returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion) on the first verified 27th clear. Start opens Upgrades. Press B then A to replay from the map. In the standalone game A starts a new run.
 
 ## Field and scoring
 
@@ -87,7 +104,7 @@ Later approaches last 45 ticks. After the first star, signal a far-side lane for
 
 ## Cast and formations
 
-G is a two-hit Goblin Scavenger, B a one-hit Brindled Vespa, K a four-hit Tuskling Knight and J a three-hit Jikininki runner. A crowned Knight has eight HP and a crowned runner six. An escort budget limits each Hunt target to six through eight helpers. The next target is due 82 ticks after a crown falls. Its bounty clock starts on entry.
+G is a two-hit Goblin Scavenger, B a one-hit Brindled Vespa, K a four-hit Tuskling Knight J a three-hit Jikininki runner and Q a three-hit Quill. A crowned Knight has eight HP and a crowned runner six. An escort budget limits each Hunt target to six through eight helpers. The next target is due 82 ticks after a crown falls. Its bounty clock starts on entry.
 
 The [spawner](crowd.asm) checks distance, occupancy and available scanlines before admitting a threat. The [formation routine](formations.asm) advances a quota only on a successful admission. A blocked extra in Survive can expire. Required enemies are retried. Another Defeat group can open when at most two of the previous group remain. A runner needed for an objective turns back instead of disappearing.
 

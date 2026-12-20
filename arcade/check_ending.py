@@ -1,7 +1,7 @@
 """Stage nine, verified collection completion and trophy replay on disposable saves."""
 from hashlib import sha256
 
-from check_menus import (Crossing, LEVELS, ORDERS, ROM, SYM, boot, card_row,
+from check_menus import (Crossing, LEVELS, ORDERS, ROM, SYM, TOTALS, boot, card_row,
                          court_steps, cross, display_rgb, failed_readback, field,
                          live, platform, result, ribbon, room, room_save, without_stars)
 from check_profiles import BESTS, MAGIC_VERSION, bcd, encode
@@ -38,11 +38,11 @@ def ninth(c, game):
     elif game == 1:
         # Replace the route's A Next with A Play. Match the first moving tick.
         c.tap("a", 13)
-        assert field(c, 1, "time") == 7
+        assert field(c, 1, "time") == 6
         for ticks, keys in list(court_steps(9))[2:]:
             c.step(ticks, *keys)
         c.step(48)
-        score = 20680
+        score = TOTALS[-1] - TOTALS[-2]
     else:
         c.launch()
         d = Crossing(c)

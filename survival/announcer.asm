@@ -42,6 +42,19 @@ tintBars:
     REPT 16
         ld [hl+],a
     ENDR
+    ; The red dagger belongs to the Hunter Killer introduction only.
+    ld a,b
+    cp 2
+    jr nz,.lower
+    ld a,[wave]
+    cp FINAL
+    jr nz,.lower
+    ld a,[bout]
+    cp 3
+    jr nz,.lower
+    ld a,ROSE
+    ld [$9804],a
+.lower:
     ld hl,$9a20
     dec b
     jr z,.result
@@ -156,6 +169,15 @@ writeMarquee:
     ld hl,waveTitle
     ld b,15
     call textBar
+    ld a,[wave]
+    cp FINAL
+    jr nz,.goal
+    ld a,[bout]
+    cp 3
+    jr nz,.goal
+    ld a,BLADE_TILE
+    ld [floorMap+4],a
+.goal:
     ld a,[objective]
     cp DUEL
     jr z,.boss
@@ -203,6 +225,9 @@ writeMarquee:
     cp KEEPER
     jr z,.hp
     ld hl,.champion
+    cp CHAMPIONSHIP
+    jr z,.hp
+    ld hl,.hunter
 .hp:
     ld b,20
     jp textBar
@@ -216,7 +241,8 @@ writeMarquee:
 .dozer:    db "    BOSS   32 HP    "
 .keeper:   db "    BOSS   64 HP    "
 .champion: db "    BOSS   88 HP    "
-    ASSERT @ - .dozer == 60
+.hunter:   db "    BOSS  ",STRFMT("%d",HUNTER_HP)," HP    "
+    ASSERT @ - .dozer == 80
 
 fillBar:
     ld [de],a
