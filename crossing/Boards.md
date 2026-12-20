@@ -33,7 +33,7 @@ Each stage has six lanes, at most two intermediate banks and an active last lane
 | 6 · Iron Tangle | 13 | 40, 88, 136 | Red Line 32/72 +16 48 · Drek 56/96 −15 4 · Jikininki 24/96 +3 10 · Nightmare Express 40/96 +16 32 · Monorail 32/72 −16 43 · Jikininki 24/96 +16 44 |
 | 7 · Gnome Fortress | 12 | 24, 72, 120 | Biplane 24/48 +15 31 · Bank · Pontoon 40/256 −7 35 · Bank · Crates 40+28/256 +16 4 · Pontoon 40/256 −10 29 |
 | 8 · The Akula | 11 | 40, 72, 136 | Octo-Shark pair 56/88 −15 74 · Big Boy Blue 32/72 +16 22 · Bank · Pontoon 40/256 +7 8 · Plank 32+24/256 −18 41 · Cargo 40/256 +12 31 |
-| 9 · Royal Regatta | 11 | 24, 88, 136 | Fish pair 56/88 +16 44 · Skiff 32/64 −16 9 · Octo-Shark 24/88 +16 56 · Bank · Pontoon 40/256 +10 22 · Plank 32+24/256 −20 104 |
+| 9 · River Palace | 11 | 24, 88, 136 | Fish pair 56/88 +16 44 · Skiff 32/64 −16 9 · Naiad 24/88 +16 56 · Jungle bank · Pontoon 40/256 +10 22 · Plank 32+24/256 −20 104 |
 
 ## Reading a group
 
@@ -103,9 +103,11 @@ Riveted hull plates and portholes surround the last dry bulkhead. Young Octo-Sha
 
 Watch for a plank and the ship beyond it before boarding. If the first transfer is late, B returns from the pontoon to the bank. A long ride on the plank lets the cargo catch you to the left of 40. From near 56 take a short final ride for 72. To reach 136, leave the plank sooner and use the full last ride. Watch the incoming cargo while still on the first pontoon. The two-pixel tip shows your line, so a quick correction on a safe deck can salvage a mistimed approach.
 
-### 9 · Royal Regatta
+### 9 · River Palace
 
-The last stage combines three lanes of traffic with two moving decks. A pair of gold fish races under an opposing flying skiff. An Octo-Shark crosses just above them. All three lanes must line up before Donut can reach the safe bank. The clock matches The Akula so there is time to wait for the far arch.
+The sea gives way to a jungle river. Let both gold fish and the spray between them pass, watch the flying gnome skiff coming the other way, then clear the horned Naiad. The whole swimmer, including its short wake, is dangerous. It moves steadily right and stays on the surface. You can plan all three gaps from the dock.
+
+Rest anywhere on the green bank. The three pale chevrons line up with the palace gates. The track in the leaves is scenery. Look for the chipped round window beside the left arch. Only the gold arrows accept a rescue.
 
 The pontoon heads east and the plank heads west. Two of the three pontoons have stripes. The third is dependable. Wait on the bank when the timing looks wrong. Let the pontoon carry you well east for 136, then leave the fast westbound plank promptly. A third ride would displace a traffic lane or the only safe retreat. The third rescue triggers the seven-note flourish and the **27 GATES LIT** card. A returns to Games or opens the [ending](../arcade/Menu-review.md#grand-champion) on the first verified 27th clear. Start replays the stage and B opens its map. The standalone game starts the next run with a shifted opening and the previous best.
 
@@ -117,7 +119,7 @@ Striped red and white collars identify the temporary pontoons **before** boardin
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Gnome Fortress | 1 of 3 | 96 | 26 | 22 | 144 ticks, about 2.41 s |
 | The Akula | 1 of 3 | 84 | 26 | 22 | 132 ticks, about 2.21 s |
-| Royal Regatta | 2 of 3 | 72 | 26 | 22 | 120 ticks, about 2.01 s |
+| River Palace | 2 of 3 | 72 | 26 | 22 | 120 ticks, about 2.01 s |
 
 All temporary decks run immediately above a safe bank. B always offers a retreat while afloat, even when no forward transfer is open. The screen edge and crossing deadline still apply. Watch for the edge signal at x136 going right or x24 going left. No dependable deck starts a sink timer.
 
@@ -141,6 +143,6 @@ On the longer streets in Over City and Iron Tangle, two holds can each start up 
 | Iron Tangle | 759 | 759 | 780 |
 | Gnome Fortress | 513 | 535 | 720 |
 | The Akula | 591 | 619 | 660 |
-| Royal Regatta | 536 | 550 | 660 |
+| River Palace | 536 | 550 | 660 |
 
-Iron Tangle has the closest bound across standalone runs. At the collection’s fixed traffic offset its left, middle and right gates take at most 655, 619 and 636 ticks by this method. The Akula has the closest bound among the rides. Royal Regatta gives more time overall, but the last jump into the right gate rewards early positioning. [Controller tests](check_party.py) play six orders on every start. [Retry tests](check_rides.py) lose the last heart with each gate left open in turn, then check all three rescues on the next layout.
+Iron Tangle has the closest bound across standalone runs. At the collection’s fixed traffic offset its left, middle and right gates take at most 655, 619 and 636 ticks by this method. The Akula has the closest bound among the rides. River Palace gives more time overall, but the last jump into the right gate rewards early positioning. [Controller tests](check_party.py) play six orders on every start. [Retry tests](check_rides.py) lose the last heart with each gate left open in turn, then check all three rescues on the next layout.

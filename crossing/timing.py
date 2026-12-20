@@ -235,7 +235,7 @@ def wet(lanes, gates, min_ride, span, inset, aim):
             cost[:, gate-aim:gate+aim+1, i] = HOP
 
     for lane in reversed(lanes):
-        # The earliest critical alarm is at tick 98 in Royal Regatta.
+        # The earliest critical alarm is at tick 98 in River Palace.
         duration = min(96, 1600 // abs(lane.speed))
         choices = duration - min_ride - span + 2
         assert choices > 0

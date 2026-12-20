@@ -1,6 +1,6 @@
 # Arcade artwork · editable masters
 
-78 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
+80 native Aseprite sources. Frame counts refer to the timeline. A sheet can contain many poses within one frame. The game-specific inventories give the cell sizes, source rows, contacts and palette rules.
 
 The [shared atlas](../art/Dungeon-Tiles.aseprite) supplies the approved player art and lettering. [Shared colors](../art/royal_inks.py) map the indexed coat and crown to the display. Edit the [result numerals](scorecards.py), [menu](menu.py), [caption font](../art/interface.py) and effect grids in [Magic](../magic/art.py), [Survival](../survival/assets.py) and [Crossing](../crossing/tiles.py).
 
@@ -66,7 +66,7 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 
 ## Dungeon Crossing
 
-[Art notes and sprite usage](../crossing/Art.md) · 41 masters
+[Art notes and sprite usage](../crossing/Art.md) · 43 masters
 
 | Source | Pixels | Frames | Layers, back to front |
 | --- | ---: | ---: | --- |
@@ -96,12 +96,14 @@ Run `make arcade-inventory` to check the index and write per-file hashes, frame 
 | [Landing](../crossing/art/Landing.aseprite) | 16×16 | 1 | Seat / Base / Corner brackets |
 | [Lemur](../crossing/art/Lemur.aseprite) | 24×16 | 4 | Striped tail / Runner / Skull paint / Stride |
 | [Monorail](../crossing/art/Monorail.aseprite) | 32×16 | 2 | Two cars / Beams / Marker lights |
+| [Naiad](../crossing/art/Naiad.aseprite) | 24×16 | 4 | Webbed fins / Swimming stroke / Jaw and brow / Ivory horns / Eyes and fangs / Bow wave and wake |
 | [OctoShark](../crossing/art/OctoShark.aseprite) | 24×16 | 4 | Dorsal / Fin / Eye / Teeth / Arms |
 | [Party](../crossing/art/Party.aseprite) | 16×16 | 1 | Carl - enchanted boxers / Red heart / Princess Donut - tiara / Glimmer |
 | [Pens](../crossing/art/Pens.aseprite) | 160×16 | 1 | Timber - no opening / Guides / Troughs and spigot / Fences |
 | [Plank](../crossing/art/Plank.aseprite) | 32×16 | 2 | Flat mint span / Logs / Endgrain / Rope / Knot |
 | [Pontoon](../crossing/art/Pontoon.aseprite) | 40×16 | 2 | Flat mint span / Deck / Tethers / Inflated floats / Bands / Glint |
 | [Regatta](../crossing/art/Regatta.aseprite) | 112×16 | 1 | Masonry - no opening / Guides / Bunting |
+| [RiverPalace](../crossing/art/RiverPalace.aseprite) | 208×16 | 1 | Carved stone and vines / Broken rose glass / Selva leaves and roots / Gate guides / Three toes / Dock boards / Mooring ropes |
 | [Skiff](../crossing/art/Skiff.aseprite) | 32×16 | 4 | Bow / Red cap / Rotor stems / Propeller |
 | [Spume](../crossing/art/Spume.aseprite) | 16×16 | 2 | Whitecaps |
 | [Station](../crossing/art/Station.aseprite) | 160×16 | 1 | Riveted metal - no opening / Guides / Signs / Platforms |

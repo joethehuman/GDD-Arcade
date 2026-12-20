@@ -103,7 +103,7 @@ def measure():
     # Tile patterns are overwritten as scenes change. Report peak live slots,
     # not a sum over mutually exclusive scenes. Count the full transferred map
     # rows, including the horizontal padding outside the visible 20 columns.
-    pages = ("Dedication", "Title", "Menu", "Spires", "Court", "Regatta", "Gallery", "Prize",
+    pages = ("Dedication", "Title", "Menu", "Spires", "Court", "Puddle", "Gallery", "Prize",
              "Champion", "Credits")
     openings = {key: (addr[key+"End"]-addr[key+"Tiles"])//16 for key in pages}
     modules["menu"]["scene_tiles"] = openings

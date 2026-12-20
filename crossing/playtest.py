@@ -433,7 +433,7 @@ def cross(d, slot, swept=False, soak=False, quick=False, *, board_records=False)
         rides(d, [3, 2, 1], gate)
     elif stage == 9:
         d.slide([40, 72, 104][slot])
-        run_tracks(d, [6, 5, 4], "regatta-entry")
+        run_tracks(d, [6, 5, 4], "palace-entry")
         rides(d, [2, 1], gate)
     else:
         raise AssertionError(stage)
@@ -580,7 +580,7 @@ def straight(data, lanes, x, t, rhythm):
 def late_traffic(data, labels):
     """Compare the three-lane runs using one unbroken hold and slower taps.
 
-    On Iron Tangle each route must reach a specific gate. On Royal Regatta
+    On Iron Tangle each route must reach a specific gate. On River Palace
     every column leads to a bank. Count launch ticks over one whole cycle
     at each eligible column. No sidesteps or rhythm changes mid-run.
     """

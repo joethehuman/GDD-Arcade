@@ -39,7 +39,7 @@ The columns follow the game picker. A row describes three independent stages. Th
 | 6 | Iron Tangle · 13s | Transfer → **Iron Tangle** | The Keeper · 3 waves + boss |
 | 7 | Gnome Fortress · 12s | **Sand Castle** → Watchtower | Pen Break · 5 waves |
 | 8 | The Akula · 11s | Hump Town → **Trophy Hall** | Championship · 5 waves + The Champion |
-| 9 | Royal Regatta · 11s | **The Masquerade** → Best in Show | Hunting Grounds · 5 waves + VRAH |
+| 9 | River Palace · 11s | **The Masquerade** → Best in Show | Hunting Grounds · 5 waves + VRAH |
 
 [Crossing layouts](../crossing/Boards.md) · [Room pairs](../magic/README.md#nine-stages) · [Wave objectives and recovery](../survival/Waves.md#stage-routes)
 
@@ -54,6 +54,8 @@ The columns follow the game picker. A row describes three independent stages. Th
 **Recovery.** A miss costs one heart, the clean bonus and the points and precision progress from that crossing. With hearts left, return to the bottom dock with a full clock and speed bonus. Completed rescues and their points stay with you. After the last heart, A opens all three gates again. Start at 0/3 with a fresh chance at the clean bonus. Only the third rescue saves the stage.
 
 **Banks.** You can wait and line up here while the clock runs. Stages 1, 2 and 7 have two intermediate banks. Stage 6 has none. The others have one each. Every gate has traffic or a ride in front of it. Watch for the slower lemur in Over City. Line up on Platform 83’s only bank before crossing the two monorails and the Drek pack. Iron Tangle has no bank. Look for room behind the slow janitor before you commit to the last three lanes.
+
+**River Palace.** Pass the paired fish, flying gnome skiff and horned Naiad. The swimmer and its wake are dangerous. Wait on the green bank, then ride a pontoon to the left-moving timber. Two of the three pontoons have stripes. For the far right gate, ride the pontoon well to the right before transferring.
 
 **Starting layouts.** Stages 3, 4, 7, 8 and 9 each have four arrangements. Launch timing picks the first. Ordinary misses and rescues keep it. A retry after the last heart or a confirmed Restart Stage moves to the next arrangement. To abandon this attempt and all its lit gates, pause, press Down twice and A, then move from Cancel to Restart and tap A again. B backs out.
 

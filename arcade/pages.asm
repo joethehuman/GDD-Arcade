@@ -71,8 +71,8 @@ MapScreen:
     ld hl,.courtData
     jr .paint
 .river:
-    OPEN_PAGE Regatta
-    ld hl,.regattaData
+    OPEN_PAGE Puddle
+    ld hl,.puddleData
 .paint:
     ld de,MapActions
     ld b,MotionTarget+2-MapActions
@@ -242,9 +242,9 @@ MapScreen:
 .courtData:
     dw CourtActions,CourtInfo,CourtLabels,CourtNodes
     MOTION Court
-.regattaData:
-    dw RegattaActions,RegattaInfo,RegattaLabels,RegattaNodes
-    MOTION Regatta
+.puddleData:
+    dw PuddleActions,PuddleInfo,PuddleLabels,PuddleNodes
+    MOTION Puddle
 
 ; The three pages use identical pattern IDs for dynamic text and nodes.
 ; Walk the one-based path once. Cache node addresses for navigation.

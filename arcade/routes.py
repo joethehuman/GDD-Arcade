@@ -40,7 +40,7 @@ NAMES = [
         "IRON TANGLE",
         "GNOME FORTRESS",
         "THE AKULA",
-        "ROYAL REGATTA",
+        "RIVER PALACE",
     ),
 ]
 # Each chapter occupies a horizontal band. The middle band runs right to left.
@@ -419,7 +419,7 @@ PIER = """
 """
 
 
-def regatta(c):
+def puddle(c):
     c.palette(0, 2, 20, 10, 4)
     for x in range(0, 160, 16):
         c.stamp(x, 24, TOWN, inks="0112")
@@ -446,11 +446,33 @@ def regatta(c):
     for x in (0, 32, 48, 80, 112, 128, 144):
         c.palette(x // 8, 5, 2, 2, 5)
         c.stamp(x, 40, RAILCAR if 32 <= x < 112 else PIER)
-    for x in (0, 40, 96, 144):
-        c.palette(x // 8, 8, 2, 2, 7 if x in (40, 144) else 6)
+    for x in (0, 40, 96):
+        c.palette(x // 8, 8, 2, 2, 7 if x == 40 else 6)
         c.stamp(x, 64, SAIL, mirror=x < 80)
-    for x in (27, 64, 120):
+    for x in (27, 64):
         c.stamp(x, 72, "..2.... .232... .2332.. ..2321. ..2111. 1111111")
+    # The crown replaces the arch under Fort Freedom's rose window.
+    # The lower edges of the towers sit directly in the river.
+    c.palette(15, 8, 5, 2, 6)
+    c.palette(17, 8, 1, 1, 7)
+    c.stamp(120, 64, """
+    0000000002000000000000000000000000000000
+    0000000002222000000000000000211100000000
+    0000000002010000002332000000210100000000
+    0000000012100000021221200001210000000000
+    0000000123210001222332221012321000000000
+    0000001222221012220330222122222100000000
+    0000023333333223021221202233333320000000
+    0010011222221122111111112212222110000000
+    0121121110111222102222012221101111012110
+    1222221203032210020000200122030312222221
+    2121111203032210120000210122030312112112
+    1212211211112210120000210122111121121221
+    0121122222222210120000210122222222111110
+    1122211101011210120000210121010111122210
+    0011111111111111111111111111111111111000
+    0000022200002222222222222200002222000000
+    """)
 
 
 LOCK = """
@@ -482,7 +504,7 @@ def ambient(p, game):
         p.animate([(x, y, i) for y in (2, 5, 8) for i, x in enumerate((5, 6, 13, 14))
                    if y != 8 or x < 13], frames)
     else:
-        # A short reflection below each sail. Leave the chart itself still.
+        # Reflections below the sails and the palace.
         frames = []
         for i in range(4):
             c = Canvas(32, 8)
@@ -562,7 +584,7 @@ def captions(g):
 def map_page(g, title):
     # IDs 0..59 are the two text lines and the controls. Moving the
     # cursor transfers just those patterns and the map's ten central rows.
-    name = ("Spires", "Court", "Regatta")[g]
+    name = ("Spires", "Court", "Puddle")[g]
     night = PALETTES[g][0][0]
     p = Page(
         name,
@@ -584,7 +606,7 @@ def map_page(g, title):
     p.text(80, 6, title, 2, center=True, narrow=True)
     for x in (9, 144):
         p.stamp(x, 6, "...2... ...2... ..232.. 2233322 ..232.. ...2... ...2...")
-    (spires, tournament, regatta)[g](p)
+    (spires, tournament, puddle)[g](p)
     nodes = node_table(p, g)
     p.palette(0, 12, 7, 1, 1)
     p.palette(0, 14, 20, 1, 0)

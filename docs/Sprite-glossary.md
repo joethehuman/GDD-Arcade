@@ -1,6 +1,6 @@
 # A reader’s guide to the arcade cast
 
-Use these names for the manual. Start with what a player needs to recognize, then explain the reference. See [the editable master index](../arcade/Masters.md), [the playtest plan](Playtest-plan.md), [rooms](../magic/Rooms.md), [waves](../survival/Waves.md) and [boards](../crossing/Boards.md). The local illustrated review includes each sprite in its game colors. This directory distinguishes the source subject from its arcade job. It covers Books 1 through 4 and includes Book 5 in the Court finale.
+Use these names for the manual. Start with what a player needs to recognize, then explain the reference. See [the editable master index](../arcade/Masters.md), [the playtest plan](Playtest-plan.md), [rooms](../magic/Rooms.md), [waves](../survival/Waves.md) and [boards](../crossing/Boards.md). The local illustrated review includes each sprite in its game colors. This directory distinguishes the source subject from its arcade job. It covers Books 1 through 5, including River Palace, The Masquerade and Hunting Grounds.
 
 - **Book** means the character, creature, spell, item or vehicle is attested. Sizes, colors, matchups, behavior and placement may be adapted.
 - **Adaptation** identifies a specific starting point and gives the part we invented. An alias here is a booklet name.
@@ -505,11 +505,11 @@ Two of the Knights from Book 1. Dust fills the gap so the two bodies read as one
 
 ### Lashed timber
 
-**Ride · Boards 03, 08, 09 · Staging · Books 1, 4**
+**Ride · Boards 03, 08, 09 · Staging · Books 1, 4, 5**
 
 Two warm log ends with pale lashings. A short, quick raft. Be ready to tap off before the far end.
 
-An improvised float in the pens and among the wrecks. The books supply the setting. [Penguin · Book 4 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19) [DCC Fan Site · The Menagerie](https://www.dccfansite.com/book/1/ch/46/)
+An improvised float in the pens, among the wrecks and on the river. The books supply the setting. [Penguin · Book 4 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19) [DCC Fan Site · The Menagerie](https://www.dccfansite.com/book/1/ch/46/)
 
 [Plank.aseprite](../crossing/art/Plank.aseprite) · [Wake.aseprite](../crossing/art/Wake.aseprite)
 
@@ -617,7 +617,7 @@ Gnomish aviation from Book 4. Flying this low is our staging. [Mana Toast · Boo
 
 **Ride · Boards 07-09 · Adaptation · Book 4**
 
-Two lavender drums below a straight green bridge. Ride the bridge. On 07 and 09 only, red tips and bubbles warn that one float in three on a marked row will dip.
+Two lavender drums below a straight green bridge. Ride the bridge. On the row above the safe bank, red and white stripes mark one pontoon in three on 07 and 08, and two in three on 09. The countdown starts when you land.
 
 A compact cousin of the lashed boats in Book 4. The submerging deck is a timing challenge. [Penguin · Book 4 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19) [Parker Brothers · Frogger](https://www.hasbro.com/common/instruct/Frogger%28Colecovision%29.PDF#page=3)
 
@@ -625,9 +625,9 @@ A compact cousin of the lashed boats in Book 4. The submerging deck is a timing 
 
 ### Young Octo-Sharks
 
-**Avoid · Boards 08, 09 · Book 4**
+**Avoid · Board 08 · Book 4**
 
-Blue fins, teeth and red arms. A pair crosses The Akula. A single shark crosses Royal Regatta. The spray between the animals is dangerous too.
+Blue fins, teeth and red arms. A pair crosses The Akula. The spray between the animals is dangerous too.
 
 Young Octo-Sharks feature near the Akula. The little pair is our arrangement. [Mana Toast · Creatures and bosses](https://manatoastmedia.com/creatures-and-bosses/) [Dinniman · The Gate of the Feral Gods](https://mattdinniman.com/books/the-gate-of-the-feral-gods/)
 
@@ -659,7 +659,7 @@ A shortened version of the ship in the Book 4 opening. [Penguin · Book 4 openin
 
 A pair of gold spines, snapping jaws and spray. Let both tails clear, then look for the low flying boat.
 
-Fish monsters in the cargo hold open Book 4. Gold coloring and a racing pair are ours. [Penguin · Book 4 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19)
+Fish monsters in the cargo hold open Book 4. We gave them gold spines and paired them for the crossing. [Penguin · Book 4 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19)
 
 [Fish.aseprite](../crossing/art/Fish.aseprite) · [Spume.aseprite](../crossing/art/Spume.aseprite)
 
@@ -673,6 +673,16 @@ Book 4 shows a small airship about the size of a rowboat. We call our low-flying
 
 [Skiff.aseprite](../crossing/art/Skiff.aseprite)
 
+### Naiad
+
+**Avoid · Board 09, lane 3 · Adaptation · Book 5**
+
+Ivory horns, sharp fangs and a foamy wake. Let the entire blue-green swimmer pass before hopping. The bank beyond it is safe.
+
+The river predator in chapter 10 has a blue cast, horns and fangs. We gave ours webbed fins, a visible stroke and a steady crossing. It never dives or lunges. [Crawler 4,122 · Book 5, ch. 10](https://crawler4122.com/book-5/ch-1-10-okay-do-you-understand-don-t-touch-it-until-it-s-t/)
+
+[Naiad.aseprite](../crossing/art/Naiad.aseprite) · [River Palace art notes](../crossing/River%20Palace.md)
+
 ### Gold arch and filled recess
 
 **Goal · All boards · Adaptation · Book 1**
@@ -685,11 +695,11 @@ Three safe spots echo the homes in an arcade crossing. Puddle Jumper gives the p
 
 ### Landing pad and banks
 
-**Ground · All boards · Staging · Books 1, 3, 4**
+**Ground · All boards · Staging · Books 1, 3, 4, 5**
 
 Dark paw at the start, full-width banks and upward chevrons. Rest or change columns here. Each chevron lines up with an arch.
 
-The bank is a safe part of each set. Its details change from stalls to service platforms and decks. [DCC Fan Site · The Menagerie](https://www.dccfansite.com/book/1/ch/46/) [Penguin · Book 3 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241816240/9780241816240-sample.pdf#page=14) [Penguin · Book 4 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19)
+The bank is a safe part of each set. Its details change from stalls to service platforms, decks and a jungle riverbank. The three-toed mark on River Palace is scenery. [DCC Fan Site · The Menagerie](https://www.dccfansite.com/book/1/ch/46/) [Penguin · Book 3 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241816240/9780241816240-sample.pdf#page=14) [Penguin · Book 4 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19)
 
 [Landing.aseprite](../crossing/art/Landing.aseprite) · [tiles.py](../crossing/tiles.py)
 
@@ -705,11 +715,11 @@ A railway cue placed near the point of entry.
 
 ### Dipping float
 
-**Read the lane · Board 07 lane 3 and board 09 lane 5 · Signal · Play cue**
+**Read the lane · Board 07 lane 3, board 08 lane 4 and board 09 lane 5 · Signal · Play cue**
 
-Red ends lower in two steps. Bubbles rise beside the deck. Tap off while the mint lip is present. A deck already flashing when you land has less time left.
+The striped ends dip and bubbles rise beside the deck. Red exclamation marks and a second low note mean jump now. Press B for the bank or A for the next ride.
 
-The deck goes under. The red marks identify that particular float.
+A sideways hop keeps the same countdown. Pause freezes it.
 
 [Dive.aseprite](../crossing/art/Dive.aseprite) · [render.asm](../crossing/render.asm)
 
@@ -883,6 +893,6 @@ The settings are suggestions from the books. Room architecture, lighting, scener
 | [P06 · Iron Tangle](../crossing/art/Tangle.aseprite) | Crossed rail lines, gear and green decks. | [Dinniman · The Dungeon Anarchist’s Cookbook](https://mattdinniman.com/books/the-dungeon-anarchists-cookbook/) [DCC Fan Site · Book 3 ch. 14](https://www.dccfansite.com/book/3/ch/14/) |
 | [P07 · Gnome Fortress](../crossing/art/Harbor.aseprite) | Airship and turrets beneath the floating fortress. | [DCC Fan Site · Book 4 ch. 2](https://www.dccfansite.com/book/4/ch/2/) [Dinniman · The Gate of the Feral Gods](https://mattdinniman.com/books/the-gate-of-the-feral-gods/) |
 | [P08 · The Akula](../crossing/art/Akula.aseprite) | Rivets, hatches and the Akula’s outline on the bank. | [Dinniman · The Gate of the Feral Gods](https://mattdinniman.com/books/the-gate-of-the-feral-gods/) [DCC Fan Site · Book 4, ch. 25](https://www.dccfansite.com/book/4/ch/25/) |
-| [P09 · Royal Regatta](../crossing/art/Regatta.aseprite) | Crown, cup and bunting over a race on the Book 4 waters. | [Penguin · Book 4 opening](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=19) [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/) |
+| [P09 · River Palace](../crossing/art/RiverPalace.aseprite) | Fort Freedom, the old Naiad palace, rises out of the river. A damaged window and overgrown stone frame our three gold rescue gates. | [Book 5, ch. 25](https://crawler4122.com/book-5/ch-2-25-clint-found-us-as-i-fished-samantha-out-of-the-mud/) · [Book 5, ch. 28](https://crawler4122.com/book-5/ch-2-28-new-achievement-premature-questjaculation/) |
 
 The source directory groups reflections, color changes, blinking warnings and repeated poses with their actor or sign. Several shapes are composed in code across games. The shared tile atlas contains unused historical cells. Their presence on the master sheet does not put those actors in the game.
