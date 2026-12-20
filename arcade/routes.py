@@ -28,8 +28,8 @@ NAMES = [
         "NIGHT SHIFT",
         "THE KEEPER",
         "PEN BREAK",
-        "LAST CALL",
         "CHAMPIONSHIP",
+        "HUNTING GROUNDS",
     ),
     (
         "MONGO'S HATCHERY",
@@ -283,6 +283,46 @@ SHIELD = """
 """
 
 
+# Overgrown arch at the last stop. Echo the arena's carved mask and
+# climbing vines. Keep the actual route, lit segments and locks on row 10.
+HUNT_ARCH = """
+00000000000000000000000000000000
+00000122222222222222222222100000
+00001232222211221122222222310000
+00011222221123333211122222211000
+00122221223322222233221222222100
+00112211322211221122231122111100
+00012101333221111223331012100000
+00012100112333333332110012100000
+00012100001122222211000012100000
+00123210000112222110000123210000
+00111110000012332100000111110000
+00012100000001111000000012100000
+00012100000000000000000012100000
+00122210000000000000000122210000
+01222221000000000000001222221000
+11111111100000000000000111111111
+"""
+HUNT_FRONDS = """
+0221111222211100
+1122123332222210
+2221222111111221
+1321211222232211
+1121123211111122
+0212211222211021
+0111221021122101
+0121212112101200
+0212101211210100
+0112100120100000
+0021010110100000
+0021010010000000
+0010000000000000
+0100000000000000
+0000000000000000
+0000000000000000
+"""
+
+
 def tournament(c):
     c.palette(0, 2, 20, 10, 4)
     for row in range(3):
@@ -305,6 +345,11 @@ def tournament(c):
             c.stamp(x, y, (SHIELD, HELM, CUP)[row], mirror=x > 80)
         c.stamp(4, y + 17, STAR)
         c.stamp(153, y + 17, STAR)
+    c.palette(13, 8, 7, 2, 2)
+    c.palette(15, 8, 3, 2, 5)
+    c.stamp(116, 64, HUNT_ARCH)
+    c.stamp(104, 64, HUNT_FRONDS)
+    c.stamp(144, 64, HUNT_FRONDS, mirror=True)
     for x in range(0, 160, 16):
         c.palette(x // 8, 11, 2, 1, 6)
         c.stamp(x, 88, "1111111111111111 .1..2..2..2..2.. ..11111111111... ...222222222....")
@@ -410,7 +455,8 @@ def ambient(p, game):
             for j in range(2):
                 c.stamp(j * 16, 0, FLAMES[(i + 2 * j) % 4], mirror=bool(j))
             frames.append(c.patterns())
-        p.animate([(x, y, i) for y in (2, 5, 8) for i, x in enumerate((5, 6, 13, 14))], frames)
+        p.animate([(x, y, i) for y in (2, 5, 8) for i, x in enumerate((5, 6, 13, 14))
+                   if y != 8 or x < 13], frames)
     else:
         # A short reflection below each sail. Leave the chart itself still.
         frames = []
@@ -543,7 +589,7 @@ def map_page(g, title):
         return row.patterns()
 
     # The first stop shows the scale of the run.
-    intro = ("9 STAGES   18 ROOMS", "9 STAGES   3 BOSSES", "9 STAGES   27 GATES")
+    intro = ("9 STAGES   18 ROOMS", "9 STAGES   4 BOSSES", "9 STAGES   27 GATES")
     notes = [
         strip("SAVE FAILED!", ink=1, top=1),
         strip(intro[g], ink=2, top=1),

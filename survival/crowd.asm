@@ -16,7 +16,7 @@ waveSpawn:
     jp roundSpawn
 .boss:
     ld a,[wave]
-    cp FINAL
+    cp CHAMPIONSHIP
     jr nz,.budget
     ; After the first rush, one announced flank on each of the next two
     ; approaches. Admit only in the gap before the next locked target.
@@ -327,7 +327,7 @@ spawn:
     ld hl,bossAdds
     dec [hl]
     ld a,[wave]
-    cp FINAL
+    cp CHAMPIONSHIP
     jr nz,.mix
     ld d,0
     ld a,[cutoff]
@@ -391,9 +391,20 @@ spawn:
     ld l,a
     ld h,HIGH(entryTicks)
     ld a,c
+    cp QUILL
+    jr nz,.other
+    push hl
+    ld a,l
+    add LOW(quillPhase)-LOW(entryTicks)
+    ld l,a
+    ld h,HIGH(quillPhase)
+    ld [hl],68
+    pop hl
+.other:
+    ld a,c
     cp RUNNER
     ld a,0
-    jr z,.posture
+    jr nc,.posture
     ld a,5
 .posture:
     ld [hl],a
@@ -405,7 +416,7 @@ spawn:
     and a
     jr nz,.cadence
     ld a,[wave]
-    cp FINAL
+    cp CHAMPIONSHIP
     ld b,9
     jr z,.cadence
     cp DOZER
@@ -427,7 +438,7 @@ spawn:
     ld a,b
     ld [spawnWait],a
     ret
-.life:   db 2,1,4,3
+.life:   db 2,1,4,3,3
 .dozer:  db 2,1,0,0, 0,2,1,0, 0,1,2,0, 1,0,2,1
 .keeper: db 2,0,2,0, 0,2,1,2, 2,0,2,0, 0,2,1,2
 .lanes:
@@ -552,9 +563,37 @@ herd:
     ld a,[hl+]
     ld [tempY],a
     ld a,[hl+]
+    cp QUILL
+    jr z,.quill
     cp RUNNER
     jr nz,.follow
     call runLane
+    jp .next
+.quill:
+    inc l
+    call fade
+    ld hl,quillMove
+    call courtHunt
+    ; The hook uses two ordinary one-pixel steps. Both must respect
+    ; traffic, closed edges and other enemies, even on a diagonal.
+    ld a,d
+    and a
+    jp z,.next
+    dec a
+    jr z,.one
+    push bc
+    call .track
+    pop bc
+    ld a,[entity]
+    inc a
+    ld l,a
+    ld h,HIGH(enemies)
+    ld a,[hl+]
+    ld [tempX],a
+    ld a,[hl]
+    ld [tempY],a
+.one:
+    call .track
     jp .next
 .follow:
     ld e,a
@@ -586,7 +625,7 @@ herd:
     ld h,HIGH(enemies)
     ld a,[hl]
     cp 1
-    jr nz,.track
+    jr nz,.move
     ld a,[moveDir]
     bit 0,a
     jr z,.west
@@ -620,12 +659,15 @@ herd:
 .south:
     ld a,[moveDir]
     bit 3,a
-    jr z,.track
+    jr z,.move
     ld a,c
     add 16
     cp 132
-    jr nc,.track
+    jr nc,.move
     ld c,a
+.move:
+    call .track
+    jr .next
 .track:
     ld a,[tempX]
     sub b
@@ -669,7 +711,7 @@ herd:
     ld [tempY],a
 .ready:
     call occupied
-    jr c,.next
+    ret c
     ld a,[entity]
     inc a
     ld l,a
@@ -678,7 +720,7 @@ herd:
     ld [hl+],a
     ld a,[tempY]
     cp [hl]
-    jr z,.next
+    ret z
     ld b,l
     jr c,.movedUp
     add 3
@@ -686,7 +728,7 @@ herd:
     ld h,HIGH(traffic)
     ld a,[hl]
     cp CROWD_CAP
-    jr nc,.next
+    ret nc
     inc [hl]
     ld a,l
     sub 8
@@ -697,7 +739,7 @@ herd:
     ld h,HIGH(traffic)
     ld a,[hl]
     cp CROWD_CAP
-    jr nc,.next
+    ret nc
     inc [hl]
     ld a,l
     add 8
@@ -708,6 +750,7 @@ herd:
     ld h,HIGH(enemies)
     ld a,[tempY]
     ld [hl],a
+    ret
 .next:
     ld a,[entity]
     add MOB_SIZE
@@ -895,9 +938,18 @@ fade:
     ret
 
 bossEnter:
-    ; Win by the end of the first star for the full 4,500. The same
-    ; prize covers the whole duel, independent of reinforcement kills.
-    ld a,9
+    ; One prize for the duel, independent of reinforcement kills.
+    ; Full through the first star (through three in the longer hunt).
+    ld a,[wave]
+    cp FINAL
+    ld a,HUNT_PURSE
+    jr z,.prize
+    ld a,[wave]
+    cp CHAMPIONSHIP
+    ld a,TITLE_PURSE
+    jr z,.prize
+    ld a,BASE_PURSE
+.prize:
     ld [bossPrize],a
     ld a,[wave]
     cp DOZER
@@ -915,6 +967,25 @@ bossEnter:
     ld a,64
     jr .setup
 .champion:
+    cp FINAL
+    jr nz,.vehicle
+    ld a,HUNTER_HP
+    ld [boss],a
+    ld a,54
+    ld [bossDelay],a
+    ld a,[px]
+    cp 80
+    ld a,16
+    jr nc,.left
+    ld a,144
+.left:
+    ld [bx],a
+    ld a,72
+    ld [by],a
+    ld a,BOSS
+    ld [boss+3],a
+    jp entranceSound
+.vehicle:
     ld a,CHAMPION_HP
 .setup:
     ld [boss],a
@@ -981,6 +1052,9 @@ dozer:
     ret z
     ld hl,boss+5
     call fade
+    ld a,[wave]
+    cp FINAL
+    jp z,hunter
     ld hl,bossDelay
     dec [hl]
     ld a,[bossState]
@@ -1030,7 +1104,7 @@ dozer:
     ret c                   ; even a patient clear gets 1,000
     dec [hl]
     ld a,[wave]
-    cp FINAL
+    cp CHAMPIONSHIP
     ret nz
     ld hl,lastPack
     ld a,[hl]
@@ -1153,7 +1227,7 @@ dozer:
     ; Keep stepping on the committed heading all the way to the wall.
     ; No reads of Donut's position or D-pad during the rush.
     ld a,[wave]
-    cp FINAL
+    cp CHAMPIONSHIP
     call z,chargeTrail
     ld a,[wave]
     cp KEEPER
@@ -1212,7 +1286,7 @@ dozer:
     ret
 .stop:
     ld a,[wave]
-    cp FINAL
+    cp CHAMPIONSHIP
     jr nz,.single
     ld a,[rushIndex]
     and a
@@ -1436,3 +1510,66 @@ markTarget:
     ld a,c
     ld [aimY],a
     ret
+
+; The map bank returns an event code in WRAM and drop coordinates
+; in BC. Keep the score, pickup and audio paths in the regular bank.
+hunter:
+    ld hl,huntStep
+    call courtHunt
+    ld a,[hunterEvent]
+    and a
+    ret z
+    cp 8
+    jp z,drop
+    cp OPEN_SHELL
+    jp z,starSound
+    cp SLASH
+    jp z,crashSound
+    cp LEAP
+    jp z,rushSound
+    cp VOLLEY
+    jp z,rushSound
+    ld hl,.barbs
+    cp MARK
+    jr nz,.play
+    ld hl,.sickle
+    ld a,[hunterEcho]
+    cp 2
+    jr nz,.play
+    ld hl,.returnCut
+.play:
+    ld a,31
+    ld [alertWait],a
+    jp melody
+.sickle:
+    db 5
+    dw 1673
+    db 5
+    dw 1547
+    db 10
+    dw 1379
+    db 9
+    dw 1849
+    db 0
+.returnCut:
+    db 4
+    dw 1714
+    db 4
+    dw 1849
+    db 4
+    dw 1714
+    db 6
+    dw 1547
+    db 7
+    dw 1923
+    db 0
+.barbs:
+    db 6
+    dw 1547
+    db 6
+    dw 1714
+    db 6
+    dw 1798
+    db 10
+    dw 1881
+    db 0

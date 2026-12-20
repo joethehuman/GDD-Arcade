@@ -45,6 +45,10 @@ ENDC
     ld de,courtArt
     ld bc,courtStubEnd-courtStub
     call copy
+    ld hl,huntStub
+    ld de,courtHunt
+    ld bc,huntStubEnd-huntStub
+    call copy
 IF DEF(COLLECTION)
     xor a
     ldh [rVBK],a
@@ -143,6 +147,20 @@ courtStub:
     jp hl
 courtStubEnd:
 ASSERT courtStubEnd - courtStub <= 16
+
+; Keep the larger hunt routine in Court's map bank. Like courtArt,
+; return to the home bank before touching sound, save or card code.
+huntStub:
+    ld a,BANK(boards)
+    ld [$2000],a
+    call courtHunt + (.enter - huntStub)
+    ld a,SURVIVAL_BANK
+    ld [$2000],a
+    ret
+.enter:
+    jp hl
+huntStubEnd:
+ASSERT huntStubEnd - huntStub <= 16
 
 ; HL source, DE destination, BC length. Composition happens outside VBlank.
 copy:
@@ -345,10 +363,31 @@ upgradeSlot:
 ENDC
 
 newRun:
+IF !DEF(COLLECTION)
+    ; A direct encore reuses the boot sheet. A collection launch
+    ; always installs the complete sheet itself.
+    ld a,[wave]
+    cp FINAL
+    jr nz,.fresh
+    call vblank
+    ld hl,restoreVenues
+    call courtArt
+.fresh:
+ENDC
     ld hl,runVars
     ld bc,endVars-runVars
     call clear
 startWave:
+    ld a,[wave]
+    cp FINAL
+    jr nz,.regular
+    ; While the card or crown is still visible, use its own blank for
+    ; the 112 Stage 9 patterns. No artwork streams during the duel.
+    call vblank
+    ld hl,loadGrounds
+    call courtHunt
+    CHECK_EXIT best
+.regular:
     xor a
     ld [confirmGuard],a
     ld hl,waveVars
@@ -411,6 +450,8 @@ bossRound:
     cp DOZER
     ret z
     cp KEEPER
+    ret z
+    cp CHAMPIONSHIP
     ret z
     cp FINAL
     ret
@@ -541,6 +582,7 @@ ENDC
     xor a
     ld [cueCount],a
     ld [bossState],a
+    ld [hunterEcho],a
     ld a,28
     ld [curtain],a
     ld a,[bx]
@@ -666,9 +708,33 @@ upperPatterns:
     ldh [$ff55],a
     ret
 ENDC
-SECTION "Survival boards", ROMX, BANK[12]
+MACRO VENUE_DMA
+    ASSERT (\1) % 16 == 0
+    ld a,HIGH(\1)
+    ldh [$ff51],a
+    ld a,LOW(\1)
+    ldh [$ff52],a
+    ld a,$08
+    ldh [$ff53],a
+    xor a
+    ldh [$ff54],a
+    ld a,112-1
+    ldh [$ff55],a
+    ret
+ENDM
+IF !DEF(COLLECTION)
+restoreVenues:
+    VENUE_DMA tiles+128*16
+ENDC
+SECTION "Survival boards", ROMX, BANK[12], ALIGN[4]
 boards: INCBIN "build/survival/boards.bin"
 ASSERT @ - boards == 2*MAPLEN*(1+LAST_WAVE)
+grounds: INCBIN "build/survival/grounds.bin"
+ASSERT @ - grounds == 112*16
+loadGrounds:
+    VENUE_DMA grounds
+PURGE VENUE_DMA
+INCLUDE "survival/hunt.asm"
 SECTION "Court shutters", ROMX, BANK[SURVIVAL_ART], ALIGN[4]
 DockFrames: INCBIN "build/survival/hatches.bin"
 ASSERT @ - DockFrames == 6*160

@@ -1,6 +1,6 @@
 # A reader’s guide to the arcade cast
 
-Use these names for the manual. Start with what a player needs to recognize, then explain the reference. See [the editable master index](../arcade/Masters.md), [the playtest plan](Playtest-plan.md), [rooms](../magic/Rooms.md), [waves](../survival/Waves.md) and [boards](../crossing/Boards.md). The local illustrated review includes each sprite in its game colors. This directory distinguishes the source subject from its arcade job. It contains details from Books 1 through 4.
+Use these names for the manual. Start with what a player needs to recognize, then explain the reference. See [the editable master index](../arcade/Masters.md), [the playtest plan](Playtest-plan.md), [rooms](../magic/Rooms.md), [waves](../survival/Waves.md) and [boards](../crossing/Boards.md). The local illustrated review includes each sprite in its game colors. This directory distinguishes the source subject from its arcade job. It covers Books 1 through 4 and includes Book 5 in the Court finale.
 
 - **Book** means the character, creature, spell, item or vehicle is attested. Sizes, colors, matchups, behavior and placement may be adapted.
 - **Adaptation** identifies a specific starting point and gives the part we invented. An alias here is a booklet name.
@@ -215,6 +215,16 @@ A sprint replaces the drop in Magic. The cap and long arms connect both to the s
 
 [Arena-Cast.aseprite](../survival/art/Arena-Cast.aseprite)
 
+### Quill
+
+**Interceptor · Stage 09 · Adaptation · Book 5**
+
+A rust-colored feathered dinosaur with a pale snout, crest and extended tail. Three hits. It looks ahead, crouches, then bounds along the chosen line. Change direction when it folds. A Quill can guard a crown but never wears one.
+
+An invented species for the dinosaur-filled jungle. [Penguin · The Butcher’s Masquerade](https://www.penguin.com.au/books/the-butchers-masquerade-9780241829820)
+
+[Quill.aseprite](../survival/art/Quill.aseprite)
+
 ### Goblin Murder Dozer
 
 **Boss · 32 HP · Stage 03 · Book 1**
@@ -235,15 +245,25 @@ Based on the Over City Village Guard Swordsman in Book 2, ch. 3. The billing, sh
 
 [Pit-Champions.aseprite](../survival/art/Pit-Champions.aseprite)
 
-### Championship Dozer
+### The Champion · Championship Dozer
 
-**Boss · 88 HP · Stage 09 · Adaptation · Book 1**
+**Boss · 88 HP · Stage 08 · Adaptation · Book 1**
 
 Crown, teeth on the grille and blue tracks. Sidestep the first rush and change direction for the second. Expect a third below half health. Use Mongo, Nova or Dash Blast through the shield. Bolts work again after the final crash. The star gives 54 ticks of triple damage.
 
-An arena rematch with the Book 1 machine. The armor, crown and second run are original to this finale. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Penguin · Book 1, p. 40](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=40)
+An arena rematch with the Book 1 machine. The armor, crown and second run are original to the arcade championship. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Penguin · Book 1, p. 40](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=40)
 
 [Pit-Champions.aseprite](../survival/art/Pit-Champions.aseprite)
+
+### VRAH
+
+**Boss · 160 HP · Stage 09 · Adaptation · Book 5**
+
+A green triangular face between hooked forearms. Red hooks call for two dodges. Escape the corner marks and step sideways across the three thorns. The split shell beneath the star takes double damage.
+
+The name belongs to the Book 5 hunter. The mantis design, markings, attacks and arena match were drawn up for Court. [Penguin · The Butcher’s Masquerade](https://www.penguin.com.au/books/the-butchers-masquerade-9780241829820)
+
+[Scythe.aseprite](../survival/art/Scythe.aseprite)
 
 ### Magic Missile
 
@@ -337,7 +357,7 @@ Venue cues distinguish an entrance from a solid wall.
 
 ### Target and charge
 
-**Alarm · Stages 03, 06, 09 · Signal · Play cue**
+**Alarm · Stages 03, 06, 08 · Signal · Play cue**
 
 The alarm and a badge above the boss warn of a rush. Move across the line of attack as the heading locks. Each rush travels straight until the wall.
 
@@ -345,7 +365,7 @@ The alarm and a badge above the boss warn of a rush. Move across the line of att
 
 ### Champion’s rushes
 
-**Guard · Stage 09 · Signal · Play cue**
+**Guard · Stage 08 · Signal · Play cue**
 
 One, two or three stripes show which rush is coming. While the champion is shielded, auto-cast cannot hurt it. You can still use the companion and area attacks.
 
@@ -353,11 +373,21 @@ Armor is a rule of the Championship.
 
 [Court-FX.aseprite](../survival/art/Court-FX.aseprite) · [signals.asm](../survival/signals.asm)
 
+### Landing mark and thorn fan
+
+**Warning · Stage 09 · Signal · Play cue**
+
+Four thin corners follow the target. When they thicken, turn away from that spot. The cut hits on landing. Later, three blades hold still in a fan before they fly. Cross their line.
+
+The red dagger on the HUNTER KILLER introduction nods to Donut’s mark. It is a title ornament. The three crowns advance the wave. [Royal Archives · Book 5, Hunter Killer](https://dcc.nospoilers.wiki/book-5)
+
+[Quill.aseprite](../survival/art/Quill.aseprite) · [hunt.asm](../survival/hunt.asm)
+
 ### Weak side and star
 
-**Opportunity · Stages 03, 06, 09 · Signal · Play cue**
+**Opportunity · Stages 03, 06, 08, 09 · Signal · Play cue**
 
-A star at the opening, an arrow, then a multiplier. For the Keeper, circle to the side indicated. 2× confirms your position. Either Dozer takes the bonus from any direction.
+A star at the opening, an arrow, then a multiplier. For the Keeper, circle to the side indicated. 2× confirms your position. Both Dozers and the open hunter take the bonus from any direction. The Champion gives 3×. The other openings give 2×.
 
 A temporary attack opening. Fading bonus stars on the clock affect points.
 
@@ -739,9 +769,9 @@ Arcade signs for the spell, the arena and the three crossings. [DCC Fan Site · 
 
 ### Stage maps
 
-**Navigation · All three maps · Staging · Books 1, 2, 3, 4**
+**Navigation · All three maps · Staging · Books 1–5**
 
-Travel through a harbor, moonlit roofs and the court. Checks mark completed stages. Look for the diamond at the next open stage and locks ahead. Puddle saves after the third gate.
+Travel through a harbor, moonlit roofs and the court. Court’s last two stops sit beneath the cup and the jungle canopy. Checks mark completed stages. Look for the diamond at the next open stage and locks ahead. Puddle saves after the third gate.
 
 Illustrated routes through three parts of Donut’s show. They compress places and repetitions. [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/) [Dinniman · Carl’s Doomsday Scenario](https://mattdinniman.com/books/carls-doomsday-scenario/) [Dinniman · The Dungeon Anarchist’s Cookbook](https://mattdinniman.com/books/the-dungeon-anarchists-cookbook/) [Dinniman · The Gate of the Feral Gods](https://mattdinniman.com/books/the-gate-of-the-feral-gods/)
 
@@ -800,7 +830,7 @@ All 18 are emblems drawn for the collection. [Trophy art and inscriptions](../ar
 | Magic | One and Done | Paw | Sweep either room in one pounce and finish the stage. |
 | Court | Crowd Control | Nova | Win a stage after defeating at least five enemies with one blast. |
 | Court | Velvet Rope | Shield | Clear Stage 3 or later with all three hearts. |
-| Court | Bite Club | Fang | Win a stage in which Mongo damages the boss. |
+| Court | Bite Club | Fang | Win Stage 3, 6, 8 or 9 after Mongo damages the boss in that attempt. |
 
 ## Set dressing by stage
 
@@ -835,8 +865,8 @@ The settings are suggestions from the books. Room architecture, lighting, scener
 | [W05 · Night Shift](../survival/art/Venue-Fixtures.aseprite) | Dark maintenance bays bring the rail janitors on set. | [Dinniman · The Dungeon Anarchist’s Cookbook](https://mattdinniman.com/books/the-dungeon-anarchists-cookbook/) [Penguin · Drek and Jikininki](https://cdn.penguin.co.uk/dam-assets/books/9780241816240/9780241816240-sample.pdf#page=23) |
 | [W06 · The Keeper](../survival/art/Venue-Fixtures.aseprite) | Bronze battlements and a shield for the Over City guard. | [DCC Fan Site · Village Guard Swordsman](https://www.dccfansite.com/entry/village-guard/) [Royal Archives · Book 2, ch. 3 and 4](https://dcc.nospoilers.wiki/book-2) |
 | [W07 · Pen Break](../survival/art/Venue-Fixtures.aseprite) | Broken gates and claw marks recall the menagerie. | [DCC Fan Site · The Menagerie](https://www.dccfansite.com/book/1/ch/46/) |
-| [W08 · Last Call](../survival/art/Venue-Fixtures.aseprite) | Floodlights, speakers and a checked stage for the last crowd. | [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/) |
-| [W09 · Championship](../survival/art/Venue-Fixtures.aseprite) | A crown, pennants and a reinforced version of the first boss. | [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/) |
+| [W08 · Championship](../survival/art/Venue-Fixtures.aseprite) | Cup, checks, speakers and laurels frame the crown. Last Call is Wave 5. The Champion reuses the reinforced Dozer. | [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) |
+| [W09 · Hunting Grounds](../survival/art/Hunting-Grounds.aseprite) | Jungle canopy, shattered stairs, claw marks and a faint masquerade mask. | [Penguin · The Butcher’s Masquerade](https://www.penguin.com.au/books/the-butchers-masquerade-9780241829820) |
 | [P01 · Mongo’s Hatchery](../crossing/art/Hatchery.aseprite) | Eggs, bowls and bars suggest Mongo’s menagerie. | [Crawler 4,122 · Mongo](https://crawler4122.com/book-1/mongo/) [DCC Fan Site · The Menagerie](https://www.dccfansite.com/book/1/ch/46/) |
 | [P02 · Freight Landing](../crossing/art/Freight.aseprite) | A supply dock with warning stripes and hoist hooks. | [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Mana Toast · Goblin Copper Chopper](https://manatoastmedia.com/dcc-chopper/) |
 | [P03 · Flooded Pens](../crossing/art/Pens.aseprite) | A flooded pet pen with boards, trough and spigot. | [DCC Fan Site · The Menagerie](https://www.dccfansite.com/book/1/ch/46/) |

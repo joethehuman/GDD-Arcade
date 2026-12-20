@@ -290,6 +290,17 @@ contact:
     ld a,[invincible]
     and a
     ret nz
+    ld a,[wave]
+    cp FINAL
+    jr nz,.pack
+    ld a,[boss]
+    and a
+    jr z,.pack
+    ld hl,huntContact
+    call courtHunt
+    jr c,.hurt
+    ret
+.pack:
     ld hl,enemies
 .loop:
     ld a,[hl]

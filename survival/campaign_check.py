@@ -1,4 +1,4 @@
-"""Exercise every upgrade distribution through to the Arena Champion.
+"""Exercise every upgrade distribution through to Hunting Grounds.
 
 Run after make survival. Every entry comes from a cold boot, normal inputs
 and a legal run. The collector is a fast control heuristic, not a human.

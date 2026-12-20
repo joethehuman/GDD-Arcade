@@ -16,7 +16,7 @@ The adjacent `Build.md` records the exact main commit, verification and checksum
 | --- | --- | --- |
 | Princess Puddle Jumper | Rescue Carl, Mongo and Donut through three different gates. | [Controls](crossing/README.md) · [9 stages, 27 gates](crossing/Boards.md) |
 | Magic Missile Mayhem | Clear both rooms. Keep the first room’s score and regain one heart up to three. | [9 stages, 18 rooms](magic/README.md#nine-stages) |
-| Royal Court Chaos | Clear every wave and any boss. Keep your permanent powers and earn a fresh Royal Favor on stages 4–9. | [Upgrades](survival/README.md) · [9 stages, 34 waves and 3 bosses](survival/Waves.md) |
+| Royal Court Chaos | Clear every wave and any boss. Keep your permanent powers and earn a fresh Royal Favor on stages 4–9. | [Upgrades](survival/README.md) · [9 stages, 33 waves and 4 bosses](survival/Waves.md) · [Book 5 review](survival/Book5.md) |
 
 Press **A** or **Start** at the dedication and title. Release between presses. Choose with the D-pad and play with **A**. **Start** pauses, **Start → Down → A** opens the stage map and **Select** returns to Games. On the title or picker, **Select** opens trophies.
 

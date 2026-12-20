@@ -61,7 +61,7 @@ def path(start, aim, speed, keeper):
 def observe_rush(g, x, y, raw, slot):
     stage, phase, index = g("wave")+1, g("bossState"), g("rushIndex")
     delay = g("bossDelay")
-    assert index in ((0, 1, 2) if stage == 9 else (0,))
+    assert index in ((0, 1, 2) if stage == 8 else (0,))
     if phase == 0:
         g.active = None
         return
@@ -75,13 +75,13 @@ def observe_rush(g, x, y, raw, slot):
         assert lock and lock["start"] == (x, y) and duration-lock["ticks"] == delay
         lock["ticks"] += 1
         # Only the attack badge. No reticle or projected floor crosses.
-        icon = ((17, 12), (36, 4), (8, 12))[index] if stage == 9 else (16, 12)
+        icon = ((17, 12), (36, 4), (8, 12))[index] if stage == 8 else (16, 12)
         assert tuple(raw[slot+2:slot+4]) == icon and not g("cueCount")
         assert all(not raw[i] or raw[i+2] != 8 for i in range(slot+4, 160, 4))
         px, py = g("px"), g("py")
         if "aim" not in lock:
             gap = max(abs(px-x), abs(py-y))
-            window = {3: 16, 6: 11, 9: (6, 6, 4)[index]}[stage]
+            window = {3: 16, 6: 11, 8: (6, 6, 4)[index]}[stage]
             if gap <= 36:
                 window = 16
             assert bool(g("aimFixed")) == (delay <= window)
@@ -100,12 +100,12 @@ def observe_rush(g, x, y, raw, slot):
         nx, ny, stop = next(g.course)
         assert (x, y, phase != 2) == (nx, ny, stop), (g.frame, lock, x, y, phase)
         if stop:
-            again = stage == 9 and (lock["rush"] == 1 or
+            again = stage == 8 and (lock["rush"] == 1 or
                                     (lock["rush"] == 2 and g.previous_hp < 44))
             if again:
                 assert (phase, delay, index) == (4, 10, lock["rush"])
             else:
-                assert (phase, delay, index) == (3, {3: 35, 6: 60, 9: 54}[stage], 0)
+                assert (phase, delay, index) == (3, {3: 35, 6: 60, 8: 54}[stage], 0)
             g.active = None
             g.stop = (x, y)
         g.previous_hp = g("boss")
@@ -129,7 +129,7 @@ def trial(h, v, vertical):
     with Game(ROM) as g:
         for duration, held in json.loads((SOURCE/"fast-cast.json").read_text()):
             g.step(duration, held)
-            if g("wave") == 8 and g("boss"):
+            if g("wave") == 7 and g("boss"):
                 break
         assert g("mode") == PLAY and g("heart") == 3
         g.locks, g.active = [], None

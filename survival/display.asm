@@ -395,6 +395,15 @@ goalColors:
     cp DUEL
     jr nz,.copy
     ld hl,.boss
+    ld a,[wave]
+    cp CHAMPIONSHIP
+    jr nz,.copy
+    ld a,SPLIT
+    ld [floorColors+19],a
+    ; The eighth letter needs the spare cell between hearts and bar.
+    ld de,floorColors+3
+    ld bc,16
+    jp copy
 .copy:
     ld de,floorColors+4
     ld bc,16
@@ -488,6 +497,12 @@ hud:
     ASSERT @ - .survive == 3*11
 .boss:
     ld b,a
+    ld a,[wave]
+    cp CHAMPIONSHIP
+    jr nz,.badge
+    dec hl
+.badge:
+    ld a,b
     ld [hl],37
     and a
     jr z,.bar
@@ -517,23 +532,30 @@ hud:
 .multiply:
     ld [hl],246
     ld a,[wave]
-    cp FINAL
+    cp CHAMPIONSHIP
     jr nz,.bar
     inc [hl]
 .bar:
     inc hl
     ld a,[wave]
     cp FINAL
+    jr z,.hunter
+    cp CHAMPIONSHIP
     jr z,.champion
     cp DOZER
     ld a,b
     jr nz,.wide
     add a
     jr .wide
+.hunter:
+    push hl
+    ld hl,.shell
+    jr .scale
 .champion:
     ; Round up so even a single surviving point shows a sliver.
     push hl
     ld hl,.health
+.scale:
     ld c,b
     ld b,0
     add hl,bc
@@ -549,6 +571,12 @@ hud:
     call bossName
     jr .powers
 .score:
+    ld a,[wave]
+    cp CHAMPIONSHIP
+    jr nz,.award
+    xor a
+    ld [floorMap+12],a
+.award:
     HUD_SCORE score,floorMap+13,'0',0
 .powers:
     ld hl,floorMap+17*32
@@ -700,6 +728,11 @@ hud:
         db (hp*64+CHAMPION_HP-1)/CHAMPION_HP
     ENDR
 
+.shell:
+    FOR hp, HUNTER_HP+1
+        db (hp*64+HUNTER_HP-1)/HUNTER_HP
+    ENDR
+
 bossName:
     ld hl,.dozer
     ld a,[wave]
@@ -708,7 +741,12 @@ bossName:
     ld hl,.keeper
     cp KEEPER
     jr z,.show
+    ld hl,.hunter
+    cp CHAMPIONSHIP
+    jr nz,.show
     ld hl,.champ
+    ld a,[hl+]
+    ld [floorMap+12],a
 .show:
     ld de,floorMap+13
     REPT 7
@@ -719,8 +757,9 @@ bossName:
     ret
 .dozer:  db " DOZER "
 .keeper: db " KEEPER"
-.champ:  db " CHAMP!"
-    ASSERT @ - .dozer == 3*7
+.hunter: db "  VRAH "
+.champ:  db "CHAMPION"
+    ASSERT @ - .dozer == 3*7+8
 
 ; Fill B eight-pixel cells, A pixels lit.
 gauge:

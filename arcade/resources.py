@@ -118,7 +118,10 @@ def measure():
                ("CrownMap", "CrownAttrs", "Background", "Objects", "tiles", "actors", "Covers"))
     assert addr["courtArt"] == addr["cardColors"] + map_bytes == 0xd240
     assert 0 < addr["courtStubEnd"] - addr["courtStub"] <= 16
-    assert addr["courtArt"] + 16 <= addr["allVars"]
+    assert addr["courtHunt"] == addr["courtArt"] + 16
+    assert 0 < addr["huntStubEnd"] - addr["huntStub"] <= 16
+    assert addr["courtHunt"] + 16 <= addr["allVars"]
+    assert addr["grounds"] % 16 == 0 and addr["loadGrounds"]-addr["grounds"] == 112*16
     rooms = {}
     for n in range(20):
         key = f"Map{n}"
