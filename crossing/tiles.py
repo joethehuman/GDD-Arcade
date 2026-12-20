@@ -25,11 +25,11 @@ ACTORS = {
     "Dozer": 32, "Engineer": 24, "Chopper": 32,
     "Lemur": 24, "Giraffe": 56, "Wagon": 32,
     "Jikininki": 24, "Drek": 56, "Monorail": 32, "Train": 32, "Express": 40,
-    "OctoShark": 24, "Fish": 24, "Jelly": 32, "Skiff": 32, "Biplane": 24,
+    "OctoShark": 24, "Naiad": 24, "Fish": 24, "Jelly": 32, "Skiff": 32, "Biplane": 24,
     "Crates": 40, "Plank": 32, "Canopy": 48, "Pontoon": 40, "Cargo": 40,
 }
 SCENERY = {"Doors": 32, "Hatchery": 192, "Freight": 160, "Pens": 160, "Station": 160,
-           "City": 160, "Tangle": 160, "Harbor": 144, "Akula": 128, "Regatta": 112}
+           "City": 160, "Tangle": 160, "Harbor": 144, "Akula": 128, "RiverPalace": 208}
 ASSETS = ACTORS | SCENERY
 RIDES = {"Crates", "Plank", "Canopy", "Pontoon", "Cargo"}
 CRATE_INSET = 1  # the square corner lugs support a paw at either end
@@ -44,7 +44,8 @@ def read_art(editor):
     """Export the layered, indexed source cels without resampling them.
 
     Top and bottom each have four inks on actors, including the backing.
-    Index eight is transparent. Static scenery chooses a ramp per cell.
+    Index eight is transparent on actors. Static stamps are opaque.
+    River Palace uses a third ramp for its dock, shared with the timber.
     """
     for name, width in ASSETS.items():
         path = BUILD / f"crossing-{name}.png"
@@ -53,20 +54,23 @@ def read_art(editor):
                         "--data", str(path.with_suffix(".json"))], check=True)
         with Image.open(path) as im:
             assert im.mode == "P" and im.height == 16 and im.width % width == 0
-            pal = im.getpalette()[:24]
+            # Aseprite puts the clear swatch after the last complete ramp.
+            clear = im.info["transparency"]
+            assert clear == 8 or (name in SCENERY and clear == 12)
+            pal = im.getpalette()[:3 * clear]
             COLORS[name] = [tuple(bytes(pal[j:j + 3]).hex() for j in range(i, i + 12, 3))
-                            for i in (0, 12)]
+                            for i in range(0, len(pal), 12)]
             cells = im.load()
             if name in SCENERY:
                 CHUNKS[name] = [cells[x, 0] // 4 for x in range(0, width, 16)]
                 for x in range(width):
                     for y in range(16):
-                        assert cells[x, y] // 4 == CHUNKS[name][x // 16]
+                        assert cells[x, y] < clear and cells[x, y] // 4 == CHUNKS[name][x // 16]
             else:
                 for x in range(im.width):
                     for y in range(16):
                         assert cells[x, y] == 8 or cells[x, y] // 4 == y // 8
-            poses = [tuple("".join("." if cells[x, y] == 8 else str(cells[x, y] % 4)
+            poses = [tuple("".join("." if cells[x, y] == clear else str(cells[x, y] % 4)
                                    for x in range(offset, offset + width)) for y in range(16))
                      for offset in range(0, im.width, width)]
             assert len(poses) in (1, 2, 4, 8)
@@ -107,7 +111,7 @@ DRIFT = {
     },
     "Harbor": {5: "00001110", 6: "00010000"},
     "Akula": {4: "00111000", 5: "00000100"},
-    "Regatta": {4: "00011000", 5: "00100100"},
+    "RiverPalace": {4: "00011000", 5: "00100100"},
 }
 
 # The heads in the source atlas repeat. Keep the original shoulders and
@@ -151,14 +155,14 @@ SCENES = (
     ("Tangle",   {0: "0101010101", 7: "7456456857"}),
     ("Harbor",   {0: "0101010101", 3: "3526544533", 5: "7584568547", 7: "7546584587"}),
     ("Akula",    {0: "1000100010", 4: "7652546457", 7: "3456544653"}),
-    ("Regatta",  {0: "0101010101", 3: "6542454356", 7: "3544454453"}),
+    ("RiverPalace", {0: "3012001C01", 3: "4567858654", 7: "B9A9999A9B"}),
 )
 
 # Gates and six lanes from the top. Positive speeds move right in sixteenths
 # of a pixel per tick. A blank row always represents a safe bank.
 NAMES = ("MONGO'S HATCHERY", "FREIGHT LANDING", "FLOODED PENS",
          "OVER CITY", "PLATFORM 83", "IRON TANGLE",
-         "GNOME FORTRESS", "THE AKULA", "ROYAL REGATTA")
+         "GNOME FORTRESS", "THE AKULA", "RIVER PALACE")
 STAGES = (
     ((24, 72, 136), (
         ("Grub", 96, -9, 70), None, ("Tuskling", 88, 8, 12), None,
@@ -199,7 +203,7 @@ STAGES = (
     )),
     ((24, 88, 136), (
         ("Plank", 256, -20, 104), ("Pontoon", 256, 10, 22), None,
-        ("OctoShark", 88, 16, 56), ("Skiff", 64, -16, 9), ("Shoal", 88, 16, 44),
+        ("Naiad", 88, 16, 56), ("Skiff", 64, -16, 9), ("Shoal", 88, 16, 44),
     )),
 )
 
@@ -327,7 +331,7 @@ def check_span(name, body, inset):
         return
     occupied = [x for x, col in enumerate(zip(*body)) if set(col) & set("123")]
     assert occupied == list(range(1, width - 1)), name
-    if name in PAIRS or name in ("Giraffe", "Drek"):
+    if name in PAIRS or name in ("Giraffe", "Drek", "Naiad"):
         # A single contact interval must read as a single silhouette.
         pending = {(x, y) for y, row in enumerate(body) for x, c in enumerate(row) if c in "123"}
         stack = [pending.pop()]
@@ -338,7 +342,7 @@ def check_span(name, body, inset):
                     if (u, v) in pending:
                         pending.remove((u, v))
                         stack.append((u, v))
-        assert not pending, (name, "disconnected pair")
+        assert not pending, (name, "disconnected silhouette")
 
 
 # A full lap is one byte wide. Positions are physical left edges, not

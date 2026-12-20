@@ -783,7 +783,7 @@ Spawn:
     ret
 
 CrossingTimes:
-    ; The Regatta combines three lanes and two decks. Allow a full
+    ; River Palace combines three lanes and two decks. Allow a full
     ; crossing even when the far arch is the first rescue.
     db 18, 17, 16, 15, 14, 13, 12, 11, 11
     ASSERT @ - CrossingTimes == BOARD_COUNT

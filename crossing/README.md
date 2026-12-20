@@ -30,6 +30,8 @@ Flooded Pens, Over City and stages 7–9 each have four starting arrangements. T
 
 Each new furthest row earns 10. Earn 20 extra for a close departure or a centered landing. A gate pays 100 plus a speed bonus starting at 150 that drops 10 every 60 ticks from the first hop. A clean stage adds 100. The live score includes the current climb. Any miss costs the clean finish and all points and centered landings from that crossing. Claimed gates keep their points while hearts remain. A new attempt restores eligibility for the clean bonus and all skills. The next trip starts with the full speed award. The collection saves only when the third gate lights up. The direct build updates its session best after each gate and shifts opening positions on each new run.
 
+**[River Palace](Boards.md#9--river-palace)** follows Gnome Fortress and The Akula. Dodge the fish pair, flying skiff and blue-green Naiad. Wait on the jungle bank, board a pontoon and transfer to timber for the final jump. The [Book 5 handoff](River%20Palace.md) covers art, references, packaging and integration.
+
 See [stage layouts and timings](Boards.md), [source art](Art.md) and [review notes](Review.md).
 
 ## Build and test
@@ -49,6 +51,7 @@ python crossing/visibility.py build/arcade/arcade.gbc
 python crossing/check_restart.py
 python crossing/check_party.py
 python crossing/check_rides.py
+python crossing/check_palace.py
 make check-colors arcade-report
 ```
 
@@ -56,6 +59,7 @@ The first line builds `build/dungeon-crossing.gbc`, a direct-boot 512 KiB CGB MB
 
 - [playtest.py](playtest.py) reads lane state to plan legitimate moves, writes button durations to `build/crossing-clear.json`, events to `build/crossing-frames.json`, and images to `build/crossing-evidence/`. It replays those buttons after a cold boot. Pass `--rom path/to/copy.gbc` to check a matching review copy. Images from previous builds can remain in the same folder. Use the current frame manifest to select them.
 - After building the collection and the direct cartridges, [check_restart.py](check_restart.py) checks both pause menus, the crossing clock, repeated misses on the final rail, button aliases, failed save feedback and the standalone score reset. [check_party.py](check_party.py) tests all six gate orders on each of the 24 stage and arrangement combinations, plus power cycles and reserved save fields. [check_rides.py](check_rides.py) covers all starts, both escapes, loss, edge travel, a sidestep, a dependable deck and all three possible final gates before a defeat and after a fresh retry. [visibility.py](visibility.py) compares lane graphics with contact positions.
+- For a focused finale check, run [check_palace.py](check_palace.py) after building the collection and three direct targets. It exercises the four starts, every gate order, both sides of the swimmer, retreat, restart, last-heart retry, previous saves and the Puddle ending. Pass the collection and a copy of pre-palace main to [visibility.py](visibility.py) with `--dock` for a comparison of retained art and contact data.
 - [carry.py](carry.py) seeds two counters to test otherwise unreachable score limits. Leave this separate from play footage. [timing.py](timing.py) reads contact and lane data from the linked ROM. It writes the all-phase model to `build/crossing-timing.json`.
 - [dive_test.py](dive_test.py) and [sound_test.py](sound_test.py) use the current cold tape to reach each stage. [probe.py](probe.py) checks the prefetch, incoming lamps, diving decks, aim and rewards. Its two optional flags exercise all gate orders at varied timings and one uninterrupted 32-round session. Results go to `build/crossing-probes.json`.
 
