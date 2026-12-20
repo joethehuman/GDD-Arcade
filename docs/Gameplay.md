@@ -1,13 +1,47 @@
 # Goddamnit Donut Arcade
+
 ## Collection gameplay reference
 
-**Three games, nine stages each.** Stage 1 is open in each game. Clear a stage to unlock the next permanently. Every attempt starts with three hearts and zero stage points. A hit costs one heart. Keep playing while you have hearts left. Lose the last one and the attempt ends. Press A to try the whole stage again, as often as you like.
+Use this guide for the private manual and carton. It describes the integrated collection on `main` for final handheld acceptance. The [build and verification instructions](../README.md#build-and-verify) identify the cartridge. [The cast guide](Sprite-glossary.md) covers character names and artwork.
 
-**Choose and pause.** Press A or Start on the dedication and again on the title. Release between presses. The picker starts on Princess Puddle Jumper, followed by Magic Missile Mayhem and Royal Court Chaos. Use the D-pad to choose a game and a stage. A plays. B steps back. Start pauses. B or Start resumes from pause. Start → Down → A takes you to the current stage map. Select leaves play for the game picker.
+**3 games · 27 stages · 18 trophies**
 
-**Results.** A advances after stages 1–8. After Stage 9 it returns to Games or offers the ending. B opens the map. Start replays Magic or Puddle and opens Court upgrades. To replay a Court clear, press B then A. Pausing keeps your place. Restarting, replaying or leaving and coming back begins a fresh attempt.
+Each game has nine stages. Stage 1 is open in all three. Clear a stage to unlock the next permanently. Every attempt starts with three hearts and zero stage points. A hit costs one heart. Keep playing while you have hearts left. Lose the last one and the attempt ends. Press A to try the whole stage again, as often as you like.
+
+**Getting started.** Press A or Start on the dedication and again on the title. Release between presses. The picker starts on Princess Puddle Jumper, followed by Magic Missile Mayhem and Royal Court Chaos. Use the D-pad to choose a game and a stage. A plays. B steps back. Start pauses. B or Start resumes from pause. Start → Down → A takes you to the current stage map. Select leaves play for the game picker.
+
+**Pause or leave.** Pause keeps your place, including temporary bonuses. Restarting, replaying, returning through the menus or powering off ends the attempt. In Magic and Court, use Stage Map and press A to start over. Puddle also offers Restart Stage in the pause menu.
+
+| Screen | A | B | Start |
+| --- | --- | --- | --- |
+| Stage map | Play or replay the selected stage | Games | Play in Puddle or Magic, Upgrades in Court |
+| Last heart lost | Retry the entire stage | Stage map | Upgrades in Court |
+| Stage 1–8 clear | Next stage | Stage map | Replay in Puddle or Magic, Upgrades in Court |
+| Stage 9 clear | Games, or Ending on the first verified 27th clear | Stage map | Replay in Puddle or Magic, Upgrades in Court |
+
+To replay a Court clear, press B then A. On a loss, changing equipment in Upgrades keeps the new choice for your next attempt.
 
 **One automatic save.** Each game’s TOTAL adds its nine stage bests. A better clear replaces the previous best. Ties, lower scores and losses leave it intact. Replays can earn trophies. Unlocks, purchases, equipment, records and unread stars survive power-off. Powering off ends an unfinished attempt. If a result says NOT SAVED, the last verified save is the safe point.
+
+**Earlier saves.** A best from an unmatched Magic room still counts toward TOTAL. Its stage starts in Room 1 with zero points. The first full clear keeps whichever score is higher. Older Puddle gate flags do not resume a crossing. See [save compatibility](Nine-stages.md#bringing-an-earlier-save-forward).
+
+## Stage index
+
+The columns follow the game picker. A row describes three independent stages. The bold Magic room supplies the map name. Puddle times apply to each crossing. Court wave counts exclude the three bosses.
+
+| Stage | Princess Puddle Jumper | Magic Missile Mayhem · Room 1 → Room 2 | Royal Court Chaos |
+| --- | --- | --- | --- |
+| 1 | Mongo’s Hatchery · 18s | **Moon Court** → Furnace | Green Room · 2 waves |
+| 2 | Freight Landing · 17s | **High Keep** → Feed Run | Feeding Time · 3 waves |
+| 3 | Flooded Pens · 16s | Open Cages → **Hatchery** | Murder Dozer · 2 waves + boss |
+| 4 | Over City · 15s | Bell Tower → **Sky Market** | Loading Dock · 4 waves |
+| 5 | Platform 83 · 14s | Rooftops → **Platform 83** | Night Shift · 4 waves |
+| 6 | Iron Tangle · 13s | Transfer → **Iron Tangle** | The Keeper · 3 waves + boss |
+| 7 | Gnome Fortress · 12s | **Sand Castle** → Watchtower | Pen Break · 5 waves |
+| 8 | The Akula · 11s | Hump Town → **Trophy Hall** | Last Call · 6 waves |
+| 9 | Royal Regatta · 11s | Backstage → **Best in Show** | Championship · 5 waves + Champion |
+
+[Crossing layouts](../crossing/Boards.md) · [Room pairs](../magic/README.md#nine-stages) · [Wave objectives and recovery](../survival/Waves.md#stage-routes)
 
 ## Princess Puddle Jumper
 
@@ -19,19 +53,19 @@
 
 **Recovery.** A miss costs one heart, the clean bonus and the points and precision progress from that crossing. With hearts left, return to the bottom dock with a full clock and speed bonus. Completed rescues and their points stay with you. After the last heart, A opens all three gates again. Start at 0/3 with a fresh chance at the clean bonus. Only the third rescue saves the stage.
 
-**Banks.** Rest and line up while the clock runs. Every gate has traffic or a ride in front of it. Watch for the slower lemur in Over City. Line up on Platform 83’s only bank before crossing the two monorails and the Drek pack. Iron Tangle has no bank. Look for room behind the slow janitor before you commit to the last three lanes.
+**Banks.** You can wait and line up here while the clock runs. Stages 1, 2 and 7 have two intermediate banks. Stage 6 has none. The others have one each. Every gate has traffic or a ride in front of it. Watch for the slower lemur in Over City. Line up on Platform 83’s only bank before crossing the two monorails and the Drek pack. Iron Tangle has no bank. Look for room behind the slow janitor before you commit to the last three lanes.
 
-**Starting layouts.** Stages 3, 4, 7, 8 and 9 each have four arrangements. Launch timing picks the first. Ordinary misses and rescues keep it. A last-heart retry or Restart Stage moves to the next arrangement. To abandon this attempt and all its lit gates, pause, press Down twice and A, then move from Cancel to Restart and tap A again. B backs out.
+**Starting layouts.** Stages 3, 4, 7, 8 and 9 each have four arrangements. Launch timing picks the first. Ordinary misses and rescues keep it. A retry after the last heart or a confirmed Restart Stage moves to the next arrangement. To abandon this attempt and all its lit gates, pause, press Down twice and A, then move from Cancel to Restart and tap A again. B backs out.
 
 ## Magic Missile Mayhem
 
 **18 rooms in nine pairs.** Run and steer with Left and Right. Tap A for a low jump or hold to go higher. Hold B to cast repeatedly. Press Down to drop through a shelf or fall faster. Trap foes in blue seals and land on top to pop them. Stars mark the largest linked group. Purple warns of escape. From Stage 4, move off the gold line before lightning strikes.
 
-**Scoring and recovery.** Pops pay 100, 200, 400, 800, 1,600, 3,200 and 6,400 while the chain holds. A hit or empty chain meter breaks the chain. A one-pounce sweep adds 500 per room. Each second left on the 40-second clock adds 10. Play continues at zero. Room 2 carries the points, restores one heart up to three and resets the chain and timer. Clear both rooms in one attempt. Losing the last heart in either room sends the next attempt back to Room 1.
+**Scoring and recovery.** Pops pay 100, 200, 400, 800, 1,600, 3,200 and 6,400 while the chain holds. A hit or empty chain meter breaks the chain. A one-pounce sweep adds 500 per room. Each second left on the 40-second clock adds 10. Play continues at zero. Press A to skip the two-second break. Room 2 carries the points, restores one heart up to three and resets the chain and timer. Each room waits for a fresh Left, Right, A or B press. Clear both rooms in one attempt. Losing the last heart in either room sends the next attempt back to Room 1.
 
 ## Royal Court Chaos
 
-**34 waves plus three bosses.** Steer in eight directions. Donut fires at the nearest threat. A dashes and B triggers Nova. Survive the clock, defeat the quota or hunt the gold crowns. Each crystal shortens Nova’s recharge. Every sixth refills it and starts Surge for faster casting and double ordinary kill and crystal points. Red hearts heal one and give crystal credit. Scheduled breaks restore one missing heart. Clear every wave and any boss in one attempt.
+**34 waves plus three bosses.** Steer in eight directions. Donut fires at the nearest threat. A dashes and B triggers Nova. Survive the clock, defeat the quota or hunt the gold crowns. Each crystal shortens Nova’s recharge. Every sixth refills it and starts Surge for faster casting and double ordinary kill and crystal points. Red hearts heal one and give crystal credit. Scheduled breaks restore one missing heart. Clear every wave and any boss in one attempt. Losing your last heart anywhere in a stage means starting at Wave 1 with zero points, empty crystal slots and no active favor.
 
 **Permanent upgrades.** Earn one point at Court totals of 2,000, 10,000, 20,000, 32,000, 45,000 and 60,000. Press Start on a Court map or result. Up and Down choose, A buys a level, Start equips for free and B returns. Purchases save immediately. The first purchase equips automatically. One power applies across all stages. You can save points. The map shows the equipped power and LV1 or MAX. With unspent points and an empty slot it reads **NO POWER**. To check the active power during play, pause and choose Controls.
 
@@ -47,6 +81,6 @@
 
 ## Trophies and Grand Champion
 
-Select at the title or picker opens trophies. Start switches Goals and Skills. The skill rows follow the picker order. A opens a case or jumps to the next unread one. Read a case to clear its star. Nine goals track progress and nine skills reward specific feats on completed stages. See [all 18 conditions](../arcade/Menu-review.md#all-18-trophies).
+Select at the title or picker opens trophies. Start switches Goals and Skills. Game-specific goals and the skill rows follow the picker order. A opens a case or jumps to the next unread one. Read a case to clear its star. Nine goals track progress and nine skills reward specific feats on completed stages. See [all 18 conditions](../arcade/Menu-review.md#all-18-trophies).
 
-**Clear all 27 stages in any order.** Skill trophies are optional. The first verified finish offers A Ending on the result. Press A for the celebration, again for credits and again for Games. Select exits. To watch later, open the bottom-right Grand Champion case on Goals and press Start. Previously completed saves can replay it too.
+**Clear all 27 stages.** You can finish the games in any order. Skill trophies are optional. The first verified finish offers A Ending on the result. Press A for the celebration, again for credits and again for Games. Select exits. To watch later, open the bottom-right Grand Champion case on Goals and press Start. Previously completed saves can replay it too. Keep the celebration and credits a surprise in the printed copy.

@@ -1,74 +1,75 @@
 # Arcade handoff
 
+**December 19, 2026 · Final handheld acceptance pending.** Use `main` for Goddamnit Donut Arcade. All completed work is integrated. Fetch `origin/main` before starting new work. Keep earlier worktrees and ROMs as history.
+
+| Item | Where to look |
+| --- | --- |
+| Current cartridge | `ROMs/Current Main/Goddamnit Donut Arcade - MAIN.gbc` on the project Mac |
+| Build identity | `ROMs/Current Main/Build.md` and the matching SHA-256 file |
+| Source and rebuild | [Build from main](../README.md#reproduce-from-committed-sources) · [Cartridge and banks](../arcade/README.md#cartridge-and-banks) |
+| Game and packaging | [Gameplay reference](Gameplay.md) · [All 18 trophies](../arcade/Menu-review.md#all-18-trophies) · [Cast guide](Sprite-glossary.md) |
+
+The acceptance image is 524,288 bytes. Its SHA-256 is `5b8345a8d99be5a2f6f83380c080d25dfe0bbb0efe86668659766da660f39369`. The final game change was `cec4612`. The handoff commit changes only documentation. Use the full **main** commit in the build record to identify the source.
+
+## Final handheld acceptance
+
+Joe makes the final call on gameplay, any cartridge operation, tagging and release. No v1.0.0 tag or release has been made. Keep the gift private. Use disposable progress for testing and protect the player’s save. Record the build hash, device, firmware and any failed step.
+
+- [ ] **Boot and buttons.** Check the dedication, title, Puddle → Magic → Court order, maps and both trophy shelves. Hold A through a transition and try Select during launch. Check the full HUD, pause, resume, map return and a replay.
+- [ ] **Puddle.** On Platform 83, miss with 2/3 rescues. With hearts left, check the starting dock, full clock and retained rescues. Lose the last heart and retry at 0/3. Try Restart Stage and a striped deck on stages 7–9. Check the warning notes and a B retreat.
+- [ ] **Magic.** Carry points and up to one restored heart into Room 2. Lose in Best in Show. Retry at Backstage with 40 seconds and an empty chain. Try holding A through the break and retry.
+- [ ] **Court.** Check Fast Cast MAX and another equipped power in Championship. Lose against the Champion and retry from Wave 1. Judge the return trip and choose a fresh Royal Favor after Wave 2. Confirm the purchased level and equipment stay put.
+- [ ] **Finish and sound.** Check the Stage 9 actions, Grand Champion, credits inscription and replay from the trophy card. Listen to the speaker across play, pause, a loss, a clear and both ending pages.
+- [ ] **Cold boot.** After a verified save, note stage bests, unlocks, unread stars, Court purchases and equipment. Power cycle with disposable progress. Verify those records survive and unfinished play starts fresh.
+
 ## Full-stage retries
 
-This review continues Dock Return at `fa06e61`. In each game a retry goes through the [fresh stage rules](Gameplay.md). Keep all three rescues, both rooms or every wave and boss together. A pause keeps live progress. A map return, replay, retry, restart or cold boot always starts the stage over. Only a clear posts a score and skills. Save IDs, equipment and earlier records stay intact.
+Every attempt starts with three hearts, zero stage points and fresh temporary resources. Pause keeps live play. Leaving, restarting, replaying or losing the last heart starts the next attempt at the dock, Room 1 or Wave 1. Only a completed stage can improve the record or add a skill trophy. See [the save rules](../arcade/Menu-review.md#one-automatic-save) and [earlier Magic saves](Nine-stages.md#bringing-an-earlier-save-forward).
 
-On the Chromatic, spend a last heart at 2/3 on Platform 83, in Best in Show and against the Champion. Check the new stage opening, the effect of a held A and whether the change from the defeat card is clear. Compare a full Championship attempt with Fast Cast and another favorite power. Check the effort of reaching the boss again before considering balance changes.
+## Integration history
 
-## Dock return · Handheld review
+The previous main is `d71324608376922a10955a9278555badd68bdead`. It remains in Git history and is pinned locally as `refs/rollback/arcade-pre-integration-d713246`. To inspect it without changing main, use `git show d713246`. The matching image remains in `ROMs/Review/goddamnit-donut-arcade-nine-stages_2026-12-18_d713246.gbc`. A source rollback does not restore battery data.
 
-Starting from RC2.5 at `a071e2d`, the picker and trophy shelves put Puddle first. Save IDs, records and unlock rules stay in place. Each Puddle rescue now needs a full crossing. See the [updated lanes and timing checks](../crossing/Boards.md) for stages 4–6 and the [gameplay reference](Gameplay.md) for the booklet changes.
+| Revision | Work present on main |
+| --- | --- |
+| `d713246` | Shared colors, menus, three hearts, automatic records, Court progression and 18 Magic rooms paired into nine stages |
+| `30dc69b` · RC2 | Court targeting and balance, Puddle and Magic scenery, Grand Champion and credits |
+| `a071e2d` · RC2.5 | Court cast timing and rank display, Puddle rides, sinking warnings, two-row HUD and rescue scoring checks |
+| `fa06e61` | Puddle-first picker and trophies, original dock recovery, revised banks and stable save IDs |
+| `cec4612` | Full-stage retries across all three games, with earlier Magic room credit preserved |
 
-## RC2.5 · Handheld review
+The integrated candidate included all 27 local branch tips and both GitHub branch tips at the time of the audit. The 16 commits since the previous main include the five existing merges. Their trees matched clean merges of their recorded parents. No historical branch needed another merge.
 
-RC2 at `30dc69b` remains the rollback point. RC2.5 combines the [Court cadence and map ranks](../survival/README.md) from `f768c3e` with the [Puddle rides and HUD](../crossing/README.md) from `ad6dc0c`. The ending test adds the three rescue awards to account for different paths and launch timings. See the [gameplay reference](Gameplay.md) for the current rules. On hardware, check Fast Cast MAX around the Champion fight, the warning cues on stages 7–9 and the status and control rows across pauses and retries.
+**Emulator verification.** The clean collection matched the reviewed bytes. PyBoy covered all 27 stages, 18 rooms, 27 rescues, 34 waves, three bosses, all 18 trophies, all three final-game routes and credits replay. Checks covered paired and older saves, failed and interrupted writes, power cycles, purchases, input release and shared colors. Native captures and audio were inspected. See the local evidence in `Review/Main verification - cec4612/`. Physical results remain open above.
 
-## RC2 · Handheld review
+**Packaging.** Use the [gameplay reference](Gameplay.md) on main. Review 06 predates full-stage retries. Refresh the text about losing rescues, retrying Room 2, retrying bosses and keeping a favor. Its 16 registered screens matched the integrated image pixel for pixel. Recheck against the accepted build before print.
 
-The three approved changes to [Mongo](../survival/Waves.md#field-and-scoring), [Grand Champion](../arcade/Menu-review.md#grand-champion) and the [Puddle](../crossing/Art.md) and [Magic](../magic/Art.md) scenery are integrated locally. Use the [gameplay reference](Gameplay.md) for packaging after handheld approval. The RC1 checklist and earlier playtests below describe their own builds.
+[Shared interface](../arcade/Interface.md) · [Stage balance](Three-hearts.md) · [Puddle rides](../crossing/Boards.md) · [Magic scenery](../magic/Art.md) · [Court progression](../survival/Waves.md) · [Grand Champion](../arcade/Menu-review.md#grand-champion)
 
-## Collection ending
+## Earlier development notes
 
-[Grand Champion](../arcade/Menu-review.md#grand-champion) offers a two-screen finale on the first verified 27th clear. Start on the earned card replays it. Run `make -j1 check-ending check-colors arcade-report` for the focused checks. Handheld review still needs the three final footers, both page turns, the speaker balance and the small credits inscription.
+The following records refer to their original builds. Their old instructions, stage counts and physical checklists apply only to those revisions.
 
-## Nine stages per game
+### Challenge review
 
-[Magic’s paired stages](Nine-stages.md) keep all 18 rooms on a nine-stop map. The collection now has 27 stages. Check the break, the return to Room 1 after losing in Room 2 and the last two stages on the handheld. The [save tests](../arcade/check_profiles.py) cover every previous room count, including half-finished pairs. Only Magic changes its record format.
+**December 17, 2026 · Challenge build.** The [challenge review](Challenge-review.md) follows Joe’s notes on `62c83fd`. It preserves the three games, familiar maps, per-game totals, permanent unlocks, unlimited retries and original art. Read the [current player guide](../arcade/Menu-review.md) for the new controls and stage-only Puddle saves.
 
-## Shared interface
+### Earlier local playtest after the cartridge trial
 
-The [interface guide](../arcade/Interface.md) and [shared palette](../art/interface.py) apply to the launcher and all three games. Keep the existing layouts. Run `make -j1 check-colors` for a focused check of active, disabled, selected, saved and failed states.
+**December 15, 2026 · Private review.** The [work ledger](Playtest-plan.md) follows the eleven findings from the cartridge trial. The [cast directory](Sprite-glossary.md) maps play cues and subjects to their inspiration, including the separate arcade inventions. The gameplay and art revision is `d9e31ae`. Compare [low hops and group pops](../magic/Verification.md), [steering and the bosses](../survival/Playtest.md) and [crossing windows and rescues](../crossing/Review.md).
 
-## Three hearts
+### Historical release candidate
 
-The [balance pass](Three-hearts.md) keeps 18 Magic rooms and nine stages in each of Court and Puddle. It updates damage, recovery, the HUD and pacing. Review the pacing by hand, especially Iron Tangle against Royal Regatta, the last two Magic rooms, and Championship from Royal Guard through the boss.
-
-## Court waves
-
-**December 18, 2026 · Private review on `codex/court-waves`.** The [encounters](../survival/Waves.md) turn nine short stops into 17 timed waves, 11 finite crowds, six crown hunts and three boss fights. The [player guide](../arcade/Menu-review.md#royal-court-chaos) distinguishes the six temporary choices from permanent purchases. Older stage bests and purchases carry over. Only a complete stage can replace a saved score.
-
-Run `make -j1 check-court` for a cold collection playthrough, a second run comparing each award with the live score, a Wave 1 restart after losing to each boss and a Mongo replay. The [controller recording](../arcade/court-inputs.json) takes about 11 minutes from boot through the Championship. Check by hand whether the first change of objective reads clearly, how the recovery beats feel in Pen Break and Last Call, and how the last boss feels with each power. Cartridge work and release approval remain separate.
-
-## Menu update
-
-**December 18, 2026.** The [player guide](../arcade/Menu-review.md) covers the shared pause route, per-game map memory, Court upgrades, replays and trophies. B steps back through menus and opens the map from a result. During play, Start → Down → A returns to the current map stop. Select switches games. Court awards six points from the sum of stage bests. All nine stages share purchases and one equipped power. Check the feel of Pen Break and Last Call with one active power on the handheld.
-
-Use `make check-menus` for the [controller routes](../arcade/check_menus.py), [save checks](../arcade/check_profiles.py) and [Puddle restart checks](../crossing/check_restart.py). Handheld play and cartridge persistence remain separate checks. The release candidate is unchanged.
-
-## Challenge review
-
-**December 17, 2026 · Local work on `codex/arcade-playtest`.** The [challenge review](Challenge-review.md) follows Joe’s notes on `62c83fd`. It preserves the three games, familiar maps, per-game totals, permanent unlocks, unlimited retries and original art. Read the [current player guide](../arcade/Menu-review.md) for the new controls and stage-only Puddle saves. The remaining review is on the handheld. Joe decides gameplay acceptance, any cartridge work and publication.
-
-## Earlier local playtest after the cartridge trial
-
-**December 15, 2026 · Private review on `codex/arcade-playtest`.** The [work ledger](Playtest-plan.md) follows the eleven findings from the cartridge trial. The [cast directory](Sprite-glossary.md) maps play cues and subjects to their inspiration, including the separate arcade inventions. The gameplay and art revision is `d9e31ae`. Compare [low hops and group pops](../magic/Verification.md), [steering and the bosses](../survival/Playtest.md) and [crossing windows and rescues](../crossing/Review.md).
-
-Joe will review the art and play locally. Keep the RC1 tag, release files, physical game and personal save as they are. Any later integration or cartridge work is a separate decision.
-
-## Release candidate
-
-**December 13, 2026 · [v1.0-rc1](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0-rc1)** is frozen for physical cartridge testing. Joe approved [Batch 4](Batch-4.md) at `2e8bd24` on top of `8d8a5ad`. The last change to game bytes was `9101469`. No gameplay, art, sound or save-format changes were needed for RC1.
+**December 13, 2026 · [v1.0-rc1](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0-rc1)** remains frozen at the December 13 build. Joe approved [Batch 4](Batch-4.md) at `2e8bd24` on top of `8d8a5ad`. The last change to game bytes was `9101469`. No gameplay, art, sound or save-format changes were needed for RC1.
 
 - **Complete.** Clean regeneration of all 61 masters, four matching builds, full controller progression, record updates, power editing, concurrent crossings, unread trophy recovery and compatibility checks passed. The release ROM matches the approved 512 KiB image.
-- **Next.** Use the [hardware checklist](Hardware-checklist.md) with disposable progress and explicit authorization for any cartridge write. Record real screen, control, speaker and battery results against this tag.
-- **Release decision.** Joe decides final acceptance after the hardware pass. Keep this tag and its assets fixed. Give a confirmed blocker a new candidate and repeat the affected checks.
+- **RC1 only.** The [original hardware checklist](Hardware-checklist.md) documents the December 13 build.
 
-[Release notes and ROM hash](Release-v1.0-rc1.md) · [Rebuild](../README.md#reproduce-from-committed-sources) · [Profile and replay rules](../arcade/Menu-review.md)
+[Release notes and ROM hash](Release-v1.0-rc1.md) · [Current build](../README.md#reproduce-from-committed-sources) · [Current profile and replay rules](../arcade/Menu-review.md)
 
-## Integrated starting point
+### Batch 3 integration
 
-**Batch 3 complete · December 13, 2026.** Both approved branches started at the Batch 2 checkpoint `daaa261`. The first merge `3f39573` brought in the interface. The second merge `506b74a` added the game art and audio. The checks at `571a636` account for Puddle’s extra working memory and verify the shared tile boundary. The cartridge bytes are unchanged since `506b74a`.
+**Batch 3 complete · December 13, 2026.** Both approved branches started at the Batch 2 checkpoint `daaa261`. The first merge `3f39573` brought in the interface. The second merge `506b74a` added the game art and audio. The checks at `571a636` account for Puddle’s extra working memory and verify the shared tile boundary. The Batch 3 cartridge bytes matched `506b74a`.
 
 | Approved revision | What carries forward |
 | --- | --- |
@@ -77,9 +78,7 @@ Joe will review the art and play locally. Keep the RC1 tag, release files, physi
 
 [Build and reproduce](../README.md#build-and-verify) · [Bank and RAM ownership](../arcade/README.md#cartridge-and-banks) · [Player guide](../arcade/Menu-review.md) · [Editable artwork](../arcade/Masters.md)
 
-Fetch current `origin/main` for new work. Give concurrent tasks separate branches, worktrees, builds and review folders. Keep approved source checkpoints and review ROMs intact. Joe decides acceptance, merging, publishing and cartridge writes. Use disposable profiles for tests.
-
-## Batch 3 verification
+### Batch 3 verification
 
 The 512 KiB CGB collection has SHA-256 `062831399663a91759afabd6166c370bab0c28f11cb30746f353eb5c531b17fc`. Aseprite regenerated the graphics from source. The 61 masters passed inventory. All three direct cartridges match their approved 3B hashes. The seven switchable interface banks match 3A and all 17 game asset banks match 3B. The fixed bank differs from 3A only at the Court entry address and the global checksum.
 
@@ -88,11 +87,11 @@ The 512 KiB CGB collection has SHA-256 `062831399663a91759afabd6166c370bab0c28f1
 - **Persistence.** The profile format stays at `$d2`. Checks covered import from `90b5613`, Batch 1 and 2 records, allocation and cancellation of ranks, concurrent unfinished boards, record improvement, failed verification and interrupted record and restart writes. In Batch 3, powering off cleared unread markers. Batch 4 added independent persistence for these stars. Earned trophies persist in both versions.
 - **Limits.** The monitored route had no active gameplay stalls. Peak objects per frame and per line were 34/10, 40/10 and 11/7. Court fills the second unsigned pattern bank exactly. The [resource and pause checks](../arcade/README.md#quiet-screens) guard the adjacent card pages.
 
-## Handheld review
+### Batch 4 handheld review
 
 Batch 4 keeps the LCD active during launches and returns. The new crown was stable in PyBoy and Binjgb. On a Chromatic, check an immediate Select, transitions into Court at double speed, the crowded finales, the diving platforms, the speaker mix and a power cycle with disposable progress. Physical testing and cartridge authorization remain separate.
 
-## Batch 2 gameplay history
+### Batch 2 gameplay history
 
 | Game | Approved source | What changed |
 | --- | --- | --- |
@@ -100,7 +99,7 @@ Batch 4 keeps the LCD active during launches and returns. The new crown was stab
 | [Magic Missile Mayhem](../magic/Rooms.md) | `b222840` · 2B | Longer opening guidance, a contextual high-jump hint and revised enemy timing and routes in selected rooms. |
 | [Princess Puddle Jumper](../crossing/Boards.md) | `0a486ee` · 2C, includes 2B | Restart Board with a confirmation step, clearer ride edges, paired traffic and sinking warnings. |
 
-## Batch 2 verification
+### Batch 2 verification
 
 The two approved branches descend from `0eae431`. Their combined gameplay tree is `27f5ead`. The 512 KiB collection has SHA-256 `57ae1725a8d44d5e1d6c331a8e44315aca70ba65d0f9edb9e62ed351febe6da5`. Every changed byte came from the corresponding approved game build except the recalculated global checksum. The shared menu, profile code and format stayed unchanged.
 
@@ -108,7 +107,7 @@ The two approved branches descend from `0eae431`. Their combined gameplay tree i
 - Batch 1 records, pending ranks and simultaneous unfinished boards carried over. The `90b5613` import kept the older highs separate. `make check-menus` covers progression, rank editing, score retention, restart cancellation and recovery from incomplete writes.
 - Batch 2 still showed a brief blank during a cold game load. Batch 4 replaced it with the crown. Physical controls, speaker balance and cartridge persistence still need a handheld check.
 
-## Checkpoints
+### Checkpoints
 
 - `daaa261` preserves the integrated Batch 2 baseline. The approved 3A and 3B heads remain in the history of `506b74a`.
 - `v0.1-prototypes` preserves the three-stage prototypes from f295db6.
