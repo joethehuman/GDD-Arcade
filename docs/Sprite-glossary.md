@@ -39,7 +39,7 @@ Pink crest, long tail and a quick beak. Marks the second safe gate. In Court, ch
 
 Donut’s feathered Mongoliensis comes from the menagerie in Book 1, ch. 46. Orbiting is our combat rule. [Crawler 4,122 · Mongo](https://crawler4122.com/book-1/mongo/) [DCC Fan Site · The Menagerie](https://www.dccfansite.com/book/1/ch/46/) [Dinniman · Carl’s Doomsday Scenario](https://mattdinniman.com/books/carls-doomsday-scenario/)
 
-[Dungeon-Tiles.aseprite](../art/Dungeon-Tiles.aseprite)
+[Mongo Approves](../arcade/trophies.py) supplies the 16×16 booklet portrait. The open jaw and bright eye echo the guest at Best in Show. The companion and second rescue use [Dungeon-Tiles.aseprite](../art/Dungeon-Tiles.aseprite).
 
 ### The gallery pair
 

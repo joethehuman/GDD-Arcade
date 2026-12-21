@@ -1,13 +1,14 @@
 # Clockwork Triplicate and character refinements
 
-Private review 005B builds on `362081d`. The [Court art guide](../survival/Art.md) and [Puddle art guide](../crossing/Art.md) describe the editable sources, tiles and palette assignments.
+Private review 005B builds on `362081d`. The [art direction guide](../arcade/Art%20direction.md), [Court art guide](../survival/Art.md) and [Puddle art guide](../crossing/Art.md) describe the editable sources, tiles and palette assignments.
 
 ## What to look for
 
 - **Royal Court Chaos.** LV1 retains one Mongo. At MAX the original and two identical copies take 64 updates per turn. Each can find a different target. One enemy can still take only one two-point bite every 16 ticks before its usual defenses or bonuses. The orbit shifts inward near the rails. A Mongo passing behind Donut waits to bite until it emerges.
+- **Mongo Approves.** The first trophy on the Goals shelf uses a 16×16 portrait with a swept crest, an open pink snout and a raised tail. Clear Puddle stage 3 to see it in color. The card doubles the same pixels. Compare the eye and lower jaw with the costumed guest at Best in Show. The companion and the second rescue badge keep their original poses.
 - **Princess Puddle Jumper.** Look at the gold band when the third gate closes. The same two purple pixels stay lit while the highlight moves. The sight returns to gold on the next board.
 - **Jikininki.** Look for the low hands, lift and two sprint poses in Night Shift or Championship. The suit and cap are navy. The face and long hands stay pale. The Magic and Puddle Jikininki poses remain unchanged.
-- **Goblin.** In the Hatchery the ear and nose span the same 22 columns in both directions. Moon Court shows the four-step walk, narrower poses under a bolt and a small silhouette inside each seal. Green Room shows the crouched arrival and both strides. The Engineer, Dozer crew and Copper Chopper are unchanged.
+- **Goblin.** In the Hatchery the ear and nose span the same 22 columns in both directions. Moon Court shows the four-step walk and the small silhouette inside each seal. In Feed Run, look for both narrow poses under a bolt. Green Room shows the crouched arrival and both strides. The Engineer, Dozer crew and Copper Chopper are unchanged.
 
 ## Late-stage comparison
 
@@ -31,4 +32,4 @@ Run `make check-court check-colors` after building the collection and direct gam
 
 **005A owns the upgrade interface.** This branch leaves the old two-Mongo copy and preview in place. Update the count, preview and editor expectations together in that work. 005B leaves the save layout, prices, thresholds, boss schedules and awards unchanged.
 
-For packaging, use one original pink crest for a single icon. For the spell, show that same Mongo three times. Keep Carl’s shorts and the second rescue badge. Replace both third-rescue tiara frames and the four Court runner poses. Use **Goblin** for the shared character, with the new Puddle, Magic and Court artwork. Keep the Engineer separate. The separate review folder includes transparent, cartridge-derived PNGs and the packaging handoff.
+Use [Mongo Approves](../arcade/trophies.py) for the primary Mongo glossary portrait. Use the original 8×8 companion for a gameplay icon and show that same companion three times for the spell. Keep Carl’s shorts and the second rescue badge. Replace both third-rescue tiara frames and the four Court runner poses. Use **Goblin** for the shared character, with the new Puddle, Magic and Court artwork. Keep the Engineer separate. The separate review folder includes transparent, cartridge-derived PNGs and the packaging handoff.
