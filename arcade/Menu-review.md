@@ -85,12 +85,14 @@ Donut carries one power across all nine stages, including replays. The map shows
 | Power | LV1 | MAX upgrade | Total |
 | --- | --- | --- | ---: |
 | Dash Blast | **1** · Landing a dash deals two damage nearby | **2** · A wider burst deals four damage | 3 |
-| Mongo | **2** · A companion circles and bites enemies | **3** · A twin attacks from the other side | 5 |
+| Mongo | **2** · A companion circles and bites enemies | **3** · The original and two identical copies can bite three different enemies | 5 |
 | Fast Cast | **3** · About four automatic shots per second | **4** · About five per second in waves and six against bosses | 7 |
+
+The shop shows one Mongo before the first purchase. At LV1, **1 → 3 MONGOS** previews MAX. At MAX, **THREE MONGOS** appears here and on the pause guide. The guide shows the current power, so LV1 still shows one.
 
 Mongo reaches farther when Donut moves past a crowd, even at the first level. A blocked step leaves his reach unchanged. Each companion skips enemies still recovering from a bite. [Boss reach](../survival/Waves.md#field-and-scoring) stays the same.
 
-An expanding Nova takes priority over Dash Blast. **Crowd Control** is a trophy for clearing a stage after defeating at least five enemies with one blast. If Loading Dock also raises your total from 22,710 to 33,050, you see a separate **+1 Upgrade Point** above the trophy. The trophy stays yours however you spend the point.
+An expanding Nova takes priority over Dash Blast. **Crowd Control** is a trophy for clearing a stage after defeating at least five enemies with one blast. If Loading Dock also raises your total from 22,790 to 33,400, you see a separate **+1 Upgrade Point** above the trophy. The trophy stays yours however you spend the point.
 
 #### Court points
 

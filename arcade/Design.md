@@ -21,7 +21,7 @@ Donut leads the party in three trips. The heart boxers, Mongo and the tiara alwa
 | Sample | Likely failure | Playtest question | Evidence to retain |
 | --- | --- | --- | --- |
 | Feed Run | Repeating cast from the door solves the whole puzzle. | Can a player get a better burst by luring the charger and returning on the shelf? | Different inputs for a quick cash-in and a deliberate setup. Record actual links and score. |
-| Loading Dock | The same perimeter loop works regardless of the door. | Can a player use the warning to get back through a crystal trail, and does the choice cost anything? | A low-effort test, a deliberate turn and a two-Mongo budget check. |
+| Loading Dock | The same perimeter loop works regardless of the door. | Can a player use the warning to get back through a crystal trail, and does the choice cost anything? | A low-effort test, a deliberate turn and a three-Mongo sprite budget check. |
 | Hatchery | Tiny rushing sprites look like harmless pickups. | Is a Tuskling’s direction clear even when it is near the edge? | Native approach, failed contact and safe exit. |
 | Platform 83 | A carriage appears to be a platform, or arriving traffic cannot be anticipated. | Does a lamp prepare the player to wait, and does the tail really mark the end of danger? | Signals, side steps, moving gaps, full crossings in varied orders. |
 

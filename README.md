@@ -1,14 +1,14 @@
 # Goddamnit Donut Arcade
 
-A private Game Boy Color collection for Jessie. **`main` is authoritative.** The Book 5 finales are integrated for Joe’s ModRetro Chromatic playthrough. Physical acceptance and the v1.0.0 release are still pending.
+A private Game Boy Color collection for Jessie. **`main` is authoritative.** The [007 integration](docs/007-integration.md) includes the Book 5 finales, Court upgrades and Clockwork Triplicate for Joe’s Chromatic playthrough. Physical acceptance and the v1.0.0 release are still pending.
 
 **Current cartridge on the project Mac**
 
 `ROMs/Current Main/Goddamnit Donut Arcade - MAIN.gbc`
 
-The adjacent `Build.md` records the exact main commit, verification and checksum. The collection is 524,288 bytes with MBC5 and 8 KiB of battery-backed RAM. Its SHA-256 is `bd5e0a9cb6ca09505c4845fe9f3e954a3e43302160a49ef19eabe0cf966e49f8`. The ROM folders are local. Earlier review files, worktrees and the private RC1 release are historical.
+The adjacent `Build.md` records the exact main commit, verification and checksum. The collection is 524,288 bytes with MBC5 and 8 KiB of battery-backed RAM. Its SHA-256 is `a58d82464b2e7fd0c71721e0773f653920e3ccfff33b08dd31874c7ac1e3c95e`. The ROM folders are local. Earlier review files, worktrees and the private RC1 release are historical.
 
-[Handheld checklist and handoff](docs/Roadmap.md#final-handheld-acceptance) · [Book 5 review](docs/Book5-review.md) · [Gameplay](docs/Gameplay.md) · [Packaging handoff](docs/Book5-packaging.md) · [Controls, trophies and saves](arcade/Menu-review.md)
+[Handheld checklist and handoff](docs/Roadmap.md#final-handheld-acceptance) · [Court prices and saves](docs/Court-economy.md) · [Gameplay](docs/Gameplay.md) · [Packaging handoff](docs/007-integration.md#packaging-handoff) · [Controls, trophies and saves](arcade/Menu-review.md)
 
 ## Play
 
@@ -55,7 +55,7 @@ From the project root, fetch and verify main first. This builds an empty extract
   unset PYTHONPATH
   cd "$out"
   make -j1 arcade magic survival crossing arcade-report arcade-inventory
-  printf '%s  %s\n' bd5e0a9cb6ca09505c4845fe9f3e954a3e43302160a49ef19eabe0cf966e49f8 build/arcade/arcade.gbc | shasum -a 256 -c -
+  printf '%s  %s\n' a58d82464b2e7fd0c71721e0773f653920e3ccfff33b08dd31874c7ac1e3c95e build/arcade/arcade.gbc | shasum -a 256 -c -
   printf 'Build directory %s\n' "$PWD"
 )
 ```
@@ -70,7 +70,7 @@ The report checks header, mapper, bank assignments, memory and padding. The inve
 | `"$PYTHON" magic/check_finale.py` | [Magic Stages 8 and 9](magic/Book5.md), room lettering, both play styles, gallery animation, retry and trophy |
 | `make -j1 check-court` | Wave objectives, cast timing, powers, Royal Favors, boss losses and retries |
 | `make -j1 check-ending` | Each possible last game, credits, replay, button release and save failure |
-| `make -j1 check-colors` | Shared menu, HUD, result, warning and ending colors |
+| `make -j1 check-colors` | Shared colors and full-frame checks of every Mongo shop and Controls animation phase |
 | `"$PYTHON" crossing/check_rides.py` | Moving and sinking platforms, warnings, gate orders and fresh attempts |
 
 [Technical guide](arcade/README.md) · [Interface](arcade/Interface.md) · [Art direction](arcade/Art%20direction.md) · [Editable masters](arcade/Masters.md) · [Cast guide](docs/Sprite-glossary.md) · [History](docs/Roadmap.md#integration-history) · [Credits](CREDITS.md) · [License](LICENSE)

@@ -1,15 +1,15 @@
 # Arcade handoff
 
-**December 20, 2026 · Book 5 integrated, handheld acceptance pending.** Use `main` for Goddamnit Donut Arcade. All completed work is integrated. Fetch `origin/main` before starting new work. Keep earlier worktrees and ROMs as history.
+**December 21, 2026 · 007 integrated, handheld acceptance pending.** Use `main` for Goddamnit Donut Arcade. All completed work is integrated. Fetch `origin/main` before starting new work. Keep earlier worktrees and ROMs as history.
 
 | Item | Where to look |
 | --- | --- |
 | Current cartridge | `ROMs/Current Main/Goddamnit Donut Arcade - MAIN.gbc` on the project Mac |
 | Build identity | `ROMs/Current Main/Build.md` and the matching SHA-256 file |
 | Source and rebuild | [Build from main](../README.md#reproduce-from-committed-sources) · [Cartridge and banks](../arcade/README.md#cartridge-and-banks) |
-| Game and packaging | [Book 5 review](Book5-review.md) · [Print handoff](Book5-packaging.md) · [Gameplay reference](Gameplay.md) · [All 18 trophies](../arcade/Menu-review.md#all-18-trophies) · [Cast guide](Sprite-glossary.md) |
+| Game and packaging | [007 review](007-integration.md) · [Print handoff](007-integration.md#packaging-handoff) · [Permanent upgrades](Court-economy.md) · [Gameplay reference](Gameplay.md) · [All 18 trophies](../arcade/Menu-review.md#all-18-trophies) · [Cast guide](Sprite-glossary.md) |
 
-The acceptance image is 524,288 bytes. Its SHA-256 is `bd5e0a9cb6ca09505c4845fe9f3e954a3e43302160a49ef19eabe0cf966e49f8`. The combined game tree is `6e9ba96`. The verification and handoff changes leave its ROM unchanged. Use the full **main** commit in the build record to identify the source.
+The acceptance image is 524,288 bytes. Its SHA-256 is `a58d82464b2e7fd0c71721e0773f653920e3ccfff33b08dd31874c7ac1e3c95e`. The combined game tree is `a859f43`. The verification and handoff changes leave its ROM unchanged. Use the full **main** commit in the build record to identify the source.
 
 ## Final handheld acceptance
 
@@ -18,8 +18,9 @@ Joe makes the final call on gameplay, any cartridge operation, tagging and relea
 - [ ] **Boot and buttons.** Check the dedication, title, Puddle → Magic → Court order, maps and both trophy shelves. Hold A through a transition and try Select during launch. Check the full HUD, pause, resume, map return and a replay.
 - [ ] **Puddle.** On Platform 83, miss with 2/3 rescues. With hearts left, check the starting dock, full clock and retained rescues. Lose the last heart and retry at 0/3. Try Restart Stage and a striped deck on stages 7–9. Check the warning notes and a B retreat. Look for the pair of Young Octo-Sharks in The Akula and the full Naiad wake in River Palace.
 - [ ] **Magic.** Carry points and up to one restored heart into Room 2. Lose in Best in Show. Retry at [The Masquerade](../magic/Book5.md) with 40 seconds and an empty chain. Look for the mask in Trophy Hall and both costumes cheering in Best in Show. Check the gold line across both spectator boxes. Try holding A through the break and retry.
+- [ ] **Upgrades.** Check the point balance and next score, LV1 versus MAX, the three matching crests and the small type. Buy a level and switch at zero points. Check Controls at both Mongo levels.
 - [ ] **Court.** Compare Pen Break and Championship with Fast Cast MAX and another power. Note hearts at the start and end of Last Call, the first playable boss frame and the first rush. Lose against the Champion and retry from Wave 1. Judge the return trip and choose a fresh Royal Favor after Wave 2. Confirm the purchased level and equipment stay put.
-- [ ] **Court · [Hunting Grounds](../survival/Book5.md).** From Stage 8, advance to Stage 9 and try Mongo and Dash Blast. Check the crouch, both landing marks and the fan near the bottom edge, first muted and then with sound. Try losing to VRAH and replaying from Jungle Patrol.
+- [ ] **Court · [Hunting Grounds](../survival/Book5.md).** From Stage 8, advance to Stage 9 and try Mongo and Dash Blast. Check the trio in corners and during Nova. Watch for the crouch, both landing marks and the fan near the bottom edge, first muted and then with sound. Try losing to VRAH and replaying from Jungle Patrol.
 - [ ] **Finish and sound.** Check the Stage 9 actions, Grand Champion, credits inscription and replay from the trophy card. Listen to the speaker across play, pause, a loss, a clear and both ending pages.
 - [ ] **Cold boot.** After a verified save, note stage bests, unlocks, unread stars, Court purchases and equipment. Power cycle with disposable progress. Verify those records survive and unfinished play starts fresh.
 
@@ -28,6 +29,10 @@ Joe makes the final call on gameplay, any cartridge operation, tagging and relea
 Every attempt starts with three hearts, zero stage points and fresh temporary resources. Pause keeps live play. Leaving, restarting, replaying or losing the last heart starts the next attempt at the dock, Room 1 or Wave 1. Only a completed stage can improve the record or add a skill trophy. See [the save rules](../arcade/Menu-review.md#one-automatic-save) and [earlier Magic saves](Nine-stages.md#bringing-an-earlier-save-forward).
 
 ## Integration history
+
+### December 21 · 007
+
+The [integration review](007-integration.md) covers the approved `dfeca2e` and `faa7ff8` changes from `362081d`, current screenshots and the late-stage checks. The earlier Book 5 review and print tables below describe the December 20 cartridge. Use [today’s upgrade prices and marks](Court-economy.md) for the next proof.
 
 ### December 20 · Book 5
 

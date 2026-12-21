@@ -1,6 +1,6 @@
 # Royal Court Chaos · Permanent upgrades
 
-**005A · Collection only · Based on `362081d`.** Buy a level with A. The first purchase equips itself. Later purchases leave your choice alone. Start switches to any owned power for free, even at zero points. B returns to the same map or result. Select exits to the picker.
+**Collection only · [007 integrated review](007-integration.md).** Buy a level with A. The first purchase equips itself. Later purchases leave your choice alone. Start switches to any owned power for free, even at zero points. B returns to the same map or result. Select exits to the picker.
 
 | Power | LV1 | From LV1 to MAX | Both levels |
 | --- | ---: | ---: | ---: |
@@ -25,7 +25,7 @@ In the [Book 5 tests](Book5-review.md), Fast Cast MAX cleared 10 of 12 late atte
 
 ## Playthroughs
 
-Six controller runs started with blank test cartridges. They used the Book 5 approach to steering, with varied reaction times and retries after losses. These are examples of achievable scores. They cannot predict a player's win rate.
+Before Triplicate, six controller runs on 005A (`dfeca2e`) started with blank test cartridges. They used the Book 5 approach to steering, with varied reaction times and retries after losses. These are examples of achievable scores. They cannot predict a player's win rate.
 
 | Purchase order | First Fast Cast MAX | Total after Stage 9 | Better clears to finish |
 | --- | --- | ---: | ---: |
@@ -51,11 +51,11 @@ Six controller runs started with blank test cartridges. They used the Book 5 app
 
 ## Booklet handoff
 
-Page 14, **Permanent upgrades**, replaces the one-point instruction and follows menu order. Use the 005A review’s 160 × 144 `upgrades.png` at the existing size. Keep the section and title. This proof describes the current two-Mongo build. Recheck that line and the screenshot when combining with 005B.
+For page 14, use the current 160 × 144 `Screens/upgrades.png` from the [007 packaging handoff](007-integration.md#packaging-handoff). The following notes describe the game. The separate booklet project owns the copy.
 
 - **Intro** · As your Court total grows, you earn up to 15 points to spend on powers. Press Start on the map or a results screen to open Upgrades.
 - **Buy** · Press A to buy a level or B to go back.
 - **Equip** · Your first power equips itself. Highlight a power you own and press Start to switch for free. Prices show LV1, then MAX.
 - **Dash Blast** · 1 + 2 points. Each dash ends with a blast. MAX adds range and damage.
-- **Mongo** · 2 + 3 points. Mongo circles Donut and bites. MAX adds a Clockwork twin.
+- **Mongo** · 2 + 3 points. Mongo circles Donut and bites. At MAX, Clockwork Triplicate gives him two identical copies. All three can bite.
 - **Fast Cast** · 3 + 4 points. Donut fires faster. At MAX, she’s even quicker against bosses.

@@ -88,11 +88,11 @@ These earlier routes describe the build before the cartridge feedback. See the [
 
 ## Measurements and boundaries
 
-The table describes the 256 KiB **local direct cartridge**. Its three game banks use 42,285 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
+The table describes the 256 KiB **local direct cartridge**. Its three game banks use 42,524 bytes, with 745 bytes in ROM0. The direct build keeps a session high.
 
 | Resource | Used | Remaining in allocation |
 | --- | ---: | ---: |
-| Bank 2, code and tables | 15,410 B | 974 B |
+| Bank 2, code and tables | 15,649 B | 735 B |
 | Bank 5, tiles, shutters, colors and music | 13,535 B | 2,849 B |
 | Bank 12, maps, attributes, hunter code and art | 13,340 B | 3,044 B |
 | WRAM0 game span | 3,648 B, including 1,000 B padding | 192 B before the common stack |
@@ -100,7 +100,7 @@ The table describes the 256 KiB **local direct cartridge**. Its three game banks
 | VRAM bank 0 | 4,064 B for 254 tiles, 1,152 B for maps | 2,976 B total |
 | VRAM bank 1 | 4,096 B for 256 tiles, 1,152 B for attributes | 2,944 B total |
 
-The [integrated collection](../arcade/README.md#quiet-screens) uses 14,578 bytes of bank 2, leaving 1,806 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,350 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank calls at $d240 and $d250, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
+The [integrated collection](../arcade/README.md#quiet-screens) uses 14,575 bytes of bank 2, leaving 1,809 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,350 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank calls at $d240 and $d250, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
 
 The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is 4,560 dots in VBlank. At double speed, [two 576-byte DMA transfers](https://github.com/gbdev/pandocs/blob/master/src/VDMA.md) take 1,152 machine cycles, before setup, palette work and [OAM transfer](https://github.com/gbdev/pandocs/blob/master/src/OAM_DMA_Transfer.md). Rearm the ten dynamic shutter tiles during a preceding card. Avoid adding new tile transfers to that first gameplay blank. Hunting Grounds transfers 112 patterns in its own VBlank before the stage opens. Live play replaces only changed cells, warnings, HUD, Donut's ramp, objects and occasional shutter poses.
 
@@ -109,7 +109,7 @@ The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Renderin
 The figures and hashes below describe the earlier build. See the [Batch 3 results](../docs/Roadmap.md#batch-3-verification) for the integrated cartridge. [Current arrangements](arrangements.py) add 12 answer phrases and leave space for warnings.
 
 - The 13,671-frame reference advanced on every play tick. All 18 contacts had a displayed enemy in range. Peak occupancy was 38/40 and ten per line. Latest sampled finish including transitions was LY 97.
-- The debugger checks the physical object table after transfer. Across 24,630 live updates on two routes, every enemy occupied the expected object, pose and position. The double-Mongo route reached 40/40. Aim, movement to the predicted stop, stars, shield arrows and ordinary point freezes were checked. The six sockets stayed in place during 4,146 chain updates, including 577 with five crystals.
+- The debugger checks the physical object table after transfer. Across 24,630 live updates on two routes, every enemy occupied the expected object, pose and position. The then-current Mongo MAX route reached 40/40. Aim, movement to the predicted stop, stars, shield arrows and ordinary point freezes were checked. The six sockets stayed in place during 4,146 chain updates, including 577 with five crystals.
 - `dock_check.py` verifies actual hatch pattern bytes and 18 retries. `score_check.py` uses a separate RAM-initialized arithmetic fixture for 99,990 + 30, the 104,340 checkpoint, retry, record comparison, the 9,999,990 score cap and 9,999 crystal cap. No injected totals appear in the recordings.
 - Channel 3 plays three 64-pulse bass lines and a separate boss pattern, with rests around attacks and a 12–15 tick pulse. The two square channels separate casts from chimes and warnings. Noise accents impacts. Pause and loss mute the bass. Victory and loss use short endings. Emulator audio was checked at opening, shield duel and championship.
 

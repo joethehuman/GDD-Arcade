@@ -1,6 +1,6 @@
 # Clockwork Triplicate and character refinements
 
-Private review 005B builds on `362081d`. The [art direction guide](../arcade/Art%20direction.md), [Court art guide](../survival/Art.md) and [Puddle art guide](../crossing/Art.md) describe the editable sources, tiles and palette assignments.
+The 005B tests below compare `faa7ff8` with `362081d`. See [007](007-integration.md) for the combined cartridge. The [art direction guide](../arcade/Art%20direction.md), [Court art guide](../survival/Art.md) and [Puddle art guide](../crossing/Art.md) describe the editable sources, tiles and palette assignments.
 
 ## What to look for
 
@@ -30,6 +30,6 @@ The foreground pass keeps Mongo visible as it crosses a boss unless another enem
 
 Run `make check-court check-colors` after building the collection and direct games. Use the project Python for `survival/check.py`, `survival/oam_check.py` and `survival/dock_check.py`. The three Mongo replays in `arcade/court-inputs.json` and the MAX portion of `survival/clear.json` follow the new encounters. The Stage 3 replay still earns 10,530. The two late replays earn Bite Club below the existing bests.
 
-**005A owns the upgrade interface.** This branch leaves the old two-Mongo copy and preview in place. Update the count, preview and editor expectations together in that work. 005B leaves the save layout, prices, thresholds, boss schedules and awards unchanged.
+**Integrated interface.** [Upgrades](../arcade/Menu-review.md#upgrades) previews three matching Mongos at LV1 and shows three at MAX. Controls shows the active rank. The direct editor describes the same effect. The [new prices and older-save rules](Court-economy.md) use the existing Mongo rank.
 
 Use [Mongo Approves](../arcade/trophies.py) for the primary Mongo glossary portrait. Use the original 8×8 companion for a gameplay icon and show that same companion three times for the spell. Keep Carl’s shorts and the second rescue badge. Replace both third-rescue tiara frames and the four Court runner poses. Use **Goblin** for the shared character, with the new Puddle, Magic and Court artwork. Keep the Engineer separate. The separate review folder includes transparent, cartridge-derived PNGs and the packaging handoff.

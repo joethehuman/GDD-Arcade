@@ -33,7 +33,7 @@ The heart pattern belongs to the later pair awarded in Book 1, ch. 35. It double
 
 ### Mongo
 
-**Partner · Second rescue and Mongo I · Books 1, 2**
+**Partner · Second rescue and Mongo LV1 · Books 1, 2**
 
 Pink crest, long tail and a quick beak. Marks the second safe gate. In Court, choose Mongo to have him circle Donut and bite threats.
 
@@ -59,7 +59,7 @@ Her tiara stands for Donut. Puddle Jumper moves companions. The three-trip relay
 
 [Party.aseprite](../crossing/art/Party.aseprite)
 
-### Clockwork Mongo
+### Clockwork Triplicate
 
 **Two identical copies · Mongo MAX on any stage · Clockwork Triplicate · Book 2**
 
