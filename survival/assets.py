@@ -141,11 +141,12 @@ fx = artwork("Court-FX", (64, 32))
 bg[20:22] = [master(i, fx) for i in (3, 4)]
 bg[35] = master(30, fx)
 # Objects may select either unsigned bank. Reuse the empty punctuation
-# slots for a second lock, a clockwork echo and angular dash fragments.
+# slots for a second lock and angular dash fragments. Leave the old
+# split crest slots blank. All three Mongos share the original 142–143.
 # These slots are below the replaceable dock range and the signed cards.
 assert not any(any(bg[n]) for n in (36, 63, 64, 91, 92, 93))
+assert [master(i, fx) for i in (24, 25)] == [master(142), master(143)]
 bg[36] = master(15, cast)
-bg[63:65] = [master(i, fx) for i in (24, 25)]
 bg[91:94] = [master(i, fx) for i in (11, 12, 13)]
 champions = artwork("Pit-Champions", (64, 80))
 bg[121:124] = [master(i, cast) for i in (0, 2, 4)]

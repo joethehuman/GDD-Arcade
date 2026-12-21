@@ -39,7 +39,7 @@ Pink crest, long tail and a quick beak. Marks the second safe gate. In Court, ch
 
 Donut’s feathered Mongoliensis comes from the menagerie in Book 1, ch. 46. Orbiting is our combat rule. [Crawler 4,122 · Mongo](https://crawler4122.com/book-1/mongo/) [DCC Fan Site · The Menagerie](https://www.dccfansite.com/book/1/ch/46/) [Dinniman · Carl’s Doomsday Scenario](https://mattdinniman.com/books/carls-doomsday-scenario/)
 
-[Dungeon-Tiles.aseprite](../art/Dungeon-Tiles.aseprite)
+[Mongo Approves](../arcade/trophies.py) supplies the 16×16 booklet portrait. The open jaw and bright eye echo the guest at Best in Show. The companion and second rescue use [Dungeon-Tiles.aseprite](../art/Dungeon-Tiles.aseprite).
 
 ### The gallery pair
 
@@ -53,7 +53,7 @@ Look up when the last seal pops. A small pink crested spectator lifts two crab c
 
 **Last rescue · Third gate on each board · Adaptation · Book 1**
 
-Two bright tips flanking a high center. A crown appears at the final gate. The three badges show rescue order even if you took the right gate first.
+Two bright gold tips flank a high center. Look for a deep purple stone in the band at the final gate. The three badges show rescue order even if you took the right gate first.
 
 Her tiara stands for Donut. Puddle Jumper moves companions. The three-trip relay is an arcade invention. [Mana Toast · Donut](https://manatoastmedia.com/dcc-donut/) [DCC Fan Site · Book 1, ch. 25](https://www.dccfansite.com/book/1/ch/25/) [Mana Toast · Puddle Jumper tome](https://manatoastmedia.com/dcc-puddle-jumper-tome/) [DCC Fan Site · Book 1, ch. 6](https://www.dccfansite.com/book/1/ch/6/)
 
@@ -61,23 +61,23 @@ Her tiara stands for Donut. Puddle Jumper moves companions. The three-trip relay
 
 ### Clockwork Mongo
 
-**Second partner · Mongo II on any stage · Adaptation · Book 4**
+**Two identical copies · Mongo MAX on any stage · Clockwork Triplicate · Book 2**
 
-A split crest with a mechanical notch. Bites on the opposite side of Donut. Both companions reach farther against ordinary and crowned foes while Donut moves. The two orbits let you sweep past both sides of a crowd.
+One Mongo becomes three. Watch for three matching pink crests, spaced a third of a turn apart. Each raptor can bite a different enemy. Keep moving to extend their reach against ordinary and crowned foes.
 
-In Book 4 Donut uses Clockwork Triplicate on Mongo. The game keeps a single duplicate and the real Mongo. [Penguin · Book 4, p. 20](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=20)
+Donut also uses Clockwork Triplicate on Mongo in Book 4. [Penguin · Book 4, p. 20](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=20)
 
-[Court-FX.aseprite](../survival/art/Court-FX.aseprite)
+[Dungeon-Tiles.aseprite](../art/Dungeon-Tiles.aseprite) · [Court-FX reference](../survival/art/Court-FX.aseprite)
 
 ## Magic Missile Mayhem
 
-### Goblin Scavenger
+### Goblin
 
-**Catch · Rooms 01-13, 15-18 · Adaptation · Book 1**
+**Catch · Rooms 01–13, 15–18 · Book 1**
 
-Green grin, long ear and a swinging sack. A predictable walk. Leave one between two groups so its seal can join them.
+Look for the swept ear, green grin and swinging arms. The Goblin walks a predictable beat. Leave one between two groups so its seal can join them.
 
-The pot-wearing crew in Book 1 supplies the goblins. The scavenging job and sack are ours. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/)
+Book 1 introduces the goblins. Their patrols and the blue seals belong to the arcade. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/)
 
 [Cast.aseprite](../magic/art/Cast.aseprite) · [Seals.aseprite](../magic/art/Seals.aseprite)
 
@@ -183,11 +183,11 @@ Cells dress the menagerie, the Tangle and the show stage. Their exact layout is 
 
 ## Royal Court Chaos
 
-### Goblin Scavenger
+### Goblin
 
-**Pursuer · Stages 01–09 · Adaptation · Book 1**
+**Pursuer · Stages 01–09 · Book 1**
 
-Leaf-green ear, knotted bag and a darting foot. Two hits. It follows Donut. Draw several into a line, then double back to collect crystals.
+Leaf-green ear, long nose and quick feet. Two hits. It follows Donut. Draw several into a line, then double back to collect crystals.
 
 The goblin crew gives us a quick pursuer with its own silhouette. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/)
 
@@ -217,7 +217,7 @@ The winged phase of the Brindle Grub. Cutting you off is a Court rule. [DCC Data
 
 **Runner · Stages 05, 07–09 · Book 3**
 
-Flat cap, two low knuckles, then a long stride. Three hits. Watch for arrows across a row. Step out of that row after it commits.
+Navy suit, conductor’s cap, pale face and long hands. Both knuckles touch down before the sprint. Three hits. Watch for arrows across a row. Step out of that row after it commits.
 
 A sprint replaces the drop in Magic. The cap and long arms connect both to the station janitor. [Penguin · Drek and Jikininki](https://cdn.penguin.co.uk/dam-assets/books/9780241816240/9780241816240-sample.pdf#page=23)
 
@@ -413,13 +413,13 @@ Effects can yield space to live actors and spells.
 
 ## Princess Puddle Jumper
 
-### Goblin Scavenger
+### Goblin
 
-**Avoid · Board 01 · Adaptation · Book 1**
+**Avoid · Board 01 · Book 1**
 
-Green head, swept ear and a bouncing sack. Two runners go opposite ways. Watch the second before leaving.
+Green head, swept ear and an amber tunic. Two Goblins run in opposite directions. Watch the second before leaving.
 
-The Dozer crew in Book 1 inspired this bag carrier. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31)
+The pointed profile connects this runner with the Goblins in Magic and Court. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31)
 
 [Goblin.aseprite](../crossing/art/Goblin.aseprite)
 

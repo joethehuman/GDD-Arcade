@@ -30,6 +30,14 @@ def badges(d, order):
         expected, ramp = EMBLEMS[order.index(g)]
         assert (x, y, palette) == (stops[g]+4, 28, ramp)
         assert tile in (expected, expected+1)
+    # The backing must follow the last gate, even when it is on the left.
+    # Leave the shadow and all six dive cues in their normal slots.
+    backing = d.c.m[0xfe40:0xfe44]
+    if len(order) == 3:
+        assert backing == [28, stops[order[-1]]+4, TILES["Shade"], 7]
+    else:
+        assert not backing[0]
+    assert d["Gem"] == backing[0]
     for g, x in enumerate(stops):
         addr = 0x9820 + x//8 - 1
         assert d.c.m[0, addr] == TILES["Taken" if g in order else "Gate"]

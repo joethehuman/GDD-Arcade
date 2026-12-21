@@ -30,7 +30,7 @@ The top row shows hearts, the current wave and a count of seconds, enemies or cr
 
 **Points and retries.** See [Court points](../arcade/Menu-review.md#court-points) for every award. If you lose the last heart in any wave or at a boss, press A to start at Wave 1 of that stage. Purchased upgrades, equipment and previous records stay with you. Stage points, charge, Surge, Royal Favors and temporary trophy progress start fresh.
 
-**Powers take effect as soon as you play.** Fast Cast reduces the 20-tick spell interval to 14. At MAX it takes 12 ticks in waves and 10 in boss fights. Surge halves each interval. The collection map shows the equipped rank or **NO POWER** if you have points and no power equipped. Mongo orbits and bites. The second level adds a clockwork double on the opposite side. Dash Blast detonates at the end of a dash, making the landing point a tactical choice. Level two doubles the damage and widens the radius. An active full Nova takes precedence.
+**Powers take effect as soon as you play.** Fast Cast reduces the 20-tick spell interval to 14. At MAX it takes 12 ticks in waves and 10 in boss fights. Surge halves each interval. The collection map shows the equipped rank or **NO POWER** if you have points and no power equipped. One Mongo orbits and bites at LV1. At MAX, Clockwork Triplicate sends three matching Mongos around Donut. Each can choose a different target. Dash Blast detonates at the end of a dash, making the landing point a tactical choice. Level two doubles the damage and widens the radius. An active full Nova takes precedence.
 
 ## Reading a boss
 
@@ -70,12 +70,12 @@ The direct recordings start from power-on with held-button sets. Route discovery
 
 | Direct recording | Frames | Final score | Crystals | Hearts left |
 | --- | ---: | ---: | ---: | ---: |
-| Mixed | 38,195 | 114,120 | 1,641 | 1 |
+| Mixed | 37,854 | 114,560 | 1,635 | 2 |
 | Fast | 37,033 | 114,560 | 1,525 | 3 |
 
 [A third recording](no-wave3-xp.json) checks the Dozer without collecting any crystals during its stage.
 
-The [corner check](corner_check.py) tests both headings at every corner, including a change of direction after the Champion commits. The [visibility check](oam_check.py) compares each rush against its original straight path and checks the actual shield, star damage and warning badges on two complete routes. It also checks all nine hunter tiles, every landing corner, thorn and star, including the bottom edge.
+The [corner check](corner_check.py) tests both headings at every corner, including a change of direction after the Champion commits. The [visibility check](oam_check.py) compares each rush against its original straight path and checks the actual shield, star damage and warning badges on two complete routes. It also checks all nine hunter tiles, every landing corner, thorn and star, including the bottom edge. It reconstructs Mongo’s orbit from the clock and compares the hit centers, bank, pose and facing with physical OAM.
 
 ## Historical Batch 2A play observations
 
@@ -100,7 +100,7 @@ The table describes the 256 KiB **local direct cartridge**. Its three game banks
 | VRAM bank 0 | 4,064 B for 254 tiles, 1,152 B for maps | 2,976 B total |
 | VRAM bank 1 | 4,096 B for 256 tiles, 1,152 B for attributes | 2,944 B total |
 
-The [integrated collection](../arcade/README.md#quiet-screens) uses 14,339 bytes of bank 2, leaving 2,045 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,350 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank calls at $d240 and $d250, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
+The [integrated collection](../arcade/README.md#quiet-screens) uses 14,578 bytes of bank 2, leaving 1,806 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,350 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank calls at $d240 and $d250, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
 
 The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is 4,560 dots in VBlank. At double speed, [two 576-byte DMA transfers](https://github.com/gbdev/pandocs/blob/master/src/VDMA.md) take 1,152 machine cycles, before setup, palette work and [OAM transfer](https://github.com/gbdev/pandocs/blob/master/src/OAM_DMA_Transfer.md). Rearm the ten dynamic shutter tiles during a preceding card. Avoid adding new tile transfers to that first gameplay blank. Hunting Grounds transfers 112 patterns in its own VBlank before the stage opens. Live play replaces only changed cells, warnings, HUD, Donut's ramp, objects and occasional shutter poses.
 
@@ -121,4 +121,4 @@ The figures and hashes below describe the earlier build. See the [Batch 3 result
 | Hand trace SHA-256 | `2508fd6e1bd2ea3667f0ac1a679b628bd37b94b970f0eb7ddfa2fcec38751158` |
 | Fast Cast trace SHA-256 | `f3be64305fed8710f7b07eedeb732be0f8dd51895b22610a597795f70989e545` |
 
-The ROM rebuilt byte-for-byte from a clean source archive. These are emulator observations. Companion sprites can orbit beyond the screen edge and optional effects give way on a full row. A crystal can temporarily cover one door cell. Physical speaker balance, unprompted comprehension and replay appeal still need the Chromatic playtest. No cartridge was written.
+The ROM rebuilt byte-for-byte from a clean source archive. These are emulator observations. The LV1 orbit can cross the edge. MAX shifts the ring inward. Optional effects give way on a full row. A crystal can temporarily cover one door cell. Physical speaker balance, unprompted comprehension and replay appeal still need the Chromatic playtest. No cartridge was written.

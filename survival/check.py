@@ -10,6 +10,7 @@ without them and contains the duration and complete held set of each segment.
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 from io import BytesIO
 
@@ -98,6 +99,13 @@ class Game:
         assert self("mode") == PLAY
 
 
+def boss_order(raw):
+    """Return the actor list with any foreground Mongo after the boss and signals."""
+    if raw[16] and raw[18] in (142, 143) and raw[19] & 15 == 11:
+        return raw[:16] + raw[20:] + raw[16:20]
+    return raw
+
+
 def check_oam(items, hit):
     assert items[0] and items[4] and items[8] and items[12]
     # Physical OAM counts even an object with X outside the display.
@@ -111,6 +119,7 @@ def check_oam(items, hit):
     if hit:
         # Reconstruct displayed centers from OBJ coordinates, independently
         # of the game's internal positions. Donut is a four-object square.
+        items = boss_order(items)
         x, y = items[1], items[0] - 8
         touching = []
         for i in range(16, 160, 4):
@@ -139,6 +148,41 @@ def check_oam(items, hit):
                 touching.append((tile, dx, dy))
         assert touching, "Lost HP with no visible contact"
     return len(rows), peak
+
+
+def check_mongo(read, mem, raw):
+    """Independently reconstruct the orbit and match both hit centers and hardware objects."""
+    rank, t = read("mongo"), read("time")
+    cx, cy = read("px"), read("py")
+    if rank == 2:
+        cx, cy = min(136, max(24, cx)), min(111, max(32, cy))
+        assert not mem[SYMS["spark"]+12]
+    expected = []
+    for j, phase in enumerate(((), (0,), (0, 21, -21))[rank]):
+        angle = math.tau * ((t+phase) % 64) / 64
+        x = cx + round(20*math.cos(angle))
+        y = cy + round(20*math.sin(angle))
+        p = SYMS["pals"] + 2*j
+        assert mem[p:p+2] == [x % 256, y % 256]
+        if rank == 2:
+            assert 4 <= x <= 156 and 12 <= y <= 131
+        if 0 <= x < 160 and 12 <= y < 132:
+            expected.append((y+12, x+4, 142+bool(t & 4), 11+32*(y > cy)))
+    actual = [(y, x, tile, flags) for y, x, tile, flags in zip(*[iter(raw)]*4)
+              if y and (tile in (142, 143) if flags & 8 else tile in (63, 64))]
+    assert sorted(actual) == sorted(expected), (rank, t, actual, expected)
+    if rank == 2 and read("boss"):
+        x, y = mem[SYMS["boss"]+1:SYMS["boss"]+3]
+        ordered = boss_order(raw)
+        start = 52 if read("wave") == 8 else 32
+        hazards = (11, 18, 252, 12, 19, 76, 253, 14, 15, 77, 254, 22, 25, 26, 27)
+        others = [(oy, ox) for oy, ox, n, f in zip(*[iter(ordered[start:])]*4)
+                  if oy and ((f & 8 and n in hazards + (0, 1, 13, 16, 17, 8, 23))
+                             or (not f & 8 and n in (36, 204, 205, 206, 207)))]
+        for obj in expected:
+            close = max(abs(obj[1]-4-x), abs(obj[0]-12-y)) <= 8
+            clear = all(max(abs(obj[1]-ox), abs(obj[0]-oy)) >= 8 for oy, ox in others)
+            assert (tuple(raw[16:20]) == obj) == (close and clear)
 
 
 def check_hunter(read, mem, raw):
@@ -219,21 +263,21 @@ def clear_run(path):
             (14624, 9, 5, 39400), (14681, 1, 5, 39400), (16675, 6, 5, 47200),
             (16747, 1, 6, 47200), (18769, 9, 6, 52120), (18829, 1, 6, 52120),
             (20850, 7, 6, 56530), (20877, 2, 6, 57730), (21025, 1, 7, 57730),
-            (23329, 9, 7, 62980), (23386, 1, 7, 62980), (26989, 6, 7, 74190),
-            (27026, 1, 8, 74190), (28823, 9, 8, 77790), (28883, 1, 8, 77790),
-            (33127, 7, 8, 91180), (33154, 6, 8, 92380), (33200, 1, 9, 92380),
-            (34743, 9, 9, 96090), (34804, 1, 9, 96090), (38158, 7, 9, 112920),
-            (38185, 4, 9, 114120),
+            (23297, 9, 7, 62910), (23350, 1, 7, 62910), (26953, 6, 7, 74390),
+            (27027, 1, 8, 74390), (28802, 9, 8, 78010), (28857, 1, 8, 78010),
+            (32710, 7, 8, 92050), (32737, 6, 8, 93250), (32787, 1, 9, 93250),
+            (34313, 9, 9, 96680), (34373, 1, 9, 96680), (37811, 7, 9, 113260),
+            (37838, 4, 9, 114560),
         ], events
-        assert dozer and sound and hits == 15 and g("heart") == 1, hits
-        assert g.decimal("stars") == 1641 and g("bestChain") == 6
+        assert dozer and sound and hits == 11 and g("heart") == 2, hits
+        assert g.decimal("stars") == 1635 and g("bestChain") == 6
         assert (g("rapid"), g("mongo"), g("impact")) == (1, 2, 1)
         print(f"{g.frame} frames, {events}")
         print(f"OAM {peak_count}/40, scanline {peak_line}/10, latest active LY {latest}, {hits} contacts")
         g.step(3, "a")
         g.step(3)
         assert g("mode") == PLAY and g("wave") == 0 and g.decimal("score") == 0
-        assert g.decimal("best") == 11412 and not any(g(n) for n in ("rapid", "mongo", "impact"))
+        assert g.decimal("best") == 11456 and not any(g(n) for n in ("rapid", "mongo", "impact"))
 
 
 def controls(path):
@@ -410,7 +454,7 @@ def no_final_xp(path):
             if g("wave") == 2 and g("mode") in (PLAY, NEXT):
                 assert g.decimal("stars") == 184 and not g("surge")
         g.step(38)
-        assert g("mode") == NEXT and g.decimal("score") == 2076
+        assert g("mode") == NEXT and g.decimal("score") == 2091
         assert g("heart") == 1 and g("rapid") == 0 and g("mongo") == 2
     print("Dozer defeated without collecting any crystals in wave three")
 

@@ -6,8 +6,18 @@ draw:
     ld [oamPos],a
     ld hl,traffic
     ld de,lines
-    ld bc,144
-    call copy
+    ; Both row tables are page aligned. Copy eight counters per trip
+    ; to leave time for all three target searches on a crowded frame.
+    ASSERT LOW(traffic) == 0 && LOW(lines) == 0
+    ld b,144/8
+.rows:
+    REPT 8
+        ld a,[hl+]
+        ld [de],a
+        inc e
+    ENDR
+    dec b
+    jr nz,.rows
     call donut
     call drawBoss
     call drawHerd
@@ -38,10 +48,11 @@ draw:
     jr c,.hide
     jp hud
 ; The main ring still fits at peak load. Secondary glints use leftover slots.
-ASSERT 4+4+MOBS+1+2+SHOTS+8+SPARKS <= 40
+ASSERT 4+4+MOBS+1+1+SHOTS+8+SPARKS <= 40
+ASSERT 4+4+MOBS+1+TRIPLICATE+SHOTS+8+TRIPLE_SPARKS <= 40
 ; The lone hunter replaces every mob. Its four marks and three
 ; thorns are mutually exclusive. Reserve the larger set here.
-ASSERT 4+9+4+1+2+SHOTS+8+SPARKS <= 40
+ASSERT 4+9+4+1+TRIPLICATE+SHOTS+8+TRIPLE_SPARKS <= 40
 
 ; A guaranteed 8x8 object centered on BC. D is a tile, E is its OBJ ramp,
 ; facing and bank. Preserve BCDE.
@@ -49,6 +60,9 @@ put:
     ld a,[oamPos]
     ld l,a
     ld h,HIGH(shadow)
+    add 4
+    ld [oamPos],a
+.at:
     ld a,c
     add 12
     ld [hl+],a
@@ -58,9 +72,6 @@ put:
     ld [hl],d
     inc l
     ld [hl],e
-    inc l
-    ld a,l
-    ld [oamPos],a
     ret
 
 optional:
@@ -676,7 +687,7 @@ drawHerd:
 .old:
     cp RUNNER
     jr nz,.armor
-    ld e,14
+    ld e,15                 ; navy suit and pale hands, independent of spell ink
     ld a,[runnerDir]
     bit 7,a
     jr z,.running
@@ -779,31 +790,107 @@ showPals:
     ld a,[mongo]
     and a
     ret z
-    ld hl,pals
-    ld e,11
     ld d,142
+    ld a,[time]
+    bit 2,a
+    jr z,.ready
+    inc d
+.ready:
+    ld hl,pals
     call .draw
     ld a,[mongo]
     cp 2
     ret c
     ld hl,pals+2
-    ld e,3
-    ld d,63                 ; split crest on the opposite clockwork echo
+    call .draw
+    ld hl,pals+4
 .draw:
     ld b,[hl]
     inc hl
     ld c,[hl]
-    ld a,[time]
-    bit 2,a
-    jr z,.dir
-    inc d
-.dir:
-    ld a,[py]
+    ld e,11                 ; all three use the original bank-1 atlas pair
+    ld a,[orbitY]
     cp c
     jr nc,.show
     set 5,e
 .show:
-    jp optional
+    ; A boss can completely cover a raptor inside its silhouette.
+    ; At MAX bring that one Mongo forward through the crossing.
+    ; Reserve its rows AFTER every threat, cue and shot as usual.
+    ld a,[boss]
+    and a
+    jp z,optional
+    ld a,[mongo]
+    cp 2
+    jp c,optional
+    ld a,[bx]
+    sub b
+    add 8
+    cp 17
+    jp nc,optional
+    ld a,[by]
+    sub c
+    add 8
+    cp 17
+    jp nc,optional
+    ld a,[oamPos]
+    push af
+    call optional
+    ld hl,oamPos
+    pop af
+    cp [hl]
+    ret z
+    ; Leave the usual order intact when another enemy, mark, thorn or
+    ; missile shares the 8x8 box. Only the boss may move behind Mongo.
+    push de
+    ld e,a
+    ld hl,shadow + (4+4)*4
+    ld a,[wave]
+    cp FINAL
+    jr nz,.check
+    ld l,(4+9)*4
+.check:
+    ld a,e
+    cp l
+    jr z,.front
+    ld a,[hl+]
+    sub 12-7
+    sub c
+    cp 15
+    jr nc,.next
+    ld a,[hl]
+    add 7-4
+    sub b
+    cp 15
+    jr nc,.next
+    pop de
+    ret
+.next:
+    inc l
+    inc l
+    inc l
+    jr .check
+.front:
+    ; Insert just behind Donut. Preserve the order, count and positions
+    ; of the entire boss, its warnings and all other actors.
+    dec a
+    ld l,a
+    ld h,HIGH(shadow)
+    add 4
+    ld e,a
+    ld d,h
+.shift:
+    REPT 4
+        ld a,[hl-]
+        ld [de],a
+        dec e
+    ENDR
+    ld a,l
+    cp 4*4-1
+    jr nz,.shift
+    inc l
+    pop de
+    jp put.at
 
 showMissiles:
     ld hl,rockets

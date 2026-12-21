@@ -268,7 +268,18 @@ def static_tiles(editor):
     for y, name in ((0, "Carl"), (8, "Tiara")):
         ids[name] = len(TILE)
         for x in (0, 8):
-            add([r[x:x + 8].replace(".", "0") for r in ART["Party"][0][y:y + 8]])
+            rows = [r[x:x + 8] for r in ART["Party"][0][y:y + 8]]
+            if name == "Tiara":
+                # Party ink 4 is the stone. Its two holes in the gold OBJ
+                # reveal the second ramp beneath it. Check the entire mask.
+                assert [(u, v) for v, row in enumerate(rows) for u, c in enumerate(row)
+                        if c == "0"] == [(3, 5), (4, 5)]
+                for row, mask in zip(rows, EFFECTS["Shade"]):
+                    for gold, backing in zip(row, mask):
+                        if gold in ".0":
+                            assert backing == ("1" if gold == "0" else "0")
+                assert COLORS["Party"][1][1:] == INKS[3 + 3][1:]
+            add([r.replace(".", "0") for r in rows])
     # Keep the sight clear of the bright secondary rail at local y = 11.
     # Its two-pixel tip meets that rail on the next scanline.
     ids["Shadow"] = add(("00000000",) * 4 + ("00233200", "02111120", "00222200", "00000000"))
@@ -690,6 +701,7 @@ def main(editor):
                'Covers:', db(b"".join(TILE)), 'CoversEnd:',
                'SECTION "Crossing colors", ROMX, BANK[CROSSING_BANK]',
                'Palettes:', db(b"".join(rgb555(c) for colors in INKS for c in colors)),
+               'TiaraGem:', db(rgb555(COLORS["Party"][1][0])),
                'IF !DEF(COLLECTION)',
                'UIColors:', db(b"".join(rgb555(c) for row in UI_INKS for c in row)),
                'ActionColors:', db(b"".join(rgb555(c) for c in UI_ACTIONS)), 'ENDC',
