@@ -15,7 +15,7 @@ The numbered items map to the eleven rows in the local RC1 audit’s Priorities 
 - [x] 2. Replace impossible advice. Distinguish the local linked burst from a continuing score chain, including pause and result cards.
 - [x] 4. Resolve low ceiling jumps, intentional climbs, the released bounce, drop-through recovery and repeated pounces. Measure the two different platform gaps.
 - [x] 7. Study how arcade bubbles rise and gather. Make it possible to see and plan a group through movement. Test float timing, bounds, upper access, live threats and skill routes in every room. Revisit the narrow patrols and single-pixel Bell Tower setup. Avoid a single winning pattern.
-- [x] 10. Rework the shared charging and flying families in motion and in the seal. Check player, scavenger, janitor, indicators and backgrounds against native footage. Reassess the opening, later climbs and finale.
+- [x] 10. Rework the shared charging and flying families in motion and in the seal. Check player, Goblin, janitor, indicators and backgrounds against native footage. Reassess the opening, later climbs and finale.
 
 ### B. Princess Puddle Jumper
 

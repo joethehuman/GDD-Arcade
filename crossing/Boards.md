@@ -57,9 +57,9 @@ Each stage has six lanes, at most two intermediate banks and an active last lane
 
 ### 1 · Mongo's Hatchery
 
-Goblin scavengers dash in opposite directions. Beyond them, a Tuskling Knight gallops past the first bank and a Brindle Grub wriggles across the last stretch. All have the same short contact width. The two opposite opening lanes teach waiting and a short held burst. Successive full-width banks make it safe to look up, choose a gate and change plans.
+Goblins dash in opposite directions. Beyond them, a Tuskling Knight gallops past the first bank and a Brindle Grub wriggles across the last stretch. All have the same short contact width. The two opposite opening lanes teach waiting and a short held burst. Successive full-width banks make it safe to look up, choose a gate and change plans.
 
-For the middle gate, time a straight run at x72. For the left, start one column over at 56, shift to 40 on the first bank and line up at 24 on the second. For the right, start at 104 and use the last bank for the final sidestep. Leaving just behind the sack earns the same precision as slipping in front of the snout.
+For the middle gate, time a straight run at x72. For the left, start one column over at 56, shift to 40 on the first bank and line up at 24 on the second. For the right, start at 104 and use the last bank for the final sidestep. Leaving just behind the ear earns the same precision as slipping in front of the nose.
 
 ### 2 · Freight Landing
 

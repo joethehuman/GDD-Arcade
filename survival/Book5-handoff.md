@@ -25,7 +25,7 @@ The package itself stays in the separate packaging project. These are review not
 
 | Sprite | Recognition and copy |
 | --- | --- |
-| Returning cast | Keep the Goblin Scavenger, Brindled Vespa, Tuskling Knight and Jikininki, the crowned Knight and runner, Mongo, Clockwork Mongo and all three prior bosses. Keep the Champion’s crown, grille and plates. |
+| Returning cast | Keep the Goblin, Brindled Vespa, Tuskling Knight and Jikininki, the crowned Knight and runner, Mongo, Clockwork Mongo and all three prior bosses. Keep the Champion’s crown, grille and plates. |
 | Quill · [master](art/Quill.aseprite) | Original feathered dinosaur. Three hits. Turn as its orange crest folds. It springs toward the point it chose at the crouch. |
 | VRAH · [master](art/Scythe.aseprite) | Original green mantis design. Step out as the corner marks thicken. Red hooks mean a second jump. Move sideways when three blades spread. The star gives double damage. |
 | Arena · [master](art/Hunting-Grounds.aseprite) | Stone arch, overgrown steps, fang gate, ferns, arrow and claw marks. The mask is in [the floor art](inlays.py). The landing corners, dagger and thorns share Quill’s sheet. |
@@ -64,6 +64,6 @@ Base is `a27eae373e2f810b17b591cf8d6a01040ed54d9a`. The review branch is `codex/
 | `README.md`, `arcade/README.md`, `arcade/Menu-review.md` | Counts, controls, bank and score bounds. Replace the branch size figures with those of the integrated ROM. |
 | `docs/Gameplay.md`, `docs/Sprite-glossary.md`, `docs/Three-hearts.md`, `docs/Roadmap.md` | Merge the two Court cells of the shared itinerary, reference scope, cast, tips, recovery and handheld checklist. Keep the earlier release record dated. |
 
-The collection’s Court home is bank 2 with 2,045 bytes free. Bank 5 has 3,034 free and bank 12 has 3,044. The hunter runs from bank 12 via WRAM at `$d250`, next to the bank 5 stub at `$d240`. Both return to bank 2. Encounter state spans 157 bytes from `$dc00`. Stage 9 adds one VBlank to install 112 patterns into bank 0. Re-entering an earlier arena restores the normal sheet. The fixed bank has 1,854 bytes free after the vector reserve. The review ROM remains 512 KiB MBC5 with 8 KiB battery RAM.
+The Book 5 build left 2,045 bytes free in bank 2. The 005B character build leaves 1,806. Bank 5 has 3,034 free and bank 12 has 3,044. The hunter runs from bank 12 via WRAM at `$d250`, next to the bank 5 stub at `$d240`. Both return to bank 2. Encounter state spans 157 bytes from `$dc00`. Stage 9 adds one VBlank to install 112 patterns into bank 0. Re-entering an earlier arena restores the normal sheet. The fixed bank has 1,854 bytes free after the vector reserve. The review ROM remains 512 KiB MBC5 with 8 KiB battery RAM.
 
 After integration, rebuild all three direct targets and the collection. Regenerate `arcade-inventory` and `arcade-report`, run `check-court` and `check-colors`, then check the changed menu paths, credits and 27th-stage route on the exact combined image. Recheck Court with the old eight- and nine-clear profiles. Review the Stage 9 overlay, both boss losses and silence-to-speaker warning clarity on hardware before acceptance.

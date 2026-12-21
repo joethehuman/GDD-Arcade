@@ -100,7 +100,7 @@ The table describes the 256 KiB **local direct cartridge**. Its three game banks
 | VRAM bank 0 | 4,064 B for 254 tiles, 1,152 B for maps | 2,976 B total |
 | VRAM bank 1 | 4,096 B for 256 tiles, 1,152 B for attributes | 2,944 B total |
 
-The [integrated collection](../arcade/README.md#quiet-screens) uses 14,339 bytes of bank 2, leaving 2,045 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,350 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank calls at $d240 and $d250, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
+The [integrated collection](../arcade/README.md#quiet-screens) uses 14,578 bytes of bank 2, leaving 1,806 bytes. The shared cards live in fixed ROM. Bank 5 contains 13,350 bytes and bank 12 matches the direct build. Two more unsigned background patterns fit in VRAM bank 0. All unsigned object slots in bank 1 are in use. The collection reserves the next 2,048 bytes of each bank for pause and result cards. Keep the bank calls at $d240 and $d250, the 16-byte DMA routine in HRAM and the stack starting at $dfff.
 
 The [rendering budget](https://github.com/gbdev/pandocs/blob/master/src/Rendering.md) is 4,560 dots in VBlank. At double speed, [two 576-byte DMA transfers](https://github.com/gbdev/pandocs/blob/master/src/VDMA.md) take 1,152 machine cycles, before setup, palette work and [OAM transfer](https://github.com/gbdev/pandocs/blob/master/src/OAM_DMA_Transfer.md). Rearm the ten dynamic shutter tiles during a preceding card. Avoid adding new tile transfers to that first gameplay blank. Hunting Grounds transfers 112 patterns in its own VBlank before the stage opens. Live play replaces only changed cells, warnings, HUD, Donut's ramp, objects and occasional shutter poses.
 
@@ -121,4 +121,4 @@ The figures and hashes below describe the earlier build. See the [Batch 3 result
 | Hand trace SHA-256 | `2508fd6e1bd2ea3667f0ac1a679b628bd37b94b970f0eb7ddfa2fcec38751158` |
 | Fast Cast trace SHA-256 | `f3be64305fed8710f7b07eedeb732be0f8dd51895b22610a597795f70989e545` |
 
-The ROM rebuilt byte-for-byte from a clean source archive. These are emulator observations. Companion sprites can orbit beyond the screen edge and optional effects give way on a full row. A crystal can temporarily cover one door cell. Physical speaker balance, unprompted comprehension and replay appeal still need the Chromatic playtest. No cartridge was written.
+The ROM rebuilt byte-for-byte from a clean source archive. These are emulator observations. The LV1 orbit can cross the edge. MAX shifts the ring inward. Optional effects give way on a full row. A crystal can temporarily cover one door cell. Physical speaker balance, unprompted comprehension and replay appeal still need the Chromatic playtest. No cartridge was written.

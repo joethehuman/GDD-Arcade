@@ -71,13 +71,13 @@ Donut also uses Clockwork Triplicate on Mongo in Book 4. [Penguin · Book 4, p. 
 
 ## Magic Missile Mayhem
 
-### Goblin Scavenger
+### Goblin
 
-**Catch · Rooms 01-13, 15-18 · Adaptation · Book 1**
+**Catch · Rooms 01–13, 15–18 · Book 1**
 
-Green grin, long ear and a swinging sack. A predictable walk. Leave one between two groups so its seal can join them.
+Look for the swept ear, green grin and swinging arms. The Goblin walks a predictable beat. Leave one between two groups so its seal can join them.
 
-The pot-wearing crew in Book 1 supplies the goblins. The scavenging job and sack are ours. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/)
+Book 1 introduces the goblins. Their patrols and the blue seals belong to the arcade. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/)
 
 [Cast.aseprite](../magic/art/Cast.aseprite) · [Seals.aseprite](../magic/art/Seals.aseprite)
 
@@ -183,11 +183,11 @@ Cells dress the menagerie, the Tangle and the show stage. Their exact layout is 
 
 ## Royal Court Chaos
 
-### Goblin Scavenger
+### Goblin
 
-**Pursuer · Stages 01–09 · Adaptation · Book 1**
+**Pursuer · Stages 01–09 · Book 1**
 
-Leaf-green ear, knotted bag and a darting foot. Two hits. It follows Donut. Draw several into a line, then double back to collect crystals.
+Leaf-green ear, long nose and quick feet. Two hits. It follows Donut. Draw several into a line, then double back to collect crystals.
 
 The goblin crew gives us a quick pursuer with its own silhouette. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) [Dinniman · Dungeon Crawler Carl](https://mattdinniman.com/books/dungeon-crawler-carl/)
 
@@ -413,13 +413,13 @@ Effects can yield space to live actors and spells.
 
 ## Princess Puddle Jumper
 
-### Goblin Scavenger
+### Goblin
 
-**Avoid · Board 01 · Adaptation · Book 1**
+**Avoid · Board 01 · Book 1**
 
-Green head, swept ear and a bouncing sack. Two runners go opposite ways. Watch the second before leaving.
+Green head, swept ear and an amber tunic. Two Goblins run in opposite directions. Watch the second before leaving.
 
-The Dozer crew in Book 1 inspired this bag carrier. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31)
+The pointed profile connects this runner with the Goblins in Magic and Court. [Penguin · Goblin Engineer and Dozer](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31)
 
 [Goblin.aseprite](../crossing/art/Goblin.aseprite)
 

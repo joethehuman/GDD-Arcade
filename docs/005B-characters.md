@@ -6,7 +6,8 @@ Private review 005B builds on `362081d`. The [Court art guide](../survival/Art.m
 
 - **Royal Court Chaos.** LV1 retains one Mongo. At MAX the original and two identical copies take 64 updates per turn. Each can find a different target. One enemy can still take only one two-point bite every 16 ticks before its usual defenses or bonuses. The orbit shifts inward near the rails. A Mongo passing behind Donut waits to bite until it emerges.
 - **Princess Puddle Jumper.** Look at the gold band when the third gate closes. The same two purple pixels stay lit while the highlight moves. The sight returns to gold on the next board.
-- **Jikininki.** Look for the low hands, lift and two sprint poses in Night Shift or Championship. The suit and cap are navy. The face and long hands stay pale. The Magic and Puddle masters are the references and remain unchanged.
+- **Jikininki.** Look for the low hands, lift and two sprint poses in Night Shift or Championship. The suit and cap are navy. The face and long hands stay pale. The Magic and Puddle Jikininki poses remain unchanged.
+- **Goblin.** In the Hatchery the ear and nose span the same 22 columns in both directions. Moon Court shows the four-step walk, narrower poses under a bolt and a small silhouette inside each seal. Green Room shows the crouched arrival and both strides. The Engineer, Dozer crew and Copper Chopper are unchanged.
 
 ## Late-stage comparison
 
@@ -30,4 +31,4 @@ Run `make check-court check-colors` after building the collection and direct gam
 
 **005A owns the upgrade interface.** This branch leaves the old two-Mongo copy and preview in place. Update the count, preview and editor expectations together in that work. 005B leaves the save layout, prices, thresholds, boss schedules and awards unchanged.
 
-For packaging, use one original pink crest for a single icon. For the spell, show that same Mongo three times. Keep Carl’s shorts and the second rescue badge. Replace both third-rescue tiara frames and the four Court runner poses. The separate review folder includes transparent, cartridge-derived PNGs and the packaging handoff.
+For packaging, use one original pink crest for a single icon. For the spell, show that same Mongo three times. Keep Carl’s shorts and the second rescue badge. Replace both third-rescue tiara frames and the four Court runner poses. Use **Goblin** for the shared character, with the new Puddle, Magic and Court artwork. Keep the Engineer separate. The separate review folder includes transparent, cartridge-derived PNGs and the packaging handoff.

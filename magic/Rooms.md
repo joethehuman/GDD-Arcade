@@ -22,7 +22,7 @@ The [nine map stops](README.md#nine-stages) pair consecutive rooms. The numbers 
 
 | Actor | Pattern and read | Counterplay |
 | --- | --- | --- |
-| G · scavenger | Patrol at 6/16 px per step. Swing the sack on alternate steps of the walk cycle. | Use as a reliable anchor or let it approach until one shot can connect two groups. |
+| G · Goblin | Patrol at 6/16 px per step. Swing the arms in time with the four walking poses. | Use as a reliable anchor or let it approach until one shot can connect two groups. |
 | K · Tuskling Knight | Walk at 10/16 for phases 0–79 of 128. Raise the goblet through 80–101, then rush at 27/16 for up to 26 steps. Turning at a post ends the rush. | The bright eyes, planted feet and direction signal the charge. Wait for it to close a gap or catch it from above. Feed Run uses a sentry that reacts to Donut’s approach. |
 | V · Brindled Vespa | Move at 11/16 on its own patrol. Stay low for the first half of each 64-step cycle, then rise and fall 16 px. The apex spans phases 44–51. The Masquerade caps the rise at 8 px. | Seal at the bottom for an easy jump, at the apex for a shortcut to a higher ledge. |
 | J · Jikininki | Creep at 5/16 along a gold-marked balcony. Trigger within 22 px horizontally when Donut’s feet are at least 12 px lower and at most 8 px below the landing. Lock x, crouch for 22 steps, fall 3 px per step, recover for 36 steps and patrol the landing. | Step away from the crouch, turn and cast. The landing is harmless for 28 crumpled and eight amber steps. A second option is to intercept it high. It drops only once. |
@@ -56,7 +56,7 @@ The bottom pair can be taken at once. Hold B, then drift onto them with a short 
 Copper vents and dark wall girders. **Entry 24.** Shelves `96[0–56,104–160] 72[32–128] 40[0–64,104–160]`.
 **2K 3G · 500–3,100.** `K105<@128/102[8–152]+14 G116>@96/22[110–152]+6 G50>@72/6[38–73]+14 K113<@72/29[89–122]+14 G27>@40/16[7–57]+0`.
 
-Intercept the knight coming down the floor. The right scavenger walks away from the inner edge. Turn back and fire through the two middle patrols. Use the 24 px step into the middle or climb left first and drop onto the first knight.
+Intercept the knight coming down the floor. The right Goblin walks away from the inner edge. Turn back and fire through the two middle patrols. Use the 24 px step into the middle or climb left first and drop onto the first knight.
 
 ### 03 · High Keep
 
@@ -79,7 +79,7 @@ This pen has one long catwalk. The sentry at x152 watches for Donut within 48 px
 Copper cage backs and two evenly lit pens. **Entry 80.** Shelves `96[0–56,104–160] 72[56–104] 48[16–56,104–144]`.
 **2G 1K 2V · 500–3,100.** `G36>@128[9–62]+14 K130<@128/36[94–152]+14 V40>@96/12[8–46]+16 V120<@96/44[114–152]+16 G75>@72/8[62–98]+8`.
 
-Work one pen at a time. A high Vespa catch can join both sides through the middle scavenger. A low catch can link straight to the floor. Watch the stars change as separate pairs gather.
+Work one pen at a time. A high Vespa catch can join both sides through the middle Goblin. A low catch can link straight to the floor. Watch the stars change as separate pairs gather.
 
 ### 06 · Hatchery
 
@@ -155,7 +155,7 @@ The left knight walks away first. The left Jikininki lands on the Vespa’s deck
 A crescent moon and domes over a sunken center. **Entry 16.** Shelves `104[48–112] 96[0–40,120–160] 72[16–64,96–144] 48[56–104]`.
 **3K 2G 2V · 700–12,700.** `K49>@128/2[8–52]+6 K85<@128/45[68–98]+6 K132<@128/88[114–152]+6 G81>@104/18[54–106]+14 V41<@72/8[22–44]+16 V117>@72/40[116–138]+16 G76>@48/12[60–100]+8`.
 
-Leave an outside shelf for the exit. A patient route catches all three charges. Look for the middle scavenger before jumping up through the bowl. A final catch can join a running fuse.
+Leave an outside shelf for the exit. A patient route catches all three charges. Look for the middle Goblin before jumping up through the bowl. A final catch can join a running fuse.
 
 ## 16–18 · The show circuit
 

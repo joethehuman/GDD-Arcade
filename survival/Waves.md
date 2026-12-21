@@ -104,7 +104,7 @@ Murder Dozer and The Keeper start at 4,500, The Champion at 6,500 and VRAH at 9,
 
 ## Cast and formations
 
-G is a two-hit Goblin Scavenger, B a one-hit Brindled Vespa, K a four-hit Tuskling Knight J a three-hit Jikininki runner and Q a three-hit Quill. A crowned Knight has eight HP and a crowned runner six. An escort budget limits each Hunt target to six through eight helpers. The next target is due 82 ticks after a crown falls. Its bounty clock starts on entry.
+G is a two-hit Goblin, B a one-hit Brindled Vespa, K a four-hit Tuskling Knight, J a three-hit Jikininki runner and Q a three-hit Quill. A crowned Knight has eight HP and a crowned runner six. An escort budget limits each Hunt target to six through eight helpers. The next target is due 82 ticks after a crown falls. Its bounty clock starts on entry.
 
 The [spawner](crowd.asm) checks distance, occupancy and available scanlines before admitting a threat. The [formation routine](formations.asm) advances a quota only on a successful admission. A blocked extra in Survive can expire. Required enemies are retried. Another Defeat group can open when at most two of the previous group remain. A runner needed for an objective turns back instead of disappearing.
 

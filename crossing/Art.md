@@ -19,7 +19,7 @@ The tiara appears on the last rescue at any gate. In each 8 × 8 pose, Party ind
 
 | Boards | Visible tell and name | Story connection |
 | --- | --- | --- |
-| 1 | [Goblin scavenger](art/Goblin.aseprite) · swept ear, pointed grin, bag and running feet | Goblins share the [first-floor encounter](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31). The sack and running job are ours. |
+| 1 | [Goblin](art/Goblin.aseprite) · swept ear, long nose, amber tunic and a four-step run | Goblins share the [first-floor encounter](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31). The ear and nose mark the two contact edges in both directions. |
 | 1, 3 | [Tuskling Knight](art/Tuskling.aseprite) · coral snout, white tusks, tuxedo and split stride | A formal [Tuskling](https://www.dccdatabase.com/wiki/tuskling/) like the one in Magic. Two raise a connected dust cloud in the pens. |
 | 1, 3 | [Brindle Grub](art/Grub.aseprite) and [Brindled Vespa](art/Vespa.aseprite) · flexing amber and brown segments, then pearl wings and a violet striped abdomen | The [janitor life cycle](https://www.dccdatabase.com/wiki/brindle_grub/) gives us a slow worm and a fast adult hornet. Colors echo their in-game relatives. |
 | 2 | [Goblin Murder Dozer](art/Dozer.aseprite) · pot helmet, rough red body and enormous bright front wheel. [Goblin Engineer](art/Engineer.aseprite) · the same pot, toolbox and spanner | The [opening chapters](https://cdn.penguin.co.uk/dam-assets/books/9780241816264/9780241816264-sample.pdf#page=31) put the engineer at the controls. We also let one run between machines. |

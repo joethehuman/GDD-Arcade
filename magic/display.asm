@@ -778,7 +778,7 @@ DrawLive:
     ld a,[hli]
     and a
     jr nz,.special
-    ; Four scavenger frames. The sack swings every eight steps.
+    ; Four Goblin poses. The stride advances every eight steps.
     ld a,[hl]
     rrca
     and 12
