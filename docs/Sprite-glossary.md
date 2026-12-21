@@ -347,7 +347,7 @@ Our burst of magic rewards a return through the crowd. [DCC Fan Site · Magic Mi
 
 **Upgrades · Court map and results · Adaptation · Books 1, 4**
 
-A bolt, a small Mongo and a burst. Court stage bests earn up to six points. Buy two levels each of Fast Cast, Mongo and Dash Blast. Equip one power across all stages or leave points unspent. The [Royal Favor](../survival/Waves.md#field-and-scoring) after wave 2 in stages 4–9 is free and lasts for that attempt.
+A burst, a small Mongo and a bolt. Court stage bests earn up to [15 points](Court-economy.md#milestones). Buy two levels each of Dash Blast, Mongo and Fast Cast. Equip one power across all stages or leave points unspent. The [Royal Favor](../survival/Waves.md#field-and-scoring) after wave 2 in stages 4–9 is free and lasts for that attempt.
 
 A rank changes how you move or fight. The little pet is Mongo. [Crawler 4,122 · Mongo](https://crawler4122.com/book-1/mongo/) [Penguin · Book 4, p. 20](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=20)
 

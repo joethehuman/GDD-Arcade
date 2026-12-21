@@ -1,8 +1,8 @@
 """Check displayed UI colors on a disposable cartridge. Run make check-colors."""
 from contextlib import nullcontext
 
-from check_menus import (Crossing, ROM, boot, court_route, cross, display_rgb,
-                         failed_readback, platform, room, room_save)
+from check_menus import (Crossing, ROM, boot, court_route, court_save, cross,
+                         display_rgb, failed_readback, platform, room, room_save)
 from interface import (UI_AMBER, UI_CREAM, UI_GOLD, UI_HEART, UI_ICE, UI_LILAC,
                        UI_MUTED, UI_NIGHT, UI_RED, UI_SELECTED)
 
@@ -88,6 +88,24 @@ def menus(image, game):
         c.exit()
 
 
+def upgrades(image):
+    with boot(image, court_save(5530)) as c:
+        c.picker(1)
+        c.map(1)
+        c.launch("start")
+        inks(c, 1, UI_NIGHT, UI_ICE, left=96, right=136)
+        inks(c, 3, UI_NIGHT, UI_CREAM)
+        inks(c, 5, UI_NIGHT, UI_ICE, UI_CREAM)
+        inks(c, 7, UI_NIGHT, UI_MUTED)
+        inks(c, 8, UI_NIGHT, UI_AMBER, UI_GOLD, left=24, right=136)
+        inks(c, 8, UI_NIGHT, UI_ICE, left=144, right=152)
+        inks(c, 16, UI_NIGHT, UI_GOLD, UI_CREAM, right=56)
+        c.tap("down", 7)
+        inks(c, 10, UI_NIGHT, UI_AMBER, UI_GOLD, left=24, right=136)
+        inks(c, 10, UI_NIGHT, UI_CREAM, left=144, right=152)
+        inks(c, 16, UI_NIGHT, UI_MUTED, UI_CREAM, right=120)
+
+
 def clear(image, game, fail):
     with boot(image) as c:
         c.picker(game)
@@ -135,5 +153,6 @@ if __name__ == "__main__":
         menus(image, game)
         clear(image, game, False)
         clear(image, game, True)
+    upgrades(image)
     ending(image)
     print("Shared colors passed on the launcher, HUDs, cards, ending, controls and save warnings.")

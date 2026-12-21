@@ -409,6 +409,20 @@ CommitProfile::
     and a
     jr z,.close
 .changed:
+    ; Freeze any legacy allowance on a real save only. Opening the map,
+    ; switching games or tying a record cannot trigger a migration write.
+    ld a,h
+    cp HIGH(sArena)
+    jr nz,.serial
+    ld l,P_LEVELS
+    ld a,[hl]
+    and a
+    jr z,.serial
+    ld a,[sCourtCredit]
+    or COURT_PRICED
+    ld l,P_PRICING
+    ld [hl],a
+.serial:
     ld l,P_SERIAL
     inc [hl]
     push de
@@ -664,63 +678,154 @@ DismissPrize:
     ld [$0000],a
     ret
 
-; All thresholds are multiples of 1,000. The middle byte of the packed
-; total in tens is exactly the two decimal digits for thousands. Deriving
-; the point count from bests rules out farming and interrupted payouts.
-CourtMilestones:
-    db $02,$10,$20,$32,$45,$60
-.end:
-DEF COURT_POINTS EQU CourtMilestones.end-CourtMilestones
-ASSERT COURT_POINTS == 3*2
-CourtEarned::
-    ld a,[sArena+P_TOTAL+2]
-    and a
-    ld a,COURT_POINTS
-    ret nz
-    ld a,[sArena+P_TOTAL+1]
+; Prices are indexed by the stable save/combat IDs, never screen order.
+CourtPrices:
+    db 3,4 ; Fast Cast
+    db 2,3 ; Mongo
+    db 1,2 ; Dash Blast
+
+; Map a display row to a zero-based power ID (and vice versa).
+CourtIndex::
     ld b,a
-    ld c,0
+    ld a,2
+    sub b
+    ret
+
+; A = zero-based power ID. Return HL = rank, E = ID, A = price (zero at MAX).
+CourtPrice::
+    ld e,a
+    ld d,0
+    ld hl,sOwned
+    add hl,de
+    ld a,[hl]
+    cp 2
+    jr c,.cost
+    xor a
+    ret
+.cost:
+    push hl
+    add e
+    add e
+    ld c,a
+    ld b,0
+    ld hl,CourtPrices
+    add hl,bc
+    ld a,[hl]
+    pop hl
+    ret
+
+; The two high pairs of a score in tens hold its thousands. Store the
+; same low/high packed-BCD pairs for both comparison and the next goal.
+CourtMilestones:
+    dw $0002,$0006,$0012,$0019,$0026
+    dw $0034,$0042,$0050,$0058,$0066
+    dw $0074,$0082,$0090,$0100,$0112
+.end:
+DEF COURT_POINTS EQU (CourtMilestones.end-CourtMilestones)/2
+ASSERT COURT_POINTS == 1+2 + 2+3 + 3+4
+OldCourtMilestones:
+    dw $0002,$0010,$0020,$0032,$0045,$0060
+.end:
+
+CourtEarned::
     ld hl,CourtMilestones
+    ld b,COURT_POINTS
+.count:
+    ld a,[sArena+P_TOTAL+1]
+    ld e,a
+    ld a,[sArena+P_TOTAL+2]
+    ld d,a
+    ld c,0
 .next:
-    ld a,[hl+]
-    cp b
-    jr z,.reached
-    jr nc,.done
-.reached:
+    ld a,e
+    sub [hl]
+    inc hl
+    ld a,d
+    sbc [hl]
+    jr c,.done
+    inc hl
     inc c
-    ld a,c
-    cp COURT_POINTS
-    jr c,.next
+    dec b
+    jr nz,.next
 .done:
     ld a,c
     ret
 
-; Decode the collection once on entry, independent of map focus. A malformed
-; split cannot confer a free power, discard score or write on inspection.
+; The credit never grows on replay and cannot leave unusable points.
+CourtBudget:
+    ld a,[sCourtEarned]
+    ld hl,sCourtCredit
+    add [hl]
+    cp COURT_POINTS
+    ret c
+    ld a,COURT_POINTS
+    ret
+
+; Decode the collection once on entry, independent of map focus.
 ReadUpgrades::
     call CourtEarned
     ld [sCourtEarned],a
-    ld b,a
+    xor a
+    ld [sCourtCredit],a
+    ld bc,0 ; current cost, number of ranks
     ld a,[sArena+P_LEVELS]
     ld hl,sOwned
-    REPT 3
-        ld c,a
+    FOR I,3
+        ld e,a
         and 3
         cp 3
-        jr nc,.invalid
+        jp z,.invalid
         ld [hl+],a
-        ld e,a
-        ld a,b
-        sub e
-        jr c,.invalid
+        and a
+        jr z,.next{d:I}
+        dec a
+        jr z,.first{d:I}
+        ld a,[CourtPrices+I*2+1]
+        add b
         ld b,a
-        ld a,c
+        inc c
+.first{d:I}:
+        ld a,[CourtPrices+I*2]
+        add b
+        ld b,a
+        inc c
+.next{d:I}:
+        ld a,e
         rrca
         rrca
     ENDR
     and $03
     jr nz,.invalid
-    ld a,b
+    ld a,[sArena+P_PRICING]
+    and a
+    jr z,.legacy
+    sub COURT_PRICED
+    cp COURT_POINTS+1
+    jr nc,.invalid
+    jr .credit
+.legacy:
+    ; Honor every valid old rank and at least the original unspent
+    ; balance. Cover only the difference after applying the new curve.
+    ld a,c
+    and a
+    jr z,.balance
+    push bc
+    ld hl,OldCourtMilestones
+    ld b,(OldCourtMilestones.end-OldCourtMilestones)/2
+    call CourtEarned.count
+    pop bc
+    sub c
+    jr c,.invalid
+    add b
+    ld hl,sCourtEarned
+    sub [hl]
+    jr c,.balance
+.credit:
+    ld [sCourtCredit],a
+.balance:
+    call CourtBudget
+    sub b
+    jr c,.invalid
     ld [sCourtLeft],a
     ld a,[sArena+P_EQUIP]
     and a
@@ -739,6 +844,8 @@ ReadUpgrades::
     ld [sEquipped],a
     ret
 .invalid:
+    xor a
+    ld [sCourtCredit],a
     ld a,[sCourtEarned]
     ld [sCourtLeft],a
     xor a

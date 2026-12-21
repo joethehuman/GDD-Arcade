@@ -40,6 +40,7 @@ openUpgrades:
     and a
     jr z,.first
     dec a
+    call CourtIndex
 .first:
     ld [cursor],a
     ld a,POWERS
@@ -75,13 +76,12 @@ editPowers:
     ret
 .buy:
     call .selected
-    ld a,[hl]
-    cp 2
-    jp nc,LockedSound
-    ld a,[sCourtLeft]
     and a
     jp z,LockedSound
-    dec a
+    ld b,a
+    ld a,[sCourtLeft]
+    sub b
+    jp c,LockedSound
     ld [sCourtLeft],a
     inc [hl]
     ld a,[sEquipped]
@@ -94,7 +94,7 @@ editPowers:
     and a
     jp z,LockedSound
 .wear:
-    ld a,[cursor]
+    ld a,e
     inc a
     ld [sEquipped],a
 .save:
@@ -117,11 +117,8 @@ editPowers:
     jp makeCard
 .selected:
     ld a,[cursor]
-    ld e,a
-    ld d,0
-    ld hl,sOwned
-    add hl,de
-    ret
+    call CourtIndex
+    jp CourtPrice
 
 finishWave:
     ld hl,sArena+P_SKILL
@@ -146,11 +143,11 @@ finishWave:
     ld hl,score
     ld de,best
     call CompleteStage
-    ld a,[sCourtEarned]
+    ld a,[sCourtLeft]
     push af
     call ReadUpgrades
     pop bc
-    ld a,[sCourtEarned]
+    ld a,[sCourtLeft]
     sub b
     ld [sCourtGain],a
     ret

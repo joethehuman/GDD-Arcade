@@ -120,14 +120,17 @@ def scorecard_tiles(f, badges):
     icon(125, "...22... ..2322.. .223222. ..2..2.. .2...... ........ ........ ........")
     icon(126, "........ ........ ........ ........ ...2.... ..232... ...2.... ........")
     icon(127, "........ ...2.... ..232... ...2.... ........ ........ ........ ........")
-    # Mongo falls between tile rows on the Upgrades screen.
-    # Reuse the O to match the full-width lettering on both neighbours.
-    middle = tiles[4] + tiles[30] + b"".join(tiles[ord(ch)] for ch in "MONG")
-    halves = ((45, 46, 58, 59, 60, 61), (62, 64, 107, 108, 109, 110))
-    for i, (top, bottom) in enumerate(zip(*halves)):
-        glyph = middle[16*i:16*i+16]
-        store(top, bytes(8) + glyph[:8])
-        store(bottom, glyph[8:] + bytes(8))
+    # Three aligned rows can reuse the former half-height lettering
+    # slots. The trophy strip is free to stay in place during purchases.
+    headings = Canvas(24, 8)
+    headings.text(1, 0, "POWER", 2, small=True)
+    store(58, headings.patterns())
+    headings = Canvas(48, 8)
+    headings.text(1, 0, "LEVEL", 2, small=True)
+    headings.text(26, 0, "COST", 2, small=True)
+    store(107, headings.patterns()[:48])
+    store(61, headings.patterns()[48:80])
+    store(64, headings.patterns()[80:])
     print('SECTION "Card lettering", ROMX, BANK[13], ALIGN[4]', file=f)
     emit("CardLetters", b"".join(tiles))
 
@@ -188,7 +191,7 @@ def scorecard_tiles(f, badges):
     for name, items in (
         ("Court", [(8, "A", "NEXT"), (49, "START", "UPGRADES"), (124, "B", "MAP")]),
         ("CourtRetry", [(8, "A", "RETRY"), (49, "START", "UPGRADES"), (124, "B", "MAP")]),
-        ("Upgrade", [(8, "A", "UPGRADE"), (61, "START", "EQUIP"), (120, "B", "BACK")]),
+        ("Upgrade", [(8, "A", "BUY"), (56, "START", "EQUIP"), (120, "B", "BACK")]),
     ):
         c = Canvas(160, 8)
         for x, key, label in items:
@@ -199,12 +202,13 @@ def scorecard_tiles(f, badges):
     c = Canvas(40, 8)
     c.text(0, 0, "EQUIPPED", narrow=True)
     save("EquippedWord", c)
-    c = Canvas(56, 8)
-    c.text(0, 0, "NEXT POINT", narrow=True)
+    c = Canvas(40, 8)
+    c.text(0, 0, "NEXT PT", narrow=True)
     save("NextPoint", c)
-    c = Canvas(48, 8)
-    c.text(4, 1, "ALL STAGES", small=True)
-    save("AllStages", c)
+    for suffix in ("PT", "PTS"):
+        c = Canvas(24, 8)
+        c.text(4, 0, suffix, narrow=True)
+        save("Unit" + suffix, c)
     spare = {bytes(16): book[bytes(16)]}
     lookup = bytearray(2*(ord("Z")-31))
     for letter in sorted(set("".join(NAMES[0]) + "ONE POUNCE +500TWO SWEEPS +1000")):
@@ -229,15 +233,6 @@ def scorecard_tiles(f, badges):
         words.extend(c.patterns())
     emit("ResultWords", words)
     print("ResultWordsEnd:", file=f)
-    # Both halves of the middle row's level fit in the trophy slots
-    # while viewing upgrades. Neither map nor gameplay VRAM is touched.
-    halves_by_level = bytearray()
-    for y in (0, 1):
-        for code in [123, *b"LV1MAX"]:
-            glyph = tiles[code]
-            halves_by_level += bytes(8) + glyph[:8] if not y else glyph[8:] + bytes(8)
-    assert len(halves_by_level) == 14*16
-    emit("LevelHalves", halves_by_level)
     for name, drop, tail in ghost.POSES:
         pose = bytearray()
         for tile in ghost.tiles(drop, tail):
@@ -250,9 +245,6 @@ def scorecard_tiles(f, badges):
     assert len(UI_INKS) == 4
     emit("UIColors", colors(UI_INKS), export=True)
     emit("ActionColors", colors([UI_ACTIONS]), export=True)
-    mongo = [bytes([h[0], h[1], 32, *h[2:], h[3]]) for h in halves]
-    for y, row in enumerate(mongo):
-        emit("GuideMongo" + str(y), row)
     emit("BowGlyphs", lookup)
     for name, row in rows.items():
         emit(name, row)
