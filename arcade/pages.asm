@@ -422,7 +422,7 @@ CaptionText:
     ld a,[sEquipped]
     and a
     jr z,.emptySlot
-    ; Six balances followed by LV1 and MAX for each owned power.
+    ; Index 0 = empty, 1..6 = LV1 or MAX in saved power order.
     dec a
     ld e,a
     ld d,0
@@ -430,18 +430,18 @@ CaptionText:
     add hl,de
     add a
     add [hl]
-    add 6
-    jr .balance
+    jr .balanceIndex
 .emptySlot:
     ld a,[sCourtLeft]
     and a
     jr z,.action
-.balance:
-    ; Indices 3..14 for new stops, 15..26 for stops with a best.
-    add 2
+    xor a
+.balanceIndex:
+    ; Indices 3..9 for new stops, 10..16 for stops with a best.
+    add 3
     bit 1,b
     jr z,.set
-    add 12
+    add 7
 .set:
     ld b,a
 .action:
@@ -495,12 +495,24 @@ CaptionText:
     ld a,b
     cp 2
     jr z,.best
-    cp 9
+    cp 3
     ret c
-    cp 15
+    cp 10
     jr c,.equipped
-    cp 27        ; $ff is a save warning
+    cp 17        ; $ff is a save warning
     ret nc
+    cp 10
+    jr nz,.replay
+    ; NO POWER leaves three cells before BEST for up to 15 PTS.
+    ld a,[sCourtLeft]
+    dec a
+    ld hl,CourtLeft
+    ld bc,3*16
+    call Strip
+    ld de,Caption+320+7*16
+    ld b,3
+    call Blocks
+.replay:
     ; With five digits or fewer, use the blank leading places to
     ; separate BEST from the rank and give it full-height lettering.
     ld a,[ScoreBuffer+1]
@@ -531,16 +543,16 @@ CaptionText:
     jr nz,.digit
     ret
 
-; A new stop has no best yet. If there are points left, pair the
-; equipped power with "N TO SPEND" from the matching NO POWER strip.
+; A new stop has no best yet. Share the right-aligned balance strip
+; between an empty slot and every equipped power.
 ; The warning, stage count and best strips never reach here.
 .equipped:
     ld a,[sCourtLeft]
     and a
     ret z
     dec a
-    ld hl,CourtInfo+4*320+11*16
-    ld bc,320
+    ld hl,CourtSpend
+    ld bc,8*16
     call Strip
     ld de,Caption+320+11*16
     ld b,8

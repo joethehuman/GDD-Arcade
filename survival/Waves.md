@@ -4,15 +4,15 @@ Each map stop is one stage. It contains two to five waves. Four stages end with 
 
 ## Stage routes
 
-The clock runs only in **Survive**. **Defeat** counts actual kills from a fixed roster. **Hunt** counts only gold crowns. The boss has its own health bar. Each listed recovery restores one missing heart after that wave. The reference column measures one [controller run](../arcade/court-inputs.json) with Fast Cast purchased after stages 1 and 2. It includes the introductions, breaks and fights, excluding decisions and result cards. Times vary with play.
+The clock runs only in **Survive**. **Defeat** counts actual kills from a fixed roster. **Hunt** counts only gold crowns. The boss has its own health bar. Each listed recovery restores one missing heart after that wave. The reference column measures one [controller run](../arcade/court-inputs.json) with Fast Cast purchased after stages 2 and 5. It includes the introductions, breaks and fights, excluding decisions and result cards. Times vary with play.
 
 | Stage | Waves in order | Heal after | Reference |
 | --- | --- | --- | ---: |
 | 1 · Green Room | Survive 18s · Defeat 30 | 1 | 0:32 |
-| 2 · Feeding Time | Defeat 32 · Survive 18s · Defeat 36 | 2 | 0:48 |
-| 3 · Murder Dozer | Survive 18s · Defeat 32 · Boss | 2 | 0:43 |
+| 2 · Feeding Time | Defeat 32 · Survive 18s · Defeat 36 | 2 | 0:49 |
+| 3 · Murder Dozer | Survive 18s · Defeat 32 · Boss | 2 | 0:45 |
 | 4 · Loading Dock | Survive 18s · Defeat 36 · Survive 16s · Hunt 3 | 2 | 1:02 |
-| 5 · Night Shift | Defeat 36 · Survive 20s · Hunt 3 · Survive 22s | 2 | 1:12 |
+| 5 · Night Shift | Defeat 36 · Survive 20s · Hunt 3 · Survive 22s | 2 | 1:13 |
 | 6 · The Keeper | Hunt 3 · Survive 20s · Defeat 36 · Boss | 1, 3 | 1:01 |
 | 7 · Pen Break | Survive 18s · Defeat 40 · Survive 20s · Hunt 4 · Survive 24s | 2, 4 | 1:37 |
 | 8 · Championship | Survive 14s · Defeat 32 · Hunt 4 · Defeat 36 · Survive 22s · The Champion | 2, 5 | 1:35 |
@@ -99,7 +99,7 @@ Murder Dozer and The Keeper start at 4,500, The Champion at 6,500 and VRAH at 9,
 - After the second wave of stages 4–9, the game waits for a [Royal Favor](announcer.asm). Quick Dash cuts cooldown to 48 ticks. Crystal Magnet raises walking reach to 18. Long Surge adds 60 ticks on each refill. These expire at stage end.
 - [Court points](../arcade/Menu-review.md#court-points) cover every award. The 500 for a wave and the 1,100 for a stage stack, along with 100 per heart and 500 for zero hits. Only a stage clear saves its best. Scores use packed decimal tens with a final zero, capped at 9,999,990.
 - After the last heart, A uses [the usual stage opening](main.asm). Begin at Wave 1 with three hearts and both actions ready. Drop all stage points, crystals, charge, Surge, chains, temporary bonuses, hit history and unearned trophy progress. Earn a Royal Favor again after Wave 2 on stages 4–9. Purchased ranks, equipment and posted scores survive.
-- [Upgrades](../arcade/Menu-review.md#upgrades) use the total of stage bests across all nine stages. One level costs one point. Equip one power. Fast Cast cuts the interval to 14 ticks at LV1. At MAX it takes 12 ticks in Survive, Defeat and Hunt, and 10 in duels. With Surge those MAX intervals become 6 and 5. Mongo orbits at radius 20, bites for two damage with a 16-tick enemy cooldown and gains a Clockwork twin at level two. Dash Blast deals two at the landing point to radius 32, then four to radius 44. A full Nova takes precedence. The standalone game carries forward totals through completed stages, its session high and choices after stages 1, 2, 4 and 6.
+- [Upgrades](../arcade/Menu-review.md#upgrades) use the total of stage bests across all nine stages. The [six prices](../docs/Court-economy.md) total 15 points. Equip one power. Fast Cast cuts the interval to 14 ticks at LV1. At MAX it takes 12 ticks in Survive, Defeat and Hunt, and 10 in duels. With Surge those MAX intervals become 6 and 5. Mongo orbits at radius 20, bites for two damage with a 16-tick enemy cooldown and gains a Clockwork twin at level two. Dash Blast deals two at the landing point to radius 32, then four to radius 44. A full Nova takes precedence. The standalone game carries forward totals through completed stages, its session high and choices after stages 1, 2, 4 and 6.
 - Each Mongo can [bite](combat.asm) one target per tick, skipping enemies still on cooldown. Against ordinary and crowned enemies the reach is 11 pixels while Donut moves and eight while she stays in place, including when a wall blocks her. Boss reach stays at 13.
 
 ## Cast and formations

@@ -643,13 +643,13 @@ def map_page(g, title):
         record(),
     ]
     if g == 1:
-        # Each set starts with six unspent balances, then two ranks per
-        # power. Replays reserve seven full-width digits at x96 for BEST.
+        # The power and the purse are independent. Share one empty slot
+        # and six equipped rows per layout, then patch only the balance.
         powers = ("FAST CAST", "MONGO", "DASH BLAST")
-        states = [("NO POWER", f"{n} PT" if n == 1 else f"{n} PTS") for n in range(1, 7)]
+        states = [("NO POWER", "")]
         states += [(power, rank) for power in powers for rank in ("LV1", "MAX")]
         for replay in (False, True):
-            for n, (power, rank) in enumerate(states, 1):
+            for power, rank in states:
                 row = Canvas(160, 8)
                 row.text(8, 1, power, 3, narrow=True)
                 x = 8 + width(power, narrow=True) + 5
@@ -658,15 +658,23 @@ def map_page(g, title):
                     row.text(x, 2, rank, 2, small=True)
                     row.text(80, 2, "BEST", small=True)
                 else:
-                    if n > 6:
-                        assert x + width(rank, narrow=True) <= 88
-                        row.text(x, 1, rank, 2, narrow=True)
-                    # CaptionText can copy just tiles 11..18 to replace
-                    # EQUIPPED with the balance without obscuring the rank.
-                    label = f"{n} TO SPEND" if n <= 6 else "EQUIPPED"
-                    row.text(152 - width(label, narrow=True), 1, label, 2, narrow=True)
+                    assert x + width(rank, narrow=True) <= 88
+                    row.text(x, 1, rank, 2, narrow=True)
+                    row.text(152 - width("EQUIPPED", narrow=True), 1, "EQUIPPED", 2, narrow=True)
                 notes.append(row.patterns())
-        assert len(notes) == 28
+        assert len(notes) == 18
+        spend, left = bytearray(), bytearray()
+        for n in range(1, 16):
+            label = f"{n} TO SPEND"
+            row = Canvas(64, 8)
+            row.text(64 - width(label, narrow=True), 1, label, 2, narrow=True)
+            spend += row.patterns()
+            row = Canvas(24, 8)
+            row.text(0, 2, str(n), 2, small=True)
+            row.text(4*len(str(n)) + 2, 2, "PT" if n == 1 else "PTS", 2, small=True)
+            left += row.patterns()
+        p.extras["CourtSpend"] = spend
+        p.extras["CourtLeft"] = left
         # Most scores leave space for the full-size legend beside the digits.
         best = Canvas(32, 8)
         best.text(8, 1, "BEST", narrow=True)

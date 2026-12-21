@@ -77,16 +77,16 @@ The first stage opens directly in the arena. **Controls** in pause shows the but
 
 Donut carries one power across all nine stages, including replays. The map shows its name and **LV1** or **MAX**. If you have points and no power equipped, it reads **NO POWER**. Press **Start** on the Court map, a clear or a loss. You can play with points left over.
 
-1. **Earn.** Court adds your best clear from each stage. You earn one point at each new total of **2,000 · 10,000 · 20,000 · 32,000 · 45,000 · 60,000**. A single clear can cross several marks. On a replay only the improvement counts. **Next Point** shows the current total and next target.
-2. **Upgrade.** Use Up and Down to preview a power. A spends one point on the highlighted row. The first point unlocks it at **LV1** and the second brings it to **MAX**. Each purchase saves immediately. Your very first power equips automatically.
+1. **Earn.** Court adds your best clear from each stage. Each new [milestone](../docs/Court-economy.md#milestones) earns one point, up to 15. A single clear can cross several marks. Only the improvement counts on a replay. **Next PT** shows your total and the next target.
+2. **Upgrade.** The top right shows how many points you can spend. Use Up and Down to preview a power. **Level** shows a lock, LV1 or MAX. **Cost** shows what A will spend on the next level. A lights up when you can afford the price. The price disappears at MAX. Each purchase saves immediately. Your first power equips automatically.
 3. **Equip.** Highlight a power you own and press Start to switch for free. **Equipped** tells you which one is active. You can buy a level for a different power and keep your favorite equipped.
 4. **Go back.** B returns to the same map, clear or loss. A plays from the map or retries a loss. From a clear, B then A replays that stage via the map.
 
-| Power | First point | Second point |
-| --- | --- | --- |
-| Fast Cast | About four automatic shots per second | About five per second in waves and six against bosses |
-| Mongo | A companion circles and bites enemies | A twin attacks from the other side |
-| Dash Blast | Landing a dash deals two damage nearby | A wider burst deals four damage |
+| Power | LV1 | MAX upgrade | Total |
+| --- | --- | --- | ---: |
+| Dash Blast | **1** · Landing a dash deals two damage nearby | **2** · A wider burst deals four damage | 3 |
+| Mongo | **2** · A companion circles and bites enemies | **3** · A twin attacks from the other side | 5 |
+| Fast Cast | **3** · About four automatic shots per second | **4** · About five per second in waves and six against bosses | 7 |
 
 Mongo reaches farther when Donut moves past a crowd, even at the first level. A blocked step leaves his reach unchanged. Each companion skips enemies still recovering from a bite. [Boss reach](../survival/Waves.md#field-and-scoring) stays the same.
 

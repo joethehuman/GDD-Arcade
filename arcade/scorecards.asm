@@ -21,10 +21,11 @@ ASSERT HIGH(sRamp) == HIGH(@ - 1)
 sOwned:: ds 3               ; Court levels bought across all nine stages
 sEquipped:: ds 1            ; 1–3, or 0 if none
 sCourtEarned:: ds 1         ; number of best-total milestones reached
-sCourtLeft:: ds 1           ; earned minus the sum of purchased levels
+sCourtLeft:: ds 1           ; spendable balance after purchases
 sCourtGain:: ds 1           ; points earned on this clear
 sCourtFrom:: ds 1           ; mode to restore when leaving Upgrades
 sCardTint:: ds 1            ; card palettes installed over live colors
+sCourtCredit:: ds 1         ; fixed legacy allowance, zero on a fresh save
 ASSERT @ <= $dc00  ; end of the launch reset in ArcadeReset
 
 SECTION "Result state", HRAM
@@ -95,7 +96,7 @@ SendScorecard::
     ld h,a
     ldh a,[hRibbonTiles]
     ld l,a
-    ASSERT BANK(ResultWords) == BANK(LevelHalves) && BANK(ResultWords) == BANK(GhostHigh)
+    ASSERT BANK(ResultWords) == BANK(GhostHigh)
     ld a,BANK(ResultWords)
     ld [$2000],a
     ld de,$9000+114*16
@@ -1319,25 +1320,47 @@ CourtClear::
     ld a,[sCourtGain]
     and a
     jp z,CardLines
+    ; Keep the entire award between both two-tile victory branches.
+    ld hl,.last
+    ld de,sCard+12*32+4
+    jr .award
 .point:
-    ; A higher replay can also cross a milestone. Keep the announcement
-    ; distinct from both the score and the rotating trophy below it.
-    ld hl,.single
-    cp 1
-    jr z,.show
+    ; A higher replay can also cross several milestones. Keep the
+    ; announcement distinct from both score and rotating trophy.
     ld hl,.many
-.show:
+    ld de,sCard+12*32+3
+.award:
+    cp 1
+    jr nz,.digits
+    ld hl,.single
+    jp CardLines
+.digits:
+    push de
     push af
     call CardLines
     pop af
+    pop hl
+    cp 10
+    jr c,.units
+    sub 10
+    dec hl
+    ld [hl],'1'
+    dec hl
+    ld [hl],'+'
+    inc hl
+    inc hl
+.units:
     add '0'
-    ld [sCard+12*32+3],a
+    ld [hl],a
     ret
 .single:
     LINE 12,2,HONEY,"+1 UPGRADE POINT"
     db $ff
 .many:
-    LINE 12,2,HONEY,"+2 UPGRADE POINTS"
+    LINE 12,1,HONEY," +0 UPGRADE POINTS"
+    db $ff
+.last:
+    LINE 12,2,HONEY," +0 UPGRADE PTS"
     db $ff
 .all:
     CENTER 1,HONEY,"ALL 9 STAGES!"
@@ -1445,71 +1468,66 @@ CourtGuide::
 
 ; One persistent balance and equipped power, available from every stop.
 CourtEditor::
+    call CourtIndex
     ldh [hPickCursor],a
     ld a,2
     call CardFrame
     call CardHeader
     ld hl,.title
     call CardLines
-    ld hl,AllStages
-    ld de,sCard+1*32+11
-    ld a,ICE
-    ld b,6
-    call PartialStrip
-    ld a,[sArena+P_ERROR]
-    and a
-    ld hl,.warning
-    jr nz,.status
     ld a,[sCourtLeft]
+    ld hl,UnitPTS
     cp 1
-    ld hl,.one
-    jr z,.status
-    ld hl,.many
-.status:
-    call CardLines
-    ld a,[sArena+P_ERROR]
-    and a
-    jr nz,.progress
-    ld a,[sCourtLeft]
+    jr nz,.digits
+    ld hl,UnitPT
+.digits:
+    cp 10
+    jr c,.ones
+    sub 10
+    ld b,a
+    ld a,'1'
+    ld [sCard+1*32+12],a
+    ld a,b
+.ones:
     add '0'
-    ld [sCard+3*32+2],a
-.progress:
+    ld [sCard+1*32+13],a
+    ld de,sCard+1*32+14
+    ld a,ICE
+    ld b,3
+    call PartialStrip
     call PointProgress
-    ld de,sCard+7*32+1
+    ld de,sCard+5*32+1
     call EquippedLine
     ld hl,KeysUpgrade
     call ResultFooter
-    ld hl,LevelHalves
-    call QueueStrip
     call PowerList
     ldh a,[hPickCursor]
-    ld e,a
-    ld d,0
-    ld hl,sOwned
-    add hl,de
+    call CourtPrice
+    ld b,a
+    and a
+    jr z,.dim
+    ld a,[sCourtLeft]
+    cp b
+    jr nc,.equip
+.dim:
+    push de
+    ld de,sCard+16*32
+    ld b,7
+    ld a,PAPER+8
+    call CardPaint
+    pop de
+.equip:
+    ; Only a different unlocked power can replace the current one.
     ld a,[sEquipped]
     dec a
     cp e
-    jr z,.equipped
+    jr z,.same
     ld a,[hl]
-    and a
-    jr nz,.owned
-.equipped:
-    ; Only a different unlocked power can replace the current one.
-    ld de,sCard+16*32+7
-    ld b,8
-    ld a,PAPER+8
-    call CardPaint
-.owned:
-    ld a,[hl]
-    cp 2
-    jr z,.dim
-    ld a,[sCourtLeft]
     and a
     jr nz,.example
-.dim:
-    ld de,sCard+16*32
-    ld b,7
+.same:
+    ld de,sCard+16*32+7
+    ld b,8
     ld a,PAPER+8
     call CardPaint
 .example:
@@ -1518,31 +1536,29 @@ CourtEditor::
     jp ShowPower
 .title:
     LINE 1,3,HONEY,"UPGRADES"
-    db $ff
-.one:
-    LINE 3,2,ICE,"1 POINT TO SPEND"
-    db $ff
-.many:
-    LINE 3,2,ICE,"0 POINTS TO SPEND"
-    db $ff
-.warning:
-    CENTER 3,BLUSH,"NOT SAVED"
+    LINE 1,12,ICE,"  "
     db $ff
 
 ; The same packed-BCD thresholds drive the display and the award.
 PointProgress:
-    ld a,[sCourtEarned]
+    ld a,[sArena+P_ERROR]
+    and a
+    ld hl,.warning
+    jp nz,CardLines
+    call CourtBudget
     cp COURT_POINTS
-    ld hl,.complete
-    jp z,CardLines
+    jr z,.complete
+    ld a,[sCourtEarned]
+    add a
     ld e,a
     ld d,0
     ld hl,CourtMilestones
     add hl,de
-    ld a,[hl]
-    ld [sTargetText+1],a
     xor a
     ld [sTargetText],a
+    ld a,[hl+]
+    ld [sTargetText+1],a
+    ld a,[hl]
     ld [sTargetText+2],a
     ld hl,sArena+P_TOTAL
     ld de,sPoints
@@ -1557,17 +1573,34 @@ PointProgress:
     add b
     inc a
     ld b,a
+    ; Both six-digit numbers and the slash fit in columns 6–18.
+    ld a,LOW(sCard+3*32+19)
+    sub b
+    ld e,a
+    ld d,HIGH(sCard+3*32)
     ld hl,sPoints
-    ld de,sCard+5*32+8
     ld a,PAPER
     call PaintText
-    ld de,sCard+5*32+1
+    ld de,sCard+3*32+1
     ld hl,NextPoint
-    ld b,7
+    ld b,5
     ld a,PAPER
     jp PartialStrip
 .complete:
-    CENTER 5,PAPER,"EQUIP ONE POWER"
+    ld a,[sCourtLeft]
+    and a
+    ld hl,.earned
+    jp nz,CardLines
+    ld hl,.max
+    jp CardLines
+.earned:
+    CENTER 3,PAPER,"ALL POINTS EARNED"
+    db $ff
+.max:
+    CENTER 3,HONEY,"ALL POWERS MAX"
+    db $ff
+.warning:
+    CENTER 3,BLUSH,"NOT SAVED"
     db $ff
 
 ; DE points at the first inset cell. The name follows a compact label.
@@ -1593,81 +1626,33 @@ EquippedLine:
 .none:
     db "NONE      "
 
-; Put Mongo halfway between the two other powers on a 12-pixel pitch.
-; The middle label uses both halves of the icon or its three letters.
+; Display order is the reverse of the permanent save/combat order.
 PowerList:
-    FOR I,2
-        ld de,sCard+(10+I)*32+1
-        ld hl,GuideMongo{d:I}
-        ld b,8
+    ld hl,.headings
+    call CardLines
+    FOR I,3
+        ld de,sCard+(8+2*I)*32+2
+        ld hl,PowerNames+(2-I)*13
+        ld a,[hl+]
+        ld [de],a
+        inc de
+        inc hl
+        ld b,10
         call CopyLine
-        ld de,sCard+(10+I)*32+1
-        ldh a,[hPickCursor]
-        dec a
-        ld a,HONEY
-        jr z,.paint{d:I}
-        ld a,' '
-        ld [de],a
         inc de
-        ld a,BLUSH
-        ld b,1
-        call CardPaint
-        ld a,PAPER
-        jr .level{d:I}
-.paint{d:I}:
-        ld b,8
-        call CardPaint
-        ld a,HONEY
-.level{d:I}:
-        or 8
-        push af
-        ld de,sCard+(10+I)*32+15
-        ld a,[sOwned+1]
-        and a
-        jr nz,.letters{d:I}
-        inc de
-        ld a,114+I*7
-        ld [de],a
-        ld b,1
-        jr .color{d:I}
-.letters{d:I}:
-        dec a
-        ld a,115+I*7
-        jr z,.write{d:I}
-        add 3
-.write{d:I}:
-        ld [de],a
-        inc de
-        inc a
-        ld [de],a
-        inc de
-        inc a
-        ld [de],a
-        dec de
-        dec de
-        ld b,3
-.color{d:I}:
-        pop af
-        call CardPaint
-    ENDR
-    FOR I,0,3,2
-        ld de,sCard+(9+I*3/2)*32+2
-        ld hl,PowerNames+I*13
-        ld b,13
-        call CopyLine
         ld hl,.levels
-        ld a,[sOwned+I]
+        ld a,[sOwned+2-I]
         ld bc,3
         call Strip
         ld b,3
         call CopyLine
-        ld de,sCard+(9+I*3/2)*32+1
+        ld de,sCard+(8+2*I)*32+1
         ldh a,[hPickCursor]
-        cp I
+        cp 2-I
         jr nz,.plain{d:I}
         ld a,4
         ld [de],a
-        ld b,17
+        ld b,16
         ld a,HONEY
         jr .ink{d:I}
 .plain{d:I}:
@@ -1676,8 +1661,29 @@ PowerList:
         ld a,BLUSH
 .ink{d:I}:
         call CardPaint
+        ld a,2-I
+        call CourtPrice
+        and a
+        jr z,.next{d:I}
+        ld de,sCard+(8+2*I)*32+18
+        ld b,a
+        add '0'
+        ld [de],a
+        ld a,[sCourtLeft]
+        cp b
+        ld a,PAPER
+        jr c,.price{d:I}
+        ld a,ICE
+.price{d:I}:
+        ld b,1
+        call CardPaint
+.next{d:I}:
     ENDR
     ret
+.headings:
+    db 7*32+3,PAPER*4,3,58,59,60 ; POWER
+    db 7*32+14,PAPER*4,6,107,108,109,61,62,64 ; LEVEL and COST
+    db $ff
 .levels:
     db " ",123," ","LV1","MAX"
 
@@ -1716,9 +1722,6 @@ ShowPower:
     jr z,.unlock
     cp 1
     jr nz,.level
-    ld a,[sCourtLeft]
-    and a
-    jr z,.unlock
     ld a,b
     add 2
     ldh [hPowerKind],a

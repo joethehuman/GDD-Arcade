@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import sys
 
-from check_menus import (GAMES, ROM, VARS, boot, card_row, court, court_choices,
+from check_menus import (GAMES, ROM, VARS, boot, card_row, configurations, court, court_choices,
                          court_save, court_steps, field, live, loss_card,
                          editor, powers, result, TOTALS, upgrade_awards, upgrade_map,
                          wave_replay, wave_start)
@@ -351,7 +351,8 @@ def mongo_reach(image):
 
 def boss_retries(image, stage):
     """Lose a real duel. A must recreate the first wave of this map stop."""
-    with boot(image, court_save(60000, (2, 0, 0), 1, stage-1)) as c:
+    prior = 82000 if stage == 3 else 60000  # buy Mongo twice on the Dozer loss
+    with boot(image, court_save(prior, (2, 0, 0), 1, stage-1)) as c:
         def read(name):
             return field(c, 1, name)
 
@@ -371,7 +372,7 @@ def boss_retries(image, stage):
         c.tap("a", 13 + warmup)
         wave_start(c)
         fresh = resources()
-        steps = list(court_steps(stage))
+        steps = list(court_steps("3-fast-max" if stage == 3 else stage))
         assert steps[:3] == [(3, ["a"]), (5, []), (62, [])]
         steps = [(62-warmup, []), *steps[3:]]
         for count, keys in steps:
@@ -402,7 +403,7 @@ def boss_retries(image, stage):
             # an active purchase or a switch. B returns to the same loss.
             c.tap("start")
             editor(c, (2, 0, 0), 1)
-            c.tap("down")
+            c.tap("up")
             c.tap("a")
             editor(c, (2, 1, 0), 1)
             c.tap("start")
@@ -434,7 +435,7 @@ def boss_retries(image, stage):
             c.step(48)
             assert read("favor") and c["sArena"] == stage
             score = TOTALS[stage-1] - TOTALS[stage-2]
-            result(c, 1, score, score, 60000+score)
+            result(c, 1, score, score, prior+score)
             return
     with boot(image, purchased) as c:
         c.picker(1)
@@ -538,7 +539,7 @@ def grounds_roundtrip(image):
 
 def old_scores_and_bites(image):
     """A previous champion keeps every best and earns Bite Club on a lower replay."""
-    data = court_save(114250, (2, 2, 2), 2, 9)
+    data = court_save(114250, (2, 2, 2), 2, 9, legacy=True)
     payload = data[512:592]
     scores = [5530, 7910, 9650, 11330, 12270, 12020, 16170, 18690, 20680]
     payload[BESTS:BESTS+27] = b"".join(map(bcd, scores))
@@ -579,9 +580,10 @@ def run(image):
     velvet_rope(image)
     with boot(image) as c:
         c.picker(0)
-        court(c)
+        unspent, banked = court(c)
         earned = c.ram()
-        wave_replay(c)
+        replay = wave_replay(c)
+    configurations(image, unspent, banked, replay)
     court_choices(image)
     upgrade_map(image)
     upgrade_awards(image)

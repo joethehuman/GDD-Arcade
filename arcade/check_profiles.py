@@ -326,7 +326,7 @@ def boundaries(image, full):
             c.shot(f"digits-{score}")
     d = bytearray(full)
     channel = d[512:592]
-    # A valid checksum with an impossible level must leave all six
+    # A valid checksum with an impossible level must leave all 15
     # points available, with no active power and no write on launch.
     channel[EXTRA+9:EXTRA+11] = bytes((0x03, 1))
     d[512:595] = d[640:723] = encode(channel)
@@ -340,6 +340,6 @@ def boundaries(image, full):
         c.launch()
         v = VARS[GAMES[1]]["rapid"]
         assert sum(c.m[v:v+3]) == 0
-        assert c["sCourtLeft"] == 6 and not c["sEquipped"]
+        assert c["sCourtLeft"] == 15 and not c["sEquipped"]
         assert c.ram() == d
         c.copies(1)
