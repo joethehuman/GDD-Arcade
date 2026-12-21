@@ -53,7 +53,7 @@ Look up when the last seal pops. A small pink crested spectator lifts two crab c
 
 **Last rescue · Third gate on each board · Adaptation · Book 1**
 
-Two bright tips flanking a high center. A crown appears at the final gate. The three badges show rescue order even if you took the right gate first.
+Two bright gold tips flank a high center. Look for a deep purple stone in the band at the final gate. The three badges show rescue order even if you took the right gate first.
 
 Her tiara stands for Donut. Puddle Jumper moves companions. The three-trip relay is an arcade invention. [Mana Toast · Donut](https://manatoastmedia.com/dcc-donut/) [DCC Fan Site · Book 1, ch. 25](https://www.dccfansite.com/book/1/ch/25/) [Mana Toast · Puddle Jumper tome](https://manatoastmedia.com/dcc-puddle-jumper-tome/) [DCC Fan Site · Book 1, ch. 6](https://www.dccfansite.com/book/1/ch/6/)
 
@@ -61,13 +61,13 @@ Her tiara stands for Donut. Puddle Jumper moves companions. The three-trip relay
 
 ### Clockwork Mongo
 
-**Second partner · Mongo II on any stage · Adaptation · Book 4**
+**Two identical copies · Mongo MAX on any stage · Clockwork Triplicate · Book 2**
 
-A split crest with a mechanical notch. Bites on the opposite side of Donut. Both companions reach farther against ordinary and crowned foes while Donut moves. The two orbits let you sweep past both sides of a crowd.
+One Mongo becomes three. Watch for three matching pink crests, spaced a third of a turn apart. Each raptor can bite a different enemy. Keep moving to extend their reach against ordinary and crowned foes.
 
-In Book 4 Donut uses Clockwork Triplicate on Mongo. The game keeps a single duplicate and the real Mongo. [Penguin · Book 4, p. 20](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=20)
+Donut also uses Clockwork Triplicate on Mongo in Book 4. [Penguin · Book 4, p. 20](https://cdn.penguin.co.uk/dam-assets/books/9780241829912/9780241829912-sample.pdf#page=20)
 
-[Court-FX.aseprite](../survival/art/Court-FX.aseprite)
+[Dungeon-Tiles.aseprite](../art/Dungeon-Tiles.aseprite) · [Court-FX reference](../survival/art/Court-FX.aseprite)
 
 ## Magic Missile Mayhem
 
@@ -217,7 +217,7 @@ The winged phase of the Brindle Grub. Cutting you off is a Court rule. [DCC Data
 
 **Runner · Stages 05, 07–09 · Book 3**
 
-Flat cap, two low knuckles, then a long stride. Three hits. Watch for arrows across a row. Step out of that row after it commits.
+Navy suit, conductor’s cap, pale face and long hands. Both knuckles touch down before the sprint. Three hits. Watch for arrows across a row. Step out of that row after it commits.
 
 A sprint replaces the drop in Magic. The cap and long arms connect both to the station janitor. [Penguin · Drek and Jikininki](https://cdn.penguin.co.uk/dam-assets/books/9780241816240/9780241816240-sample.pdf#page=23)
 

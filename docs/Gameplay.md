@@ -74,7 +74,7 @@ The columns follow the game picker. A row describes three independent stages. Th
 **Permanent upgrades.** Earn one point at Court totals of 2,000, 10,000, 20,000, 32,000, 45,000 and 60,000. Press Start on a Court map or result. Up and Down choose, A buys a level, Start equips for free and B returns. Purchases save immediately. The first purchase equips automatically. One power applies across all stages. You can save points. The map shows the equipped power and LV1 or MAX. With unspent points and an empty slot it reads **NO POWER**. To check the active power during play, pause and choose Controls.
 
 - Fast Cast goes from about three shots per second without the power to four at LV1. MAX allows about five in waves and six in boss fights. Surge halves the wait. The intervals in ticks, ordinary then Surge, are 20/10 without Fast Cast, 14/7 at LV1, 12/6 at MAX in waves and 10/5 at MAX against bosses.
-- Mongo circles and bites. Moving gives him longer reach against ordinary and crowned foes. He skips targets on cooldown. MAX adds a twin.
+- Mongo LV1 gives Donut one orbiting raptor. At MAX, Clockwork Triplicate adds two identical copies. Move to sweep through a pack with longer reach. Each Mongo skips targets still recovering from a bite.
 - Dash Blast deals two damage on landing, then four over a wider area at MAX. An expanding Nova takes priority.
 
 **Royal Favors.** After wave 2 of stages 4–9, choose one free benefit with Up, Down and A. Quick Dash cuts recharge by a quarter. Crystal Magnet extends pickup reach on foot. Long Surge adds a second. The favor lasts through the rest of this attempt, including the boss. Earn a new choice after Wave 2 on each retry.

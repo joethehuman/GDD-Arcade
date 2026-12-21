@@ -252,35 +252,66 @@ launch:
 .sweep:
     jp blastSound
 
-; A pink raptor orbits just outside Donut's collision box. A second upgrade
-; adds an opposite twin. The same coordinates feed bites and drawing.
+; One 64-tick orbit. The two clockwork copies are 21 steps ahead and
+; behind (118/124/118 degrees). Keep the complete MAX ring on the floor,
+; moving the center in from each rail. Both drawing and bites read pals.
 friendPos:
     ld a,[mongo]
     and a
     ret z
+    cp 2
+    ld a,[px]
+    ld b,a
+    ld a,[py]
+    ld c,a
+    jr c,.start
+    ld a,b
+    cp 24
+    jr nc,.east
+    ld b,24
+.east:
+    cp 137
+    jr c,.north
+    ld b,136
+.north:
+    ld a,c
+    cp 32
+    jr nc,.south
+    ld c,32
+.south:
+    cp 112
+    jr c,.start
+    ld c,111
+.start:
+    ld a,c
+    ld [orbitY],a
+    ld de,pals
     ld a,[time]
+    call .pair
+    ld a,[mongo]
+    cp 2
+    ret c
+    ld a,[time]
+    add 21
+    call .pair
+    ld a,[time]
+    sub 21
+.pair:
     and 63
     add a
-    ld e,a
-    ld d,0
-    ld hl,Orbit
-    add hl,de
+    add LOW(Orbit)
+    ld l,a
+    ld a,HIGH(Orbit)
+    adc 0
+    ld h,a
     ld a,[hl+]
-    ld b,a
-    ld a,[hl]
-    ld c,a
-    ld a,[px]
     add b
-    ld [pals],a
-    ld a,[py]
+    ld [de],a
+    inc de
+    ld a,[hl]
     add c
-    ld [pals+1],a
-    ld a,[px]
-    sub b
-    ld [pals+2],a
-    ld a,[py]
-    sub c
-    ld [pals+3],a
+    ld [de],a
+    inc de
     ret
 
 ; Donut is a 16x16 silhouette with a narrow body. The crown, tail and open

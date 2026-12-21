@@ -155,15 +155,34 @@ bites:
     jr nc,.skip
     ld a,c
     sub 12
-    cp 120
+    cp 120                 ; same floor as optional in sprites.asm
     jr nc,.skip
+    ; An inset orbit can pass behind Donut against a wall. Wait until
+    ; the companion is back in view before allowing another bite.
+    ld a,[px]
+    sub b
+    add 7
+    cp 15
+    jr nc,.sweep
+    ld a,[py]
+    sub c
+    add 7
+    cp 15
+    jr c,.skip
+.sweep:
     ld hl,enemies
 .loop:
     ld a,[hl]
     and a
     jr z,.next
+    ; Reject a distant column without paying for the full distance.
     inc l
     ld d,[hl]
+    ld a,b
+    sub d
+    add 13
+    cp 27
+    jr nc,.far
     inc l
     ld e,[hl]
     dec l
@@ -202,6 +221,9 @@ ENDC
     jr .skip
 .cooling:
     pop hl
+    jr .next
+.far:
+    dec l
 .next:
     ld a,l
     add MOB_SIZE
@@ -209,14 +231,15 @@ ENDC
     cp BOSS_SLOT+MOB_SIZE
     jr c,.loop
 .skip:
-    ld a,[source]
-    and a
-    ret nz
     ld a,[mongo]
     cp 2
     ret c
+    ld a,[source]
+    add 2
+    cp TRIPLICATE*2
+    ret nc
     ld [source],a
-    jr .start
+    jp .start
 
 ; Find a living target nearest BC. Retarget in flight after an early kill.
 closest:
@@ -995,6 +1018,17 @@ addSpark:
     ld d,a
     add 4
     and SPARKS*4-1
+    ASSERT SPARKS == 4
+    cp TRIPLE_SPARKS*4
+    jr nz,.next
+    ; Only MAX trades the fourth decorative slot for an attacker.
+    ; Every attempt starts with a cleared queue and a fixed loadout.
+    ld a,[mongo]
+    cp 2
+    ld a,TRIPLE_SPARKS*4
+    jr c,.next
+    xor a
+.next:
     ld [sparkNext],a
     ld a,d
     add LOW(spark)

@@ -30,7 +30,7 @@ The top row shows hearts, the current wave and a count of seconds, enemies or cr
 
 **Points and retries.** See [Court points](../arcade/Menu-review.md#court-points) for every award. If you lose the last heart in any wave or at a boss, press A to start at Wave 1 of that stage. Purchased upgrades, equipment and previous records stay with you. Stage points, charge, Surge, Royal Favors and temporary trophy progress start fresh.
 
-**Powers take effect as soon as you play.** Fast Cast reduces the 20-tick spell interval to 14. At MAX it takes 12 ticks in waves and 10 in boss fights. Surge halves each interval. The collection map shows the equipped rank or **NO POWER** if you have points and no power equipped. Mongo orbits and bites. The second level adds a clockwork double on the opposite side. Dash Blast detonates at the end of a dash, making the landing point a tactical choice. Level two doubles the damage and widens the radius. An active full Nova takes precedence.
+**Powers take effect as soon as you play.** Fast Cast reduces the 20-tick spell interval to 14. At MAX it takes 12 ticks in waves and 10 in boss fights. Surge halves each interval. The collection map shows the equipped rank or **NO POWER** if you have points and no power equipped. One Mongo orbits and bites at LV1. At MAX, Clockwork Triplicate sends three matching Mongos around Donut. Each can choose a different target. Dash Blast detonates at the end of a dash, making the landing point a tactical choice. Level two doubles the damage and widens the radius. An active full Nova takes precedence.
 
 ## Reading a boss
 
@@ -70,12 +70,12 @@ The direct recordings start from power-on with held-button sets. Route discovery
 
 | Direct recording | Frames | Final score | Crystals | Hearts left |
 | --- | ---: | ---: | ---: | ---: |
-| Mixed | 38,195 | 114,120 | 1,641 | 1 |
+| Mixed | 37,854 | 114,560 | 1,635 | 2 |
 | Fast | 37,033 | 114,560 | 1,525 | 3 |
 
 [A third recording](no-wave3-xp.json) checks the Dozer without collecting any crystals during its stage.
 
-The [corner check](corner_check.py) tests both headings at every corner, including a change of direction after the Champion commits. The [visibility check](oam_check.py) compares each rush against its original straight path and checks the actual shield, star damage and warning badges on two complete routes. It also checks all nine hunter tiles, every landing corner, thorn and star, including the bottom edge.
+The [corner check](corner_check.py) tests both headings at every corner, including a change of direction after the Champion commits. The [visibility check](oam_check.py) compares each rush against its original straight path and checks the actual shield, star damage and warning badges on two complete routes. It also checks all nine hunter tiles, every landing corner, thorn and star, including the bottom edge. It reconstructs Mongo’s orbit from the clock and compares the hit centers, bank, pose and facing with physical OAM.
 
 ## Historical Batch 2A play observations
 

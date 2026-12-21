@@ -10,8 +10,10 @@ The 43 [Aseprite masters](art/) use indexed color at 16 pixels high. See the [ed
 | --- | --- |
 | Princess Donut | The [shared atlas](../art/Dungeon-Tiles.aseprite), tiles 80–103, and [shared inks](../art/royal_inks.py) keep the coat, crown and facial anchors. Three pairs of tucked paws in [tiles.py](tiles.py) replace duplicate head tiles at the top of a hop. Donut leads on every trip. |
 | Gold exit and sealed recess | [Doors](art/Doors.aseprite) gives an opening a broad lit sill, a deep interior and an arrow. The closed version has a cool frame, a flat top and a dark badge well. No extra opening in the side masonry. |
-| Carl, Mongo and Donut | [Party](art/Party.aseprite) has two 8-pixel heart boxer poses and two glints on the tiara. Mongo uses his own little pink crest and tail from the shared atlas, tiles 142–143. The [companion spell](https://www.dccfansite.com/entry/puddle-jumper/) motivates the relay. Carl’s [heart pattern](https://www.dccfansite.com/entry/boxers/) refers to the enchanted pair. The badges stand in for a party member. |
+| Carl, Mongo and Donut | [Party](art/Party.aseprite) has two 8-pixel heart boxer poses and a gold tiara that glints above a two-pixel purple stone. Mongo uses his own little pink crest and tail from the shared atlas, tiles 142–143. The [companion spell](https://www.dccfansite.com/entry/puddle-jumper/) motivates the relay. Carl’s [heart pattern](https://www.dccfansite.com/entry/boxers/) refers to the enchanted pair. The badges stand in for a party member. |
 | Paw pad | [Landing](art/Landing.aseprite) marks the start with dark negative space and four cool corners. It stays under Donut, separate from the score and the traffic. |
+
+The tiara appears on the last rescue at any gate. In each 8 × 8 pose, Party index 4 paints the stone at (3, 5) and (4, 5), with the origin at the upper left. The compiler leaves two holes in the OBJ3 gold tile. The solid strip in the existing shade tile sits behind it in object 16, after all six dive cues. Only the two holes reveal OBJ7 ink 1. Its normal aim color returns with the next playable board. Keep OBJ3 shared by the shadow, sparks and warning. [Gate checks](check_party.py) verify the backing and the order of all three badges.
 
 ## Traffic
 

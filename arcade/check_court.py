@@ -17,7 +17,7 @@ from check_menus import (GAMES, ROM, VARS, boot, card_row, court, court_choices,
                          editor, powers, result, TOTALS, upgrade_awards, upgrade_map,
                          wave_replay, wave_start)
 from check_profiles import BESTS, SKILL, SYM, bcd, encode
-from survival.check import check_hunter, check_oam
+from survival.check import boss_order, check_hunter, check_mongo, check_oam
 
 
 PROGRAM = (
@@ -133,6 +133,8 @@ class Audit:
         self.verify()
         raw = self.c.m[0xfe00:0xfea0]
         count, line = check_oam(raw, self.round.pop("recent_damage", 0))
+        if self("boss"):
+            raw = boss_order(raw)
         self.round["objects"] = max(count, self.round["objects"])
         self.round["row"] = max(line, self.round["row"])
         foes = self.c.m[RAM["enemies"]:RAM["boss"]]
@@ -149,6 +151,9 @@ class Audit:
             if foes[i+3] == 4:
                 assert self.stage == 9 and 200 <= tile <= 203 and not flags & 8
                 self.round["quill"] += 1
+            elif foes[i+3] == 3:
+                assert tile in (22, 25, 26, 27)
+                assert flags & 15 == (13 if foes[i+5] else 15)
             else:
                 assert flags & 8
         if wait:
@@ -278,8 +283,15 @@ class Bites:
         self.c = c
         self.error = None
         self.seen = set()
-        observe(c, self, {"bites.start": self.aim, "bites.ordinary": self.strike,
+        observe(c, self, {"input_update": self.frame, "bites.start": self.aim, "bites.ordinary": self.strike,
                           "bites.skip": self.done})
+
+    def frame(self):
+        def read(key):
+            return field(self.c, 1, key)
+
+        if read("mode") == 1:
+            check_mongo(read, self.c.m, self.c.m[0xfe00:0xfea0])
 
     def aim(self):
         def read(key):
@@ -290,6 +302,9 @@ class Bites:
         pal = RAM["pals"] + read("source")
         x, y = m[pal:pal+2]
         if x >= 160 or not 12 <= y < 132:
+            return
+        if max(abs(x-read("px")), abs(y-read("py"))) <= 7:
+            self.seen.add("behind Donut")
             return
         moved = (read("px"), read("py")) != (read("lastX"), read("lastY"))
         cooling = False
@@ -319,7 +334,7 @@ class Bites:
     def strike(self):
         addr = self.c.p.register_file.HL
         assert addr == self.expected and self.c.m[addr+6] == 16
-        self.seen.add("twin" if field(self.c, 1, "source") else "mongo")
+        self.seen.add(("mongo", "ahead", "behind")[field(self.c, 1, "source")//2])
         self.expected = None
 
     def done(self):
@@ -344,9 +359,9 @@ def mongo_reach(image):
                 raise audit.error
             assert {"moving", "idle", "mongo"} <= audit.seen
             if rank == 1:
-                assert "wall" in audit.seen and "twin" not in audit.seen
+                assert "wall" in audit.seen and not {"ahead", "behind"} & audit.seen
             else:
-                assert {"twin", "second target"} <= audit.seen
+                assert {"ahead", "behind", "behind Donut"} <= audit.seen, audit.seen
 
 
 def boss_retries(image, stage):
@@ -544,7 +559,7 @@ def old_scores_and_bites(image):
     payload[BESTS:BESTS+27] = b"".join(map(bcd, scores))
     payload[SKILL:SKILL+3] = bytes((7, 4, 0))
     data[512:595] = data[640:723] = encode(payload)
-    for stage, replay in ((8, 18240), (9, 20160)):
+    for stage, replay in ((8, 18290), (9, 19700)):
         with boot(image, data) as c:
             assert c.ram() == data and c.records(1) == scores
             c.picker(1)
@@ -555,12 +570,16 @@ def old_scores_and_bites(image):
             c.launch()
             assert powers(c) == (0, 2, 0)
             bit = False
+            audit = Bites(c)
             for n, keys in court_steps(f"{stage}-mongo"):
                 c.step(n, *keys)
                 if field(c, 1, "bossBite") and field(c, 1, "boss"):
                     assert not c.m[SYM["sMedals"]+14]
                     bit = True
             c.step(48)
+            if audit.error is not None:
+                raise audit.error
+            assert {"mongo", "ahead", "behind", "second target"} <= audit.seen, audit.seen
             assert bit and c["hFresh"] == 15
             assert c.records(1) == scores and c.profile(1)[SKILL:SKILL+3] == bytes((7, 4, 1))
             assert live(c, 1) == (replay, scores[stage-1])

@@ -10,7 +10,8 @@ The uninstrumented cold-boot playthrough remains in check.py.
 import json
 from hashlib import sha256
 
-from check import BUILD, CLEAR, PLAY, ROM, SYMS, WON, Game, check_hunter, check_oam, sweep
+from check import (BUILD, CLEAR, PLAY, ROM, SYMS, WON, Game, boss_order, check_hunter,
+                   check_mongo, check_oam, sweep)
 from corner_check import observe_rush
 from dock_check import enter
 
@@ -163,7 +164,9 @@ def inspect(g):
                 for i in range(0, end-start, 8) if foes[i]]
     raw = g.mem[0xfe00:0xfea0]
     count, line = check_oam(raw, False)
+    check_mongo(g, g.mem, raw)
     if g("boss"):
+        raw = boss_order(raw)
         x, y = g.mem[end+1], g.mem[end+2]+8
         first = raw[18] & ~3
         if g("wave") == 2:
@@ -239,7 +242,7 @@ def inspect(g):
     report["line"] = max(report["line"], line)
 
 
-def observe(twins):
+def observe(triplicate):
     with Game(ROM) as g:
         g.observed = {}
         g.locks, g.active = [], None
@@ -259,13 +262,13 @@ def observe(twins):
 
         g.gb.hook_register(2, SYMS["input_update"], guarded, inspect)
         g.gb.hook_register(2, SYMS["damage"], guarded, before_hit)
-        if twins:
+        if triplicate:
             enter(g, 1, 1)
             sweep(g)
             g.choose(2)
             sweep(g)
             g.advance()
-            sweep(g)
+            sweep(g, favor=1)
             g.choose(2)
             sweep(g, step=7, turn=1, favor=1)
             g.advance()
@@ -293,8 +296,8 @@ def observe(twins):
 
 if __name__ == "__main__":
     report = dict(sha256=sha256(ROM.read_bytes()).hexdigest(),
-                  mixed=observe(False), twins=observe(True))
+                  mixed=observe(False), triplicate=observe(True))
     (BUILD / "visibility.json").write_text(json.dumps(report, indent=2)+"\n")
     print("All live enemies represented in physical OAM at the expected coordinates.")
-    print("Monitored updates", sum(v["ticks"] for key in ("mixed", "twins")
+    print("Monitored updates", sum(v["ticks"] for key in ("mixed", "triplicate")
                                    for v in report[key].values()))

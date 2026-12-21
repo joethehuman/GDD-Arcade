@@ -562,7 +562,7 @@ Signals:
 GateSprites:
     ld hl, wOAM
     xor a
-    REPT 64
+    REPT GEM_SLOT + 1
         ld [hl+], a
     ENDR
     ld hl, wOAM + 20
@@ -585,6 +585,15 @@ GateSprites:
         ld a, [wGate]
         bit n, a
         jr z, .pose{d:n}
+        ; Use the existing solid strip behind the two holes in Party.
+        ; Its other pixels are completely covered by the higher-priority
+        ; gold OBJ. Slot 16 follows all six dive slots and is cleared
+        ; with the rest of the gate objects on every frame.
+        push hl
+        ld hl, wOAM + GEM_SLOT
+        ld de, (TShade << 8) | GEM_RAMP
+        call Object
+        pop hl
         ld de, (TTiara << 8) | 3
 .pose{d:n}:
         ld a, [wFrame]

@@ -57,6 +57,11 @@ DEF HULL EQU 7
 
 SECTION UNION "Game work", WRAM0[$c000]
 wOAM:       ds 160
+; Four paws, a shadow, three badges, two sparks and up to six dive cues.
+DEF GEM_SLOT EQU (4 + 1 + 3 + 2 + 6) * 4
+DEF GEM_RAMP EQU 7
+DEF GEM_INK EQU GEM_RAMP * 8 + 2
+ASSERT GEM_SLOT + 4 <= 160
 input_held: ds 1
 input_pressed: ds 1
 wFrame:     ds 1
@@ -132,6 +137,7 @@ wAlternate: ds 1 ; row using the second strip/contact pair, or zero
 wDiveOther: ds 1 ; second marked deck, equal to wDiveX if there is only one
 wDwell:     ds 1 ; time riding a marked float, or time left underwater
 wClean:     ds 1 ; claims before the first miss
+wGem:       ds 1 ; previous Y of the stone backing, zero when hidden
 
     ds $c0fd - @
 wGates:     ds 3
@@ -340,6 +346,26 @@ IF !DEF(COLLECTION)
 ENDC
     jp hTransfer
 .map:
+    ; Only the last claim needs the stone. The aiming marker cannot
+    ; coexist with it. Lend OBJ7 ink 1 until the next board, leaving
+    ; OBJ3 (shade, warning flash, sparks and gold) entirely untouched.
+    ld a,[wOAM + GEM_SLOT]
+    ld hl,wGem
+    cp [hl]
+    jr z,.inksReady
+    ld [hl],a
+    and a
+    ld hl,TiaraGem
+    jr nz,.write
+    ld hl,Palettes + 24 + GEM_INK
+.write:
+    ld a,$80 + GEM_INK
+    ldh [$ff6a],a
+    ld a,[hl+]
+    ldh [$ff6b],a
+    ld a,[hl]
+    ldh [$ff6b],a
+.inksReady:
 IF DEF(COLLECTION)
     ld a,[wMode]
     cp PAUSE

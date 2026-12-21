@@ -40,9 +40,8 @@ class Crowd(Game):
             oam = self.mem[0xfe00:0xfea0]
             count, line = check_oam(oam, False)
             assert ly < 144, (self.frame, ly)
-            # The clockwork echo shares numbers with the Keeper, in the other bank.
             mongo = sum(1 for y, tile, flags in zip(oam[::4], oam[2::4], oam[3::4])
-                        if y and (tile in (142, 143) if flags & 8 else tile in (63, 64)))
+                        if y and flags & 8 and tile in (142, 143))
             peaks[:] = [max(old, new) for old, new in zip(peaks, (count, line, ly, mongo))]
             if group[0] != 4:
                 continue
@@ -62,7 +61,7 @@ def enter(g, first, second):
     sweep(g)
     assert g("mode") == CHOOSE
     g.choose(second)
-    # The twin Mongo and wide Dash Blast routes close in one tick
+    # The Mongo MAX and wide Dash Blast routes close in one tick
     # earlier per turn to reach the Dozer during its exposed star.
     sweep(g, step=8 if first == second and first in (1, 2) else 9)
     assert g("mode") == NEXT, (first, second, g("mode"))
@@ -154,8 +153,8 @@ def timing():
         enter(g, 1, 1)
         sweep(g)
         assert g("mode") in (WON, CHOOSE)
-        assert g.peaks["wave4_mongo2"][3] == 2
-        output["twin_peaks"] = g.peaks
+        assert g.peaks["wave4_mongo2"][3] == 3
+        output["triplicate_peaks"] = g.peaks
     return output
 
 
@@ -165,5 +164,5 @@ if __name__ == "__main__":
     output.update(timing())
     output["pressure"] = pressure()
     (BUILD / "dock.json").write_text(json.dumps(output, indent=2)+"\n")
-    print("Loading Dock passed, including hatch VRAM, 18 retries and twin Mongo")
-    print(output["turns"], output["twin_peaks"])
+    print("Loading Dock passed, including hatch VRAM, 18 retries and Mongo MAX")
+    print(output["turns"], output["triplicate_peaks"])

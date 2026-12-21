@@ -606,6 +606,7 @@ ELSE
 ENDC
     ld hl,time
     inc [hl]
+    call friendPos          ; finish the orbit while the defeated boss breaks up
     ld a,[curtain]
     cp 22
     jp nc,draw

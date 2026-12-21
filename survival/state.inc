@@ -67,6 +67,8 @@ DEF MOBS = 14
 DEF DROPS = 32
 DEF SHOTS = 3
 DEF SPARKS = 4
+DEF TRIPLICATE = 3
+DEF TRIPLE_SPARKS = SPARKS - 1
 DEF MAPLEN = 32*18
 DEF CROWD_CAP = 5  ; two objects each for Donut and Dozer, one aim marker
 DEF NOVA_STEPS = 10
@@ -177,7 +179,7 @@ chainSize: ds 1
 blastStamp: ds 1
 fireWait: ds 1
 rockets: ds SHOTS*4    ; life, X, Y, target actor slot
-pals: ds 2*2           ; X, Y
+pals: ds TRIPLICATE*2  ; X, Y for each orbiting Mongo
 spark: ds SPARKS*4     ; timer, X, Y, visual family
 sparkNext: ds 1
 time: ds 1
@@ -204,7 +206,8 @@ aimX: ds 1
 aimY: ds 1
 aimFixed: ds 1      ; end of tracking, before the first moving tick
 shieldCarry: ds 1   ; Keeper banks thirds of a point across front hits
-    ds 6              ; preserve wave initialization time and subsequent offsets
+orbitY: ds 1       ; tangent uses the ring center, including near a rail
+    ds 3              ; keep subsequent offsets stable
 bossDown: ds 1
 ; Transient work variables
 entity: ds 1
