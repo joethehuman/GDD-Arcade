@@ -6,7 +6,7 @@ A private Game Boy Color collection for Jessie. **`main` is authoritative.** The
 
 `ROMs/Current Main/Goddamnit Donut Arcade - MAIN.gbc`
 
-The adjacent `Build.md` records the exact main commit, verification and checksum. The collection is 524,288 bytes with MBC5 and 8 KiB of battery-backed RAM. Its SHA-256 is `a58d82464b2e7fd0c71721e0773f653920e3ccfff33b08dd31874c7ac1e3c95e`. The ROM folders are local. Earlier review files, worktrees and the private RC1 release are historical.
+The adjacent `Build.md` records the exact main commit, verification and checksum. The collection is 524,288 bytes with MBC5 and 8 KiB of battery-backed RAM. Its SHA-256 is `8524999435911923d008bd1dc9027d69f1850b2fc9dd7cc34271b2d57abb8b31`. The ROM folders are local. Earlier review files, worktrees and the private RC1 release are historical.
 
 [Handheld checklist and handoff](docs/Roadmap.md#final-handheld-acceptance) · [Court prices and saves](docs/Court-economy.md) · [Gameplay](docs/Gameplay.md) · [Packaging handoff](docs/007-integration.md#packaging-handoff) · [Controls, trophies and saves](arcade/Menu-review.md)
 
@@ -55,7 +55,7 @@ From the project root, fetch and verify main first. This builds an empty extract
   unset PYTHONPATH
   cd "$out"
   make -j1 arcade magic survival crossing arcade-report arcade-inventory
-  printf '%s  %s\n' a58d82464b2e7fd0c71721e0773f653920e3ccfff33b08dd31874c7ac1e3c95e build/arcade/arcade.gbc | shasum -a 256 -c -
+  printf '%s  %s\n' 8524999435911923d008bd1dc9027d69f1850b2fc9dd7cc34271b2d57abb8b31 build/arcade/arcade.gbc | shasum -a 256 -c -
   printf 'Build directory %s\n' "$PWD"
 )
 ```

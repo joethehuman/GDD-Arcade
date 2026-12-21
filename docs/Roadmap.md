@@ -9,7 +9,7 @@
 | Source and rebuild | [Build from main](../README.md#reproduce-from-committed-sources) · [Cartridge and banks](../arcade/README.md#cartridge-and-banks) |
 | Game and packaging | [007 review](007-integration.md) · [Print handoff](007-integration.md#packaging-handoff) · [Permanent upgrades](Court-economy.md) · [Gameplay reference](Gameplay.md) · [All 18 trophies](../arcade/Menu-review.md#all-18-trophies) · [Cast guide](Sprite-glossary.md) |
 
-The acceptance image is 524,288 bytes. Its SHA-256 is `a58d82464b2e7fd0c71721e0773f653920e3ccfff33b08dd31874c7ac1e3c95e`. The combined game tree is `a859f43`. The verification and handoff changes leave its ROM unchanged. Use the full **main** commit in the build record to identify the source.
+The acceptance image is 524,288 bytes. Its SHA-256 is `8524999435911923d008bd1dc9027d69f1850b2fc9dd7cc34271b2d57abb8b31`. The Keeper’s profile has a corrected visor and shield rim. Gameplay is unchanged from `cf1df04`. Use the full **main** commit in the build record to identify the source.
 
 ## Final handheld acceptance
 

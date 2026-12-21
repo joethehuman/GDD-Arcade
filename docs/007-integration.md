@@ -1,6 +1,6 @@
 # 007 · Court upgrades and Clockwork Triplicate
 
-**December 21, 2026 · Ready for the [Chromatic playtest](Roadmap.md#final-handheld-acceptance).** The collection combines 005A (`dfeca2e`) and 005B (`faa7ff8`) on the Book 5 cartridge (`362081d`). The final game change is `a859f43`. See `ROMs/Current Main/Build.md` on the project Mac for the main revision and checksum.
+**December 21, 2026 · Ready for the [Chromatic playtest](Roadmap.md#final-handheld-acceptance).** The collection combines 005A (`dfeca2e`) and 005B (`faa7ff8`) on the Book 5 cartridge (`362081d`). The original 007 review at `cf1df04` used the game data from `a859f43`. See `ROMs/Current Main/Build.md` on the project Mac for the main revision and checksum.
 
 ## Upgrades
 
@@ -40,7 +40,9 @@ The combined ROM passed `check-court`, `check-colors`, `check-book5`, `check-men
 
 ## Packaging handoff
 
-The private 007 review folder includes native captures, transparent sprites, artwork and screen registers, plus a separate handoff in `Packaging/`. It compares against Review 13 and Booklet Edition 14. The separate print project and its approved copy remain unchanged.
+**Keeper correction · December 21.** For the glossary on page 23 of Booklet Edition 15, the replacement is `Packaging/Native/c-keeper-pose.png` in the 007 handoff. Use the full transparent 16 × 16 PNG. The 16× file in `Enlarged/` is a preview. The printed profile uses the second stride, tiles 64–67 with OBJ4 above OBJ7. The two strides now have a continuous gold visor and a clean shadow below it. The shield rim is level in both strides and the raised stance. The same tiles face left by reflection. All four directions and four poses were checked in normal and flash colors during Stage 6.
+
+The private 007 review folder includes native captures, transparent sprites, artwork and screen registers, plus a separate handoff in `Packaging/`. The original comparisons below use Review 13 and Booklet Edition 14. The separate print project and its approved copy remain unchanged.
 
 - Refresh booklet screens on pages 8 and 10–14, plus the Magic and Court box screens. The page 14 example has three points left and Mongo LV1 selected for the last MAX purchase.
 - Page 19 can explain **Clockwork Triplicate** with the original Mongo and two identical copies. The game calls the upgrade **MONGO**.
