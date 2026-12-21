@@ -1009,7 +1009,7 @@ makeCard:
     jr .dash
 .bite:
     and a
-    ld hl,.twin
+    ld hl,.trio
     call nz,writeCard
     ld a,[mongo]
     add '1'
@@ -1071,7 +1071,7 @@ makeCard:
     dw 0
 .maxMongo:
     ROW 15,8,LILAC,"MAX"
-    ROW 4,9,LILAC,"TWO RAPTORS   "
+    ROW 4,9,LILAC,"THREE MONGOS  "
     dw 0
 .maxDash:
     ROW 15,11,LILAC,"MAX"
@@ -1080,8 +1080,8 @@ makeCard:
 .faster:
     ROW 4,6,SPLIT,"4 TO 5 PER SEC"
     dw 0
-.twin:
-    ROW 4,9,SPLIT,"CLOCKWORK TWIN"
+.trio:
+    ROW 4,9,SPLIT,"THREE MONGOS  "
     dw 0
 .bigger:
     ROW 4,12,SPLIT,"WIDER 2X BLAST"

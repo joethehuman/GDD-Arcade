@@ -75,11 +75,18 @@ class Game:
             if at >= end:
                 break
 
+    def mongo_choice(self):
+        assert self("mode") == CHOOSE
+        row = 0x9c00 + 9*32 + 4
+        label = b"THREE MONGOS  " if self("mongo") else b"ORBIT AND BITE"
+        assert bytes(self.mem[0, row:row+14]) == label
+
     def choose(self, index):
         assert self("mode") == CHOOSE
         before = [self(key) for key in ("rapid", "mongo", "impact")]
         assert before[index] < 2 and before[self("cursor")] < 2
         self.step(86)
+        self.mongo_choice()
         self.step(4, ("", "down", "up")[(index-self("cursor")) % 3])
         self.step(45)
         assert self("cursor") == index
@@ -512,6 +519,7 @@ def variants(path):
                 g.advance()
                 sweep(g)
                 assert g("mode") == CHOOSE, (first, second)
+                g.mongo_choice()
                 print(f"Upgrades {first}/{second} cleared the Dock with {g('heart')} HP")
 
 

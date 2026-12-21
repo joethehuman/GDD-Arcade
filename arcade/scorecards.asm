@@ -1687,9 +1687,10 @@ PowerList:
 .levels:
     db " ",123," ","LV1","MAX"
 
+DEF MONGO_CREST EQU 30
 PowerNames:
     db 5, " FAST CAST  "
-    db 30," MONGO      "
+    db MONGO_CREST," MONGO      "
     db 31," DASH BLAST "
     ASSERT @ - PowerNames == 3*13
 
@@ -1767,12 +1768,12 @@ ShowPower:
     db "5 SHOTS/SEC "
     db "NO GUARD    "
     db "AUTO BITES  "
-    db "TWO MONGOS  "
+    db "THREE MONGOS"
     db "DASH ONLY   "
     db "DASH + BURST"
     db "WIDE BURST  "
     db "4",4,"5 SHOTS/S "
-    db "1",4,"2 MONGOS  "
+    db "1",4,"3 MONGOS  "
     db "2",4,"4 DAMAGE  "
     ASSERT @ - .descriptions == DUEL_FAST*12
     db "6 SHOTS/SEC "
@@ -1849,28 +1850,25 @@ PowerExample::
     pop af
     cp 5
     ret c
+    ; Round thirds of the eight stops to +3 and +5. Every position
+    ; uses the same crest as the power row, with one empty scanline.
     ld a,c
-    xor 4
+    add 3
+    and 7
+    ld c,a
+    call .orbit
+    ld a,c
+    add 2
+    and 7
     ld c,a
 .orbit:
     ld hl,.ring
     add hl,bc
     ld a,[hl]
     ld hl,sCard+11*32+21
-    ld e,a
     add l
     ld l,a
-    ld a,e
-    cp 32
-    ld a,124
-    jr c,.mongo
-    ld a,e
-    cp 64
-    ld a,30
-    jr c,.mongo
-    ld a,125
-.mongo:
-    ld [hl],a
+    ld [hl],MONGO_CREST
     ret
 .ring:
     db 2,3,36,67,66,65,32,1

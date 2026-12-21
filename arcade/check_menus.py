@@ -599,8 +599,10 @@ def editor(c, levels, equipped, credit=0):
     assert card_row(c, 5)[8:].strip() == NAMES[equipped]
     focus = 2 - field(c, 1, "cursor")
     if levels[focus] == 1:
-        change = (b"4\x04" b"5 SHOTS/S", b"1\x04" b"2 MONGOS", b"2\x04" b"4 DAMAGE")[focus]
+        change = (b"4\x04" b"5 SHOTS/S", b"1\x04" b"3 MONGOS", b"2\x04" b"4 DAMAGE")[focus]
         assert card_row(c, 14)[7:].strip() == change
+    if focus == 1 and levels[1] == 2:
+        assert card_row(c, 14)[7:].strip() == b"THREE MONGOS"
     if focus == 0 and levels[0] == 2:
         assert card_row(c, 14)[7:].strip() == b"5 SHOTS/SEC"
     for i, y in ((2, 8), (1, 10), (0, 12)):

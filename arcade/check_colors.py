@@ -1,10 +1,10 @@
 """Check displayed UI colors on a disposable cartridge. Run make check-colors."""
 from contextlib import nullcontext
 
-from check_menus import (Crossing, ROM, boot, court_route, court_save, cross,
-                         display_rgb, failed_readback, platform, room, room_save)
-from interface import (UI_AMBER, UI_CREAM, UI_GOLD, UI_HEART, UI_ICE, UI_LILAC,
-                       UI_MUTED, UI_NIGHT, UI_RED, UI_SELECTED)
+from check_menus import (Crossing, ROM, boot, card_row, court_route, court_save,
+                         cross, display_rgb, failed_readback, platform, room, room_save)
+from interface import (UI_AMBER, UI_CREAM, UI_CROWN, UI_GOLD, UI_HEART, UI_ICE,
+                       UI_LILAC, UI_MUTED, UI_NIGHT, UI_RED, UI_SELECTED)
 
 
 def inks(c, row, *roles, left=0, right=160):
@@ -106,6 +106,56 @@ def upgrades(image):
         inks(c, 16, UI_NIGHT, UI_MUTED, UI_CREAM, right=120)
 
 
+def mongo_preview(image):
+    """Compare every displayed pixel over a whole turn, including phase changes."""
+    ring = ((2, 0), (3, 0), (4, 1), (3, 2), (2, 2), (1, 2), (0, 1), (1, 0))
+
+    def turn(c, row, trio, crest):
+        # Match the selected power icon, including its shadow and empty last row.
+        # A stray write into the list, caption or footer fails the full-screen match.
+        page = c.p.screen.image.convert("RGB")
+        y = row * 8
+        donut = page.crop((24, y+8, 32, y+16))
+        assert donut != crest and len(donut.getcolors()) > 1
+        page.paste(display_rgb(UI_NIGHT), (8, y, 48, y+24))
+        page.paste(donut, (24, y+8))
+        frames = {}
+        for phase in range(8):
+            expected = page.copy()
+            for offset in ((0, 3, 5) if trio else (0,)):
+                x, dy = ring[(phase+offset) % 8]
+                expected.paste(crest, (8+x*8, y+dy*8))
+            frames[expected.tobytes()] = phase
+        # Start anywhere in the animation. Each stop lasts exactly eight frames.
+        observed = []
+        for tick in range(64):
+            pixels = c.p.screen.image.convert("RGB").tobytes()
+            assert pixels in frames, (row, trio, tick)
+            observed.append(frames[pixels])
+            c.step(1)
+        cycle = [i // 8 for i in range(64)]
+        assert any(observed == cycle[i:]+cycle[:i] for i in range(64)), observed
+
+    for rank in (0, 1, 2):
+        with boot(image, court_save(26000, (0, rank, 0), 2 if rank else 0)) as c:
+            c.picker(1)
+            c.map(1)
+            c.launch("start")
+            if not rank:
+                c.tap("down")
+            inks(c, 10, *UI_CROWN, left=16, right=24)
+            crest = c.p.screen.image.crop((16, 80, 24, 88)).convert("RGB")
+            assert crest.crop((0, 7, 8, 8)).getcolors() == [(8, display_rgb(UI_NIGHT))]
+            turn(c, 13, rank > 0, crest)
+            if rank:
+                c.tap("b", 36)
+                c.launch()
+                for button in ("start", "down", "down", "a"):
+                    c.tap(button, 10)
+                assert card_row(c, 13)[7:].strip() == (b"AUTO BITES" if rank == 1 else b"THREE MONGOS")
+                turn(c, 12, rank == 2, crest)
+
+
 def clear(image, game, fail):
     with boot(image) as c:
         c.picker(game)
@@ -154,5 +204,6 @@ if __name__ == "__main__":
         clear(image, game, False)
         clear(image, game, True)
     upgrades(image)
+    mongo_preview(image)
     ending(image)
     print("Shared colors passed on the launcher, HUDs, cards, ending, controls and save warnings.")
