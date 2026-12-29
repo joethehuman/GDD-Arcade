@@ -1,12 +1,10 @@
 # Goddamnit Donut Arcade
 
-A private Game Boy Color collection for Jessie. **`main` is authoritative.** The [007 integration](docs/007-integration.md) includes the Book 5 finales, Court upgrades and Clockwork Triplicate for Joe’s Chromatic playthrough. Physical acceptance and the v1.0.0 release are still pending.
+A collection of three Game Boy Color arcade games for Jessie, inspired by *Dungeon Crawler Carl*. The [Christmas 2026 edition](https://github.com/joethehuman/GDD-Arcade/tree/v1.0.0) is tagged `v1.0.0` at `92999d9`. [RC1](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0-rc1) is an earlier test build.
 
-**Current cartridge on the project Mac**
+[Read the illustrated manual](docs/Goddamnit-Donut-Arcade-Manual.pdf) · 32 pages · [Download PDF](docs/Goddamnit-Donut-Arcade-Manual.pdf?raw=1)
 
-`ROMs/Current Main/Goddamnit Donut Arcade - MAIN.gbc`
-
-The adjacent `Build.md` records the exact main commit, verification and checksum. The collection is 524,288 bytes with MBC5 and 8 KiB of battery-backed RAM. Its SHA-256 is `8524999435911923d008bd1dc9027d69f1850b2fc9dd7cc34271b2d57abb8b31`. The ROM folders are local. Earlier review files, worktrees and the private RC1 release are historical.
+[Build the Christmas cartridge](#reproduce-from-committed-sources) to get `build/arcade/arcade.gbc`. The collection is 524,288 bytes with MBC5 and 8 KiB of battery-backed RAM. Its SHA-256 is `8524999435911923d008bd1dc9027d69f1850b2fc9dd7cc34271b2d57abb8b31`.
 
 [Handheld checklist and handoff](docs/Roadmap.md#final-handheld-acceptance) · [Court prices and saves](docs/Court-economy.md) · [Gameplay](docs/Gameplay.md) · [Packaging handoff](docs/007-integration.md#packaging-handoff) · [Controls, trophies and saves](arcade/Menu-review.md)
 
@@ -39,17 +37,16 @@ export PYTHON="$HOME/Library/Application Support/modretro-chromatic/toolchain/.l
 
 ### Reproduce from committed sources
 
-From the project root, fetch and verify main first. This builds an empty extraction and checks the current acceptance digest without touching an existing build, toolchain or save.
+From a clone containing the `v1.0.0` tag, build in a fresh directory and verify the Christmas cartridge checksum. The commands leave existing builds and saves alone.
 
 ```sh
 (
   set -eu
-  git fetch --no-prune origin
-  revision=$(git rev-parse --verify refs/heads/main)
-  test "$revision" = "$(git rev-parse --verify refs/remotes/origin/main)"
+  revision=$(git rev-parse --verify 'refs/tags/v1.0.0^{commit}')
+  test "$revision" = "92999d9312dfea938d2644cb54d9c0a14c305760"
   printf 'Source %s\n' "$revision"
   mkdir -p build
-  out=$(mktemp -d "$PWD/build/main.XXXXXX")
+  out=$(mktemp -d "$PWD/build/christmas.XXXXXX")
   git archive --format=tar -o "$out/source.tar" "$revision"
   tar -xf "$out/source.tar" -C "$out"
   unset PYTHONPATH

@@ -1,19 +1,19 @@
 # Arcade handoff
 
-**December 21, 2026 · 007 integrated, handheld acceptance pending.** Use `main` for Goddamnit Donut Arcade. All completed work is integrated. Fetch `origin/main` before starting new work. Keep earlier worktrees and ROMs as history.
+**Christmas 2026 edition.** [v1.0.0](https://github.com/joethehuman/GDD-Arcade/tree/v1.0.0) identifies the cartridge source. The December 21 integration and handheld checklist are retained below as development records. Use `main` for subsequent work.
 
 | Item | Where to look |
 | --- | --- |
-| Current cartridge | `ROMs/Current Main/Goddamnit Donut Arcade - MAIN.gbc` on the project Mac |
-| Build identity | `ROMs/Current Main/Build.md` and the matching SHA-256 file |
-| Source and rebuild | [Build from main](../README.md#reproduce-from-committed-sources) · [Cartridge and banks](../arcade/README.md#cartridge-and-banks) |
+| Cartridge | `build/arcade/arcade.gbc` after a build |
+| Build identity | `v1.0.0` at `92999d9312dfea938d2644cb54d9c0a14c305760` and the checksum below |
+| Source and rebuild | [Build the Christmas edition](../README.md#reproduce-from-committed-sources) · [Cartridge and banks](../arcade/README.md#cartridge-and-banks) |
 | Game and packaging | [007 review](007-integration.md) · [Print handoff](007-integration.md#packaging-handoff) · [Permanent upgrades](Court-economy.md) · [Gameplay reference](Gameplay.md) · [All 18 trophies](../arcade/Menu-review.md#all-18-trophies) · [Cast guide](Sprite-glossary.md) |
 
-The acceptance image is 524,288 bytes. Its SHA-256 is `8524999435911923d008bd1dc9027d69f1850b2fc9dd7cc34271b2d57abb8b31`. The Keeper’s profile has a corrected visor and shield rim. Gameplay is unchanged from `cf1df04`. Use the full **main** commit in the build record to identify the source.
+The acceptance image is 524,288 bytes. Its SHA-256 is `8524999435911923d008bd1dc9027d69f1850b2fc9dd7cc34271b2d57abb8b31`. The Keeper’s profile has a corrected visor and shield rim. Gameplay is unchanged from `cf1df04`. Use the tagged commit above to reproduce this image.
 
 ## Final handheld acceptance
 
-Joe makes the final call on gameplay, any cartridge operation, tagging and release. No v1.0.0 tag or release has been made. Keep the gift private. Use disposable progress for testing and protect the player’s save. Record the build hash, device, firmware and any failed step.
+Joe makes the final call on gameplay, any cartridge operation, tagging and release. The v1.0.0 source tag is separate from the earlier RC1 download. Keep the gift private unless Joe approves publication. Use disposable progress for testing and protect the player’s save. Record the build hash, device, firmware and any failed step.
 
 - [ ] **Boot and buttons.** Check the dedication, title, Puddle → Magic → Court order, maps and both trophy shelves. Hold A through a transition and try Select during launch. Check the full HUD, pause, resume, map return and a replay.
 - [ ] **Puddle.** On Platform 83, miss with 2/3 rescues. With hearts left, check the starting dock, full clock and retained rescues. Lose the last heart and retry at 0/3. Try Restart Stage and a striped deck on stages 7–9. Check the warning notes and a B retreat. Look for the pair of Young Octo-Sharks in The Akula and the full Naiad wake in River Palace.
