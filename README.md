@@ -70,6 +70,6 @@ The report checks header, mapper, bank assignments, memory and padding. The inve
 | `make -j1 check-colors` | Shared colors and full-frame checks of every Mongo shop and Controls animation phase |
 | `"$PYTHON" crossing/check_rides.py` | Moving and sinking platforms, warnings, gate orders and fresh attempts |
 
-[Technical guide](arcade/README.md) · [Interface](arcade/Interface.md) · [Art direction](arcade/Art%20direction.md) · [Editable masters](arcade/Masters.md) · [Cast guide](docs/Sprite-glossary.md) · [History](docs/Roadmap.md#integration-history) · [Credits](CREDITS.md) · [License](LICENSE)
+[Technical guide](arcade/README.md) · [Interface](arcade/Interface.md) · [Art direction](arcade/Art%20direction.md) · [Editable masters](arcade/Masters.md) · [Cast guide](docs/Sprite-glossary.md) · [History](docs/Roadmap.md#integration-history) · [Valkir Dungeon credits](third_party/valkir-dungeon/CREDITS.md) · [MIT license](third_party/valkir-dungeon/LICENSE)
 
 The shared input and sound routines come from the original Valkir Dungeon project by Equipo Espajoda. Keep upstream credits intact.

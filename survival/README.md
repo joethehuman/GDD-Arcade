@@ -62,7 +62,7 @@ python survival/corner_check.py
 python survival/campaign_check.py
 ```
 
-The direct cartridge is `build/survival/arcade-survival.gbc`. The map and symbols are alongside it. `check.py --rom PATH` can verify a copied image. `make arcade` assembles those gameplay sources with the collection save and cards. See the [credits](../CREDITS.md) for the editable art sources. Use the relevant checks for the change. The optional `--pressure` sweep in `campaign_check.py` is for a wider balance study.
+The direct cartridge is `build/survival/arcade-survival.gbc`. The map and symbols are alongside it. `check.py --rom PATH` can verify a copied image. `make arcade` assembles those gameplay sources with the collection save and cards. See the [master inventory](../arcade/Masters.md) for the editable art sources. Use the relevant checks for the change. The optional `--pressure` sweep in `campaign_check.py` is for a wider balance study.
 
 The [collection check](../arcade/check_court.py) starts with a blank test cartridge, buys Fast Cast after stages 2 and 5, clears all nine stages and replays Murder Dozer with Mongo. A second pass independently counts all rewards, checks cast intervals, Nova refills and the wave HUD, and compares the final save. Four boss losses check a fresh Wave 1. The routes cover buying and equipping Mongo, keeping that choice through power-off and re-earning the full Stage 6 and 9 scores. The reference clear takes 35,587 gameplay ticks and earns 112,290 points. On earlier records, Mongo can still earn Bite Club in Stage 8 or 9 without improving a best. See `build/arcade/court.json` for each objective and its totals.
 
