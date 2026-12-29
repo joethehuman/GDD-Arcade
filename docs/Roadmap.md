@@ -13,7 +13,7 @@ The acceptance image is 524,288 bytes. Its SHA-256 is `8524999435911923d008bd1dc
 
 ## Final handheld acceptance
 
-Joe makes the final call on gameplay, any cartridge operation, tagging and release. The v1.0.0 source tag is separate from the earlier RC1 download. Keep the gift private unless Joe approves publication. Use disposable progress for testing and protect the player’s save. Record the build hash, device, firmware and any failed step.
+Joe makes the final call on gameplay, any cartridge operation, tagging and release. The v1.0.0 source tag is separate from the earlier RC1 download. Use disposable progress for testing and protect the player’s save. Record the build hash, device, firmware and any failed step.
 
 - [ ] **Boot and buttons.** Check the dedication, title, Puddle → Magic → Court order, maps and both trophy shelves. Hold A through a transition and try Select during launch. Check the full HUD, pause, resume, map return and a replay.
 - [ ] **Puddle.** On Platform 83, miss with 2/3 rescues. With hearts left, check the starting dock, full clock and retained rescues. Lose the last heart and retry at 0/3. Try Restart Stage and a striped deck on stages 7–9. Check the warning notes and a B retreat. Look for the pair of Young Octo-Sharks in The Akula and the full Naiad wake in River Palace.
