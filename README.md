@@ -6,13 +6,11 @@ An unofficial fan collection inspired by Matt Dinniman’s *Dungeon Crawler Carl
 
 ## [Christmas 2026 edition · v1.0.1](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0.1)
 
-**[Download the game and manual](https://github.com/joethehuman/GDD-Arcade/releases/download/v1.0.1/goddamnit-donut-arcade-v1.0.1.zip)** · [Read the illustrated manual](docs/Goddamnit-Donut-Arcade-Manual.pdf) (32 pages) · [Download PDF](https://github.com/joethehuman/GDD-Arcade/releases/download/v1.0.1/Goddamnit-Donut-Arcade-Manual.pdf)
+- **[Game ROM](https://github.com/joethehuman/GDD-Arcade/releases/download/v1.0.1/goddamnit-donut-arcade-v1.0.1.gbc)** — Open the `.gbc` file in a Game Boy Color emulator or play on compatible hardware such as the ModRetro Chromatic.
+- **[Offline player](https://github.com/joethehuman/GDD-Arcade/releases/download/v1.0.1/goddamnit-donut-arcade-v1.0.1-offline.html)** — Download the `.html` file and open it in a browser. It includes the game.
+- **[Illustrated manual](https://github.com/joethehuman/GDD-Arcade/releases/download/v1.0.1/Goddamnit-Donut-Arcade-Manual.pdf)** — 32-page PDF in reading order.
 
-The game is free. Unzip the download and open `Play.html` in a browser, or open the `.gbc` file in a Game Boy Color emulator. You can also play on compatible hardware such as the ModRetro Chromatic.
-
-[Offline player](https://github.com/joethehuman/GDD-Arcade/releases/download/v1.0.1/goddamnit-donut-arcade-v1.0.1-offline.html) · [Cartridge ROM](https://github.com/joethehuman/GDD-Arcade/releases/download/v1.0.1/goddamnit-donut-arcade-v1.0.1.gbc) · [Editable source](https://github.com/joethehuman/GDD-Arcade/releases/download/v1.0.1/goddamnit-donut-arcade-v1.0.1-source.zip) · [Checksums](https://github.com/joethehuman/GDD-Arcade/releases/download/v1.0.1/SHA256SUMS.txt) · [Licenses and credits](https://github.com/joethehuman/GDD-Arcade/releases/download/v1.0.1/LICENSES.txt)
-
-Use Space to start the offline player. The arrows move, Z confirms, X goes back, Enter pauses and P acts as Select. The manual has a sprite guide and the story behind the three games.
+Press Space or tap the screen to start the offline player. The arrows move, Z confirms, X goes back, Enter pauses and P acts as Select. The manual has a sprite guide and the story behind the three games.
 
 The [original cartridge tag](https://github.com/joethehuman/GDD-Arcade/tree/v1.0.0) preserves the Christmas code. The v1.0.1 source adds the manual, license and updated build instructions. Both versions build the same ROM, byte for byte. [RC1](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0-rc1) is an earlier test build.
 
@@ -48,7 +46,7 @@ export PYTHON="$HOME/Library/Application Support/modretro-chromatic/toolchain/.l
 
 ### Reproduce from committed sources
 
-For the editable source ZIP, extract it into an empty directory. Set the tool paths above, then run `make -j1 arcade` in that directory. To compare the original tagged source from a Git clone, use the following commands.
+To build this release, check out `v1.0.1` or extract **Source code (zip)** from the [GitHub release](https://github.com/joethehuman/GDD-Arcade/releases/tag/v1.0.1). Set the tool paths above, then run `make -j1 arcade` from the project root.
 
 From a clone containing the `v1.0.0` tag, build in a fresh directory and verify the Christmas cartridge checksum. The commands leave existing builds and saves alone.
 
